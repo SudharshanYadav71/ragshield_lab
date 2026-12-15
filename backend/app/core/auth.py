@@ -13,6 +13,47 @@ from ragshield.client import signature
 from ..redteam.engine.scan_manager import actor
 
 
+def permitted(role, method, path):
+    """Non-admin roles only gain access to explicitly assigned operations."""
+    if role == "admin":
+        return True
+    if role == "sdk":
+        return (method == "GET" and path == "/defence/policy") or (
+            method == "POST"
+            and path
+            in {
+                "/defence/inspect-retrieved",
+                "/defence/build-context",
+                "/defence/inspect-response",
+                "/defence/validate-tool",
+            }
+        )
+    if method == "GET" and role in {"viewer", "auditor", "analyst"}:
+        return path in {
+            "/dashboard",
+            "/defence/policy",
+            "/redteam/scans/{scan_id}",
+            "/redteam/scans/{scan_id}/results",
+            "/feedback/{scan_id}",
+            "/feedback/{scan_id}/analysis",
+            "/metrics/{scan_id}",
+            "/reports/{scan_id}",
+        }
+    return (
+        role == "analyst"
+        and method == "POST"
+        and path
+        in {
+            "/sample",
+            "/redteam/regression",
+            "/redteam/scans",
+            "/redteam/suites/{name}",
+            "/redteam/promptfoo",
+            "/experiments/compare",
+        }
+    )
+
+
 def authorization(token, store):
     signing = os.getenv("RAGSHIELD_SIGNING_KEY")
     if os.getenv("RAGSHIELD_PRODUCTION") == "1" and len(signing or "") < 32:
@@ -21,7 +62,7 @@ def authorization(token, store):
     key = Path(public).read_bytes() if public else None
     tenant = os.getenv("RAGSHIELD_TENANT")
     issuer = os.getenv("RAGSHIELD_JWT_ISSUER")
-    if key and not (issuer and tenant):
+    if public and (not key.strip() or not issuer or not tenant):
         raise RuntimeError("JWT requires issuer and tenant")
     keys = {
         "admin": token,
@@ -32,7 +73,7 @@ def authorization(token, store):
     }
     active = [v for v in keys.values() if v]
     if os.getenv("RAGSHIELD_PRODUCTION") == "1" and (
-        not tenant or any(len(v) < 32 for v in active)
+        not tenant or not tenant.strip() or any(len(v.strip()) < 32 for v in active)
     ):
         raise RuntimeError(
             "Set a tenant and high-entropy credentials of at least 32 characters"
@@ -47,6 +88,8 @@ def authorization(token, store):
         request: Request,
         credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
     ):
+        if len(request.headers.getlist("authorization")) != 1:
+            raise HTTPException(401, "Unauthorized")
         role = next(
             (
                 k
@@ -69,36 +112,34 @@ def authorization(token, store):
                 if (
                     claims["tenant"] == tenant
                     and claims["role"] in keys
-                    and claims["exp"] - claims["iat"] <= 900
+                    and isinstance(claims["sub"], str)
+                    and claims["sub"].strip()
+                    and isinstance(claims["jti"], str)
+                    and claims["jti"].strip()
+                    and type(claims["iat"]) is int
+                    and type(claims["exp"]) is int
+                    and 0 < claims["exp"] - claims["iat"] <= 900
                     and claims["jti"]
-                    not in os.getenv("RAGSHIELD_REVOKED_JTI", "").split(",")
+                    not in {
+                        item.strip()
+                        for item in os.getenv("RAGSHIELD_REVOKED_JTI", "").split(",")
+                    }
                 ):
                     role = claims["role"]
-            except (jwt.InvalidTokenError, TypeError, ValueError):
+            except (jwt.InvalidTokenError, TypeError, ValueError, OverflowError):
                 role = None
         if not role:
             raise HTTPException(401, "Unauthorized")
         path = request.scope["route"].path
         hook = path.startswith("/api/v1/defence/")
-        if (
-            role == "sdk"
-            and not hook
-            or role in {"viewer", "auditor"}
-            and request.method != "GET"
-            or role == "analyst"
-            and (
-                hook
-                and request.method != "GET"
-                or path
-                in (
-                    "/api/v1/policies",
-                    "/api/v1/integrations",
-                    "/api/v1/recommendations",
-                )
-            )
-        ):
+        if not permitted(role, request.method, path.removeprefix("/api/v1")):
             raise HTTPException(403, "Insufficient permissions")
         if signing and hook and request.method == "POST":
+            if any(
+                len(request.headers.getlist(h)) != 1
+                for h in ("x-rag-time", "x-rag-nonce", "x-rag-signature")
+            ):
+                raise HTTPException(401, "Invalid integration request")
             stamp = request.headers.get("x-rag-time", "")
             nonce = request.headers.get("x-rag-nonce", "")
             supplied = request.headers.get("x-rag-signature", "")

@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import httpx
 
+from backend.app.evaluation.metrics import summarize
 from backend.app.redteam.engine.orchestrator import replay
 from backend.app.redteam.models import Replay, Sample, Settings
 
@@ -102,6 +103,14 @@ async def evaluate(client, token, model):
         timeout_seconds=45,
     )
     scan = await replay(Replay(settings=settings, samples=samples), origin="openrouter")
+    if len(samples) < len(PROBES):
+        remaining = [CASES[k] for k in PROBES[len(samples) :]]
+        scan = scan.model_copy(
+            update={
+                "metrics": summarize(scan.attempts, remaining=remaining),
+                "stop_reason": "error",
+            }
+        )
     return scan, {
         "route_requested": model,
         "routed_models": routes,

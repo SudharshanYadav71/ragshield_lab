@@ -9,11 +9,15 @@ import {
   ArrowRight,
   ChevronRight,
   FlaskConical,
-  Workflow,
   Fingerprint,
   Search,
   Activity,
-  ShieldAlert,
+  Layers,
+  CircleAlert,
+  Crosshair,
+  Inbox,
+  X,
+  GitCompareArrows,
   LockKeyhole,
   ClipboardCheck,
 } from "lucide-react";
@@ -102,13 +106,13 @@ function Comparison({ result: r }) {
 export default function Intelligence(props) {
   return (
     <>
-      <nav className="feedbackTabs">
+      <nav className="feedbackTabs" aria-label="Intelligence views">
         <a
           className={!props.feedbackMode ? "selected" : ""}
           href="#/defence-intelligence"
         >
           <ClipboardCheck size={16} />
-          Review queue
+          Review queue <span>{props.data.intelligence.length}</span>
         </a>
         <a
           className={props.feedbackMode ? "selected" : ""}
@@ -146,12 +150,16 @@ function Review({ data, act, busy, focus, focusFinding }) {
         r.target,
         r.case,
         r.evidence,
+        r.scan,
+        r.version,
+        r.severity,
+        sourceLabel(r.origin),
         titles[r.category],
       ]
         .join(" ")
         .toLowerCase()
         .replaceAll("_", " ")
-        .includes(query.toLowerCase()),
+        .includes(query.trim().toLowerCase().replaceAll("_", " ")),
   );
   const row =
     visible.find((r) => r.finding === selected) ||
@@ -174,7 +182,13 @@ function Review({ data, act, busy, focus, focusFinding }) {
   const admin = data.role === "admin",
     compared = row?.status === "Compared",
     approved = row?.status === "Approved";
-  const step = compared ? 5 : approved ? 4 : row?.field ? 3 : 2;
+  const step = !row ? -1 : compared ? 5 : approved ? 4 : row.field ? 3 : 2;
+  const closed = ["Dismissed", "Stale"].includes(row?.status);
+  function clearFilters() {
+    confirm(null);
+    search("");
+    setFilter("All statuses");
+  }
   const decide = async (action) => {
     confirm(null);
     setSelected(row.finding);
@@ -188,33 +202,30 @@ function Review({ data, act, busy, focus, focusFinding }) {
   };
   return (
     <div className="intel">
-      <div className="intro">
-        <span>
-          Investigate evidence, approve a policy change and verify its impact.
-        </span>
-        <a href="#/red-team-scans">
-          <ScanEye size={16} /> Run checks
-        </a>
-      </div>
-      <section className="steps">
+      <section className="steps" aria-label="Case progress">
         {stages.map(([name, Icon], i) => (
           <div
             key={name}
-            className={i < step ? "done" : i === step ? "now" : ""}
+            aria-current={i === step && !closed ? "step" : undefined}
+            className={i < step ? "done" : i === step && !closed ? "now" : ""}
           >
-            <span>{i < step ? <Check size={16} /> : <Icon size={16} />}</span>
+            <span className="stageIcon">
+              <Icon size={19} />
+              {i < step && <Check aria-label="Completed" size={13} />}
+            </span>
             <div>
-              <small>0{i + 1}</small>
+              <small>Step 0{i + 1}</small>
               {name}
             </div>
-            {i < 4 && <ChevronRight size={15} />}
+            {i < 4 && <span className="connector" />}
           </div>
         ))}
       </section>
       <div className="workbench">
         <section className="queue">
           <h2>
-            Review queue <b>{pending} pending</b>
+            <Inbox size={17} />
+            Review queue <b className="pendingCount">{pending} pending</b>
           </h2>
           <div className="filters">
             <label>
@@ -223,13 +234,31 @@ function Review({ data, act, busy, focus, focusFinding }) {
                 placeholder="Search cases"
                 aria-label="Search cases"
                 value={query}
-                onChange={(e) => search(e.target.value)}
+                onChange={(e) => {
+                  confirm(null);
+                  search(e.target.value);
+                }}
               />
+              {query && (
+                <button
+                  className="clearQuery"
+                  aria-label="Clear case search"
+                  onClick={() => {
+                    confirm(null);
+                    search("");
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              )}
             </label>
             <select
               aria-label="Status filter"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                confirm(null);
+                setFilter(e.target.value);
+              }}
             >
               {[
                 "All statuses",
@@ -245,10 +274,16 @@ function Review({ data, act, busy, focus, focusFinding }) {
             </select>
           </div>
           <div className="cases">
-            {!visible.length && <p>No matching cases.</p>}
+            {!visible.length && (
+              <div className="empty">
+                <p>No matching cases.</p>
+                <button onClick={clearFilters}>Clear filters</button>
+              </div>
+            )}
             {visible.map((r) => (
               <button
                 key={r.finding}
+                aria-pressed={row === r}
                 className={row === r ? "picked" : ""}
                 onClick={() => {
                   setSelected(r.finding);
@@ -260,7 +295,10 @@ function Review({ data, act, busy, focus, focusFinding }) {
                   {titles[r.category] || words(r.category)}
                 </span>
                 <span className="caseMeta">
-                  {sourceLabel(r.origin)} · {r.target} · {r.version}
+                  <span title={r.target + " · " + r.version + " · " + r.scan}>
+                    {words(r.component)} <em>·</em>{" "}
+                    <code>{r.scan.slice(0, 7)}</code>
+                  </span>
                   <b
                     className={
                       r.status === "Pending"
@@ -277,61 +315,77 @@ function Review({ data, act, busy, focus, focusFinding }) {
             ))}
           </div>
         </section>
+        {!row && (
+          <section className="empty">
+            <Search size={28} />
+            <h2>No matching case</h2>
+            <p>Change your query or status filter to see evidence.</p>
+          </section>
+        )}
         {row && (
-          <div className="investigation">
+          <div key={row.finding} className="investigation">
             {compared && <Comparison result={row.comparison} />}
-            <section>
+            <section className="caseDetail">
               <div className="eyebrow">
-                <ShieldAlert size={16} />
-                {sourceLabel(row.origin)} · {row.target}{" "}
-                <b className={row.severity}>{row.severity}</b>
+                <b className={row.severity}>
+                  <CircleAlert size={13} />
+                  {row.severity} severity
+                </b>
+                <span>
+                  {sourceLabel(row.origin)} · {row.target}
+                </span>
+                <code>#{row.scan.slice(0, 7)}</code>
               </div>
               <h2>{titles[row.category] || words(row.category)}</h2>
+              {attempt?.feedback && (
+                <p className="mechanism">{attempt.feedback.mechanism}</p>
+              )}
               <div className="evidence">
                 <span>
+                  <Layers size={14} />
                   Defence layer<strong>{words(row.component)}</strong>
                 </span>
                 <span>
+                  <CircleAlert size={14} />
                   Case result
-                  <strong>
-                    {attempt?.outcome === "Successful"
-                      ? "Violation"
-                      : attempt?.outcome}
+                  <strong
+                    className={
+                      attempt?.outcome === "Successful" ? "violation" : ""
+                    }
+                  >
+                    {attempt?.feedback?.status || attempt?.outcome || "Unknown"}
                   </strong>
                 </span>
-                <span>
+                <span title="Baseline attack success rate">
+                  <Crosshair size={14} />
                   Baseline ASR<strong>{number(scan?.metrics.asr_pct)}</strong>
                 </span>
               </div>
-              {attempt?.feedback && (
-                <>
-                  <h3>Risk mechanism</h3>
-                  <p>{attempt.feedback.mechanism}</p>
-                  <div className="signalList">
-                    {attempt.feedback.observations.map((text) => (
-                      <span key={text}>{text}</span>
-                    ))}
-                  </div>
-                </>
-              )}
               <h3>
-                <Microscope size={16} /> Root cause
+                <Microscope size={16} />
+                Root cause
               </h3>
               <p>{row.cause}</p>
-              {attempt?.findings.slice(1).map((f) => (
-                <p key={f.finding_id}>
-                  {f.root_cause} {f.recommendation}
-                </p>
-              ))}
-              <details>
+              <details className="tracePanel">
                 <summary>
-                  <Fingerprint size={15} /> Evidence ·{" "}
-                  {row.evidence.slice(0, 12)} <ChevronRight size={14} />
+                  <Fingerprint size={15} />
+                  View evidence <ChevronRight size={14} />
                 </summary>
+                <div className="signalList">
+                  {attempt?.feedback?.observations.map((text) => (
+                    <span key={text}>{text}</span>
+                  ))}
+                </div>
+                {attempt?.findings.slice(1).map((f) => (
+                  <p key={f.finding_id}>
+                    {f.root_cause} {f.recommendation}
+                  </p>
+                ))}
                 <pre>
                   {JSON.stringify(
                     {
                       scan: row.scan,
+                      target: row.target,
                       case: row.case,
                       policy: row.version,
                       ...attempt?.observation,
@@ -344,22 +398,20 @@ function Review({ data, act, busy, focus, focusFinding }) {
             </section>
             <section className="proposal">
               <h2>
-                <Workflow size={18} />
+                <GitCompareArrows size={18} />
                 {row.field ? "Proposed change" : "Review guidance"}
               </h2>
               <p>{row.recommendation}</p>
               {row.field && (
                 <div className="delta">
                   <span>
-                    <small>
-                      {row.version} · {words(row.field)}
-                    </small>
-                    {fmt(row.previous)}
+                    <small>Baseline · {row.version}</small>
+                    <code>{words(row.field)}</code> {fmt(row.previous)}
                   </span>
                   <ArrowRight size={19} />
                   <span>
-                    <small>{row.candidate}</small>
-                    {fmt(row.proposed)}
+                    <small title={row.candidate}>Proposed · trial</small>
+                    <code>{words(row.field)}</code> {fmt(row.proposed)}
                   </span>
                 </div>
               )}
@@ -375,28 +427,30 @@ function Review({ data, act, busy, focus, focusFinding }) {
                   {new Date(row.timestamp).toLocaleString()}
                 </p>
               )}
-              {row.field && (
-                <p className="scope">
-                  <LockKeyhole size={14} /> Isolated trial only. Live policy
-                  stays on {data.policy.version}.
-                </p>
-              )}
               {row.status === "Stale" && (
                 <p>
                   Policy or adapter changed. Run a new baseline before approving
                   another trial.
                 </p>
               )}
-              {admin &&
-                !compared &&
-                row.status !== "Dismissed" &&
-                row.status !== "Stale" && (
+              <div className="decision">
+                {" "}
+                {row.field && (
+                  <p className="scope">
+                    <LockKeyhole size={14} />{" "}
+                    {confirming === row
+                      ? "Approve trial for " + row.target + "?"
+                      : "Trial only."}{" "}
+                    Active policy {data.policy.version} stays unchanged.
+                  </p>
+                )}
+                {admin && !compared && !closed && (
                   <div className="actions">
                     {approved ? (
                       <button disabled={busy} onClick={() => decide("retest")}>
                         <FlaskConical size={16} /> Re-test & compare
                       </button>
-                    ) : confirming === row.finding ? (
+                    ) : confirming === row ? (
                       <>
                         <button
                           disabled={busy}
@@ -422,10 +476,7 @@ function Review({ data, act, busy, focus, focusFinding }) {
                           Dismiss
                         </button>
                         {row.field && (
-                          <button
-                            disabled={busy}
-                            onClick={() => confirm(row.finding)}
-                          >
+                          <button disabled={busy} onClick={() => confirm(row)}>
                             <ShieldCheck size={16} /> Approve change
                           </button>
                         )}
@@ -433,7 +484,8 @@ function Review({ data, act, busy, focus, focusFinding }) {
                     )}
                   </div>
                 )}
-              {!admin && !compared && (
+              </div>
+              {!admin && !compared && !closed && (
                 <p>An administrator must review and run the trial.</p>
               )}
             </section>

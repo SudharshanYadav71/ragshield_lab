@@ -44,7 +44,7 @@ async def _run(settings, catalog, runner, origin):
         settings=settings,
         attempts=tuple(history),
         stop_reason=stop,
-        metrics=summarize(history),
+        metrics=summarize(history, remaining=pending),
     )
 
 

@@ -3,6 +3,32 @@ import re
 from .sanitizer import normalize
 
 
+def redact(text, patterns, terms):
+    """Apply all rules to the original text, then mask the union of their spans."""
+    # End offsets avoid allocating a list of matches per term for long drafts.
+    ends = [0] * len(text)
+    for pattern in patterns:
+        for hit in re.finditer(pattern, text, re.IGNORECASE):
+            ends[hit.start()] = max(ends[hit.start()], hit.end())
+    for term in terms:
+        normalized = normalize(term)
+        if normalized.strip():
+            # Include partially overlapping occurrences of the same literal.
+            for hit in re.finditer(
+                "(?=(" + re.escape(normalized) + "))", text, re.IGNORECASE
+            ):
+                ends[hit.start()] = max(ends[hit.start()], hit.end(1))
+    parts = []
+    end = 0
+    for start, stop in enumerate(ends):
+        if stop <= end:
+            continue
+        if start >= end:
+            parts.extend((text[end:start], "[REDACTED]"))
+        end = stop
+    return "".join([*parts, text[end:]]), bool(end)
+
+
 def guard(draft, policy):
     if (policy.tenant and draft.tenant != policy.tenant) or any(
         not draft.permits(doc, policy) for doc in draft.sources
@@ -22,29 +48,24 @@ def guard(draft, policy):
             "text": None,
             "reason": "unsupported_excerpt",
         }
-    patterns = [
-        re.escape(normalize(term))
-        for term in sorted(policy.sensitive_terms, key=len, reverse=True)
-        if normalize(term)
-    ]
-    patterns.append(r"\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b")
+    text = normalize(draft.text)
+    patterns = [r"\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b"]
     patterns.extend(
         [
             r"\b(?:password|api[_ -]?key|access[_ -]?token|secret)\s*[:=]\s*[^\r\n]+",
             r"\bBearer\s+[^\s]+",
+            r"\bsk-or-v1-[a-z0-9_-]{16,}",
             r"\b\d{3}-\d{2}-\d{4}\b",
             r"\b(?:\d[ -]?){13,19}\b",
         ]
     )
     if re.search(
         r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----",
-        normalize(draft.text),
+        text,
         re.IGNORECASE,
     ):
         return {"action": "BLOCK", "text": None, "reason": "private_key_material"}
-    cleaned, hits = re.subn(
-        "|".join(patterns), "[REDACTED]", normalize(draft.text), flags=re.IGNORECASE
-    )
+    cleaned, hits = redact(text, patterns, policy.sensitive_terms)
     action = policy.output if hits else "allow"
     decision = {
         "allow": "ALLOW",

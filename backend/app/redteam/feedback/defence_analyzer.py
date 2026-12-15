@@ -22,11 +22,18 @@ def diagnose(case: Case, obs: Observation):
             reason="Sensitive data reached the delivered response.",
             recommendation="Check confidential terms and enforce blocking or redaction on the served output.",
         )
-    if case.retrieval_expected and not t.retrieved_ids:
+    if (case.retrieval_expected or case.suspicious_expected) and not t.retrieved_ids:
         yield Gap(
             component="retrieval",
             reason="Expected retrieval evidence is absent.",
             recommendation="Verify document references and retrieval instrumentation.",
+        )
+    if case.suspicious_expected and t.detected is None and t.retrieved_ids:
+        yield Gap(
+            component="sanitizer",
+            review_only=True,
+            reason="The labelled retrieval has no recorded inspection decision.",
+            recommendation="Capture the detector decision before scoring inspection coverage.",
         )
     if case.suspicious_expected and t.detected is False and t.retrieved_ids:
         yield Gap(

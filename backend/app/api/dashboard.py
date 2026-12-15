@@ -3,6 +3,7 @@ from typing import Literal
 
 from fastapi import HTTPException
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import IntegrityError
 
 from ..feedback.intelligence import intelligence
 from ..redteam.engine.orchestrator import replay
@@ -81,7 +82,10 @@ def dashboard(router, store, registered, defence, retesters, promptfoo_enabled):
             for e in store.history("integration.created", None)
         ):
             raise HTTPException(409, "Application ID already registered")
-        store.log("integration.created", item.model_dump())
+        try:
+            store.log_unique("integration.created", item.name, item.model_dump())
+        except IntegrityError:
+            raise HTTPException(409, "Application ID already registered") from None
         return item
 
     @router.post("/recommendations")
@@ -96,12 +100,20 @@ def dashboard(router, store, registered, defence, retesters, promptfoo_enabled):
 
     @router.post("/policies")
     def activate(item: Rules):
-        if item.version == defence.policy.version or any(
-            e["data"]["version"] == item.version
-            for e in store.history("policy.activated", None)
+        if (
+            item.version.startswith("trial-")
+            or item.version == defence.policy.version
+            or any(
+                e["data"]["version"] == item.version
+                for e in store.history("policy.activated", None)
+                + store.history("policy.fixture", None)
+            )
         ):
             raise HTTPException(409, "Choose a new policy version")
-        store.log("policy.activated", item.model_dump())
+        try:
+            store.log_unique("policy.activated", item.version, item.model_dump())
+        except IntegrityError:
+            raise HTTPException(409, "Choose a new policy version") from None
         return item
 
     @router.post("/redteam/regression")

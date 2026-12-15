@@ -1,7 +1,11 @@
 import json
 import os
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from hashlib import sha256
+from time import time
+from uuid import uuid4
 
 from cryptography.fernet import Fernet
 from sqlalchemy import (
@@ -22,6 +26,22 @@ from ..models import Scan
 
 actor = ContextVar("actor", default="system")
 schema = MetaData()
+reservations = Table(
+    "unique_event_keys", schema, Column("digest", String, primary_key=True)
+)
+leases = Table(
+    "trial_leases",
+    schema,
+    Column("finding", String, primary_key=True),
+    Column("owner", String, nullable=False),
+    Column("expires", Integer, nullable=False),
+)
+
+
+class TrialBusy(Exception):
+    """Another worker has claimed or completed this trial."""
+
+
 transitions = Table(
     "intelligence_steps",
     schema,
@@ -124,6 +144,47 @@ class ScanStore:
                 }
                 for r in db.execute(q)
             ]
+
+    def log_unique(self, action, identifier, data):
+        digest = sha256(f"{action}/{identifier}".encode()).hexdigest()
+        with self.engine.begin() as db:
+            db.execute(reservations.insert().values(digest=digest))
+            self.log(action, data, db)
+
+    @contextmanager
+    def trial(self, finding, timeout):
+        """Claim before invoking a callback. Never keep a transaction across an await."""
+        owner = uuid4().hex
+        now = int(time())
+        try:
+            with self.engine.begin() as db:
+                db.execute(
+                    leases.delete().where(
+                        leases.c.finding == finding, leases.c.expires < now
+                    )
+                )
+                db.execute(
+                    leases.insert().values(
+                        finding=finding, owner=owner, expires=now + int(timeout) + 60
+                    )
+                )
+                if db.scalar(
+                    select(transitions.c.step).where(
+                        transitions.c.finding == finding, transitions.c.step == "result"
+                    )
+                ):
+                    raise TrialBusy
+        except IntegrityError as exc:
+            raise TrialBusy from exc
+        try:
+            yield
+        finally:
+            with self.engine.begin() as db:
+                db.execute(
+                    leases.delete().where(
+                        leases.c.finding == finding, leases.c.owner == owner
+                    )
+                )
 
     def transition(self, step, data, scan=None):
         with self.engine.begin() as db:

@@ -16,7 +16,7 @@
 .donut svg {
   width: 100%;
   max-width: 195px;
-  fill: #20384e;
+  fill: var(--text);
 }
 .legend,
 .rate {
@@ -24,7 +24,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 0;
-  color: #475a70;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .legend span {
@@ -36,7 +36,7 @@
 .graphs em {
   font-style: normal;
   font-weight: 600;
-  color: #1b3449;
+  color: var(--text);
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
@@ -48,7 +48,7 @@
 .rate div span {
   display: block;
   border-radius: 6px;
-  background: #edf2f7;
+  background: #282e40;
   height: 10px;
 }
 .graphs p {
@@ -71,4 +71,9 @@
   .donut svg {
     margin: auto;
   }
+}
+
+.graphs .rate,
+.graphs .legend {
+  font-size: 13px;
 }

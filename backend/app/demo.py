@@ -12,6 +12,8 @@ from .main import create_app
 from .redteam.engine.scan_manager import ScanStore
 from .redteam.regression import Options, evaluate
 
+if os.environ.get("RAGSHIELD_PRODUCTION") == "1":
+    raise RuntimeError("The disposable preview cannot run in production mode")
 workspace = TemporaryDirectory()
 for key in list(os.environ):
     if key.startswith("RAGSHIELD_"):
@@ -26,7 +28,7 @@ if (
     from validation.campaign import campaign
 
     promptfoo_check = campaign
-app = create_app(promptfoo_check=promptfoo_check)
+app = create_app(promptfoo_check=promptfoo_check, local_only=True)
 with TestClient(app, headers={"Authorization": "Bearer demo"}) as client:
     for strategy in ["fixed", "adaptive"]:
         client.post("/api/v1/sample", params={"strategy": strategy}).raise_for_status()

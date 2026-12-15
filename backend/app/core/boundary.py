@@ -1,3 +1,4 @@
+import logging
 import os
 from collections import OrderedDict
 from hashlib import sha256
@@ -7,12 +8,15 @@ from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
+log = logging.getLogger("ragshield.security")
+
 
 class Boundary:
     """Bound buffered JSON requests and per-client work in each worker."""
 
-    def __init__(self, app):
+    def __init__(self, app, *, local_only=False):
         self.app = app
+        self.local_only = local_only
         self.clients = OrderedDict()
         self.limit = int(os.getenv("RAGSHIELD_REQUESTS_PER_MINUTE", "300"))
         self.production = os.getenv("RAGSHIELD_PRODUCTION") == "1"
@@ -53,16 +57,14 @@ class Boundary:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
 
-        async def reject(code):
-            await JSONResponse({"detail": "Request rejected"}, status_code=code)(
-                scope, receive, send
-            )
-
-        if self.production and scope["scheme"] != "https":
-            return await reject(403)
-
         async def secure(message):
             if message["type"] == "http.response.start":
+                if message["status"] in {401, 403, 413, 429, 503}:
+                    # Never include supplied paths, headers, bodies or query strings.
+                    route = getattr(scope.get("route"), "path", "unmatched")
+                    log.warning(
+                        "request_denied status=%s route=%s", message["status"], route
+                    )
                 message["headers"].extend(
                     [
                         (b"x-content-type-options", b"nosniff"),
@@ -70,15 +72,24 @@ class Boundary:
                         (b"referrer-policy", b"no-referrer"),
                         (
                             b"content-security-policy",
-                            b"default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
+                            b"default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'",
                         ),
                     ]
                 )
             await send(message)
 
+        async def reject(code):
+            await JSONResponse({"detail": "Request rejected"}, status_code=code)(
+                scope, receive, secure
+            )
+
+        if self.production and scope["scheme"] != "https":
+            return await reject(403)
+        client = (scope.get("client") or ("unknown",))[0]
+        if self.local_only and client not in {"127.0.0.1", "::1", "testclient"}:
+            return await reject(403)
         if not scope["path"].startswith("/api/"):
             return await self.app(scope, receive, secure)
-        client = (scope.get("client") or ("unknown",))[0]
         try:
             limited = await self.over_limit(client)
         except RedisError:

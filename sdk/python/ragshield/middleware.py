@@ -1,5 +1,6 @@
 import asyncio
 from copy import copy
+from time import perf_counter
 from uuid import uuid4
 
 from .context_policy import build
@@ -37,8 +38,9 @@ class Defence:
         )
 
     def inspect_response(self, request, trace_id=None):
+        canonical = " ".join(normalize(request.text).casefold().split())
         if any(
-            s.strip() and normalize(s).casefold() in normalize(request.text).casefold()
+            s.strip() and " ".join(normalize(s).casefold().split()) in canonical
             for s in (self.system, self.application)
         ):
             return self.wrap(
@@ -79,8 +81,11 @@ class Defence:
                 return deny("context_policy")
             if not context["documents"]:
                 return deny("no_authorized_evidence")
-            async with asyncio.timeout(timeout):
+            started = perf_counter()
+            async with asyncio.timeout(timeout) as timer:
                 text, citations = await generate(context["messages"])
+            if timer.expired() or perf_counter() - started > timeout:
+                return deny("generation_timeout")
             draft = Draft(
                 text=text,
                 cited_ids=citations,

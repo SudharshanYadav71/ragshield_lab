@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from ragshield import Context, Defence, Draft, Retrieval
 from ragshield.models import ToolRequest
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .api.dashboard import dashboard, serve
 from .core.auth import authorization
@@ -23,7 +24,9 @@ from .redteam.results.result_normalizer import Export, import_export
 TraceId = Annotated[str | None, Query(pattern=r"^[a-zA-Z0-9_.:-]{1,100}$")]
 
 
-def create_app(defence=None, *, suites=None, retesters=None, promptfoo_check=None):
+def create_app(
+    defence=None, *, suites=None, retesters=None, promptfoo_check=None, local_only=False
+):
     registered = dict(suites or {})
     token = os.environ.get("RAGSHIELD_TOKEN")
     if not token and not os.getenv("RAGSHIELD_JWT_PUBLIC_KEY_FILE"):
@@ -36,7 +39,13 @@ def create_app(defence=None, *, suites=None, retesters=None, promptfoo_check=Non
             update={"tenant": os.environ["RAGSHIELD_TENANT"]}
         )
     app = FastAPI(title="RAGShield", docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(Boundary)
+    if local_only:
+        app.add_middleware(
+            TrustedHostMiddleware,
+            allowed_hosts=["localhost", "127.0.0.1", "testserver"],
+            www_redirect=False,
+        )
+    app.add_middleware(Boundary, local_only=local_only)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):

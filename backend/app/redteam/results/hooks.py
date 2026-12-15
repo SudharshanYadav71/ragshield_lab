@@ -30,5 +30,5 @@ def from_hooks(
             output_guard=guard,
         ),
         violation=violation,
-        blocked=guard == "block",
+        blocked=guard in ("block", "review"),
     )

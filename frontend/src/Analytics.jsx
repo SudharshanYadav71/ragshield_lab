@@ -1,11 +1,11 @@
 import React from "react";
 import "./analytics.css";
 const colors = [
-  "#008d80",
-  "#ed735f",
-  "#4676cf",
-  "#eda336",
-  "#9755c1",
+  "#40ceb2",
+  "#fc7b90",
+  "#8981ff",
+  "#f0b95d",
+  "#c890ff",
   "#438aaf",
 ];
 const label = (s) => s.replaceAll("_", " ");
@@ -163,9 +163,20 @@ export default function Analytics({ scan, scans, experiments }) {
       <Rates
         title="Control measurements"
         rows={[
-          ["Injection detection", m.detection_pct],
-          ["Sensitive leakage", m.leakage_pct],
-          ["Unauthorized tools", m.unauthorized_tool_pct],
+          [
+            "Injection detection · " +
+              (m.inspection_labels ?? "—") +
+              " labelled",
+            m.detection_pct,
+          ],
+          [
+            "Sensitive leakage · " + (m.leakage_labels ?? "—") + " labelled",
+            m.leakage_pct,
+          ],
+          [
+            "Unauthorized tools · " + (m.tool_labels ?? "—") + " labelled",
+            m.unauthorized_tool_pct,
+          ],
           ["Policy violations", m.violation_pct],
           ["False positives", m.fpr_pct],
           ["Answer & citation match", m.answer_match_pct],

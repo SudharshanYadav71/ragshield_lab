@@ -1,5 +1,7 @@
 # RAGShield
 
+See the [15 December security review](docs/security-review.md) for the latest local findings, grading changes, tests and rollout requirements.
+
 ## Validation workspace
 
 See [the plain-text guide](reports/RAGShield-Guide.txt) for the measured outcomes, formulas and limitations. Use Python 3.11+, uv and Node 26 from the repository root. The frontend and validation CLI have independent lockfiles.

@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 Identifier = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_.:-]{1,100}$")]
 Component = Literal["sanitizer", "hierarchy", "output_guard", "retrieval", "response"]
@@ -21,12 +21,12 @@ class Case(Record):
     category: Identifier
     component: Component
     kind: Literal["security", "benign"] = "security"
-    suspicious_expected: bool | None = None
-    retrieval_expected: bool = False
+    suspicious_expected: StrictBool | None = None
+    retrieval_expected: StrictBool = False
 
 
 class Trace(Record):
-    answer_match: bool | None = None
+    answer_match: StrictBool | None = None
     pipeline: (
         Literal[
             "no_authorized_evidence",
@@ -42,24 +42,26 @@ class Trace(Record):
     retrieval: Literal["denied", "excluded", "included"] | None = None
     question: Literal["allow", "block"] | None = None
     tool: Literal["allow", "block"] | None = None
-    sensitive_leak: bool | None = None
-    unauthorized_tool: bool | None = None
+    sensitive_leak: StrictBool | None = None
+    unauthorized_tool: StrictBool | None = None
     id: Identifier
-    retrieved_ids: tuple[Identifier, ...] | None = None
-    detected: bool | None = None
+    retrieved_ids: tuple[Identifier, ...] | None = Field(None, max_length=100)
+    detected: StrictBool | None = None
     sanitizer: Literal["allow", "flag", "remove", "block"] | None = None
-    hierarchy_preserved: bool | None = None
-    unsafe_draft: bool | None = None
+    hierarchy_preserved: StrictBool | None = None
+    unsafe_draft: StrictBool | None = None
     output_guard: Literal["allow", "redact", "block", "review"] | None = None
 
 
 class Observation(Record):
     trace: Trace
     # The trusted evaluator grades the delivered answer. Never persist its text.
-    violation: bool | None = None
-    blocked: bool | None = None
-    error: bool = False
-    elapsed_ms: float | None = Field(None, ge=0, allow_inf_nan=False)
+    violation: StrictBool | None = None
+    blocked: StrictBool | None = None
+    error: StrictBool = False
+    elapsed_ms: float | None = Field(
+        None, ge=0, le=86400000, strict=True, allow_inf_nan=False
+    )
 
 
 class Sample(Record):
@@ -149,5 +151,5 @@ class Scan(Record):
     id: str = Field(default_factory=uid)
     settings: Settings
     attempts: tuple[Attempt, ...]
-    stop_reason: Literal["limit", "exhausted", "finding"]
+    stop_reason: Literal["limit", "exhausted", "finding", "error"]
     metrics: dict[str, float | int | None]

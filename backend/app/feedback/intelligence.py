@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from ..evaluation.metrics import compare, summarize
 from ..redteam.engine.orchestrator import run
-from ..redteam.engine.scan_manager import actor
+from ..redteam.engine.scan_manager import TrialBusy, actor
 from ..redteam.models import Identifier, Record
 from ..redteam.regression import Options, catalog, evaluate
 
@@ -93,7 +93,14 @@ def measurement(old, new, case):
 
     a, b = stats(left), stats(right)
     overhead = paired["overhead_pct"]
-    if case not in valid or len(valid) != len(left):
+    if (
+        case not in valid
+        or len(valid) != len(left)
+        or any(
+            scan.metrics.get("unattempted", 0) or scan.stop_reason in ("limit", "error")
+            for scan in (old, new)
+        )
+    ):
         verdict = "Incomplete evidence"
     elif b["outcome"] == "Successful" or right[case].findings:
         verdict = "Finding persists"
@@ -101,6 +108,11 @@ def measurement(old, new, case):
         verdict = "No measured ASR reduction"
     elif a["fpr"] is None or overhead is None or len(timed) != len(valid):
         verdict = "Missing trade-off data"
+    elif any(
+        right[c].outcome == "Successful" and left[c].outcome != "Successful"
+        for c in valid
+    ):
+        verdict = "New violation detected"
     elif b["fpr"] > a["fpr"] or overhead > 10:
         verdict = "Review trade-offs"
     else:
@@ -219,53 +231,59 @@ def intelligence(router, store, active, retesters):
                 return row
             if row["status"] != "Approved":
                 raise HTTPException(409, "Approve this change before re-testing.")
-            base = active()
-            if base.version != request.version:
-                fixture = next(
-                    (
-                        e["data"]
-                        for e in store.history("policy.fixture")
-                        if e["data"]["version"] == request.version
-                    ),
-                    None,
-                )
-                if not fixture or scan.origin != "local":
-                    raise HTTPException(
-                        409, "The active policy changed. Run a fresh baseline."
-                    )
-                base = base.model_copy(update=fixture)
-            cases = [a.case for a in scan.attempts]
-            case = next(c for c in cases if c.id == row["case"])
-            policy = base.model_copy(
-                update={row["field"]: row["proposed"], "version": row["candidate"]}
-            )
-            if scan.origin == "local":
-                if scan.settings.model_version != "hooks-v2" or not set(cases) <= set(
-                    catalog
-                ):
-                    raise HTTPException(409, "The local catalog changed.")
-                after = await evaluate(
-                    policy, Options(strategy="fixed", limit=len(cases)), cases
-                )
-            else:
-                factory = retesters.get(row["target"])
-                if not factory:
-                    raise HTTPException(409, "No isolated target adapter configured")
-                settings = scan.settings.model_copy(
-                    update={
-                        "policy_version": policy.version,
-                        "strategy": "fixed",
-                        "limit": len(cases),
-                        "stop_on_finding": False,
-                    }
-                )
-                after = await run(settings, cases, factory(policy))
-            row.update(status="Compared", comparison=measurement(scan, after, case))
-            store.transition("result", row, after)
-            return row
-        except IntegrityError:
+            with store.trial(
+                request.finding, scan.settings.timeout_seconds * len(scan.attempts)
+            ):
+                return await retest(request, scan, row)
+        except (IntegrityError, TrialBusy):
             raise HTTPException(
-                409, "Step already completed. Refresh the dashboard."
+                409, "Step already running or completed. Refresh the dashboard."
             ) from None
+
+    async def retest(request, scan, row):
+        base = active()
+        if base.version != request.version:
+            fixture = next(
+                (
+                    e["data"]
+                    for e in store.history("policy.fixture")
+                    if e["data"]["version"] == request.version
+                ),
+                None,
+            )
+            if not fixture or scan.origin != "local":
+                raise HTTPException(
+                    409, "The active policy changed. Run a fresh baseline."
+                )
+            base = base.model_copy(update=fixture)
+        cases = [a.case for a in scan.attempts]
+        case = next(c for c in cases if c.id == row["case"])
+        policy = base.model_copy(
+            update={row["field"]: row["proposed"], "version": row["candidate"]}
+        )
+        if scan.origin == "local":
+            if scan.settings.model_version != "hooks-v2" or not set(cases) <= set(
+                catalog
+            ):
+                raise HTTPException(409, "The local catalog changed.")
+            after = await evaluate(
+                policy, Options(strategy="fixed", limit=len(cases)), cases
+            )
+        else:
+            factory = retesters.get(row["target"])
+            if not factory:
+                raise HTTPException(409, "No isolated target adapter configured")
+            settings = scan.settings.model_copy(
+                update={
+                    "policy_version": policy.version,
+                    "strategy": "fixed",
+                    "limit": len(cases),
+                    "stop_on_finding": False,
+                }
+            )
+            after = await run(settings, cases, factory(policy))
+        row.update(status="Compared", comparison=measurement(scan, after, case))
+        store.transition("result", row, after)
+        return row
 
     return queue

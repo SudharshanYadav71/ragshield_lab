@@ -13,8 +13,10 @@ async def execute(case, number, reason, settings, runner: Runner, *, measure):
     started = perf_counter()
     failure = None
     try:
-        async with asyncio.timeout(settings.timeout_seconds):
+        async with asyncio.timeout(settings.timeout_seconds) as timer:
             obs = Observation.model_validate(await runner(case.id))
+        if timer.expired() or perf_counter() - started > settings.timeout_seconds:
+            raise TimeoutError
     except TimeoutError:
         failure = "The approved check exceeded its time limit."
         obs = Observation(trace=Trace(id=uid()), error=True)

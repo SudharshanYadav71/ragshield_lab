@@ -79,6 +79,23 @@ test("Register SDK and REST metadata without contacting a target", async () => {
     await screen.findByText(mode + "-fixture");
   }
 });
+test("Changing the review queue clears an unfinished approval", async () => {
+  await view("Defence Intelligence");
+  await click(/Untrusted instructions retained/);
+  await click("Approve change");
+  expect(screen.getByText("Confirm trial approval")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Search cases"), {
+    target: { value: "no such case" },
+  });
+  await screen.findByText("No matching case");
+  await click("Clear filters");
+  expect(screen.queryByText("Confirm trial approval")).toBeNull();
+  expect(screen.getByText("Approve change")).toBeTruthy();
+  await click("Approve change");
+  await click("Refresh");
+  await ready();
+  expect(screen.queryByText("Confirm trial approval")).toBeNull();
+});
 test("Approve, re-test, compare and dismiss in the isolated lab", async () => {
   await view("Defence Intelligence");
   await click(/Untrusted instructions retained/);
@@ -115,6 +132,8 @@ test("Run regression with a budget and inspect automatic feedback", async () => 
   fireEvent.click(screen.getByRole("checkbox"));
   await click("Run defence checks");
   await screen.findByText(/5 attempts/);
+  await screen.findByText(/Incomplete coverage · 5 of 18 cases graded/);
+  expect(screen.getByText(/13 skipped/)).toBeTruthy();
   expect(screen.getByLabelText("Filter feedback")).toBeTruthy();
 });
 test.runIf(process.env.TEST_PROMPTFOO === "1")(
@@ -166,6 +185,7 @@ test("Fixed replay and annotation import through both file options", async () =>
 test("Analytics charts and compatible paired comparison", async () => {
   await view("Analytics & Metrics");
   expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(2);
+  expect(screen.getByText(/^Injection detection · /)).toBeTruthy();
   await view("Experiments");
   const before = screen.getByLabelText("before"),
     after = screen.getByLabelText("after");
@@ -201,4 +221,22 @@ test("Report JSON payload, audit details, refresh and sign out", async () => {
   await view("Settings");
   await click("Sign out");
   await screen.findByPlaceholderText("Workspace access token");
+});
+
+test("Expired access clears the workspace on refresh", async () => {
+  fireEvent.change(screen.getByPlaceholderText("Workspace access token"), {
+    target: { value: "demo" },
+  });
+  await click("Sign in");
+  await screen.findByRole("button", { name: "Refresh" });
+  const original = globalThis.fetch;
+  try {
+    vi.stubGlobal("fetch", async () => ({ status: 401 }));
+    await click("Refresh");
+    await screen.findByPlaceholderText("Workspace access token");
+    expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Findings" })).toBeNull();
+  } finally {
+    vi.stubGlobal("fetch", original);
+  }
 });

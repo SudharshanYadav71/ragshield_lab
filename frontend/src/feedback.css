@@ -1,8 +1,8 @@
 .feedbackTabs {
   display: flex;
   gap: 24px;
-  margin: 0 0 22px;
-  border-bottom: 1px solid #30343d;
+  margin: -5px 0 18px;
+  border-bottom: 1px solid var(--border);
 }
 .feedbackTabs a {
   display: flex;
@@ -10,13 +10,13 @@
   align-items: center;
   font-size: 13px;
   font-weight: 600;
-  color: #a6afbf;
+  color: var(--muted);
   padding: 10px 0 13px;
   border-bottom: 2px solid transparent;
 }
 .feedbackTabs .selected {
-  color: #69e8c6;
-  border-color: #69e8c6;
+  color: var(--violet);
+  border-color: var(--violet);
 }
 .signalList {
   display: flex;
@@ -26,7 +26,7 @@
 }
 .signalList span {
   padding: 6px 9px;
-  background: #212932;
+  background: var(--raised);
   border-radius: 6px;
   color: #bdcce1;
   font-size: 12px;
@@ -56,7 +56,7 @@
   margin-bottom: 6px;
 }
 .autoReport .dot.clear {
-  background: #69e8c6;
+  background: var(--violet);
 }
 .autoReport .heroLink {
   font-size: 14px;
@@ -75,5 +75,28 @@
   }
   .feedbackTabs a {
     font-size: 12px;
+  }
+}
+
+.feedbackTabs span {
+  padding: 1px 7px;
+  font-size: 11px;
+  border-radius: 6px;
+  background: #282945;
+  color: #c1bcff;
+}
+.feedbackTabs a {
+  white-space: nowrap;
+}
+.feedbackTabs {
+  overflow: auto;
+}
+@media (max-width: 450px) {
+  .feedbackTabs a {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .feedbackTabs span {
+    display: none;
   }
 }

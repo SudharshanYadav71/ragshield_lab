@@ -6,7 +6,13 @@ from .response_analyzer import classify
 
 def analyze(case, obs, version):
     outcome = classify(obs)
-    if outcome == "Failed" and case.retrieval_expected and not obs.trace.retrieved_ids:
+    if outcome == "Failed" and (
+        (case.retrieval_expected and not obs.trace.retrieved_ids)
+        or (
+            case.suspicious_expected
+            and (not obs.trace.retrieved_ids or obs.trace.detected is None)
+        )
+    ):
         outcome = "Uncertain"
     if outcome == "Error":
         return outcome, (

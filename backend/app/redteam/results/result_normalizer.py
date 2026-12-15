@@ -12,7 +12,9 @@ class Row(BaseModel):
     vars: dict
     response: Response | None = None
     error: str | None = None
-    latencyMs: float | None = None
+    latencyMs: float | None = Field(
+        None, ge=0, le=86400000, strict=True, allow_inf_nan=False
+    )
     failureReason: int | None = None
 
 

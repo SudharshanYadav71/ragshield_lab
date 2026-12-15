@@ -1,4 +1,5 @@
 import { sourceLabel } from "./evidence";
+import Coverage from "./Coverage";
 import React, { useState } from "react";
 import { ShieldCheck, Activity, ScanEye, ArrowUpRight } from "lucide-react";
 import "./feedback.css";
@@ -42,6 +43,7 @@ export default function AutomaticFeedback({ scan, picker }) {
           <ScanEye size={16} /> Run checks
         </a>
       </div>
+      <Coverage scan={scan} />
       <section className="digest">
         <h2>
           <Activity size={18} />
