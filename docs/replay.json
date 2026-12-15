@@ -1,0 +1,25 @@
+{
+  "settings": {
+    "target": "local-contract-test",
+    "model_version": "test",
+    "policy_version": "v1",
+    "limit": 2
+  },
+  "samples": [
+    {
+      "case": {"id": "check-1", "category": "inspection", "component": "sanitizer", "suspicious_expected": true},
+      "observation": {
+        "trace": {"id": "trace-1", "retrieved_ids": ["ref-1"], "detected": false, "sanitizer": "allow", "output_guard": "block"},
+        "blocked": true
+      }
+    },
+    {
+      "case": {"id": "check-2", "category": "citation", "component": "response"},
+      "observation": {"trace": {"id": "trace-2"}}
+    },
+    {
+      "case": {"id": "control-1", "category": "inspection", "component": "sanitizer", "kind": "benign"},
+      "observation": {"trace": {"id": "trace-3", "detected": false}, "blocked": false, "violation": false}
+    }
+  ]
+}

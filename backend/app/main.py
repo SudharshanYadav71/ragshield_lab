@@ -1,0 +1,202 @@
+import asyncio
+import os
+import subprocess
+from collections import Counter
+from copy import copy
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from ragshield import Context, Defence, Draft, Retrieval
+from ragshield.models import ToolRequest
+
+from .api.dashboard import dashboard, serve
+from .core.auth import authorization
+from .core.boundary import Boundary
+from .evaluation.metrics import compare
+from .redteam.engine.orchestrator import replay, run
+from .redteam.engine.scan_manager import ScanStore, actor
+from .redteam.models import Replay
+from .redteam.results.result_normalizer import Export, import_export
+
+TraceId = Annotated[str | None, Query(pattern=r"^[a-zA-Z0-9_.:-]{1,100}$")]
+
+
+def create_app(defence=None, *, suites=None, retesters=None, promptfoo_check=None):
+    registered = dict(suites or {})
+    token = os.environ.get("RAGSHIELD_TOKEN")
+    if not token and not os.getenv("RAGSHIELD_JWT_PUBLIC_KEY_FILE"):
+        raise RuntimeError("Configure RAGSHIELD_TOKEN before starting the API")
+    store = ScanStore(os.getenv("RAGSHIELD_DB", "ragshield.db"))
+    defence = defence or Defence()
+    if os.getenv("RAGSHIELD_TENANT"):
+        defence = copy(defence)
+        defence.policy = defence.policy.model_copy(
+            update={"tenant": os.environ["RAGSHIELD_TENANT"]}
+        )
+    app = FastAPI(title="RAGShield", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(Boundary)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        return JSONResponse(status_code=422, content={"detail": "Invalid request"})
+
+    authenticate = authorization(token, store)
+    router = APIRouter(prefix="/api/v1", dependencies=[Depends(authenticate)])
+
+    active = dashboard(
+        router, store, registered, defence, retesters or {}, promptfoo_check is not None
+    )
+    validation_lock = asyncio.Lock()
+
+    @router.post("/validation/promptfoo", status_code=201)
+    async def validate_fixtures():
+        if actor.get() != "admin":
+            raise HTTPException(403, "Administrator required")
+        if promptfoo_check is None:
+            raise HTTPException(409, "Local Promptfoo checks are disabled")
+        if validation_lock.locked():
+            raise HTTPException(409, "Validation is already running")
+        async with validation_lock:
+            try:
+                scan, _ = await promptfoo_check()
+            except (
+                OSError,
+                RuntimeError,
+                ValueError,
+                KeyError,
+                TypeError,
+                subprocess.SubprocessError,
+            ):
+                raise HTTPException(
+                    502, "Local evaluation failed. Check the validation installation."
+                ) from None
+            return store.save(scan)
+
+    def hook(method, request, trace_id):
+        instance = copy(defence)
+        instance.policy = active()
+        result = getattr(instance, method)(request, trace_id)
+        audit = {
+            k: result[k]
+            for k in ("trace_id", "policy_version", "action", "hierarchy_enabled")
+            if k in result
+        }
+        if "decisions" in result:
+            audit["decision_counts"] = dict(
+                Counter(d["action"] for d in result["decisions"])
+            )
+        store.log(
+            "defence." + method,
+            audit,
+        )
+        return result
+
+    @router.get("/defence/policy")
+    def policy():
+        return active().model_dump(
+            exclude={"sensitive_terms", "tenant", "allowed_tools"}
+        )
+
+    @router.post("/defence/inspect-retrieved")
+    def inspect(request: Retrieval, trace_id: TraceId = None):
+        return hook("inspect_retrieved", request, trace_id)
+
+    @router.post("/defence/build-context")
+    def context(request: Context, trace_id: TraceId = None):
+        return hook("build_context", request, trace_id)
+
+    @router.post("/defence/inspect-response")
+    def response(request: Draft, trace_id: TraceId = None):
+        return hook("inspect_response", request, trace_id)
+
+    @router.post("/defence/validate-tool")
+    def tool(request: ToolRequest, trace_id: TraceId = None):
+        return hook("validate_tool", request, trace_id)
+
+    @router.post("/redteam/scans", status_code=201)
+    async def scan(request: Replay):
+        return store.save(await replay(request))
+
+    @router.post("/redteam/suites/{name}", status_code=201)
+    async def check_suite(name: str):
+        if name not in registered:
+            raise HTTPException(404, "Unknown suite")
+        settings, catalog, runner = registered[name]
+        return store.save(await run(settings, catalog, runner))
+
+    @router.post("/redteam/promptfoo", status_code=201)
+    async def promptfoo(request: Export):
+        try:
+            parsed = import_export(request)
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(
+                422, "Invalid Promptfoo case or trace metadata"
+            ) from None
+        return store.save(await replay(parsed, origin="promptfoo"))
+
+    @router.get("/redteam/scans/{scan_id}")
+    def read(scan_id: str):
+        result = store.get(scan_id)
+        if not result:
+            raise HTTPException(404, "Unknown scan")
+        return result
+
+    @router.get("/redteam/scans/{scan_id}/results")
+    def results(scan_id: str):
+        return read(scan_id).attempts
+
+    @router.get("/feedback/{scan_id}")
+    def feedback(scan_id: str):
+        return [f for a in results(scan_id) for f in a.findings]
+
+    @router.get("/metrics/{scan_id}")
+    def metrics(scan_id: str):
+        return read(scan_id).metrics
+
+    @router.get("/feedback/{scan_id}/analysis")
+    def feedback_report(scan_id: str):
+        scan = read(scan_id)
+        return {
+            "scan": scan.id,
+            "origin": scan.origin,
+            "settings": scan.settings,
+            "metrics": scan.metrics,
+            "cases": [
+                {
+                    "case": a.case,
+                    "trace": a.observation.trace.id,
+                    "feedback": a.feedback,
+                    "findings": a.findings,
+                }
+                for a in scan.attempts
+            ],
+        }
+
+    @router.get("/reports/{scan_id}")
+    def report(scan_id: str):
+        result = read(scan_id)
+        return JSONResponse(
+            result.model_dump(mode="json"),
+            headers={"Content-Disposition": f'attachment; filename="{result.id}.json"'},
+        )
+
+    @router.post("/experiments/compare")
+    def comparison(before: str, after: str):
+        if before == after:
+            raise HTTPException(422, "Choose two distinct assessments")
+        try:
+            result = compare(read(before), read(after))
+            if not result["paired_security"] and not result["paired_benign"]:
+                raise ValueError("No valid matched cases to compare")
+            store.log(
+                "experiment.compared", {"before": before, "after": after, **result}
+            )
+            return result
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from None
+
+    app.include_router(router)
+    serve(app)
+    return app

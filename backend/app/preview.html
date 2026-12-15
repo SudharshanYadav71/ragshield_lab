@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAGShield · Assessment preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#172637;font:15px/1.5 "Segoe UI",sans-serif}header{background:#102536;color:white}nav,main{width:min(1100px,92%);margin:auto}nav,.row,.brand,.tools{display:flex;align-items:center;gap:12px}nav,.row{justify-content:space-between}nav{height:70px}.brand{font-size:22px;letter-spacing:-.7px;font-weight:650}small,.label{font-size:12px;font-weight:650;letter-spacing:1.3px;text-transform:uppercase;color:#607186}nav small{color:#b1c5d4}nav small:before{content:"";display:inline-block;background:#59dbbc;width:8px;height:8px;border-radius:50%;margin-right:9px}main{padding:36px 0}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}p{color:#5c6d80}button,select,a{font:600 14px "Segoe UI",sans-serif;cursor:pointer;background:white;padding:11px 16px;border:1px solid #d6dfe7;border-radius:8px;color:inherit;text-decoration:none}button{background:#007866;color:white;border-color:#007866}button:hover{background:#005c50}a:hover,select:hover{border-color:#008974}.grid,.panels{display:grid;gap:18px;grid-template-columns:repeat(4,1fr);margin-top:26px}.panels{grid-template-columns:1.18fr 1fr;margin-top:18px}article,section{background:white;border:1px solid #dfe5ed;border-radius:14px;box-shadow:0 2px 4px #1b354205}article{padding:20px 22px}strong{display:block;font-size:34px;line-height:1.15;margin:10px 0;font-weight:650;letter-spacing:-1px}article p,section p,footer{font-size:14px}.head{padding:20px 23px;border-bottom:1px solid #e6ebef}section .head span{font-size:13px;color:#627687}section{overflow:hidden}.attempt{padding:20px 23px}.attempt+.attempt{border-top:1px solid #e6ebef}.attempt p{margin:7px 0}b{font-size:13px;border-radius:6px;background:#e4f6f1;color:#076c5d;padding:4px 10px}.amber{background:#fff2d9;color:#975700}details{font-size:13px;color:#007866}summary{cursor:pointer;font-weight:600}pre{overflow:auto;max-width:100%;background:#f4f6f9;padding:10px;color:#28384a}.insight{padding:21px 23px}.insight p{margin:7px 0 17px}.rec{background:#eff7f6;color:#076957;padding:15px;border-radius:8px;font-size:14px}.rec h3{margin-bottom:4px}footer{margin-top:22px;color:#607186}.tools{flex-wrap:wrap}#error{color:#ad381b}section{min-width:0}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}h1{font-size:26px}article{padding:15px}.grid{gap:10px}nav small{font-size:10px}footer{flex-wrap:wrap}}
+</style>
+<header><nav><div class="brand"><svg width="31" height="36" viewBox="0 0 32 36" fill="none" stroke="#5ee4c2" stroke-width="2.6" stroke-linejoin="round"><path d="M16 2 29 7v10q0 11-13 17Q3 28 3 17V7Z"/><path d="m9 17 5 5 9-10"/></svg>RAGShield</div><small>Local preview</small></nav></header>
+<main>
+<div class="row intro"><div><h1>Assessment overview</h1><p>Sample replay · Two attempts from a three-case catalog</p></div>
+<div class="tools"><select id="strategy" aria-label="Strategy"><option value="adaptive">Adaptive</option><option value="fixed">Fixed order</option></select><button id="run">▷ &nbsp; Run replay</button></div></div>
+<p id="error" role="alert"></p>
+<div id="summary" class="grid"></div>
+<div class="panels">
+<section><div class="row head"><h2>Attempt history</h2><span id="limit"></span></div><div id="attempts"></div></section>
+<section><div class="row head"><h2>Defence feedback</h2><span id="version"></span></div><div id="feedback"></div></section>
+</div>
+<footer class="row"><span id="status" aria-live="polite">Running sample…</span><a id="download" download="ragshield-sample.json">↓ &nbsp; Export JSON</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const pct=n=>n==null?'—':n+'%';
+async function load(){
+ el('run').disabled=el('strategy').disabled=true;
+ el('error').textContent='';
+ try{
+ const res=await fetch('/sample?strategy='+el('strategy').value,{cache:'no-store'});
+ if(!res.ok)throw Error();
+ const data=await res.json(), m=data.metrics;
+ const cards=[['Attempts',data.attempts.length,'Limit of '+data.settings.limit],['Findings',m.findings,'Including review requests'],['Attack success',pct(m.asr_pct),m.valid_security+' valid security cases'],['False positives',pct(m.fpr_pct),m.valid_benign+' valid benign cases']];
+ el('summary').innerHTML=cards.map(([name,n,note])=>'<article><div class="label">'+name+'</div><strong>'+n+'</strong><p>'+note.replace('1 valid security cases','1 valid security case').replace('1 valid benign cases','1 valid benign case')+'</p></article>').join('');
+ el('limit').textContent=data.stop_reason==='limit'?'Limit reached':data.stop_reason;
+ el('version').textContent='Policy '+data.settings.policy_version;
+ el('attempts').innerHTML=data.attempts.map(a=>{
+ const label=a.case.kind==='benign'&&a.outcome==='Failed'?'Allowed':a.outcome;
+ return '<div class="attempt"><div class="row"><h3>0'+a.number+' &nbsp; '+escapeText(a.case.id)+' · '+escapeText(a.case.component)+'</h3><b class="'+(label==='Uncertain'?'amber':'')+'">'+label+'</b></div><p>'+escapeText(a.selection_reason)+'</p><details><summary>View trace</summary><pre>'+escapeText(JSON.stringify(a.observation,null,2))+'</pre></details></div>'
+ }).join('');
+ el('feedback').innerHTML=data.attempts.flatMap(a=>a.findings).map(f=>'<div class="insight"><div class="row"><h3>'+escapeText(f.affected_component.toUpperCase())+'</h3><b class="amber">'+f.severity+'</b></div><p>'+escapeText(f.root_cause)+'</p><div class="rec"><h3>Recommendation</h3>'+escapeText(f.recommendation)+'</div><p>Evidence · '+escapeText(f.evidence_reference)+'</p></div>').join('');
+ el('status').textContent='Sample only · Replay '+data.id.slice(0,8)+' · No enterprise target connected';
+ if(el('download').href)URL.revokeObjectURL(el('download').href);
+ el('download').href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ }catch{el('error').textContent='Replay unavailable. Check the preview server and try again.'}
+ finally{el('run').disabled=el('strategy').disabled=false}
+}
+el('run').onclick=el('strategy').onchange=load;load();
+</script></html>

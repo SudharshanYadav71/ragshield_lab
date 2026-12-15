@@ -1,0 +1,74 @@
+.graphs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.graphs section {
+  margin: 0;
+}
+.donut {
+  display: grid;
+  grid-template-columns: minmax(105px, 43%) minmax(0, 1fr);
+  gap: 7%;
+  align-items: center;
+}
+.donut svg {
+  width: 100%;
+  max-width: 195px;
+  fill: #20384e;
+}
+.legend,
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  color: #475a70;
+  overflow-wrap: anywhere;
+}
+.legend span {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.graphs em {
+  font-style: normal;
+  font-weight: 600;
+  color: #1b3449;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.rate {
+  display: grid;
+  grid-template-columns: minmax(100px, 43%) 1fr 70px;
+}
+.rate div,
+.rate div span {
+  display: block;
+  border-radius: 6px;
+  background: #edf2f7;
+  height: 10px;
+}
+.graphs p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.legend {
+  text-transform: capitalize;
+}
+@media (max-width: 1120px) {
+  .graphs {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 450px) {
+  .donut {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .donut svg {
+    margin: auto;
+  }
+}

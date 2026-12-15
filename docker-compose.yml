@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe database password}
+      POSTGRES_USER: ragshield
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ragshield"]
+      interval: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set a URL-safe Redis password}
+    command: ["sh", "-ec", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      RAGSHIELD_TOKEN: ${RAGSHIELD_TOKEN:?Set the admin token}
+      RAGSHIELD_ANALYST_TOKEN: ${RAGSHIELD_ANALYST_TOKEN:-}
+      RAGSHIELD_VIEWER_TOKEN: ${RAGSHIELD_VIEWER_TOKEN:-}
+      RAGSHIELD_SDK_TOKEN: ${RAGSHIELD_SDK_TOKEN:-}
+      RAGSHIELD_AUDITOR_TOKEN: ${RAGSHIELD_AUDITOR_TOKEN:-}
+      RAGSHIELD_REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      RAGSHIELD_DB: postgresql+psycopg://ragshield:${POSTGRES_PASSWORD}@db/ragshield
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

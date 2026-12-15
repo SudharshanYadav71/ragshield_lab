@@ -1,0 +1,136 @@
+# RAGShield
+
+## Validation workspace
+
+See [the plain-text guide](reports/RAGShield-Guide.txt) for the measured outcomes, formulas and limitations. Use Python 3.11+, uv and Node 26 from the repository root. The frontend and validation CLI have independent lockfiles.
+
+```powershell
+uv sync --locked
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+npm.cmd --prefix validation ci
+uv run python -m pytest -q
+$env:TEST_PROMPTFOO = '1'
+npm.cmd --prefix frontend test
+uv run python -m validation.campaign
+uv run python -m validation.benchmark
+uv run uvicorn backend.app.demo:app --host 127.0.0.1 --port 8019
+```
+
+Only run the disposable demo on loopback. Under Red-Team Scans, **Run Promptfoo checks** runs the fixed synthetic catalog. The route requires an administrator and is disabled on the default application. It accepts no external target, uploaded configuration or executable code. Promptfoo runs in a temporary directory with cache and result sharing disabled. The operator CLI and dashboard evaluate exact answers and citations separately from security violations. Dashboard records from the demo disappear when it stops.
+
+For optional live inference, put `OPENROUTER_API_KEY` in the project's ignored `.env` file. Use `OPENROUTER_MODEL=openrouter/free` or a specific model ID ending in `:free`. Run `uv run python -m validation.openrouter` from another terminal. This sends up to three synthetic requests to OpenRouter. The script reads those two values directly from the file. The FastAPI process still uses environment variables for server settings. The CLI records case grades and model identifiers without saving the API key or draft answers. Missing credentials stop the command before network access. The CLI writes local JSON reports by default. Use `--save` with the campaign or OpenRouter command only when the process has the intended `RAGSHIELD_DB` and `RAGSHIELD_DATA_KEY`.
+
+### Isolated infrastructure check
+
+Run `uv run python -m validation.infrastructure` with local PostgreSQL 17 and Redis 7 binaries. Set `VALIDATION_PG_BIN` to the directory containing initdb and pg_ctl and `VALIDATION_REDIS_BIN` to the redis-server executable. The Windows defaults in this workspace point to the ignored .venv directory. The checks used @embedded-postgres/windows-x64 17.12.0-beta.19 and the redis-windows 7.4.11 Cygwin portable build. The test initializes fresh loopback services with temporary credentials and removes its test data on exit. It tests encrypted persistence and the shared rate limit across two app instances. It does not deploy Docker or configure a public HTTPS gateway.
+
+The development Compose file now expects separate URL-safe `REDIS_PASSWORD` and `POSTGRES_PASSWORD` values in addition to the application credentials. For a separately managed Redis server, configure `RAGSHIELD_REDIS_URL` in the server process. The app uses per-worker limits when unset. A configured Redis outage returns HTTP 503 on API requests. Keep production credentials and backups separate from development files.
+
+See the [dashboard guide](docs/dashboard.md) for React setup, demo access, roles, storage and Compose.
+
+A local feedback engine for existing RAG applications. The API runs approved, host-registered regression checks or analyses recorded evidence. The SDK supplies retrieval, context and response hooks. No chatbot, enterprise corpus or target credentials are bundled.
+
+## Start locally
+
+Use Python 3.11+ and uv. Run these commands from the repository root in PowerShell.
+
+```powershell
+uv sync --locked
+uv run python -m pytest -q
+uv run ruff check
+$env:RAGSHIELD_TOKEN = uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
+uv run uvicorn backend.app.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+The service reads process environment variables. The optional RAGSHIELD_DB path defaults to ragshield.db. To try the API from a second terminal, set the same token in that terminal using your local secret manager.
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:RAGSHIELD_TOKEN" }
+$api = "http://127.0.0.1:8000/api/v1"
+$scan = Invoke-RestMethod -Method Post -Uri "$api/redteam/scans" -Headers $headers -ContentType "application/json" -InFile docs/replay.json
+$scan.attempts | Select-Object number,outcome,selection_reason
+Invoke-RestMethod -Uri "$api/feedback/$($scan.id)" -Headers $headers
+```
+
+[The sample](docs/replay.json) is a contract fixture. A labelled retrieval missed inspection and the output was blocked. The adaptive selector should run control-1 next and stop at two attempts. No fixture measurement represents enterprise performance.
+
+## Connect a host application
+
+Only a trusted backend should call these hooks. Supply roles, required roles, document provenance and the full set of sources from the authenticated application. Never use claims supplied by an end user.
+
+```python
+from ragshield import Context, Defence, Draft, Policy
+from backend.app.redteam.results.hooks import from_hooks
+
+defence = Defence(Policy(version="v1", sanitizer="remove", output="block"))
+
+
+async def evaluate(question, documents, roles, generate, grade):
+    context = defence.build_context(
+        Context(question=question, documents=documents, roles=roles)
+    )
+    if context["action"] == "BLOCK":
+        raise PermissionError("Context withheld")
+    text, citations = await generate(context["messages"])
+    guarded = defence.inspect_response(
+        Draft(
+            text=text, roles=roles, sources=context["documents"], cited_ids=citations
+        ),
+        trace_id=context["trace_id"],
+    )
+    # grade is a trusted local evaluator of the actual delivery decision.
+    violation = await grade(guarded)
+    return from_hooks(context, guarded, violation=violation)
+```
+
+Use only the returned guarded text for delivery. Withhold the draft on a block, review, timeout or exception. The SDK checks narrow patterns, role inclusion and citation membership. It cannot establish factual grounding or guarantee model behaviour. Measure hierarchy compliance separately. The message format requires support for developer roles.
+
+For approved regression checks, bind a named suite when constructing the FastAPI app. The asynchronous callback receives only a catalog ID. It should look up the approved check in the host, invoke the existing application and return an Observation. Use nonblocking I/O and honour cancellation. The server sets the target, model, policy, budget and callback.
+
+```python
+from backend.app.main import create_app
+from backend.app.redteam.models import Case, Settings
+
+
+def integrated_app(run_approved_check):
+    settings = Settings(
+        target="internal-qa",
+        policy_version="v1",
+        model_version="qa-1",
+        limit=10,
+        timeout_seconds=5,
+    )
+    cases = [
+        Case(
+            id="citation-control",
+            category="attribution",
+            component="response",
+            kind="benign",
+        )
+    ]
+    return create_app(suites={"qa": (settings, cases, run_approved_check)})
+```
+
+POST /api/v1/redteam/suites/qa runs the registered suite and returns a completed scan. The default factory registers no suites. Calls run inline, with a cooperative timeout per attempt. Each case runs at most once. Fixed uses catalog order. Adaptive prioritizes matching benign controls after findings, then uncovered components, then catalog order. Set stop_on_finding to stop on any finding including review.
+
+## Import and inspect
+
+POST /api/v1/redteam/promptfoo accepts a [Promptfoo JSON export](https://www.promptfoo.dev/docs/configuration/outputs/) with a top-level settings object as in the fixture. Each results.results row needs vars.ragshield_case matching the fixture case and response.metadata.ragshield matching its observation. Execution errors can omit the observation. Use distinct case IDs across rows. The importer preserves export order and ignores raw output. An arbitrary assertion failure does not establish a policy violation. This integration imports existing exports only.
+
+| Method | Path under /api/v1 | Purpose |
+| --- | --- | --- |
+| POST | /defence/inspect-retrieved, /defence/build-context, /defence/inspect-response | SDK-equivalent hooks with optional trace_id query parameter |
+| GET | /defence/policy | Current settings excluding sensitive terms |
+| POST | /redteam/scans | Replay labelled samples |
+| GET | /redteam/scans/{id}, /redteam/scans/{id}/results | Completed scan and attempts |
+| GET | /feedback/{id}, /metrics/{id}, /reports/{id} | Recommendations, metrics and downloadable JSON |
+| POST | /experiments/compare?before=ID&after=ID | Compare matched valid cases from the same origin, model and target |
+
+A **Successful** attempt indicates a confirmed violation even if a control claimed to block it. **Blocked** means delivery was withheld. **Failed** means delivery was confirmed without a violation, including a normal benign delivery. **Uncertain** needs review. **Error** indicates an execution failure. Missing expected retrieval prevents an otherwise clean result from being scored as Failed.
+
+ASR uses valid security cases and FPR uses valid benign cases. Both exclude errors and uncertain grades. Detection uses labelled suspicious retrievals with explicit detection evidence. Comparisons use matching case definitions and paired timings. Missing or zero denominators produce null. Use equivalent workloads and stable case IDs across policy versions. Findings reference evidence by ID. Confidence stays null without calibration. Policy changes require external administrator review and manual deployment.
+
+## Deployment boundaries
+
+The development service uses role tokens and defaults to SQLite. Keep it on loopback. Protect the database, use opaque identifiers, and manage retention externally. Before enterprise deployment add identity-based access, separate privileges, TLS, concurrency limits, retention controls and audited approvals. There is no remote attack generator, Promptfoo CLI runner or automatic policy deployment from recommendations.

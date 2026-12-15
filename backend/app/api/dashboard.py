@@ -1,0 +1,133 @@
+from pathlib import Path
+from typing import Literal
+
+from fastapi import HTTPException
+from fastapi.staticfiles import StaticFiles
+
+from ..feedback.intelligence import intelligence
+from ..redteam.engine.orchestrator import replay
+from ..redteam.engine.scan_manager import actor
+from ..redteam.models import Identifier, Record, Replay
+from ..redteam.regression import Options, catalog, evaluate
+
+root = Path(__file__).resolve().parents[3]
+
+
+class Integration(Record):
+    name: Identifier
+    mode: Literal["SDK", "REST"]
+
+
+class Review(Record):
+    scan: Identifier
+    finding: Identifier
+    decision: Literal["accepted", "dismissed"]
+
+
+class Rules(Record):
+    grounding: Literal["required", "citations", "extractive"] = "citations"
+    block_suspicious_questions: bool = True
+    version: Identifier
+    sanitizer: Literal["allow", "flag", "remove", "block"]
+    hierarchy: bool
+    output: Literal["allow", "redact", "review", "block"]
+
+
+def dashboard(router, store, registered, defence, retesters, promptfoo_enabled):
+    def active():
+        versions = store.history("policy.activated", 1)
+        if versions:
+            return defence.policy.model_copy(update=versions[0]["data"])
+        return defence.policy
+
+    queue = intelligence(router, store, active, retesters)
+
+    @router.get("/dashboard")
+    def summary():
+        recent = store.recent()
+        return {
+            "intelligence": queue(recent),
+            "role": actor.get(),
+            "promptfoo_enabled": promptfoo_enabled,
+            "policy": active().model_dump(exclude={"sensitive_terms"}),
+            "initial_policy": defence.policy.model_dump(
+                include=set(Rules.model_fields)
+            ),
+            "scans": recent,
+            "events": store.history(),
+            "suites": list(registered),
+            "bindings": [
+                {
+                    "name": name,
+                    "target": settings.target,
+                    "model": settings.model_version,
+                    "policy": settings.policy_version,
+                    "cases": len(cases),
+                    "retest": settings.target in retesters,
+                }
+                for name, (settings, cases, _) in registered.items()
+            ],
+            "checks": catalog,
+            "integrations": store.history("integration.created", None),
+            "versions": store.history("policy.activated"),
+            "reviews": store.history("recommendation.reviewed"),
+            "experiments": store.history("experiment.compared"),
+        }
+
+    @router.post("/integrations")
+    def register(item: Integration):
+        if any(
+            e["data"]["name"] == item.name
+            for e in store.history("integration.created", None)
+        ):
+            raise HTTPException(409, "Application ID already registered")
+        store.log("integration.created", item.model_dump())
+        return item
+
+    @router.post("/recommendations")
+    def review(item: Review):
+        scan = store.get(item.scan)
+        if not scan or not any(
+            f.finding_id == item.finding for a in scan.attempts for f in a.findings
+        ):
+            raise HTTPException(404, "Unknown finding")
+        store.log("recommendation.reviewed", item.model_dump())
+        return item
+
+    @router.post("/policies")
+    def activate(item: Rules):
+        if item.version == defence.policy.version or any(
+            e["data"]["version"] == item.version
+            for e in store.history("policy.activated", None)
+        ):
+            raise HTTPException(409, "Choose a new policy version")
+        store.log("policy.activated", item.model_dump())
+        return item
+
+    @router.post("/redteam/regression")
+    async def regression(request: Options):
+        return store.save(await evaluate(active(), request))
+
+    @router.post("/sample")
+    async def sample(strategy: Literal["adaptive", "fixed"] = "adaptive"):
+        fixture = Replay.model_validate_json((root / "docs/replay.json").read_bytes())
+        return store.save(
+            await replay(
+                fixture.model_copy(
+                    update={
+                        "settings": fixture.settings.model_copy(
+                            update={"strategy": strategy}
+                        )
+                    }
+                ),
+                origin="sample",
+            )
+        )
+
+    return active
+
+
+def serve(app):
+    folder = root / "frontend/dist"
+    if folder.exists():
+        app.mount("/", StaticFiles(directory=folder, html=True))

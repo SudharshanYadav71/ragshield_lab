@@ -1,0 +1,8 @@
+{
+  "name": "ragshield-local-validation",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "promptfoo": "0.128.0"
+  }
+}

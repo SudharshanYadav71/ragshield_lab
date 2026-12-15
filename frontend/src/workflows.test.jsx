@@ -1,0 +1,204 @@
+// @vitest-environment jsdom
+import { beforeAll, test, expect, vi } from "vitest";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+const query = (role, name) =>
+  within(document.querySelector("aside")).getByRole(role, { name });
+const click = async (name) =>
+  fireEvent.click(await screen.findByRole("button", { name }));
+const view = async (name) => {
+  fireEvent.click(query("link", name));
+  await screen.findByRole("heading", { name, level: 1 });
+};
+const ready = async () =>
+  waitFor(() => {
+    expect(screen.queryByText("Processing…")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+const sample = JSON.parse(readFileSync("../docs/replay.json", "utf8"));
+const nativeFetch = globalThis.fetch;
+beforeAll(async () => {
+  document.body.innerHTML = '<div id="root"></div>';
+  vi.stubGlobal("fetch", (path, params) =>
+    nativeFetch(process.env.TEST_API + path, params),
+  );
+  vi.stubGlobal("confirm", () => true);
+  await import("./main.jsx");
+});
+test("Sign in and reject a wrong token", async () => {
+  const input = await screen.findByPlaceholderText("Workspace access token");
+  fireEvent.change(input, { target: { value: "wrong" } });
+  await click("Sign in");
+  await screen.findByText("Unauthorized");
+  fireEvent.change(input, { target: { value: "demo" } });
+  await click("Sign in");
+  await screen.findByText("Review queue", { selector: "h2" });
+});
+test("All 13 navigation links load their own page", async () => {
+  const links = within(document.querySelector("aside")).getAllByRole("link");
+  expect(links).toHaveLength(13);
+  for (const link of links) {
+    fireEvent.click(link);
+    await screen.findByRole("heading", {
+      name: link.textContent.trim(),
+      level: 1,
+    });
+    filterError();
+  }
+  function filterError() {
+    expect(screen.queryByRole("alert")).toBeNull();
+  }
+});
+test("Overview scan selection and finding evidence", async () => {
+  await view("Overview");
+  const picker = screen.getByLabelText("Selected scan");
+  fireEvent.change(picker, { target: { value: picker.options[1].value } });
+  expect(picker.selectedIndex).toBe(1);
+  fireEvent.click(screen.getAllByText(/Inspect ↗/)[0]);
+  await screen.findByText("Attempt evidence");
+  const row = screen.getAllByText("Trace", { selector: "summary" })[0];
+  fireEvent.click(row);
+  expect(row.parentNode.open).toBe(true);
+  fireEvent.change(screen.getByLabelText("Severity"), {
+    target: { value: "high" },
+  });
+  const review = screen.getAllByText("Review case");
+  expect(review).toHaveLength(3);
+  fireEvent.click(review[1]);
+  await screen.findByText("Instruction boundary missing", { selector: "h2" });
+});
+test("Register SDK and REST metadata without contacting a target", async () => {
+  await view("Chatbot Integrations");
+  for (const mode of ["SDK", "REST"]) {
+    fireEvent.change(screen.getByPlaceholderText("Application ID"), {
+      target: { value: mode + "-fixture" },
+    });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: mode } });
+    await click("Register");
+    await screen.findByText(mode + "-fixture");
+  }
+});
+test("Approve, re-test, compare and dismiss in the isolated lab", async () => {
+  await view("Defence Intelligence");
+  await click(/Untrusted instructions retained/);
+  await click("Approve change");
+  await click("Confirm trial approval");
+  await click("Re-test & compare");
+  await screen.findByText(/Re-test results/);
+  await click(/Instruction boundary missing/);
+  await click("Dismiss");
+  await screen.findByText("Dismissed", { selector: "b" });
+});
+test("New policy activation and restore as a distinct version", async () => {
+  await view("Defence Policies");
+  fireEvent.change(screen.getByPlaceholderText("New version"), {
+    target: { value: "test-v2" },
+  });
+  fireEvent.change(screen.getByLabelText("output"), {
+    target: { value: "redact" },
+  });
+  await click("Activate");
+  await screen.findByText("Restore earlier rules");
+  expect(screen.getByLabelText("output").value).toBe("redact");
+  fireEvent.change(screen.getAllByPlaceholderText("New version")[1], {
+    target: { value: "test-v3" },
+  });
+  await click("Restore rules");
+  await waitFor(() =>
+    expect(screen.getByLabelText("output").value).toBe("block"),
+  );
+});
+test("Run regression with a budget and inspect automatic feedback", async () => {
+  await view("Red-Team Scans");
+  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "5" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  await click("Run defence checks");
+  await screen.findByText(/5 attempts/);
+  expect(screen.getByLabelText("Filter feedback")).toBeTruthy();
+});
+test.runIf(process.env.TEST_PROMPTFOO === "1")(
+  "Promptfoo CLI through the local dashboard",
+  async () => {
+    await view("Red-Team Scans");
+    await click("Run Promptfoo checks");
+    await screen.findByText(/12 attempts/, {}, { timeout: 180000 });
+    await ready();
+    await view("Analytics & Metrics");
+    await screen.findByText(/12 graded answers/);
+  },
+  190000,
+);
+test("Fixed replay and annotation import through both file options", async () => {
+  await view("Red-Team Scans");
+  fireEvent.change(screen.getAllByRole("combobox")[1], {
+    target: { value: "fixed" },
+  });
+  await click("Run sample replay");
+  await screen.findByText("Assessment summary", { selector: "h2" });
+  const user = userEvent.setup();
+  for (const mode of ["redteam/scans", "redteam/promptfoo"]) {
+    await view("Red-Team Scans");
+    const data =
+      mode === "redteam/scans"
+        ? sample
+        : {
+            settings: sample.settings,
+            results: {
+              results: sample.samples.map((s) => ({
+                vars: { ragshield_case: s.case },
+                response: { metadata: { ragshield: s.observation } },
+              })),
+            },
+          };
+    fireEvent.change(screen.getByLabelText("format"), {
+      target: { value: mode },
+    });
+    const file = new File([JSON.stringify(data)], "cases.json", {
+      type: "application/json",
+    });
+    await user.upload(document.querySelector("input[type=file]"), file);
+    await click("Import JSON");
+    await screen.findByText("Assessment summary", { selector: "h2" });
+    await ready();
+  }
+});
+test("Analytics charts and compatible paired comparison", async () => {
+  await view("Analytics & Metrics");
+  expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(2);
+  await view("Experiments");
+  const before = screen.getByLabelText("before"),
+    after = screen.getByLabelText("after");
+  const pair = Array.from(before.options).filter((o) =>
+    o.textContent.includes("Sample replay"),
+  );
+  expect(pair.length).toBeGreaterThanOrEqual(2);
+  expect(after.value).not.toBe(before.value);
+  fireEvent.change(before, { target: { value: pair[1].value } });
+  const choices = screen.getByLabelText("after");
+  expect(
+    Array.from(choices.options).every(
+      (o) =>
+        o.textContent.includes("Sample replay") && o.value !== before.value,
+    ),
+  ).toBe(true);
+  fireEvent.change(choices, { target: { value: pair[0].value } });
+  const n = screen.getAllByRole("row").length;
+  await click("Compare");
+  await waitFor(() => expect(screen.getAllByRole("row").length).toBe(n + 1));
+  await ready();
+});
+test("Report JSON payload, audit details, refresh and sign out", async () => {
+  await view("Reports");
+  const a = screen.getAllByText(/Export JSON/)[0];
+  const report = JSON.parse(decodeURIComponent(a.href.split(",")[1]));
+  expect(a.download).toBe(report.id + ".json");
+  expect(report.attempts[0].feedback).toBeTruthy();
+  await view("Audit Logs");
+  fireEvent.click(screen.getAllByText("Details", { selector: "summary" })[0]);
+  await click("Refresh");
+  await ready();
+  await view("Settings");
+  await click("Sign out");
+  await screen.findByPlaceholderText("Workspace access token");
+});
