@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
 from ..feedback.intelligence import intelligence
+from ..northstar import TARGET
 from ..redteam.engine.orchestrator import replay
 from ..redteam.engine.scan_manager import actor
 from ..redteam.models import Identifier, Record, Replay
@@ -34,19 +35,46 @@ class Rules(Record):
     output: Literal["allow", "redact", "review", "block"]
 
 
-def dashboard(router, store, registered, defence, retesters, promptfoo_enabled):
+def dashboard(
+    router, store, registered, defence, retesters, promptfoo_enabled, northstar=None
+):
     def active():
         versions = store.history("policy.activated", 1)
         if versions:
             return defence.policy.model_copy(update=versions[0]["data"])
         return defence.policy
 
-    queue = intelligence(router, store, active, retesters)
+    queue = intelligence(router, store, active, retesters, northstar)
+    if northstar and not any(
+        e["data"]["name"] == TARGET for e in store.history("integration.created", None)
+    ):
+        store.log_unique(
+            "integration.created", TARGET, {"name": TARGET, "mode": "REST"}
+        )
 
     @router.get("/dashboard")
-    def summary():
+    async def summary():
         recent = store.recent()
+        linked = await northstar.bindings(active()) if northstar else []
+        events = store.history()
+        hooks = [
+            e["data"]
+            for e in events
+            if e["action"].startswith("defence.") and "action" in e["data"]
+        ]
+        withheld = sum(h["action"] in ("BLOCK", "REVIEW_REQUIRED") for h in hooks)
+        status = {
+            "events": len(events),
+            "hooks": len(hooks),
+            "withheld": withheld,
+            "validation": sum(h.get("origin") == "validation" for h in hooks),
+            "errors": sum(
+                a.outcome == "Error" for s in recent[:10] for a in s.attempts
+            ),
+        }
         return {
+            "monitor": status,
+            "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),
             "role": actor.get(),
             "promptfoo_enabled": promptfoo_enabled,
@@ -55,9 +83,10 @@ def dashboard(router, store, registered, defence, retesters, promptfoo_enabled):
                 include=set(Rules.model_fields)
             ),
             "scans": recent,
-            "events": store.history(),
+            "events": events,
             "suites": list(registered),
-            "bindings": [
+            "bindings": linked
+            + [
                 {
                     "name": name,
                     "target": settings.target,

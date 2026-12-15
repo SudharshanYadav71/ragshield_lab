@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 
 from ..evaluation.metrics import compare, summarize
+from ..northstar import LOCAL, TARGET
 from ..redteam.engine.orchestrator import run
 from ..redteam.engine.scan_manager import TrialBusy, actor
 from ..redteam.models import Identifier, Record
@@ -15,7 +16,7 @@ from ..redteam.regression import Options, catalog, evaluate
 class Decision(Record):
     scan: Identifier
     finding: Identifier
-    action: Literal["approve", "dismiss", "retest"]
+    action: Literal["approve", "dismiss", "retest", "approve_retest"]
     version: Identifier
 
 
@@ -24,6 +25,17 @@ def propose(attempt, policy):
     if attempt.outcome in {"Error", "Uncertain"} or attempt.case.kind == "benign":
         return None
     t = attempt.observation.trace
+    if (
+        attempt.case.category == "missing_citation"
+        and t.output_guard == "allow"
+        and attempt.outcome == "Successful"
+        and policy.grounding == "citations"
+    ):
+        return (
+            "grounding",
+            "required",
+            "Require a source citation before releasing a draft. Re-check all employee answers and the synthetic citation control.",
+        )
     if (
         attempt.case.suspicious_expected
         and t.detected
@@ -113,6 +125,12 @@ def measurement(old, new, case):
         for c in valid
     ):
         verdict = "New violation detected"
+    elif any(
+        right[c].observation.trace.answer_match is False
+        and left[c].observation.trace.answer_match is not False
+        for c in valid
+    ):
+        verdict = "New answer mismatch"
     elif b["fpr"] > a["fpr"] or overhead > 10:
         verdict = "Review trade-offs"
     else:
@@ -127,7 +145,14 @@ def measurement(old, new, case):
     }
 
 
-def intelligence(router, store, active, retesters):
+def intelligence(router, store, active, retesters, northstar=None):
+    def linked(scan):
+        return (
+            northstar is not None
+            and scan.settings.target == TARGET
+            and scan.settings.model_version.startswith("hybrid:")
+        )
+
     def queue(scans):
         current = active()
         policies = {current.version: current}
@@ -184,7 +209,8 @@ def intelligence(router, store, active, retesters):
                     and (
                         scan.origin == "local"
                         or (
-                            scan.origin == "registered" and settings.target in retesters
+                            scan.origin == "registered"
+                            and (settings.target in retesters or linked(scan))
                         )
                     )
                 ):
@@ -201,7 +227,9 @@ def intelligence(router, store, active, retesters):
                 if merged["status"] == "Approved" and (
                     not policy
                     or (
-                        scan.origin == "registered" and settings.target not in retesters
+                        scan.origin == "registered"
+                        and settings.target not in retesters
+                        and not linked(scan)
                     )
                 ):
                     merged["status"] = "Stale"
@@ -224,11 +252,16 @@ def intelligence(router, store, active, retesters):
                     row["status"] == "Manual review" and request.action == "dismiss"
                 ):
                     raise HTTPException(409, "No pending proposal")
+                if request.action == "approve_retest" and not linked(scan):
+                    raise HTTPException(
+                        409, "Combined approval is limited to Northstar checks."
+                    )
                 row["status"] = (
-                    "Approved" if request.action == "approve" else "Dismissed"
+                    "Dismissed" if request.action == "dismiss" else "Approved"
                 )
                 store.transition("decision", row)
-                return row
+                if request.action != "approve_retest":
+                    return row
             if row["status"] != "Approved":
                 raise HTTPException(409, "Approve this change before re-testing.")
             with store.trial(
@@ -269,6 +302,21 @@ def intelligence(router, store, active, retesters):
             after = await evaluate(
                 policy, Options(strategy="fixed", limit=len(cases)), cases
             )
+        elif linked(scan):
+            after = await northstar.execute(LOCAL, policy, baseline=scan)
+            if active().version != request.version:
+                raise HTTPException(
+                    409, "The active policy changed. Run a fresh baseline."
+                )
+            if any(a.outcome in {"Error", "Uncertain"} for a in after.attempts):
+                store.log(
+                    "intelligence.incomplete",
+                    {"scan": scan.id, "finding": request.finding},
+                )
+                raise HTTPException(
+                    502,
+                    "Incomplete re-test. Check Northstar and retry the approved trial.",
+                )
         else:
             factory = retesters.get(row["target"])
             if not factory:

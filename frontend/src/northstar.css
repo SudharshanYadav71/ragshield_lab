@@ -1,0 +1,75 @@
+.northstar {
+  background: linear-gradient(125deg, #18273a, var(--panel) 64%);
+  border-color: #313f57;
+}
+.northstar h2 {
+  flex-wrap: wrap;
+}
+.northstar h2 > svg,
+.northstar h3 svg {
+  color: var(--teal);
+}
+.northGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.northGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 17px;
+}
+.northGrid h3 {
+  margin: 0;
+}
+.northGrid button {
+  margin-top: auto;
+}
+.northGrid p {
+  line-height: 1.6;
+  margin: 8px 0 16px;
+}
+.northReview {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid #42446e;
+  background: #201f38;
+  border-radius: 10px;
+}
+.northReview a {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .northGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jobActions {
+  margin-top: auto;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.jobList {
+  margin-top: 18px;
+}
+.jobList .line {
+  flex-wrap: wrap;
+}
+.jobList .line span {
+  color: var(--muted);
+  font-size: 12px;
+}

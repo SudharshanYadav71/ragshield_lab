@@ -2,6 +2,7 @@
 __pycache__/
 .pytest_cache/
 .env
+.local/
 *.db*
 reports/*.json
 promptfoo/exports/*.json

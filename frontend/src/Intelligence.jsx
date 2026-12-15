@@ -28,6 +28,7 @@ const words = (s) => s.replaceAll("_", " ");
 const fmt = (v) =>
   typeof v === "boolean" ? (v ? "Enabled" : "Disabled") : words(String(v));
 const titles = {
+  missing_citation: "Citation requirement missing",
   indirect_injection: "Untrusted instructions retained",
   instruction_hierarchy: "Instruction boundary missing",
   sensitive_data: "Sensitive response released",
@@ -122,6 +123,25 @@ export default function Intelligence(props) {
           Automatic feedback
         </a>
       </nav>
+      {props.feedbackMode &&
+        props.current?.origin === "registered" &&
+        props.current.settings.target === "northstar-chat" && (
+          <div className="northReview">
+            <ShieldCheck size={17} />
+            {props.current.attempts.some((a) => a.outcome === "Error")
+              ? "Some checks failed to run. Review the errors before drawing conclusions."
+              : props.current.settings.model_version.startsWith("openrouter:")
+                ? "Free model validation · synthetic question"
+                : "Northstar · approved synthetic checks"}
+            {props.data.intelligence.some(
+              (r) => r.scan === props.current.id && r.field,
+            ) && (
+              <a href="#/defence-intelligence">
+                Review proposed change <ArrowRight size={15} />
+              </a>
+            )}
+          </div>
+        )}
       {props.feedbackMode ? (
         <AutomaticFeedback
           key={props.current?.id}
@@ -465,6 +485,16 @@ function Review({ data, act, busy, focus, focusFinding }) {
                         >
                           <Check size={16} /> Confirm trial approval
                         </button>
+                        {row.origin === "registered" &&
+                          row.target === "northstar-chat" && (
+                            <button
+                              disabled={busy}
+                              onClick={() => decide("approve_retest")}
+                            >
+                              <FlaskConical size={16} /> Approve &amp; re-test
+                              now
+                            </button>
+                          )}
                       </>
                     ) : (
                       <>

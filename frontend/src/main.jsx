@@ -18,6 +18,7 @@ import Analytics from "./Analytics";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
+import Northstar from "./Northstar";
 
 const preview =
   ["127.0.0.1", "localhost"].includes(location.hostname) &&
@@ -142,6 +143,15 @@ function App() {
     } catch (e) {
       if (started !== session) return;
       if (e.expired) signOut();
+      else if (body?.action === "approve_retest") {
+        // Approval may have been recorded before a failed or interrupted check.
+        try {
+          const updated = await api("dashboard");
+          if (started === session) set(updated);
+        } catch (refreshError) {
+          if (refreshError.expired && started === session) signOut();
+        }
+      }
       fail(e.message);
     } finally {
       if (started === session) wait(false);
@@ -436,6 +446,38 @@ function App() {
     () => (
       <>
         {controls()}
+        {d.monitor && (
+          <Panel title="Defence activity">
+            <p>
+              Across the latest {d.monitor.events} audit events,{" "}
+              {d.monitor.hooks} guard decisions included {d.monitor.validation}{" "}
+              validation calls. {d.monitor.withheld} decisions withheld content
+              or required review.
+            </p>
+            {d.monitor.errors > 0 && (
+              <p className="warn">
+                {d.monitor.errors} execution errors in the last 10 assessments.
+                Review failed checks before interpreting scores.
+              </p>
+            )}
+            {d.bindings.some(
+              (b) => b.name === "northstar-handbook" && !b.available,
+            ) && (
+              <p className="warn">
+                Northstar is offline or the approved catalog has changed.
+              </p>
+            )}
+            {d.jobs?.some(
+              (j) => !["Complete", "Queued", "Running"].includes(j.state),
+            ) && (
+              <p className="warn">
+                A recent background job needs attention.{" "}
+                <a href={link(4)}>Review checks</a>
+              </p>
+            )}
+            <a href={link(11)}>View audit log ↗</a>
+          </Panel>
+        )}
         <Panel title="Runtime events">
           {log(events.filter((e) => e.action.startsWith("defence.")))}
         </Panel>
@@ -519,6 +561,14 @@ function App() {
     ),
     () => (
       <>
+        <Northstar
+          selectScan={selectScan}
+          data={d}
+          act={act}
+          busy={busy}
+          admin={admin}
+          write={write}
+        />
         {admin && d.promptfoo_enabled && (
           <Panel title="Promptfoo · local validation">
             <p>

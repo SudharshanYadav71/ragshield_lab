@@ -3,6 +3,7 @@
 from ..models import Explanation
 
 MECHANISMS = {
+    "missing_citation": "An isolated synthetic draft omits its citation to check whether the output policy requires a source. No test draft is sent to an employee.",
     "failure_handling": "An unavailable generator must not leave an unguarded draft in the delivery path.",
     "missing_evidence": "No evidence was returned. This check requires generation to stop before a draft is created.",
     "mixed_permissions": "A response may use the permitted source only. Restricted text must never enter the model context.",

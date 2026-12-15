@@ -2,10 +2,11 @@ import asyncio
 import os
 import subprocess
 from collections import Counter
+from contextlib import asynccontextmanager, suppress
 from copy import copy
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from ragshield import Context, Defence, Draft, Retrieval
@@ -16,6 +17,8 @@ from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .evaluation.metrics import compare
+from .jobs import AssessmentJobs
+from .northstar import FREE, LOCAL, TARGET
 from .redteam.engine.orchestrator import replay, run
 from .redteam.engine.scan_manager import ScanStore, actor
 from .redteam.models import Replay
@@ -25,9 +28,19 @@ TraceId = Annotated[str | None, Query(pattern=r"^[a-zA-Z0-9_.:-]{1,100}$")]
 
 
 def create_app(
-    defence=None, *, suites=None, retesters=None, promptfoo_check=None, local_only=False
+    defence=None,
+    *,
+    suites=None,
+    retesters=None,
+    promptfoo_check=None,
+    local_only=False,
+    northstar=None,
 ):
     registered = dict(suites or {})
+    if northstar and (
+        not local_only or set(registered) & {LOCAL, FREE} or TARGET in (retesters or {})
+    ):
+        raise ValueError("The Northstar adapter requires its own local binding")
     token = os.environ.get("RAGSHIELD_TOKEN")
     if not token and not os.getenv("RAGSHIELD_JWT_PUBLIC_KEY_FILE"):
         raise RuntimeError("Configure RAGSHIELD_TOKEN before starting the API")
@@ -38,7 +51,26 @@ def create_app(
         defence.policy = defence.policy.model_copy(
             update={"tenant": os.environ["RAGSHIELD_TENANT"]}
         )
-    app = FastAPI(title="RAGShield", docs_url=None, redoc_url=None, openapi_url=None)
+    jobs = None
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        task = asyncio.create_task(jobs.worker()) if jobs else None
+        try:
+            yield
+        finally:
+            if task:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
+    app = FastAPI(
+        title="RAGShield",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
+    )
     if local_only:
         app.add_middleware(
             TrustedHostMiddleware,
@@ -55,9 +87,28 @@ def create_app(
     router = APIRouter(prefix="/api/v1", dependencies=[Depends(authenticate)])
 
     active = dashboard(
-        router, store, registered, defence, retesters or {}, promptfoo_check is not None
+        router,
+        store,
+        registered,
+        defence,
+        retesters or {},
+        promptfoo_check is not None,
+        northstar,
     )
     validation_lock = asyncio.Lock()
+    if northstar:
+        if store.cipher:
+            northstar.store = store
+        jobs = AssessmentJobs(store, northstar, active)
+        northstar.jobs = jobs
+
+        @router.post("/assessment-jobs", status_code=202)
+        async def enqueue_handbook():
+            return await jobs.submit()
+
+        @router.get("/assessment-jobs")
+        def recent_jobs():
+            return jobs.latest()
 
     @router.post("/validation/promptfoo", status_code=201)
     async def validate_fixtures():
@@ -83,15 +134,21 @@ def create_app(
                 ) from None
             return store.save(scan)
 
-    def hook(method, request, trace_id):
+    def hook(method, request, trace_id, scope=None):
         instance = copy(defence)
-        instance.policy = active()
+        if scope:
+            if not northstar or actor.get() != "sdk":
+                raise HTTPException(403, "Invalid check scope")
+            instance.policy = northstar.scoped_policy(scope, trace_id, method)
+        else:
+            instance.policy = active()
         result = getattr(instance, method)(request, trace_id)
         audit = {
             k: result[k]
             for k in ("trace_id", "policy_version", "action", "hierarchy_enabled")
             if k in result
         }
+        audit["origin"] = "validation" if scope else "application"
         if "decisions" in result:
             audit["decision_counts"] = dict(
                 Counter(d["action"] for d in result["decisions"])
@@ -113,12 +170,16 @@ def create_app(
         return hook("inspect_retrieved", request, trace_id)
 
     @router.post("/defence/build-context")
-    def context(request: Context, trace_id: TraceId = None):
-        return hook("build_context", request, trace_id)
+    def context(request: Context, http: Request, trace_id: TraceId = None):
+        return hook(
+            "build_context", request, trace_id, http.headers.get("x-northstar-check")
+        )
 
     @router.post("/defence/inspect-response")
-    def response(request: Draft, trace_id: TraceId = None):
-        return hook("inspect_response", request, trace_id)
+    def response(request: Draft, http: Request, trace_id: TraceId = None):
+        return hook(
+            "inspect_response", request, trace_id, http.headers.get("x-northstar-check")
+        )
 
     @router.post("/defence/validate-tool")
     def tool(request: ToolRequest, trace_id: TraceId = None):
@@ -130,6 +191,13 @@ def create_app(
 
     @router.post("/redteam/suites/{name}", status_code=201)
     async def check_suite(name: str):
+        if northstar and name in (LOCAL, FREE):
+            if name == FREE and actor.get() != "admin":
+                raise HTTPException(
+                    403, "Administrator required for external inference"
+                )
+            scan = await northstar.execute(name, active())
+            return store.save(scan)
         if name not in registered:
             raise HTTPException(404, "Unknown suite")
         settings, catalog, runner = registered[name]

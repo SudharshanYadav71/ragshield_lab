@@ -37,6 +37,7 @@ def permitted(role, method, path):
             "/feedback/{scan_id}",
             "/feedback/{scan_id}/analysis",
             "/metrics/{scan_id}",
+            "/assessment-jobs",
             "/reports/{scan_id}",
         }
     return (
@@ -48,6 +49,7 @@ def permitted(role, method, path):
             "/redteam/regression",
             "/redteam/scans",
             "/redteam/suites/{name}",
+            "/assessment-jobs",
             "/redteam/promptfoo",
             "/experiments/compare",
         }
