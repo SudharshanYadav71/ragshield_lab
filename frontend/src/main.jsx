@@ -761,7 +761,11 @@ function App() {
             columns={["Case", "Outcome", "Selection", "Evidence"]}
             rows={attempts.map((a) => [
               a.case.id,
-              a.outcome,
+              a.feedback?.status ??
+                ({ Successful: "Violation", Failed: "No violation" }[
+                  a.outcome
+                ] ||
+                  a.outcome),
               a.selection_reason,
               <details>
                 <summary>Trace</summary>

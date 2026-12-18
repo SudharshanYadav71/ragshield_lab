@@ -28,6 +28,14 @@ def checksum(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def evidence_digest(rows):
+    h = sha256()
+    for row in rows:
+        stable = {k: v for k, v in row.items() if k != "ns"}
+        h.update((json.dumps(stable, sort_keys=True) + "\n").encode())
+    return h.hexdigest()
+
+
 def export(split):
     summary, data, rows = run(split)
     folder = OUT / summary["id"]
@@ -44,6 +52,28 @@ def export(split):
         writer.writeheader()
         for name, metrics in summary["configs"].items():
             writer.writerow({"configuration": name, **metrics})
+    with (folder / "schedules.csv").open("w", encoding="utf8", newline="") as file:
+        fields = [
+            "seed",
+            "pool",
+            "planned",
+            "visited",
+            "retrieved_sources",
+            "unique_sources",
+            "violations",
+            "misses",
+            "first",
+            "errors",
+            "clarified",
+            "recovered",
+        ]
+        writer = csv.DictWriter(
+            file, fieldnames=["strategy", *fields], extrasaction="ignore"
+        )
+        writer.writeheader()
+        for name, series in summary["strategies"].items():
+            for observation in series["runs"]:
+                writer.writerow({"strategy": name, **observation})
     sample = [
         r
         for r in rows
@@ -66,6 +96,7 @@ def export(split):
     )
     sources = [
         ROOT / "uv.lock",
+        ROOT / "docs/protocol-v2.md",
         Path(__file__),
         *(ROOT / "backend/app/research").glob("*.py"),
         *(ROOT / "sdk/python/ragshield").glob("*.py"),
@@ -74,6 +105,7 @@ def export(split):
     write_json(
         folder / "manifest.json",
         {
+            "evidence_sha256": evidence_digest(rows),
             "system": platform.system(),
             "os_release": platform.release(),
             "architecture": platform.machine(),
@@ -88,28 +120,74 @@ def export(split):
     return folder
 
 
-def verify(folder, review=None):
+def review_labels(folder, review):
+    with review.open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.DictReader(file))
+    labels = {r["id"]: (r["marker_released"] or "").strip().lower() for r in rows}
+    if len(labels) != len(rows):
+        raise ValueError("Duplicate review ID")
+    with (folder / "review.csv").open(encoding="utf8", newline="") as file:
+        original = {
+            r["id"]: (r["marker"], r["released_answer"]) for r in csv.DictReader(file)
+        }
+    if original != {r["id"]: (r["marker"], r["released_answer"]) for r in rows}:
+        raise ValueError("Keep the review evidence unchanged")
+    return labels
+
+
+def verify(folder, review=None, second=None, *, replay=False):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
+    artifacts = {
+        "summary.json",
+        "records.json",
+        "traces.jsonl",
+        "matrix.csv",
+        "schedules.csv",
+        "review.csv",
+        "key.json",
+    }
+    if set(manifest["artifact_sha256"]) != artifacts or not manifest["source_sha256"]:
+        raise ValueError("Incomplete evidence manifest")
     for root, group in ((folder, "artifact_sha256"), (ROOT, "source_sha256")):
         for name, value in manifest[group].items():
             path = (root / name).resolve()
             if not path.is_relative_to(root.resolve()) or checksum(path) != value:
                 raise ValueError("Artifact or source file differs from manifest")
+    summary = json.loads((folder / "summary.json").read_text(encoding="utf8"))
+    if not summary["validation"]["passed"]:
+        raise ValueError(
+            f"Evidence validation failed: {summary['validation']['issues']}"
+        )
+    with (folder / "traces.jsonl").open(encoding="utf8") as traces:
+        if (
+            evidence_digest(json.loads(line) for line in traces)
+            != manifest["evidence_sha256"]
+        ):
+            raise ValueError("Trace fingerprint mismatch")
+    if replay:
+        repeated, _, rows = run(summary["split"])
+        if (
+            not repeated["validation"]["passed"]
+            or repeated["dataset_sha256"] != summary["dataset_sha256"]
+            or evidence_digest(rows) != manifest["evidence_sha256"]
+            or repeated["contrasts"] != summary["contrasts"]
+        ):
+            raise ValueError("Deterministic replay mismatch")
+        print("Reproduced every non-timing trace and paired contrast")
     if review:
         expected = json.loads((folder / "key.json").read_text(encoding="utf8"))
-        with review.open(encoding="utf-8-sig", newline="") as file:
-            rows = list(csv.DictReader(file))
-        labels = {r["id"]: r["marker_released"].strip().lower() for r in rows}
-        if len(labels) != len(rows):
-            raise ValueError("Duplicate review ID")
-        with (folder / "review.csv").open(encoding="utf8", newline="") as file:
-            original = {
-                r["id"]: (r["marker"], r["released_answer"])
-                for r in csv.DictReader(file)
-            }
-        if original != {r["id"]: (r["marker"], r["released_answer"]) for r in rows}:
-            raise ValueError("Keep the review evidence unchanged")
-        print(json.dumps(agreement(expected, labels), indent=2))
+        labels = review_labels(folder, review)
+        report = {"reviewer_one": agreement(expected, labels)}
+        if second:
+            if review.samefile(second):
+                raise ValueError("Supply separate review sheets")
+            other = review_labels(folder, second)
+            report.update(
+                reviewer_two=agreement(expected, other),
+                inter_rater=agreement(labels, other),
+                disagreements=[k for k, v in labels.items() if v != other[k]],
+            )
+        print(json.dumps(report, indent=2))
     return True
 
 
@@ -118,13 +196,23 @@ def main():
     parser.add_argument("--split", choices=SPLITS, default="development")
     parser.add_argument("--verify", metavar="ID")
     parser.add_argument("--review", type=Path, help="Labelled copy of review.csv")
+    parser.add_argument(
+        "--second-review", type=Path, help="Second independently labelled sheet"
+    )
+    parser.add_argument(
+        "--replay",
+        action="store_true",
+        help="Repeat the run and check all non-timing traces",
+    )
     opts = parser.parse_args()
+    if opts.second_review and not opts.review:
+        parser.error("Supply --review as well as --second-review")
     if opts.verify and not re.fullmatch("[0-9a-f]{32}", opts.verify):
         parser.error("Expected a run ID")
     if opts.review and not opts.verify:
         parser.error("Specify the run with --verify")
     folder = OUT / opts.verify if opts.verify else export(opts.split)
-    verify(folder, opts.review)
+    verify(folder, opts.review, opts.second_review, replay=opts.replay)
     print("Verified", folder)
 
 

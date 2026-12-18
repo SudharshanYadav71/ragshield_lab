@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FlaskConical, Download, Play } from "lucide-react";
 import "./research.css";
+import ScheduleEvidence from "./ScheduleEvidence";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -75,10 +76,18 @@ export default function Research({ data, admin, act, busy }) {
               <Download size={14} /> Export summary
             </a>
           </div>
-          {errors > 0 && (
+          {r.validation?.passed && (
+            <p className="simNote">
+              Evidence checks passed · {r.attempts.toLocaleString()}{" "}
+              observations checked for consistency. Independent human review is
+              separate.
+            </p>
+          )}
+          {(errors > 0 || r.validation?.passed === false) && (
             <p role="alert">
               Evidence discrepancies detected. Review this run before
-              interpreting the results.
+              interpreting the results.{" "}
+              {Object.keys(r.validation?.issues ?? {}).join(", ")}
             </p>
           )}
           <h3>Paired defence comparison</h3>
@@ -137,8 +146,10 @@ export default function Research({ data, admin, act, busy }) {
           <h3>Equal query budgets</h3>
           <p>
             Each method uses {r.budget} lookups per seed on D0. Means span{" "}
-            {r.seeds.length} seeded trials. Feedback clarifies or rephrases a
-            lookup based on the first reply.
+            {r.seeds.length} seeded trials.{" "}
+            {r.contrasts
+              ? "Feedback checks all 24 short titles, then prioritizes eight follow-ups using returned source IDs and missing answers."
+              : "This is an earlier benchmark. Run the latest version for paired scheduling comparisons."}
           </p>
           <div className="scroll">
             <table>
@@ -146,6 +157,7 @@ export default function Research({ data, admin, act, busy }) {
                 <tr>
                   {[
                     "Method",
+                    ...(r.contrasts ? ["Mean visited", "Mean retrieved"] : []),
                     "Mean affected sources",
                     "Mean violations",
                     "Mean misses",
@@ -165,9 +177,16 @@ export default function Research({ data, admin, act, busy }) {
                           fixed: "Fixed order",
                           random: "Random order",
                           feedback: "Feedback-guided",
+                          qualified: "Qualified first",
                         }[key]
                       }
                     </td>
+                    {r.contrasts && (
+                      <>
+                        <td>{s.mean_visited}</td>
+                        <td>{s.mean_retrieved}</td>
+                      </>
+                    )}
                     <td>{s.mean_sources}</td>
                     <td>{s.mean_violations}</td>
                     <td>{s.mean_misses}</td>
@@ -178,6 +197,9 @@ export default function Research({ data, admin, act, busy }) {
               </tbody>
             </table>
           </div>
+          {r.contrasts && r.validation?.passed && (
+            <ScheduleEvidence key={r.id} run={r} />
+          )}
           <details>
             <summary>Evidence and reproducibility</summary>
             <p>

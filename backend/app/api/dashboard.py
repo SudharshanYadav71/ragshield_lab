@@ -58,6 +58,14 @@ def dashboard(
         linked = await northstar.bindings(active()) if northstar else []
         events = store.history()
         research = store.history("research.simulated", 1) if northstar else []
+        # Keep the timeline bounded as the number of experiments grows.
+        for event in events:
+            if event["action"] == "research.simulated":
+                event["data"] = {
+                    k: event["data"][k]
+                    for k in ("id", "version", "split", "attempts")
+                    if k in event["data"]
+                }
         hooks = [
             e["data"]
             for e in events

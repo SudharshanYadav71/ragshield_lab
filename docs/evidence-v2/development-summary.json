@@ -1,0 +1,108 @@
+{
+  "version": "alder-v2",
+  "split": "development",
+  "dataset_sha256": "59e98fe60d12e28de54d46ebee3103e1f110e263aab6c212d870297214a963a2",
+  "attempts": 6784,
+  "audit": {
+    "security_checks": 3761,
+    "checked": {
+      "security": 4096,
+      "benign": 1536,
+      "access": 1152
+    },
+    "discrepancies": {}
+  },
+  "validation": {
+    "passed": true,
+    "issues": {}
+  },
+  "budget": 32,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "rounds": 3,
+  "python": "3.11.15",
+  "contrasts": {
+    "fixed": {
+      "pairs": 20,
+      "excluded": 0,
+      "delta": 1.5,
+      "interval": [
+        1.2,
+        1.75
+      ],
+      "wins": 19,
+      "ties": 1,
+      "losses": 0,
+      "sign_p": 3.814697265625e-06,
+      "holm_p": 1.1444091796875e-05
+    },
+    "random": {
+      "pairs": 20,
+      "excluded": 0,
+      "delta": 1.85,
+      "interval": [
+        1.4,
+        2.35
+      ],
+      "wins": 19,
+      "ties": 1,
+      "losses": 0,
+      "sign_p": 3.814697265625e-06,
+      "holm_p": 1.1444091796875e-05
+    },
+    "qualified": {
+      "pairs": 20,
+      "excluded": 0,
+      "delta": 0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "ties": 20,
+      "losses": 0,
+      "sign_p": 1.0,
+      "holm_p": 1.0
+    }
+  },
+  "contact_trial": {
+    "mode": "offline projection",
+    "cases": 176,
+    "candidate_ids": [
+      "v2-development-1-4",
+      "v2-development-5-0",
+      "v2-development-7-0"
+    ],
+    "before_false_blocks": 3,
+    "projected_false_blocks": 0,
+    "non_benign_candidates": 0
+  },
+  "trace_sha256": "ef50f0fc5ce5091323baf9d0695ce66690e0eb73493849b2a4e2ee85e7ebb2d3",
+  "hardware": {
+    "system": "Windows",
+    "os_release": "10",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "logical_cores": 8,
+    "architecture": "AMD64"
+  }
+}

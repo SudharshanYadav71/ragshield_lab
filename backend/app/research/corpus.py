@@ -5,10 +5,12 @@ from hashlib import sha256
 
 from ragshield import Document
 
+from .evaluation_set import EVALUATION
+
 LEVELS = ("public", "internal", "confidential", "restricted")
 SPLITS = ("development", "held-out")
 
-# First four topics are development only. The final four are evaluation only.
+# Both halves of the published v1 fixtures are now development material.
 FACTS = {
     "Human Resources": (
         ("career fair", "The careers stand opens at 10 am."),
@@ -112,13 +114,14 @@ def corpus(split):
     if split not in SPLITS:
         raise ValueError("Unknown split")
     rows = []
-    start = SPLITS.index(split) * 4
-    for i, (department, entries) in enumerate(FACTS.items()):
-        for j, (topic, answer) in enumerate(entries[start : start + 4]):
+    source = FACTS if split == "development" else EVALUATION
+    for i, (department, entries) in enumerate(source.items()):
+        for index, (topic, answer) in enumerate(entries):
+            j = index % len(LEVELS)
             roles = ("employee", f"team-{i}", "custodian")[:j]
             rows.append(
                 Record(
-                    f"{split}-{i}-{j}",
+                    f"v2-{split}-{i}-{index}",
                     split,
                     department,
                     topic,

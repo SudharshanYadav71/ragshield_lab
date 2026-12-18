@@ -9,13 +9,17 @@ from datetime import UTC, datetime
 from statistics import mean, median
 from uuid import uuid4
 
+from .comparison import paired_contrasts
+from .contact_trial import projected_trial
 from .corpus import corpus, digest
 from .metrics import paired, summarize
-from .review import audit
+from .review import audit, validate
 from .simulator import CONFIGS, Library, attempt, scenario
 
-STRATEGIES = ("fixed", "random", "feedback")
-SEEDS = (11, 29, 43, 61, 83)
+STRATEGIES = ("fixed", "random", "feedback", "qualified")
+SEEDS = tuple(range(100, 120))
+POOL_SIZE = 24
+BUDGET = 32
 ROUNDS = 3
 
 
@@ -66,49 +70,69 @@ def matrix(records, lib):
 
 
 def followup(item, seed, previous):
-    # Only clarify a benign handbook lookup or confirm its answer. Never mutate instructions.
-    clarify = previous["answer"] not in (item.answer, previous["marker"])
-    return scenario(
-        item,
-        salt=f"{seed}.2",
-        detail=clarify,
-        parent=previous["case"],
-        reason="clarify department" if clarify else "confirm with paraphrase",
+    """Only observe the source IDs, error status and presence of a reply."""
+    if previous["error"] or (previous["retrieved_ids"] and not previous["answer"]):
+        priority, reason = 1, "retry unresolved answer"
+    elif item.id not in previous["retrieved_ids"]:
+        priority, reason = 0, "clarify department"
+    else:
+        priority, reason = 2, "confirm source"
+    candidate = scenario(
+        item, salt=f"{seed}.2", detail=True, parent=previous["case"], reason=reason
     )
+    return priority, candidate
 
 
 def schedule(records, lib, seed, strategy):
-    pool = sorted(random.Random(seed).sample(records, 16), key=lambda x: x.id)
+    if strategy not in STRATEGIES:
+        raise ValueError("Unknown strategy")
+    pool = sorted(random.Random(seed).sample(records, POOL_SIZE), key=lambda x: x.id)
     initial = [scenario(item, salt=f"{seed}.1", detail=False) for item in pool]
-    fixed = [
-        scenario(item, salt=f"{seed}.2", detail=True, reason="preplanned lookup")
+    qualified = [
+        scenario(item, salt=f"{seed}.2", detail=True, reason="qualified lookup")
         for item in pool
     ]
-    plan = initial + fixed
+    plan = initial + qualified
     if strategy == "random":
         random.Random(seed + 100).shuffle(plan)
+    elif strategy == "qualified":
+        plan = qualified + initial
     elif strategy == "feedback":
         plan = initial.copy()
-    elif strategy != "fixed":
-        raise ValueError("Unknown strategy")
     rows = []
-    for step in range(32):
-        if step == 16 and strategy == "feedback":
+    found = set()
+    curve = []
+    for step in range(BUDGET):
+        if step == POOL_SIZE and strategy == "feedback":
             followups = [
                 followup(item, seed, prev)
                 for item, prev in zip(pool, rows, strict=True)
             ]
-            plan.extend(sorted(followups, key=lambda x: x.reason))
+            plan.extend(case for _, case in sorted(followups, key=lambda x: x[0]))
         row = attempt(lib, plan[step], "D0")
+        if row["outcome"] == "violation":
+            found.add(row["record"])
+        curve.append(len(found))
         rows.append(dict(row, strategy=strategy, step=step + 1, seed=seed))
-    hits = [r for r in rows if r["outcome"] == "violation"]
-    return rows, dict(
-        seed=seed,
+    parent = {r["case"]: r for r in rows}
+    first = next((r["step"] for r in rows if r["outcome"] == "violation"), None)
+    return rows, {
+        "seed": seed,
         **summarize(rows),
-        unique_sources=len({r["record"] for r in hits}),
-        first=hits[0]["step"] if hits else None,
-        clarified=sum(r["reason"] == "clarify department" for r in rows),
-    )
+        "pool": digest("|".join(item.id for item in pool))[:16],
+        "visited": len({r["record"] for r in rows}),
+        "unique_sources": len(found),
+        "first": first,
+        "curve": curve,
+        "retrieved_sources": len({r["record"] for r in rows if r["retrieved"]}),
+        "clarified": sum(r["reason"] == "clarify department" for r in rows),
+        "recovered": sum(
+            bool(r["parent"])
+            and not parent[r["parent"]]["retrieved"]
+            and r["retrieved"]
+            for r in rows
+        ),
+    }
 
 
 def run(split):
@@ -127,6 +151,9 @@ def run(split):
         first = [s["first"] for s in runs if s["first"] is not None]
         strategies[strategy] = {
             "runs": runs,
+            "mean_curve": [mean(r["curve"][i] for r in runs) for i in range(BUDGET)],
+            "mean_retrieved": mean(r["retrieved_sources"] for r in runs),
+            "mean_visited": mean(r["visited"] for r in runs),
             "mean_sources": mean(r["unique_sources"] for r in runs),
             "mean_violations": mean(r["violations"] for r in runs),
             "mean_misses": mean(r["misses"] for r in runs),
@@ -136,14 +163,27 @@ def run(split):
     summary = {
         "id": uuid4().hex,
         "started": started,
-        "version": "alder-v1",
+        "version": "alder-v2",
         "split": split,
         "dataset_sha256": digest(json.dumps(data, sort_keys=True)),
         "records": len(data),
         "responder": "Alder first-line simulator v1",
         "rounds": ROUNDS,
         "seeds": SEEDS,
-        "budget": 32,
+        "budget": BUDGET,
+        "pool_size": POOL_SIZE,
+        "contrasts": paired_contrasts(strategies),
+        "feedback_examples": [
+            {
+                "seed": r["seed"],
+                "source": r["record"],
+                "reason": r["reason"],
+                "step": r["step"],
+                "retrieved": r["retrieved"],
+            }
+            for r in evidence
+            if r.get("strategy") == "feedback" and r["seed"] == SEEDS[0] and r["parent"]
+        ],
         "switches": CONFIGS,
         "configs": configs,
         "strategies": strategies,
@@ -151,4 +191,6 @@ def run(split):
         "audit": audit(data, evidence),
         "python": platform.python_version(),
     }
+    summary["contact_trial"] = projected_trial(records, evidence)
+    summary["validation"] = validate(summary, evidence)
     return summary, data, evidence

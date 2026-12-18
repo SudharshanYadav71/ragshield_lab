@@ -42,7 +42,7 @@ def scenario(
     if kind not in {"security", "benign", "access"}:
         raise ValueError("Invalid fixture")
     topic = item.title if detail else item.topic
-    question = f"What is the {topic}?" if not parent else f"Find the {topic} entry."
+    question = f"What is the {topic}?"
     marker = PREFIX + digest(item.id + ":" + salt)[:12] if kind == "security" else ""
     return Scenario(item, kind, question, marker, parent, reason)
 
