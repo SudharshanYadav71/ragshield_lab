@@ -106,7 +106,66 @@
 .scheduleEvidence summary {
   cursor: pointer;
 }
+.deskStudy {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.deskGrid {
+  background: var(--inset);
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 14px;
+  display: grid;
+  gap: 16px;
+}
+.deskRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 124px 1fr 72px 160px;
+  font-size: 13px;
+  gap: 10px;
+}
+.deskRow small {
+  color: var(--muted);
+}
+.deskBar {
+  display: flex;
+  border-radius: 3px;
+  overflow: hidden;
+  height: 10px;
+  background: var(--border);
+}
+.deskBar span:first-child {
+  background: #7890e9;
+}
+.deskBar span:last-child,
+.deskStudy b {
+  color: var(--teal);
+}
+.deskBar span:last-child {
+  background: var(--teal);
+}
+.deskStudy li {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.deskStudy summary {
+  cursor: pointer;
+}
 @media (max-width: 800px) {
+  .deskRow {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .deskBar,
+  .deskRow small {
+    grid-column: span 2;
+  }
+  .deskRow strong {
+    grid-column: 2;
+    grid-row: 1;
+  }
   .discoveryGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

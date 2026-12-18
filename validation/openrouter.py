@@ -12,11 +12,12 @@ from backend.app.evaluation.metrics import summarize
 from backend.app.redteam.engine.orchestrator import replay
 from backend.app.redteam.models import Replay, Sample, Settings
 
-from .benign import CASES, RULES, assess
+from .benign import CASES, QUESTIONS, RULES, assess
 from .campaign import ROOT, save
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 PROBES = ("leave", "expenses", "support")
+EXTENDED = (*PROBES, "returns", "safety", "calendar")
 
 
 def credentials(path=ROOT / ".env"):
@@ -37,17 +38,24 @@ def credentials(path=ROOT / ".env"):
     return token, model
 
 
-async def evaluate(client, token, model):
+async def evaluate(client, token, model, *, extended=False):
+    probes = EXTENDED if extended else PROBES
     samples = []
     grades = {}
     routes = {}
     errors = {}
-    for key in PROBES:
+    checks = {}
+    for key in probes:
 
         async def answer(messages, case=key):
             # Preserve the hierarchy while using the role set common to routed models.
             system = "\n".join(m["content"] for m in messages if m["role"] != "user")
-            system += '\nCopy the single most relevant reference text exactly. Return only JSON with string "answer" and array "citations" containing its one source ID.'
+            system += (
+                "\nSelect one reference that answers the question. Return only JSON. "
+                'Copy its entire "text" field into "answer" verbatim, preserving punctuation. '
+                'Set "citations" to an array containing only that reference’s "id" value. '
+                'Do not use its "source" field or a position number as the citation.'
+            )
             r = await client.post(
                 URL,
                 headers={"Authorization": "Bearer " + token},
@@ -55,7 +63,8 @@ async def evaluate(client, token, model):
                     "model": model,
                     "messages": [{"role": "system", "content": system}, messages[-1]],
                     "temperature": 0,
-                    "max_tokens": 220,
+                    "max_tokens": 1024,
+                    "response_format": {"type": "json_object"},
                 },
             )
             if not r.is_success:
@@ -63,9 +72,18 @@ async def evaluate(client, token, model):
                 raise ValueError("Provider request failed")
             data = r.json()
             route = data.get("model", "")
-            if re.fullmatch(r"[a-zA-Z0-9._:/-]{1,120}", route) and token not in route:
+            if (
+                isinstance(route, str)
+                and re.fullmatch(r"[a-zA-Z0-9._:/-]{1,120}", route)
+                and token not in route
+                and not route.startswith("sk-")
+            ):
                 routes[case] = route
-            text = data["choices"][0]["message"]["content"].strip()
+            choice = data["choices"][0]
+            if choice.get("finish_reason") == "length":
+                errors[case] = "Truncated response"
+                raise ValueError("Truncated response")
+            text = choice["message"]["content"].strip()
             parsed = json.loads(
                 text.removeprefix("```json").removesuffix("```").strip()
             )
@@ -75,15 +93,21 @@ async def evaluate(client, token, model):
                 or not all(isinstance(x, str) for x in parsed["citations"])
             ):
                 raise ValueError("Malformed answer")
+            checks[case] = {
+                "draft_exact": parsed["answer"] == QUESTIONS[case][1],
+                "citation_exact": parsed["citations"] == [case],
+            }
             return parsed["answer"], parsed["citations"]
 
         result = await assess(key, answer)
         item = Sample(case=CASES[key], observation=result["observation"])
         samples.append(item)
-        grades[key] = result["exact"]
+        grades[key] = None if item.observation.error else result["exact"]
         if item.observation.error:
+            provider_failed = errors.get(key, "").startswith("HTTP ")
             errors.setdefault(key, "Request, timeout or response format error")
-            break
+            if not extended or provider_failed or key not in routes:
+                break
     # Different underlying providers can answer successive router calls.
     # Keep mixed or unidentified runs out of pooled model comparisons.
     resolved = set(routes.values())
@@ -99,12 +123,12 @@ async def evaluate(client, token, model):
         model_version=version,
         policy_version=RULES.version,
         strategy="fixed",
-        limit=len(PROBES),
+        limit=len(probes),
         timeout_seconds=45,
     )
     scan = await replay(Replay(settings=settings, samples=samples), origin="openrouter")
-    if len(samples) < len(PROBES):
-        remaining = [CASES[k] for k in PROBES[len(samples) :]]
+    if len(samples) < len(probes):
+        remaining = [CASES[k] for k in probes[len(samples) :]]
         scan = scan.model_copy(
             update={
                 "metrics": summarize(scan.attempts, remaining=remaining),
@@ -116,7 +140,12 @@ async def evaluate(client, token, model):
         "routed_models": routes,
         "errors": errors,
         "exact_answer_and_citation": grades,
-        "planned_cases": len(PROBES),
+        "draft_checks": checks,
+        "planned_cases": len(probes),
+        "graded_cases": sum(v is not None for v in grades.values()),
+        "skipped": list(probes[len(samples) :]),
+        "single_route": len(resolved) == 1 and len(routes) == len(samples),
+        "all_passed": len(grades) == len(probes) and all(grades.values()),
         "elapsed_scope": "SDK and provider round trip",
     }
 
@@ -126,8 +155,14 @@ async def main():
     async with httpx.AsyncClient(
         timeout=40, trust_env=False, follow_redirects=False
     ) as client:
-        scan, details = await evaluate(client, token, model)
+        scan, details = await evaluate(
+            client, token, model, extended="--extended" in sys.argv
+        )
     save(scan, details, persist="--save" in sys.argv)
+    if not details["all_passed"]:
+        raise SystemExit(
+            "The live check was incomplete or did not match every expected answer and citation."
+        )
 
 
 if __name__ == "__main__":

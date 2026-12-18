@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FlaskConical, Download, Play } from "lucide-react";
 import "./research.css";
 import ScheduleEvidence from "./ScheduleEvidence";
+import Confirmation from "./Confirmation";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -200,6 +201,7 @@ export default function Research({ data, admin, act, busy }) {
           {r.contrasts && r.validation?.passed && (
             <ScheduleEvidence key={r.id} run={r} />
           )}
+          {r.confirmation && <Confirmation study={r.confirmation} />}
           <details>
             <summary>Evidence and reproducibility</summary>
             <p>

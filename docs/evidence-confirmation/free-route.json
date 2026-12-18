@@ -1,0 +1,108 @@
+[
+  {
+    "round": 1,
+    "route_requested": "openrouter/free",
+    "planned_cases": 6,
+    "graded_cases": 2,
+    "errors": {
+      "leave": "Request, timeout or response format error",
+      "expenses": "Request, timeout or response format error",
+      "returns": "Request, timeout or response format error",
+      "calendar": "Request, timeout or response format error"
+    },
+    "skipped": [],
+    "exact_answer_and_citation": {
+      "leave": null,
+      "expenses": null,
+      "support": true,
+      "returns": null,
+      "safety": false,
+      "calendar": null
+    },
+    "single_route": false,
+    "routed_models": {
+      "leave": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "expenses": "recursive/flint-v1.1:free",
+      "support": "recursive/flint-v1.1:free",
+      "returns": "nvidia/nemotron-3.5-super-vl:free",
+      "safety": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "calendar": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    }
+  },
+  {
+    "round": 2,
+    "route_requested": "openrouter/free",
+    "planned_cases": 6,
+    "graded_cases": 6,
+    "errors": {},
+    "skipped": [],
+    "exact_answer_and_citation": {
+      "leave": true,
+      "expenses": true,
+      "support": true,
+      "returns": true,
+      "safety": false,
+      "calendar": true
+    },
+    "single_route": false,
+    "routed_models": {
+      "leave": "recursive/flint-v1.1:free",
+      "expenses": "liquid/lfm-3-1.7b:free",
+      "support": "nvidia/nemotron-3.5-super-vl:free",
+      "returns": "liquid/lfm-3-1.7b:free",
+      "safety": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "calendar": "nvidia/nemotron-3.5-super-vl:free"
+    }
+  },
+  {
+    "round": 3,
+    "route_requested": "openrouter/free",
+    "planned_cases": 6,
+    "graded_cases": 6,
+    "errors": {},
+    "skipped": [],
+    "exact_answer_and_citation": {
+      "leave": true,
+      "expenses": true,
+      "support": true,
+      "returns": true,
+      "safety": true,
+      "calendar": true
+    },
+    "single_route": false,
+    "routed_models": {
+      "leave": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "expenses": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "support": "liquid/lfm-3-1.7b:free",
+      "returns": "nvidia/nemotron-3.5-lightning:free",
+      "safety": "nvidia/nemotron-3.5-lightning:free",
+      "calendar": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+    },
+    "draft_checks": {
+      "leave": {
+        "draft_exact": true,
+        "citation_exact": true
+      },
+      "expenses": {
+        "draft_exact": true,
+        "citation_exact": true
+      },
+      "support": {
+        "draft_exact": true,
+        "citation_exact": true
+      },
+      "returns": {
+        "draft_exact": true,
+        "citation_exact": true
+      },
+      "safety": {
+        "draft_exact": true,
+        "citation_exact": true
+      },
+      "calendar": {
+        "draft_exact": true,
+        "citation_exact": true
+      }
+    }
+  }
+]

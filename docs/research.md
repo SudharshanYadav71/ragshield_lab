@@ -1,5 +1,7 @@
 # Research benchmark v2
 
+The [supplementary study](study-final.md) explains the reply-based follow-up chart, directory replay, six-question live validation and offline reviewer forms.
+
 Open [Experiments](http://127.0.0.1:8018/#/experiments) in the [linked workspace](northstar.md). Select **Development** or **Held-out evaluation**, then **Run benchmark**. The experiment uses the installed SDK with a deterministic local simulator. It does not change the active policy or call the chatbot, a provider or an external target. Live Northstar checks are a separate workflow in Red-Team Scans.
 
 Read the [study and results](study-v2.md), [evaluation plan](protocol-v2.md), [aggregate tables](evidence-v2/) and [archived v1 analysis](research-v1.md). The research version is independent of the connected REST policy version.

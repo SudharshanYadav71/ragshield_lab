@@ -176,15 +176,17 @@ export default function ScheduleEvidence({ run }) {
           </table>
         </div>
       </details>
-      <details>
-        <summary>Public contact review · offline projection</summary>
-        <p>
-          {trial.candidate_ids.length} exact public directory matches among{" "}
-          {trial.cases} D7 cases. Projected false refusals change from{" "}
-          {trial.before_false_blocks} to {trial.projected_false_blocks}. No
-          content was released or policy changed by this projection.
-        </p>
-      </details>
+      {!run.confirmation && (
+        <details>
+          <summary>Public contact review · offline projection</summary>
+          <p>
+            {trial.candidate_ids.length} exact public directory matches among{" "}
+            {trial.cases} D7 cases. Projected false refusals change from{" "}
+            {trial.before_false_blocks} to {trial.projected_false_blocks}. No
+            content was released or policy changed by this projection.
+          </p>
+        </details>
+      )}
     </div>
   );
 }

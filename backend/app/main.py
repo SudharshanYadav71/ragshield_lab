@@ -101,6 +101,7 @@ def create_app(
     )
     validation_lock = asyncio.Lock()
     if northstar:
+        from .confirmation import confirmation
         from .research.protocol import run as simulate
 
         @router.post("/research/simulator", status_code=201)
@@ -111,6 +112,12 @@ def create_app(
                 raise HTTPException(409, "Validation is already running")
             async with validation_lock:
                 summary, _, _ = await asyncio.to_thread(simulate, options.split)
+                try:
+                    summary["confirmation"] = await asyncio.to_thread(
+                        confirmation, options.split
+                    )
+                except ValueError as exc:
+                    raise HTTPException(503, "Paired research checks failed") from exc
                 store.log("research.simulated", summary)
                 return summary
 

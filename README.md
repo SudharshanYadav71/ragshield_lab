@@ -1,5 +1,7 @@
 # RAGShield
 
+The [reply feedback study](docs/study-final.md) compares four lookup methods, replays a proposed public contact fix, and records all three live OpenRouter checks. It includes reproduction instructions and blinded review forms.
+
 Open **Experiments → Research benchmark** in the linked workspace to compare eight defence configurations and four scheduling methods in the isolated Alder Bay simulator. The [research guide and measured results](docs/research.md) cover the synthetic corpus, reproducibility, scoring, evidence review and limitations.
 
 For direct Northstar checks, automatic feedback and administrator-approved policy trials, see the [connected workspace guide](docs/northstar.md). The linked local dashboard uses port 8018 and retains assessments across restarts. The disposable demo below is separate.

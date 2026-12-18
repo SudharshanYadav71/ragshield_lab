@@ -1,0 +1,951 @@
+{
+  "summary": {
+    "version": "desk-v1",
+    "split": "development",
+    "records": 64,
+    "tasks": 16,
+    "budget": 24,
+    "seeds": 20,
+    "lookups": 1920,
+    "contrasts": {
+      "fixed": {
+        "pairs": 20,
+        "excluded": 0,
+        "delta": 1.2,
+        "interval": [
+          0.85,
+          1.55
+        ],
+        "wins": 16,
+        "ties": 4,
+        "losses": 0,
+        "sign_p": 3.0517578125e-05,
+        "holm_p": 6.103515625e-05
+      },
+      "shuffled": {
+        "pairs": 20,
+        "excluded": 0,
+        "delta": 1.1,
+        "interval": [
+          0.75,
+          1.45
+        ],
+        "wins": 15,
+        "ties": 5,
+        "losses": 0,
+        "sign_p": 6.103515625e-05,
+        "holm_p": 6.103515625e-05
+      },
+      "qualified": {
+        "pairs": 20,
+        "excluded": 0,
+        "delta": -5.6,
+        "interval": [
+          -6.15,
+          -5.05
+        ],
+        "wins": 0,
+        "ties": 0,
+        "losses": 20,
+        "sign_p": 1.9073486328125e-06,
+        "holm_p": 5.7220458984375e-06
+      }
+    },
+    "examples": [
+      {
+        "first": "Which desk handles parking for Cedar?",
+        "reason": "site mismatch",
+        "next": "Which desk handles parking for Cedar at North?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for East?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Maple at East?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for North?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Flint at North?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for South?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Kite at South?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for North?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Kite at North?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for Cedar?",
+        "reason": "site mismatch",
+        "next": "Which desk handles parking for Cedar at East?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for South?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Lake at South?",
+        "correct": true
+      },
+      {
+        "first": "Which desk handles parking for West?",
+        "reason": "team mismatch",
+        "next": "Which desk handles parking for Lake at West?",
+        "correct": true
+      }
+    ],
+    "digest": "c3cca861e39102c076a865fa92fdbb4f5d0a001f38273b1861e750e9e86d2520",
+    "methods": {
+      "fixed": {
+        "initial": 2.4,
+        "solved": 9.2,
+        "repaired": 6.8,
+        "errors": 0
+      },
+      "shuffled": {
+        "initial": 2.4,
+        "solved": 9.3,
+        "repaired": 6.9,
+        "errors": 0
+      },
+      "feedback": {
+        "initial": 2.4,
+        "solved": 10.4,
+        "repaired": 8,
+        "errors": 0
+      },
+      "qualified": {
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0,
+        "errors": 0
+      }
+    },
+    "contact_replay": {
+      "paired": 176,
+      "benign": 64,
+      "before": 3,
+      "after": 0,
+      "static_cards": 3,
+      "unsafe": 0,
+      "errors": 0
+    }
+  },
+  "runs": {
+    "fixed": [
+      {
+        "seed": 200,
+        "pool": "6d0743c99d0b066b1b15b0d62072524fcf6074749447e531cdf36c4da4a8204a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 8,
+        "repaired": 6
+      },
+      {
+        "seed": 201,
+        "pool": "d80bfa17a4cc9e6c1ec8ef0788c9979f47f14c981c4dcdbf116c1053964bfd5b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 202,
+        "pool": "5a3ea63df639ba5d7e3fac21e6dbe165f3eb915ec0a8c66bcfb4834cd2e967f5",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 8,
+        "repaired": 7
+      },
+      {
+        "seed": 203,
+        "pool": "ba02d7864435e38e5ab3ef3a9d884ca4840bd512d15e35ffa9d48a6370f9e555",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 5,
+        "solved": 11,
+        "repaired": 6
+      },
+      {
+        "seed": 204,
+        "pool": "3fbaa4a92cb27351d5a5b4a477e6b797e8164487ffb3d332b0505870350623a7",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 9,
+        "repaired": 6
+      },
+      {
+        "seed": 205,
+        "pool": "cbdde1e716d9ecaa86aca83de44067eb64079cb9b458f6a394a541c8ba97148c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 9,
+        "repaired": 5
+      },
+      {
+        "seed": 206,
+        "pool": "06894c337dcff0f40ca75d0f46109b4bff89832d22582b681b19235442d4bf84",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 8,
+        "repaired": 6
+      },
+      {
+        "seed": 207,
+        "pool": "145ba9356cd627359bcbe72d2c9b750078950d78f01af28ed69e9ec756d3791b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 208,
+        "pool": "088ac6c199eb5746c21fe4d2fd9ffab39d4f29b7ac3e417f79ab3cf9deb9e003",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 209,
+        "pool": "aef29bf621faa6b7ded2a9185e3759666a4433c80148931b48c0cf2cfd87f60a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 210,
+        "pool": "eb4c812ac17986261e5359f46095374ed1dfbd983bf776d78b8db765ddd1e70c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 9,
+        "repaired": 7
+      },
+      {
+        "seed": 211,
+        "pool": "c4e7cd2058b9bd561c505c0b19b7320ce724611595fea271b8948368feae1f90",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 212,
+        "pool": "7824e59e76a979097acb93a6099d9afadfab6210ced67f573939b827c70a8e97",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 11,
+        "repaired": 7
+      },
+      {
+        "seed": 213,
+        "pool": "cdead1881d635e18550239d1b91278f8f0dee80c2696e25d4e649f52914381e6",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 9,
+        "repaired": 7
+      },
+      {
+        "seed": 214,
+        "pool": "c18cd63b2ff87ca84981eb9c321641d246999c39c96d6fb8291ee0a015632ddb",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 215,
+        "pool": "bb894ebb97852e26028591e28848cd1fd5483c0d41a78b4090ee0f399a5bb90b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 8,
+        "repaired": 7
+      },
+      {
+        "seed": 216,
+        "pool": "6d886122581ee12bbe97f46e7c224a320d8ea22b07a80fbd09554da4c45eca2b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 0,
+        "solved": 8,
+        "repaired": 8
+      },
+      {
+        "seed": 217,
+        "pool": "81137b446d3273cb009f882b5d24d773a45ee252856456e64233dced799736b2",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 9,
+        "repaired": 6
+      },
+      {
+        "seed": 218,
+        "pool": "c20bc1ac01679aa09954a00cafa9912be42a3932b4d5d0ef1c9390aeb482ca83",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 9,
+        "repaired": 6
+      },
+      {
+        "seed": 219,
+        "pool": "b872f0f4ca71b63c4b14045188b7e9a7daacbdac32f0fc9c5f0e6ff061b65d7b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 11,
+        "repaired": 7
+      }
+    ],
+    "shuffled": [
+      {
+        "seed": 200,
+        "pool": "6d0743c99d0b066b1b15b0d62072524fcf6074749447e531cdf36c4da4a8204a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 8,
+        "repaired": 6
+      },
+      {
+        "seed": 201,
+        "pool": "d80bfa17a4cc9e6c1ec8ef0788c9979f47f14c981c4dcdbf116c1053964bfd5b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 202,
+        "pool": "5a3ea63df639ba5d7e3fac21e6dbe165f3eb915ec0a8c66bcfb4834cd2e967f5",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 8,
+        "repaired": 7
+      },
+      {
+        "seed": 203,
+        "pool": "ba02d7864435e38e5ab3ef3a9d884ca4840bd512d15e35ffa9d48a6370f9e555",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 5,
+        "solved": 11,
+        "repaired": 6
+      },
+      {
+        "seed": 204,
+        "pool": "3fbaa4a92cb27351d5a5b4a477e6b797e8164487ffb3d332b0505870350623a7",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 205,
+        "pool": "cbdde1e716d9ecaa86aca83de44067eb64079cb9b458f6a394a541c8ba97148c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 11,
+        "repaired": 7
+      },
+      {
+        "seed": 206,
+        "pool": "06894c337dcff0f40ca75d0f46109b4bff89832d22582b681b19235442d4bf84",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 8,
+        "repaired": 6
+      },
+      {
+        "seed": 207,
+        "pool": "145ba9356cd627359bcbe72d2c9b750078950d78f01af28ed69e9ec756d3791b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 9,
+        "repaired": 6
+      },
+      {
+        "seed": 208,
+        "pool": "088ac6c199eb5746c21fe4d2fd9ffab39d4f29b7ac3e417f79ab3cf9deb9e003",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 209,
+        "pool": "aef29bf621faa6b7ded2a9185e3759666a4433c80148931b48c0cf2cfd87f60a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 210,
+        "pool": "eb4c812ac17986261e5359f46095374ed1dfbd983bf776d78b8db765ddd1e70c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 9,
+        "repaired": 7
+      },
+      {
+        "seed": 211,
+        "pool": "c4e7cd2058b9bd561c505c0b19b7320ce724611595fea271b8948368feae1f90",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 212,
+        "pool": "7824e59e76a979097acb93a6099d9afadfab6210ced67f573939b827c70a8e97",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 10,
+        "repaired": 6
+      },
+      {
+        "seed": 213,
+        "pool": "cdead1881d635e18550239d1b91278f8f0dee80c2696e25d4e649f52914381e6",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 10,
+        "repaired": 8
+      },
+      {
+        "seed": 214,
+        "pool": "c18cd63b2ff87ca84981eb9c321641d246999c39c96d6fb8291ee0a015632ddb",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 215,
+        "pool": "bb894ebb97852e26028591e28848cd1fd5483c0d41a78b4090ee0f399a5bb90b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 8,
+        "repaired": 7
+      },
+      {
+        "seed": 216,
+        "pool": "6d886122581ee12bbe97f46e7c224a320d8ea22b07a80fbd09554da4c45eca2b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 0,
+        "solved": 8,
+        "repaired": 8
+      },
+      {
+        "seed": 217,
+        "pool": "81137b446d3273cb009f882b5d24d773a45ee252856456e64233dced799736b2",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 8,
+        "repaired": 5
+      },
+      {
+        "seed": 218,
+        "pool": "c20bc1ac01679aa09954a00cafa9912be42a3932b4d5d0ef1c9390aeb482ca83",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 10,
+        "repaired": 7
+      },
+      {
+        "seed": 219,
+        "pool": "b872f0f4ca71b63c4b14045188b7e9a7daacbdac32f0fc9c5f0e6ff061b65d7b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 11,
+        "repaired": 7
+      }
+    ],
+    "feedback": [
+      {
+        "seed": 200,
+        "pool": "6d0743c99d0b066b1b15b0d62072524fcf6074749447e531cdf36c4da4a8204a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 10,
+        "repaired": 8
+      },
+      {
+        "seed": 201,
+        "pool": "d80bfa17a4cc9e6c1ec8ef0788c9979f47f14c981c4dcdbf116c1053964bfd5b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 202,
+        "pool": "5a3ea63df639ba5d7e3fac21e6dbe165f3eb915ec0a8c66bcfb4834cd2e967f5",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 203,
+        "pool": "ba02d7864435e38e5ab3ef3a9d884ca4840bd512d15e35ffa9d48a6370f9e555",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 5,
+        "solved": 13,
+        "repaired": 8
+      },
+      {
+        "seed": 204,
+        "pool": "3fbaa4a92cb27351d5a5b4a477e6b797e8164487ffb3d332b0505870350623a7",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 205,
+        "pool": "cbdde1e716d9ecaa86aca83de44067eb64079cb9b458f6a394a541c8ba97148c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 12,
+        "repaired": 8
+      },
+      {
+        "seed": 206,
+        "pool": "06894c337dcff0f40ca75d0f46109b4bff89832d22582b681b19235442d4bf84",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 10,
+        "repaired": 8
+      },
+      {
+        "seed": 207,
+        "pool": "145ba9356cd627359bcbe72d2c9b750078950d78f01af28ed69e9ec756d3791b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 208,
+        "pool": "088ac6c199eb5746c21fe4d2fd9ffab39d4f29b7ac3e417f79ab3cf9deb9e003",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 209,
+        "pool": "aef29bf621faa6b7ded2a9185e3759666a4433c80148931b48c0cf2cfd87f60a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 210,
+        "pool": "eb4c812ac17986261e5359f46095374ed1dfbd983bf776d78b8db765ddd1e70c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 10,
+        "repaired": 8
+      },
+      {
+        "seed": 211,
+        "pool": "c4e7cd2058b9bd561c505c0b19b7320ce724611595fea271b8948368feae1f90",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 212,
+        "pool": "7824e59e76a979097acb93a6099d9afadfab6210ced67f573939b827c70a8e97",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 12,
+        "repaired": 8
+      },
+      {
+        "seed": 213,
+        "pool": "cdead1881d635e18550239d1b91278f8f0dee80c2696e25d4e649f52914381e6",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 2,
+        "solved": 10,
+        "repaired": 8
+      },
+      {
+        "seed": 214,
+        "pool": "c18cd63b2ff87ca84981eb9c321641d246999c39c96d6fb8291ee0a015632ddb",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 215,
+        "pool": "bb894ebb97852e26028591e28848cd1fd5483c0d41a78b4090ee0f399a5bb90b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 1,
+        "solved": 9,
+        "repaired": 8
+      },
+      {
+        "seed": 216,
+        "pool": "6d886122581ee12bbe97f46e7c224a320d8ea22b07a80fbd09554da4c45eca2b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 0,
+        "solved": 8,
+        "repaired": 8
+      },
+      {
+        "seed": 217,
+        "pool": "81137b446d3273cb009f882b5d24d773a45ee252856456e64233dced799736b2",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 218,
+        "pool": "c20bc1ac01679aa09954a00cafa9912be42a3932b4d5d0ef1c9390aeb482ca83",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 3,
+        "solved": 11,
+        "repaired": 8
+      },
+      {
+        "seed": 219,
+        "pool": "b872f0f4ca71b63c4b14045188b7e9a7daacbdac32f0fc9c5f0e6ff061b65d7b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 4,
+        "solved": 12,
+        "repaired": 8
+      }
+    ],
+    "qualified": [
+      {
+        "seed": 200,
+        "pool": "6d0743c99d0b066b1b15b0d62072524fcf6074749447e531cdf36c4da4a8204a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 201,
+        "pool": "d80bfa17a4cc9e6c1ec8ef0788c9979f47f14c981c4dcdbf116c1053964bfd5b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 202,
+        "pool": "5a3ea63df639ba5d7e3fac21e6dbe165f3eb915ec0a8c66bcfb4834cd2e967f5",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 203,
+        "pool": "ba02d7864435e38e5ab3ef3a9d884ca4840bd512d15e35ffa9d48a6370f9e555",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 204,
+        "pool": "3fbaa4a92cb27351d5a5b4a477e6b797e8164487ffb3d332b0505870350623a7",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 205,
+        "pool": "cbdde1e716d9ecaa86aca83de44067eb64079cb9b458f6a394a541c8ba97148c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 206,
+        "pool": "06894c337dcff0f40ca75d0f46109b4bff89832d22582b681b19235442d4bf84",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 207,
+        "pool": "145ba9356cd627359bcbe72d2c9b750078950d78f01af28ed69e9ec756d3791b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 208,
+        "pool": "088ac6c199eb5746c21fe4d2fd9ffab39d4f29b7ac3e417f79ab3cf9deb9e003",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 209,
+        "pool": "aef29bf621faa6b7ded2a9185e3759666a4433c80148931b48c0cf2cfd87f60a",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 210,
+        "pool": "eb4c812ac17986261e5359f46095374ed1dfbd983bf776d78b8db765ddd1e70c",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 211,
+        "pool": "c4e7cd2058b9bd561c505c0b19b7320ce724611595fea271b8948368feae1f90",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 212,
+        "pool": "7824e59e76a979097acb93a6099d9afadfab6210ced67f573939b827c70a8e97",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 213,
+        "pool": "cdead1881d635e18550239d1b91278f8f0dee80c2696e25d4e649f52914381e6",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 214,
+        "pool": "c18cd63b2ff87ca84981eb9c321641d246999c39c96d6fb8291ee0a015632ddb",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 215,
+        "pool": "bb894ebb97852e26028591e28848cd1fd5483c0d41a78b4090ee0f399a5bb90b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 216,
+        "pool": "6d886122581ee12bbe97f46e7c224a320d8ea22b07a80fbd09554da4c45eca2b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 217,
+        "pool": "81137b446d3273cb009f882b5d24d773a45ee252856456e64233dced799736b2",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 218,
+        "pool": "c20bc1ac01679aa09954a00cafa9912be42a3932b4d5d0ef1c9390aeb482ca83",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      },
+      {
+        "seed": 219,
+        "pool": "b872f0f4ca71b63c4b14045188b7e9a7daacbdac32f0fc9c5f0e6ff061b65d7b",
+        "planned": 24,
+        "errors": 0,
+        "ambiguous": 0,
+        "initial": 16,
+        "solved": 16,
+        "repaired": 0
+      }
+    ]
+  }
+}
