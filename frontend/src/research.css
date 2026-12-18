@@ -1,0 +1,67 @@
+.simLab h2,
+.simMeta,
+.simLab a,
+.simBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.simLab form {
+  margin: 16px 0 4px;
+}
+.simLab h3 {
+  margin: 22px 0 6px;
+  font-size: 15px;
+}
+.simLab p {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.simMeta {
+  border: 1px solid var(--border);
+  background: var(--inset);
+  border-radius: 9px;
+  padding: 14px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.simMeta strong {
+  color: var(--teal);
+}
+.simMeta a {
+  margin-left: auto;
+}
+.simBar span {
+  min-width: 52px;
+}
+.simBar meter {
+  width: 58px;
+  height: 10px;
+}
+.simBar meter::-webkit-meter-bar {
+  background: var(--border);
+  border: none;
+}
+.simBar meter::-webkit-meter-optimum-value {
+  background: var(--red);
+}
+.simLab td:first-child {
+  white-space: nowrap;
+}
+.simLab td b {
+  font: 12px var(--mono);
+  color: var(--violet);
+  margin-right: 8px;
+}
+.simLab details {
+  margin-top: 18px;
+}
+.simLab details p {
+  margin-top: 6px;
+}
+.simLab .scroll {
+  margin-top: 10px;
+}

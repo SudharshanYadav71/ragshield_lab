@@ -4,7 +4,7 @@ import subprocess
 from collections import Counter
 from contextlib import asynccontextmanager, suppress
 from copy import copy
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -21,10 +21,14 @@ from .jobs import AssessmentJobs
 from .northstar import FREE, LOCAL, TARGET
 from .redteam.engine.orchestrator import replay, run
 from .redteam.engine.scan_manager import ScanStore, actor
-from .redteam.models import Replay
+from .redteam.models import Record, Replay
 from .redteam.results.result_normalizer import Export, import_export
 
 TraceId = Annotated[str | None, Query(pattern=r"^[a-zA-Z0-9_.:-]{1,100}$")]
+
+
+class SimulationOptions(Record):
+    split: Literal["development", "held-out"]
 
 
 def create_app(
@@ -97,6 +101,19 @@ def create_app(
     )
     validation_lock = asyncio.Lock()
     if northstar:
+        from .research.protocol import run as simulate
+
+        @router.post("/research/simulator", status_code=201)
+        async def simulate_handbook(options: SimulationOptions):
+            if actor.get() != "admin":
+                raise HTTPException(403, "Administrator required")
+            if validation_lock.locked():
+                raise HTTPException(409, "Validation is already running")
+            async with validation_lock:
+                summary, _, _ = await asyncio.to_thread(simulate, options.split)
+                store.log("research.simulated", summary)
+                return summary
+
         if store.cipher:
             northstar.store = store
         jobs = AssessmentJobs(store, northstar, active)

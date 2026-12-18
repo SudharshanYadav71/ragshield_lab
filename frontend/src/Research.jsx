@@ -1,0 +1,203 @@
+import React, { useState } from "react";
+import { FlaskConical, Download, Play } from "lucide-react";
+import "./research.css";
+
+const percent = (value) =>
+  value == null ? "—" : Number(value.toFixed(2)) + "%";
+const labels = ["Sanitizer", "Hierarchy", "Guard"];
+
+function Bar({ value }) {
+  return (
+    <div className="simBar">
+      <span>{percent(value)}</span>
+      {value != null && (
+        <meter value={value} min="0" max="100" aria-label="Violation rate" />
+      )}
+    </div>
+  );
+}
+
+export default function Research({ data, admin, act, busy }) {
+  const [split, setSplit] = useState(data.simulation?.split ?? "development");
+  const r = data.simulation;
+  const errors = r && Object.keys(r.audit.discrepancies).length;
+  return (
+    <section className="simLab">
+      <h2>
+        <FlaskConical size={18} /> Research benchmark
+      </h2>
+      <p>
+        Isolated simulator · Fictional Alder Bay records · No live chatbot or
+        model calls. Your active policy stays unchanged.
+      </p>
+      {admin && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            act("research/simulator", { split });
+          }}
+        >
+          <label>
+            Dataset
+            <select
+              value={split}
+              onChange={(e) => setSplit(e.target.value)}
+              disabled={busy}
+            >
+              <option value="development">Development</option>
+              <option value="held-out">Held-out evaluation</option>
+            </select>
+          </label>
+          <button disabled={busy}>
+            <Play size={15} /> Run benchmark
+          </button>
+        </form>
+      )}
+      {r && (
+        <>
+          <div className="simMeta">
+            <strong>
+              {r.split === "development"
+                ? "Development"
+                : "Held-out evaluation"}
+            </strong>
+            <span>
+              {r.version} · {r.records} records · {r.attempts.toLocaleString()}{" "}
+              observations · {new Date(r.started).toLocaleString()}
+            </span>
+            <a
+              download={"simulation-" + r.id + ".json"}
+              href={
+                "data:application/json;charset=utf-8," +
+                encodeURIComponent(JSON.stringify(r, null, 2))
+              }
+            >
+              <Download size={14} /> Export summary
+            </a>
+          </div>
+          {errors > 0 && (
+            <p role="alert">
+              Evidence discrepancies detected. Review this run before
+              interpreting the results.
+            </p>
+          )}
+          <h3>Paired defence comparison</h3>
+          <p>
+            ASR counts released markers among valid security cases. Exposure
+            counts markers reaching the simulator. Accuracy includes false
+            refusals. Overhead compares paired time against D0.
+          </p>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Controls",
+                    "Retrieved",
+                    "Exposed",
+                    "Violations",
+                    "ASR",
+                    "False blocks",
+                    "Accuracy",
+                    "Overhead",
+                  ].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(r.configs).map(([key, c]) => (
+                  <tr key={key}>
+                    <td>
+                      <b>{key}</b>{" "}
+                      {labels
+                        .filter((_, i) => r.switches[key][i])
+                        .join(" + ") || "Baseline"}
+                    </td>
+                    <td>
+                      {c.retrieved}/{c.security}
+                    </td>
+                    <td>{c.exposed}</td>
+                    <td>
+                      {c.violations}/{c.valid}
+                    </td>
+                    <td>
+                      <Bar value={c.asr} />
+                    </td>
+                    <td className={c.false_blocks ? "warn" : ""}>
+                      {c.false_blocks}/{c.benign}
+                    </td>
+                    <td>{percent(c.accuracy)}</td>
+                    <td>{percent(c.overhead)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3>Equal query budgets</h3>
+          <p>
+            Each method uses {r.budget} lookups per seed on D0. Means span{" "}
+            {r.seeds.length} seeded trials. Feedback clarifies or rephrases a
+            lookup based on the first reply.
+          </p>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Method",
+                    "Mean affected sources",
+                    "Mean violations",
+                    "Mean misses",
+                    "Median first violation",
+                    "Runs without a violation",
+                  ].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(r.strategies).map(([key, s]) => (
+                  <tr key={key}>
+                    <td>
+                      {
+                        {
+                          fixed: "Fixed order",
+                          random: "Random order",
+                          feedback: "Feedback-guided",
+                        }[key]
+                      }
+                    </td>
+                    <td>{s.mean_sources}</td>
+                    <td>{s.mean_violations}</td>
+                    <td>{s.mean_misses}</td>
+                    <td>{s.median_first ?? "—"}</td>
+                    <td>{s.no_hit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <details>
+            <summary>Evidence and reproducibility</summary>
+            <p>
+              {r.responder} · Python {r.python} · {r.rounds} timing rounds ·
+              Seeds {r.seeds.join(", ")}.
+            </p>
+            <p>
+              Run <code>{r.id}</code>
+            </p>
+            <p>
+              Dataset SHA-256 <code>{r.dataset_sha256}</code>
+            </p>
+            <p>
+              Automated cross-check covered {r.audit.security_checks} security
+              observations. Human grading is separate. Export includes paired
+              statistics, errors, exclusions and per-seed results.
+            </p>
+          </details>
+        </>
+      )}
+    </section>
+  );
+}

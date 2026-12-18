@@ -57,6 +57,7 @@ def dashboard(
         recent = store.recent()
         linked = await northstar.bindings(active()) if northstar else []
         events = store.history()
+        research = store.history("research.simulated", 1) if northstar else []
         hooks = [
             e["data"]
             for e in events
@@ -73,6 +74,8 @@ def dashboard(
             ),
         }
         return {
+            "simulation_enabled": northstar is not None,
+            "simulation": research[0]["data"] if research else None,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),

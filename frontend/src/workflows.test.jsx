@@ -208,6 +208,45 @@ test("Analytics charts and compatible paired comparison", async () => {
   await waitFor(() => expect(screen.getAllByRole("row").length).toBe(n + 1));
   await ready();
 });
+test("A benchmark count keeps the user in Experiments", async () => {
+  const original = globalThis.fetch;
+  let result = null;
+  vi.stubGlobal("fetch", async (path, params) => {
+    if (path.endsWith("/research/simulator")) {
+      result = {
+        id: "simulated",
+        attempts: 2592,
+        split: JSON.parse(params.body).split,
+        started: new Date().toISOString(),
+        seeds: [11],
+        configs: {},
+        strategies: {},
+        audit: { discrepancies: {} },
+      };
+      return Response.json(result, { status: 201 });
+    }
+    const response = await original(path, params);
+    if (!path.endsWith("/dashboard")) return response;
+    return Response.json({
+      ...(await response.json()),
+      simulation_enabled: true,
+      simulation: result,
+    });
+  });
+  try {
+    await view("Experiments");
+    await click("Refresh");
+    const dataset = await screen.findByLabelText("Dataset");
+    fireEvent.change(dataset, { target: { value: "held-out" } });
+    await click("Run benchmark");
+    await screen.findByText("Export summary");
+    await ready();
+    expect(location.hash).toBe("#/experiments");
+    expect(result.split).toBe("held-out");
+  } finally {
+    vi.stubGlobal("fetch", original);
+  }
+});
 test("Report JSON payload, audit details, refresh and sign out", async () => {
   await view("Reports");
   const a = screen.getAllByText(/Export JSON/)[0];

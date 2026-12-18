@@ -19,6 +19,7 @@ import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
 import Northstar from "./Northstar";
+import Research from "./Research";
 
 const preview =
   ["127.0.0.1", "localhost"].includes(location.hostname) &&
@@ -131,7 +132,7 @@ function App() {
       if (path) {
         const r = await api(path, body);
         if (started !== session) return;
-        if (r.attempts) nextScan = r.id;
+        if (Array.isArray(r.attempts)) nextScan = r.id;
       }
       const data = await api("dashboard");
       if (started !== session) return;
@@ -795,7 +796,14 @@ function App() {
         </Panel>
       </>
     ),
-    compare,
+    () => (
+      <>
+        {d.simulation_enabled && (
+          <Research data={d} admin={admin} act={act} busy={busy} />
+        )}
+        {compare()}
+      </>
+    ),
     () => (
       <Panel title="Download reports">
         <Table

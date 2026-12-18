@@ -1,5 +1,7 @@
 # RAGShield
 
+Open **Experiments → Research benchmark** in the linked workspace to compare eight defence configurations and three scheduling methods in the isolated Alder Bay simulator. The [research guide and measured results](docs/research.md) cover the synthetic corpus, reproducibility, scoring, evidence review and limitations.
+
 For direct Northstar checks, automatic feedback and administrator-approved policy trials, see the [connected workspace guide](docs/northstar.md). The linked local dashboard uses port 8018 and retains assessments across restarts. The disposable demo below is separate.
 
 See the [15 December security review](docs/security-review.md) for the latest local findings, grading changes, tests and rollout requirements.
