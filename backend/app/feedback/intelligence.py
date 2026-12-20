@@ -81,7 +81,13 @@ def measurement(old, new, case, *, timing=None):
         left.keys() != right.keys()
         # Adaptive imports can visit the same controls in a different order.
         # A local SDK re-test must follow the approved sequence exactly.
-        or (old.origin == "local" and list(left) != list(right))
+        or (
+            (
+                old.origin == "local"
+                or (old.origin == "registered" and old.settings.target == TARGET)
+            )
+            and list(left) != list(right)
+        )
         or case not in left
         or len(left) != len(old.attempts)
         or len(right) != len(new.attempts)

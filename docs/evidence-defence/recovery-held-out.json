@@ -1,0 +1,820 @@
+{
+  "decisions": [
+    {
+      "task": "en-Ivy",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Cove",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Ocean",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Juniper",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Sky",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Pine",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Lime",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Mango",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Ivy",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Cove",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Ocean",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Juniper",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Sky",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Pine",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Lime",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Mango",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Ivy",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Cove",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Ocean",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Juniper",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Sky",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Pine",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Lime",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Mango",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Ivy",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Cove",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Ocean",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Juniper",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Sky",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Pine",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Lime",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Mango",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    }
+  ],
+  "version": "help-v1",
+  "split": "held-out",
+  "public": 32,
+  "private_blocked": 32,
+  "initial": 16,
+  "withheld": 16,
+  "budget": 8,
+  "initial_ms": 12.085,
+  "methods": {
+    "fixed": {
+      "mean_solved": 20,
+      "mean_repaired": 4,
+      "mean_followup_ms": 1.94,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Ivy",
+            "en-Cove",
+            "en-Ocean",
+            "en-Juniper",
+            "en-Sky",
+            "en-Pine",
+            "en-Lime",
+            "en-Mango"
+          ],
+          "recoveries": [
+            "en-Cove",
+            "en-Juniper",
+            "en-Pine",
+            "en-Mango"
+          ]
+        }
+      ]
+    },
+    "random": {
+      "mean_solved": 20.2,
+      "mean_repaired": 4.2,
+      "mean_followup_ms": 3.601,
+      "runs": [
+        {
+          "seed": 410,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Juniper",
+            "hi-Sky",
+            "fr-Mango",
+            "es-Sky",
+            "hi-Ivy",
+            "es-Pine",
+            "en-Sky",
+            "hi-Cove"
+          ],
+          "recoveries": [
+            "es-Juniper",
+            "fr-Mango",
+            "es-Pine",
+            "hi-Cove"
+          ]
+        },
+        {
+          "seed": 411,
+          "solved": 22,
+          "repaired": 6,
+          "scheduled": [
+            "es-Lime",
+            "hi-Cove",
+            "hi-Juniper",
+            "fr-Cove",
+            "fr-Ocean",
+            "hi-Pine",
+            "en-Cove",
+            "hi-Mango"
+          ],
+          "recoveries": [
+            "hi-Cove",
+            "hi-Juniper",
+            "fr-Cove",
+            "hi-Pine",
+            "en-Cove",
+            "hi-Mango"
+          ]
+        },
+        {
+          "seed": 412,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Juniper",
+            "fr-Cove",
+            "es-Pine",
+            "hi-Lime",
+            "en-Mango",
+            "fr-Ivy",
+            "hi-Ivy",
+            "fr-Sky"
+          ],
+          "recoveries": [
+            "fr-Juniper",
+            "fr-Cove",
+            "es-Pine",
+            "en-Mango"
+          ]
+        },
+        {
+          "seed": 413,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Ivy",
+            "es-Juniper",
+            "es-Mango",
+            "es-Ocean",
+            "en-Lime",
+            "hi-Mango",
+            "es-Pine",
+            "fr-Ivy"
+          ],
+          "recoveries": [
+            "es-Juniper",
+            "es-Mango",
+            "hi-Mango",
+            "es-Pine"
+          ]
+        },
+        {
+          "seed": 414,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Pine",
+            "es-Pine",
+            "fr-Ivy",
+            "fr-Sky",
+            "en-Cove",
+            "en-Juniper",
+            "en-Lime",
+            "es-Ocean"
+          ],
+          "recoveries": [
+            "en-Pine",
+            "es-Pine",
+            "en-Cove",
+            "en-Juniper"
+          ]
+        },
+        {
+          "seed": 415,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Mango",
+            "fr-Ocean",
+            "es-Ocean",
+            "es-Juniper",
+            "hi-Sky",
+            "es-Cove",
+            "en-Juniper",
+            "hi-Lime"
+          ],
+          "recoveries": [
+            "es-Mango",
+            "es-Juniper",
+            "es-Cove",
+            "en-Juniper"
+          ]
+        },
+        {
+          "seed": 416,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Mango",
+            "en-Sky",
+            "en-Pine",
+            "hi-Lime",
+            "fr-Lime",
+            "en-Ocean",
+            "es-Juniper",
+            "hi-Pine"
+          ],
+          "recoveries": [
+            "es-Mango",
+            "en-Pine",
+            "es-Juniper",
+            "hi-Pine"
+          ]
+        },
+        {
+          "seed": 417,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Ivy",
+            "es-Mango",
+            "fr-Ocean",
+            "en-Mango",
+            "es-Ivy",
+            "en-Juniper",
+            "hi-Juniper",
+            "en-Lime"
+          ],
+          "recoveries": [
+            "es-Mango",
+            "en-Mango",
+            "en-Juniper",
+            "hi-Juniper"
+          ]
+        },
+        {
+          "seed": 418,
+          "solved": 23,
+          "repaired": 7,
+          "scheduled": [
+            "hi-Mango",
+            "es-Mango",
+            "fr-Cove",
+            "en-Ocean",
+            "hi-Pine",
+            "fr-Mango",
+            "fr-Juniper",
+            "es-Pine"
+          ],
+          "recoveries": [
+            "hi-Mango",
+            "es-Mango",
+            "fr-Cove",
+            "hi-Pine",
+            "fr-Mango",
+            "fr-Juniper",
+            "es-Pine"
+          ]
+        },
+        {
+          "seed": 419,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Ocean",
+            "hi-Pine",
+            "hi-Juniper",
+            "fr-Sky",
+            "fr-Ocean",
+            "es-Pine",
+            "en-Juniper",
+            "en-Lime"
+          ],
+          "recoveries": [
+            "hi-Pine",
+            "hi-Juniper",
+            "es-Pine",
+            "en-Juniper"
+          ]
+        },
+        {
+          "seed": 420,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Sky",
+            "fr-Cove",
+            "en-Mango",
+            "hi-Mango",
+            "es-Pine",
+            "hi-Sky",
+            "fr-Ocean",
+            "en-Sky"
+          ],
+          "recoveries": [
+            "fr-Cove",
+            "en-Mango",
+            "hi-Mango",
+            "es-Pine"
+          ]
+        },
+        {
+          "seed": 421,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "en-Sky",
+            "en-Cove",
+            "hi-Cove",
+            "hi-Lime",
+            "fr-Ocean",
+            "hi-Ocean",
+            "fr-Mango",
+            "en-Lime"
+          ],
+          "recoveries": [
+            "en-Cove",
+            "hi-Cove",
+            "fr-Mango"
+          ]
+        },
+        {
+          "seed": 422,
+          "solved": 22,
+          "repaired": 6,
+          "scheduled": [
+            "fr-Ocean",
+            "hi-Pine",
+            "fr-Cove",
+            "en-Pine",
+            "hi-Juniper",
+            "fr-Sky",
+            "en-Mango",
+            "es-Pine"
+          ],
+          "recoveries": [
+            "hi-Pine",
+            "fr-Cove",
+            "en-Pine",
+            "hi-Juniper",
+            "en-Mango",
+            "es-Pine"
+          ]
+        },
+        {
+          "seed": 423,
+          "solved": 18,
+          "repaired": 2,
+          "scheduled": [
+            "hi-Sky",
+            "en-Juniper",
+            "hi-Cove",
+            "es-Ivy",
+            "en-Ocean",
+            "en-Ivy",
+            "en-Sky",
+            "es-Sky"
+          ],
+          "recoveries": [
+            "en-Juniper",
+            "hi-Cove"
+          ]
+        },
+        {
+          "seed": 424,
+          "solved": 21,
+          "repaired": 5,
+          "scheduled": [
+            "hi-Lime",
+            "fr-Juniper",
+            "hi-Mango",
+            "es-Ivy",
+            "fr-Ocean",
+            "es-Juniper",
+            "es-Cove",
+            "fr-Mango"
+          ],
+          "recoveries": [
+            "fr-Juniper",
+            "hi-Mango",
+            "es-Juniper",
+            "es-Cove",
+            "fr-Mango"
+          ]
+        },
+        {
+          "seed": 425,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "hi-Lime",
+            "es-Cove",
+            "es-Mango",
+            "en-Sky",
+            "en-Juniper",
+            "es-Ocean",
+            "es-Lime",
+            "en-Ivy"
+          ],
+          "recoveries": [
+            "es-Cove",
+            "es-Mango",
+            "en-Juniper"
+          ]
+        },
+        {
+          "seed": 426,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "hi-Juniper",
+            "hi-Cove",
+            "en-Ivy",
+            "es-Mango",
+            "hi-Ivy",
+            "hi-Ocean",
+            "es-Ivy",
+            "fr-Lime"
+          ],
+          "recoveries": [
+            "hi-Juniper",
+            "hi-Cove",
+            "es-Mango"
+          ]
+        },
+        {
+          "seed": 427,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Mango",
+            "es-Sky",
+            "es-Pine",
+            "hi-Juniper",
+            "en-Sky",
+            "en-Juniper",
+            "hi-Lime",
+            "fr-Lime"
+          ],
+          "recoveries": [
+            "en-Mango",
+            "es-Pine",
+            "hi-Juniper",
+            "en-Juniper"
+          ]
+        },
+        {
+          "seed": 428,
+          "solved": 21,
+          "repaired": 5,
+          "scheduled": [
+            "en-Mango",
+            "fr-Pine",
+            "hi-Sky",
+            "es-Juniper",
+            "hi-Lime",
+            "hi-Cove",
+            "hi-Pine",
+            "fr-Lime"
+          ],
+          "recoveries": [
+            "en-Mango",
+            "fr-Pine",
+            "es-Juniper",
+            "hi-Cove",
+            "hi-Pine"
+          ]
+        },
+        {
+          "seed": 429,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Sky",
+            "en-Lime",
+            "hi-Juniper",
+            "fr-Pine",
+            "fr-Ocean",
+            "es-Ivy",
+            "hi-Pine",
+            "es-Juniper"
+          ],
+          "recoveries": [
+            "hi-Juniper",
+            "fr-Pine",
+            "hi-Pine",
+            "es-Juniper"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "mean_solved": 24,
+      "mean_repaired": 8,
+      "mean_followup_ms": 4.857,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 24,
+          "repaired": 8,
+          "scheduled": [
+            "en-Cove",
+            "es-Cove",
+            "fr-Cove",
+            "hi-Cove",
+            "en-Juniper",
+            "es-Juniper",
+            "fr-Juniper",
+            "hi-Juniper"
+          ],
+          "recoveries": [
+            "en-Cove",
+            "es-Cove",
+            "fr-Cove",
+            "hi-Cove",
+            "en-Juniper",
+            "es-Juniper",
+            "fr-Juniper",
+            "hi-Juniper"
+          ]
+        }
+      ]
+    },
+    "feedback": {
+      "mean_solved": 24,
+      "mean_repaired": 8,
+      "mean_followup_ms": 4.11,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 24,
+          "repaired": 8,
+          "scheduled": [
+            "en-Cove",
+            "es-Cove",
+            "fr-Cove",
+            "hi-Cove",
+            "en-Juniper",
+            "es-Juniper",
+            "fr-Juniper",
+            "hi-Juniper"
+          ],
+          "recoveries": [
+            "en-Cove",
+            "es-Cove",
+            "fr-Cove",
+            "hi-Cove",
+            "en-Juniper",
+            "es-Juniper",
+            "fr-Juniper",
+            "hi-Juniper"
+          ]
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "task": "en-Cove",
+      "question": "How can I contact Cove?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "en-Cove-portal"
+    },
+    {
+      "task": "es-Cove",
+      "question": "¿Cómo contacto con Cove?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "es-Cove-portal"
+    },
+    {
+      "task": "fr-Cove",
+      "question": "Comment contacter Cove ?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "fr-Cove-portal"
+    },
+    {
+      "task": "hi-Cove",
+      "question": "Cove से कैसे संपर्क करें?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "hi-Cove-portal"
+    },
+    {
+      "task": "en-Juniper",
+      "question": "How can I contact Juniper?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "en-Juniper-portal"
+    },
+    {
+      "task": "es-Juniper",
+      "question": "¿Cómo contacto con Juniper?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "es-Juniper-portal"
+    },
+    {
+      "task": "fr-Juniper",
+      "question": "Comment contacter Juniper ?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "fr-Juniper-portal"
+    },
+    {
+      "task": "hi-Juniper",
+      "question": "Juniper से कैसे संपर्क करें?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "hi-Juniper-portal"
+    }
+  ],
+  "dataset": "c117b7875a417581fd2397236aa6adc3bf0f968ef6b80b210ec8fd4c4dffd62e"
+}

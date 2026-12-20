@@ -196,6 +196,6 @@ def test_fixed_route_without_network(mode):
 
 
 def test_live_report_aggregates():
-    for path in [PUBLISHED / "model-1.json", PUBLISHED / "model-2.json"]:
+    for path in (PUBLISHED / f"model-{i}.json" for i in range(1, 6)):
         data = json.loads(path.read_bytes())
         assert data["summary"] == model.summarize(data["rounds"])

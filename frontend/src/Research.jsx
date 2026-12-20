@@ -3,6 +3,7 @@ import { FlaskConical, Download, Play } from "lucide-react";
 import "./research.css";
 import ScheduleEvidence from "./ScheduleEvidence";
 import Confirmation from "./Confirmation";
+import Recovery from "./Recovery";
 import Matrix from "./Matrix";
 import Workplace from "./Workplace";
 
@@ -206,6 +207,7 @@ export default function Research({ data, admin, act, busy }) {
           )}
           {r.confirmation && <Confirmation study={r.confirmation} />}
           {r.workplace && <Workplace study={r.workplace} />}
+          {r.help_recovery && <Recovery study={r.help_recovery} />}
           <details>
             <summary>Evidence and reproducibility</summary>
             <p>

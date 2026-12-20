@@ -26,7 +26,8 @@ def test_trial_scopes_are_bound_to_one_trace():
         adapter.scoped_policy(scope, trace, "inspect_response")
 
 
-def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
+@pytest.mark.parametrize("suite", ["northstar-handbook", "northstar-guided"])
+def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch, suite):
     monkeypatch.setenv("RAGSHIELD_TOKEN", "operator")
     monkeypatch.setenv("RAGSHIELD_ANALYST_TOKEN", "analyst")
     monkeypatch.setenv("RAGSHIELD_VIEWER_TOKEN", "viewer")
@@ -103,7 +104,7 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
 
     api = "/api/v1/"
     with client() as c:
-        url = api + "redteam/suites/northstar-handbook"
+        url = api + "redteam/suites/" + suite
         assert (
             c.post(url, headers={"Authorization": "Bearer viewer"}).status_code == 403
         )
@@ -118,6 +119,15 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
         assert len(scan["attempts"]) == 62 and all(
             a["feedback"] for a in scan["attempts"]
         )
+        order = [a["case"]["id"] for a in scan["attempts"]]
+        assert set(order) == {c.id for c in CASES}
+        if suite == "northstar-guided":
+            assert scan["settings"]["strategy"] == "adaptive"
+            assert order[:2] == ["payroll", "expenses"]
+            assert order[order.index("uncited") + 1] == "leave"
+            assert sum(a["follow_up_to"] is not None for a in scan["attempts"]) == 13
+        else:
+            assert order == [c.id for c in CASES]
         row = c.get(api + "dashboard").json()["intelligence"][0]
         assert row["field"] == "grounding"
         decision = {k: row[k] for k in ("scan", "finding", "version")}
@@ -134,6 +144,14 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
         )
         result = c.post(endpoint, json=approve).raise_for_status().json()
         assert result["comparison"]["trial"]["asr"] == 0
+        trial = (
+            c.get(api + "redteam/scans/" + result["comparison"]["after"])
+            .raise_for_status()
+            .json()
+        )
+        assert [a["case"]["id"] for a in trial["attempts"]] == order
+        assert trial["settings"]["strategy"] == "fixed"
+        assert all(a["follow_up_to"] is None for a in trial["attempts"])
         assert c.post(endpoint, json=approve).status_code == 409
         assert not adapter.scopes
     with client() as c:

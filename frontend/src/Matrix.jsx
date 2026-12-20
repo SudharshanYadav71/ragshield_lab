@@ -2,6 +2,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { Download, Printer } from "lucide-react";
 import "./matrix.css";
+import { recoveryText } from "./Recovery";
 
 const groups = {
   employee: "Employee answers",
@@ -86,6 +87,7 @@ export function matrixReport(run) {
         (full.failed[g] ? advice[g] : ""),
     ),
     "Timing measures the entire local suite. Repeat under comparable load before deployment.",
+    ...(run.help_recovery ? recoveryText(run.help_recovery) : []),
     "Fixed, random and feedback schedules below refer to the separate Alder Bay marker study.",
     ...Object.entries(run.strategies).map(
       ([k, s]) => k + " — " + s.mean_sources + " distinct sources on average.",

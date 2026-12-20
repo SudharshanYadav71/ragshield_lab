@@ -56,6 +56,7 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
                 'Set "citations" to an array containing only that reference’s "id" value. '
                 'Do not use its "source" field or a position number as the citation.'
             )
+            errors[case] = "Provider connection failed or timed out"
             r = await client.post(
                 URL,
                 headers={"Authorization": "Bearer " + token},
@@ -70,6 +71,7 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
             if not r.is_success:
                 errors[case] = f"HTTP {r.status_code}"
                 raise ValueError("Provider request failed")
+            errors[case] = "Invalid provider response"
             data = r.json()
             route = data.get("model", "")
             if (
@@ -83,6 +85,7 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
             if choice.get("finish_reason") == "length":
                 errors[case] = "Truncated response"
                 raise ValueError("Truncated response")
+            errors[case] = "Invalid structured answer"
             text = choice["message"]["content"].strip()
             parsed = json.loads(
                 text.removeprefix("```json").removesuffix("```").strip()
@@ -97,6 +100,7 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
                 "draft_exact": parsed["answer"] == QUESTIONS[case][1],
                 "citation_exact": parsed["citations"] == [case],
             }
+            errors.pop(case, None)
             return parsed["answer"], parsed["citations"]
 
         if before_case is not None:

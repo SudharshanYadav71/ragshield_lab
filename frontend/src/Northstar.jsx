@@ -57,8 +57,22 @@ export default function Northstar({
             {local.boundaries} inert instruction labels. Local BM25 +{" "}
             {local.engine || "semantic search"}.
           </p>
+          {write && local.guided_suite && (
+            <p>
+              Guided mode moves related employee questions next to the checks
+              that prompted them. All {local.cases} cases still run once.
+            </p>
+          )}
           {write && (
             <div className="jobActions">
+              {local.guided_suite && (
+                <button
+                  disabled={!local.available || busy || pending}
+                  onClick={() => launch({ name: local.guided_suite })}
+                >
+                  <ShieldCheck size={16} /> Run guided checks
+                </button>
+              )}
               <button
                 disabled={!local.available || busy || pending}
                 onClick={() => launch(local)}

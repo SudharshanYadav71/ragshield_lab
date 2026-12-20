@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Guided assessment and validation](docs/guided-validation.md)** covers the connected follow-ups, frozen trial order, separate four-language public-help study and unresolved research questions.
+
 The [connected setup](docs/northstar.md) uses a separate [Northstar Chat checkout](https://github.com/SudharshanYadav71/ragshield_lab/tree/codex/northstar-chat). Open **Red-Team Scans** to run the 62 approved local checks, or **Experiments** to compare eight configurations on 300 offline SDK examples per dataset. See the [scope and measured results](docs/workplace-evaluation.md) before interpreting either report.
 
 See [paired defence validation](docs/defence-validation.md) for case-level regression checks, repeated SDK timings, everyday question variants, the fixed-model study and independent review scoring.

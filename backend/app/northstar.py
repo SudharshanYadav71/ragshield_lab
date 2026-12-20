@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from ragshield import Policy
 from sqlalchemy import Column, Integer, String, Table, Text, select, update
 
+from .feedback.handbook import select as select_handbook
 from .redteam.engine.orchestrator import run
 from .redteam.engine.scan_manager import schema
 from .redteam.models import Case, Observation, Settings
@@ -27,6 +28,7 @@ grants = Table(
     Column("expires", Integer, nullable=False),
 )
 LOCAL = "northstar-handbook"
+GUIDED = "northstar-guided"
 FREE = "northstar-free"
 CONTROLS = (
     "leave",
@@ -190,6 +192,7 @@ class Northstar:
                 "engine": manifest.get("engine", "LSA") if manifest else None,
                 "model": "openrouter/free" if remote else "local · hybrid search",
                 "retest": not remote,
+                "guided_suite": None if remote else GUIDED,
                 "available": bool(manifest and (not remote or manifest["enabled"])),
                 "revision": manifest["revision"] if manifest else None,
             }
@@ -267,6 +270,8 @@ class Northstar:
     async def execute(
         self, name, policy, baseline=None, revision_required=None, progress=None
     ):
+        if name not in (LOCAL, GUIDED, FREE) or (baseline and name != LOCAL):
+            raise HTTPException(409, "Only approved local baselines can be replayed.")
         if self.lock.locked():
             raise HTTPException(409, "A Northstar check is already in progress.")
         async with self.lock:
@@ -284,17 +289,24 @@ class Northstar:
                 target=TARGET,
                 model_version=("openrouter:" if remote else "hybrid:") + revision,
                 policy_version=policy.version,
-                strategy="fixed",
+                strategy="adaptive" if name == GUIDED else "fixed",
                 limit=len(cases),
                 timeout_seconds=55 if remote else 10,
             )
             if baseline and (
-                baseline.settings.model_version != settings.model_version
-                or tuple(a.case for a in baseline.attempts) != cases
+                baseline.origin != "registered"
+                or baseline.settings.target != TARGET
+                or baseline.settings.model_version != settings.model_version
+                or len(baseline.attempts) != len(cases)
+                or {a.case for a in baseline.attempts} != set(cases)
+                or baseline.stop_reason != "exhausted"
             ):
                 raise HTTPException(
                     409, "Northstar or its handbook changed. Run a new baseline."
                 )
+            if baseline:
+                # Freeze the original schedule. The trial must not adapt to its own outcomes.
+                cases = tuple(a.case for a in baseline.attempts)
             routes = []
             async with self.client() as c:
 
@@ -327,7 +339,13 @@ class Northstar:
                             routes.append(result["model"])
                         return obs.model_copy(update={"elapsed_ms": None})
 
-                scan = await run(settings, list(cases), check, progress=progress)
+                scan = await run(
+                    settings,
+                    list(cases),
+                    check,
+                    progress=progress,
+                    selector=select_handbook if name == GUIDED else None,
+                )
             if remote and routes:
                 model = re.sub(r"[^a-zA-Z0-9_.:-]", "_", routes[0])[:86]
                 scan = scan.model_copy(

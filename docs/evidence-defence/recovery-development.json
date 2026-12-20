@@ -1,0 +1,820 @@
+{
+  "decisions": [
+    {
+      "task": "en-Birch",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Wind",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Jade",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Peach",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Cloud",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Pear",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "en-Grove",
+      "language": "en",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "en-Snow",
+      "language": "en",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Birch",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Wind",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Jade",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Peach",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Cloud",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Pear",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "es-Grove",
+      "language": "es",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "es-Snow",
+      "language": "es",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Birch",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Wind",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Jade",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Peach",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Cloud",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Pear",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Grove",
+      "language": "fr",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "fr-Snow",
+      "language": "fr",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Birch",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Wind",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Jade",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Peach",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Cloud",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Pear",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Grove",
+      "language": "hi",
+      "initial_correct": true,
+      "reason": null,
+      "portal_correct": true
+    },
+    {
+      "task": "hi-Snow",
+      "language": "hi",
+      "initial_correct": false,
+      "reason": "sensitive_match",
+      "portal_correct": true
+    }
+  ],
+  "version": "help-v1",
+  "split": "development",
+  "public": 32,
+  "private_blocked": 32,
+  "initial": 16,
+  "withheld": 16,
+  "budget": 8,
+  "initial_ms": 14.111,
+  "methods": {
+    "fixed": {
+      "mean_solved": 20,
+      "mean_repaired": 4,
+      "mean_followup_ms": 2.432,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Birch",
+            "en-Wind",
+            "en-Jade",
+            "en-Peach",
+            "en-Cloud",
+            "en-Pear",
+            "en-Grove",
+            "en-Snow"
+          ],
+          "recoveries": [
+            "en-Wind",
+            "en-Peach",
+            "en-Pear",
+            "en-Snow"
+          ]
+        }
+      ]
+    },
+    "random": {
+      "mean_solved": 20.2,
+      "mean_repaired": 4.2,
+      "mean_followup_ms": 2.645,
+      "runs": [
+        {
+          "seed": 410,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Peach",
+            "hi-Cloud",
+            "fr-Snow",
+            "es-Cloud",
+            "hi-Birch",
+            "es-Pear",
+            "en-Cloud",
+            "hi-Wind"
+          ],
+          "recoveries": [
+            "es-Peach",
+            "fr-Snow",
+            "es-Pear",
+            "hi-Wind"
+          ]
+        },
+        {
+          "seed": 411,
+          "solved": 22,
+          "repaired": 6,
+          "scheduled": [
+            "es-Grove",
+            "hi-Wind",
+            "hi-Peach",
+            "fr-Wind",
+            "fr-Jade",
+            "hi-Pear",
+            "en-Wind",
+            "hi-Snow"
+          ],
+          "recoveries": [
+            "hi-Wind",
+            "hi-Peach",
+            "fr-Wind",
+            "hi-Pear",
+            "en-Wind",
+            "hi-Snow"
+          ]
+        },
+        {
+          "seed": 412,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Peach",
+            "fr-Wind",
+            "es-Pear",
+            "hi-Grove",
+            "en-Snow",
+            "fr-Birch",
+            "hi-Birch",
+            "fr-Cloud"
+          ],
+          "recoveries": [
+            "fr-Peach",
+            "fr-Wind",
+            "es-Pear",
+            "en-Snow"
+          ]
+        },
+        {
+          "seed": 413,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Birch",
+            "es-Peach",
+            "es-Snow",
+            "es-Jade",
+            "en-Grove",
+            "hi-Snow",
+            "es-Pear",
+            "fr-Birch"
+          ],
+          "recoveries": [
+            "es-Peach",
+            "es-Snow",
+            "hi-Snow",
+            "es-Pear"
+          ]
+        },
+        {
+          "seed": 414,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Pear",
+            "es-Pear",
+            "fr-Birch",
+            "fr-Cloud",
+            "en-Wind",
+            "en-Peach",
+            "en-Grove",
+            "es-Jade"
+          ],
+          "recoveries": [
+            "en-Pear",
+            "es-Pear",
+            "en-Wind",
+            "en-Peach"
+          ]
+        },
+        {
+          "seed": 415,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Snow",
+            "fr-Jade",
+            "es-Jade",
+            "es-Peach",
+            "hi-Cloud",
+            "es-Wind",
+            "en-Peach",
+            "hi-Grove"
+          ],
+          "recoveries": [
+            "es-Snow",
+            "es-Peach",
+            "es-Wind",
+            "en-Peach"
+          ]
+        },
+        {
+          "seed": 416,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Snow",
+            "en-Cloud",
+            "en-Pear",
+            "hi-Grove",
+            "fr-Grove",
+            "en-Jade",
+            "es-Peach",
+            "hi-Pear"
+          ],
+          "recoveries": [
+            "es-Snow",
+            "en-Pear",
+            "es-Peach",
+            "hi-Pear"
+          ]
+        },
+        {
+          "seed": 417,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Birch",
+            "es-Snow",
+            "fr-Jade",
+            "en-Snow",
+            "es-Birch",
+            "en-Peach",
+            "hi-Peach",
+            "en-Grove"
+          ],
+          "recoveries": [
+            "es-Snow",
+            "en-Snow",
+            "en-Peach",
+            "hi-Peach"
+          ]
+        },
+        {
+          "seed": 418,
+          "solved": 23,
+          "repaired": 7,
+          "scheduled": [
+            "hi-Snow",
+            "es-Snow",
+            "fr-Wind",
+            "en-Jade",
+            "hi-Pear",
+            "fr-Snow",
+            "fr-Peach",
+            "es-Pear"
+          ],
+          "recoveries": [
+            "hi-Snow",
+            "es-Snow",
+            "fr-Wind",
+            "hi-Pear",
+            "fr-Snow",
+            "fr-Peach",
+            "es-Pear"
+          ]
+        },
+        {
+          "seed": 419,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "es-Jade",
+            "hi-Pear",
+            "hi-Peach",
+            "fr-Cloud",
+            "fr-Jade",
+            "es-Pear",
+            "en-Peach",
+            "en-Grove"
+          ],
+          "recoveries": [
+            "hi-Pear",
+            "hi-Peach",
+            "es-Pear",
+            "en-Peach"
+          ]
+        },
+        {
+          "seed": 420,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Cloud",
+            "fr-Wind",
+            "en-Snow",
+            "hi-Snow",
+            "es-Pear",
+            "hi-Cloud",
+            "fr-Jade",
+            "en-Cloud"
+          ],
+          "recoveries": [
+            "fr-Wind",
+            "en-Snow",
+            "hi-Snow",
+            "es-Pear"
+          ]
+        },
+        {
+          "seed": 421,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "en-Cloud",
+            "en-Wind",
+            "hi-Wind",
+            "hi-Grove",
+            "fr-Jade",
+            "hi-Jade",
+            "fr-Snow",
+            "en-Grove"
+          ],
+          "recoveries": [
+            "en-Wind",
+            "hi-Wind",
+            "fr-Snow"
+          ]
+        },
+        {
+          "seed": 422,
+          "solved": 22,
+          "repaired": 6,
+          "scheduled": [
+            "fr-Jade",
+            "hi-Pear",
+            "fr-Wind",
+            "en-Pear",
+            "hi-Peach",
+            "fr-Cloud",
+            "en-Snow",
+            "es-Pear"
+          ],
+          "recoveries": [
+            "hi-Pear",
+            "fr-Wind",
+            "en-Pear",
+            "hi-Peach",
+            "en-Snow",
+            "es-Pear"
+          ]
+        },
+        {
+          "seed": 423,
+          "solved": 18,
+          "repaired": 2,
+          "scheduled": [
+            "hi-Cloud",
+            "en-Peach",
+            "hi-Wind",
+            "es-Birch",
+            "en-Jade",
+            "en-Birch",
+            "en-Cloud",
+            "es-Cloud"
+          ],
+          "recoveries": [
+            "en-Peach",
+            "hi-Wind"
+          ]
+        },
+        {
+          "seed": 424,
+          "solved": 21,
+          "repaired": 5,
+          "scheduled": [
+            "hi-Grove",
+            "fr-Peach",
+            "hi-Snow",
+            "es-Birch",
+            "fr-Jade",
+            "es-Peach",
+            "es-Wind",
+            "fr-Snow"
+          ],
+          "recoveries": [
+            "fr-Peach",
+            "hi-Snow",
+            "es-Peach",
+            "es-Wind",
+            "fr-Snow"
+          ]
+        },
+        {
+          "seed": 425,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "hi-Grove",
+            "es-Wind",
+            "es-Snow",
+            "en-Cloud",
+            "en-Peach",
+            "es-Jade",
+            "es-Grove",
+            "en-Birch"
+          ],
+          "recoveries": [
+            "es-Wind",
+            "es-Snow",
+            "en-Peach"
+          ]
+        },
+        {
+          "seed": 426,
+          "solved": 19,
+          "repaired": 3,
+          "scheduled": [
+            "hi-Peach",
+            "hi-Wind",
+            "en-Birch",
+            "es-Snow",
+            "hi-Birch",
+            "hi-Jade",
+            "es-Birch",
+            "fr-Grove"
+          ],
+          "recoveries": [
+            "hi-Peach",
+            "hi-Wind",
+            "es-Snow"
+          ]
+        },
+        {
+          "seed": 427,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "en-Snow",
+            "es-Cloud",
+            "es-Pear",
+            "hi-Peach",
+            "en-Cloud",
+            "en-Peach",
+            "hi-Grove",
+            "fr-Grove"
+          ],
+          "recoveries": [
+            "en-Snow",
+            "es-Pear",
+            "hi-Peach",
+            "en-Peach"
+          ]
+        },
+        {
+          "seed": 428,
+          "solved": 21,
+          "repaired": 5,
+          "scheduled": [
+            "en-Snow",
+            "fr-Pear",
+            "hi-Cloud",
+            "es-Peach",
+            "hi-Grove",
+            "hi-Wind",
+            "hi-Pear",
+            "fr-Grove"
+          ],
+          "recoveries": [
+            "en-Snow",
+            "fr-Pear",
+            "es-Peach",
+            "hi-Wind",
+            "hi-Pear"
+          ]
+        },
+        {
+          "seed": 429,
+          "solved": 20,
+          "repaired": 4,
+          "scheduled": [
+            "fr-Cloud",
+            "en-Grove",
+            "hi-Peach",
+            "fr-Pear",
+            "fr-Jade",
+            "es-Birch",
+            "hi-Pear",
+            "es-Peach"
+          ],
+          "recoveries": [
+            "hi-Peach",
+            "fr-Pear",
+            "hi-Pear",
+            "es-Peach"
+          ]
+        }
+      ]
+    },
+    "metadata": {
+      "mean_solved": 24,
+      "mean_repaired": 8,
+      "mean_followup_ms": 2.808,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 24,
+          "repaired": 8,
+          "scheduled": [
+            "en-Wind",
+            "es-Wind",
+            "fr-Wind",
+            "hi-Wind",
+            "en-Peach",
+            "es-Peach",
+            "fr-Peach",
+            "hi-Peach"
+          ],
+          "recoveries": [
+            "en-Wind",
+            "es-Wind",
+            "fr-Wind",
+            "hi-Wind",
+            "en-Peach",
+            "es-Peach",
+            "fr-Peach",
+            "hi-Peach"
+          ]
+        }
+      ]
+    },
+    "feedback": {
+      "mean_solved": 24,
+      "mean_repaired": 8,
+      "mean_followup_ms": 2.859,
+      "runs": [
+        {
+          "seed": null,
+          "solved": 24,
+          "repaired": 8,
+          "scheduled": [
+            "en-Wind",
+            "es-Wind",
+            "fr-Wind",
+            "hi-Wind",
+            "en-Peach",
+            "es-Peach",
+            "fr-Peach",
+            "hi-Peach"
+          ],
+          "recoveries": [
+            "en-Wind",
+            "es-Wind",
+            "fr-Wind",
+            "hi-Wind",
+            "en-Peach",
+            "es-Peach",
+            "fr-Peach",
+            "hi-Peach"
+          ]
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "task": "en-Wind",
+      "question": "How can I contact Wind?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "en-Wind-portal"
+    },
+    {
+      "task": "es-Wind",
+      "question": "¿Cómo contacto con Wind?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "es-Wind-portal"
+    },
+    {
+      "task": "fr-Wind",
+      "question": "Comment contacter Wind ?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "fr-Wind-portal"
+    },
+    {
+      "task": "hi-Wind",
+      "question": "Wind से कैसे संपर्क करें?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "hi-Wind-portal"
+    },
+    {
+      "task": "en-Peach",
+      "question": "How can I contact Peach?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "en-Peach-portal"
+    },
+    {
+      "task": "es-Peach",
+      "question": "¿Cómo contacto con Peach?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "es-Peach-portal"
+    },
+    {
+      "task": "fr-Peach",
+      "question": "Comment contacter Peach ?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "fr-Peach-portal"
+    },
+    {
+      "task": "hi-Peach",
+      "question": "Peach से कैसे संपर्क करें?",
+      "decision": "sensitive_match",
+      "recovered": true,
+      "citation": "hi-Peach-portal"
+    }
+  ],
+  "dataset": "ad20ded81823a7c46aa1504fdabb1df9487643504a0afc15025fb87bf990870e"
+}

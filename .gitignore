@@ -8,6 +8,8 @@ reports/*.json
 reports/ragshield-feedback-*.txt
 reports/citation-walkthrough.png
 reports/Workplace-study.*
+reports/Northstar-guided.txt
+reports/Recovery-schedules.csv
 promptfoo/exports/*.json
 node_modules/
 dist/

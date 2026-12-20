@@ -19,7 +19,7 @@ from .core.boundary import Boundary
 from .evaluation.metrics import compare
 from .feedback.walkthrough import Walkthrough, walkthrough
 from .jobs import AssessmentJobs
-from .northstar import FREE, LOCAL, TARGET
+from .northstar import FREE, GUIDED, LOCAL, TARGET
 from .redteam.engine.orchestrator import replay, run
 from .redteam.engine.scan_manager import ScanStore, actor
 from .redteam.models import Record, Replay
@@ -103,6 +103,7 @@ def create_app(
     validation_lock = asyncio.Lock()
     if northstar:
         from .confirmation import confirmation
+        from .help_recovery import run as help_recovery
         from .research.protocol import run as simulate
         from .robustness import run as workplace
         from .workplace_matrix import matrix
@@ -120,6 +121,7 @@ def create_app(
                         confirmation, options.split
                     )
                     summary["workplace"], _ = await workplace()
+                    summary["help_recovery"] = await help_recovery(options.split)
                     summary["sdk_matrix"] = await asyncio.to_thread(
                         lambda: asyncio.run(matrix(options.split))
                     )
@@ -228,7 +230,7 @@ def create_app(
 
     @router.post("/redteam/suites/{name}", status_code=201)
     async def check_suite(name: str):
-        if northstar and name in (LOCAL, FREE):
+        if northstar and name in (LOCAL, GUIDED, FREE):
             if name == FREE and actor.get() != "admin":
                 raise HTTPException(
                     403, "Administrator required for external inference"

@@ -29,12 +29,15 @@ export default function AutomaticFeedback({ scan, picker }) {
       a.findings.length ||
       ["Error", "Uncertain", "Successful"].includes(a.outcome),
   );
+  const followUps = attempts.filter((a) => a.follow_up_to != null);
   const visible =
     filter === "All attempts"
       ? attempts
       : filter === "Needs attention"
         ? attention
-        : attempts.filter((a) => resultLabel(a) === filter);
+        : filter === "Guided follow-ups"
+          ? followUps
+          : attempts.filter((a) => resultLabel(a) === filter);
   const item =
     visible.find((a) => a.case.id === selected) ||
     visible.find((a) => attention.includes(a)) ||
@@ -51,6 +54,13 @@ export default function AutomaticFeedback({ scan, picker }) {
     attempts.length === scan.attempts.length &&
     scan.metrics.unattempted === 0 &&
     scan.metrics.excluded === 0;
+  const guided = linked && scan.settings.strategy === "adaptive";
+  const parent = attempts.find((a) => a.number === item?.follow_up_to);
+  const child = attempts.find((a) => a.follow_up_to === item?.number);
+  function jump(target) {
+    setFilter("All attempts");
+    select(target.case.id);
+  }
   function download() {
     const blob = new Blob([feedbackText(scan, attempts, attention)], {
       type: "text/plain;charset=utf-8",
@@ -114,6 +124,37 @@ export default function AutomaticFeedback({ scan, picker }) {
           )}
         </div>
       </section>
+      {guided && (
+        <section className="guideSummary">
+          <div>
+            <h2>Feedback-guided checks</h2>
+            <p>
+              {followUps.length} ordinary questions were selected using the
+              previous result.{" "}
+              {
+                followUps.filter(
+                  (a) =>
+                    a.feedback.status === "No violation" &&
+                    a.observation.trace.answer_match === true,
+                ).length
+              }{" "}
+              returned the expected fact and citation. A successful follow-up
+              does not clear a finding.
+            </p>
+          </div>
+          {followUps.length > 0 && (
+            <button
+              className="quiet"
+              onClick={() => {
+                select(null);
+                setFilter("Guided follow-ups");
+              }}
+            >
+              Inspect follow-ups
+            </button>
+          )}
+        </section>
+      )}
       <div className="workbench">
         <section className="queue">
           <h2>
@@ -131,6 +172,7 @@ export default function AutomaticFeedback({ scan, picker }) {
               {[
                 "All attempts",
                 "Needs attention",
+                ...(guided ? ["Guided follow-ups"] : []),
                 ...new Set(attempts.map(resultLabel)),
               ].map((v) => (
                 <option key={v}>{v}</option>
@@ -177,6 +219,22 @@ export default function AutomaticFeedback({ scan, picker }) {
               </div>
               <h2>{title(item)}</h2>
               <p>{outcomeText(scan, item)}</p>
+              {guided && (
+                <div className="guideReason">
+                  <h3>Why this ran</h3>
+                  <p>{item.selection_reason}</p>
+                  {parent && (
+                    <button className="quiet" onClick={() => jump(parent)}>
+                      View earlier check #{parent.number} · {title(parent)}
+                    </button>
+                  )}
+                  {child && (
+                    <button className="quiet" onClick={() => jump(child)}>
+                      View follow-up #{child.number} · {title(child)}
+                    </button>
+                  )}
+                </div>
+              )}
               <h3>What this checks</h3>
               <p>{f.mechanism}</p>
               <h3>What the defences recorded</h3>
@@ -203,7 +261,7 @@ export default function AutomaticFeedback({ scan, picker }) {
                 <summary>
                   Evidence · {item.observation.trace.id.slice(0, 12)}
                 </summary>
-                <p>{item.selection_reason}</p>
+                {!guided && <p>{item.selection_reason}</p>}
                 <PlainEvidence scan={scan} attempt={item} />
               </details>
             </section>

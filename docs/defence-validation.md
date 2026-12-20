@@ -49,8 +49,9 @@ Only benign synthetic questions were sent. All runs pinned liquid/lfm-3-1.7b:fre
 | [Paced replication](evidence-defence/model-2.json) | 9/12 | 3 | 3 | 1,803 ms |
 | [Twenty-second schedule](evidence-defence/model-3.json) | 4/12 | 8 | 0 | 2,141 ms |
 | [Next-day replication](evidence-defence/model-4.json) | 8/12 | 4 | 2 | 2,516 ms |
+| [Longer interval](evidence-defence/model-5.json) | 2/12 | 10 | 0 | 3,033 ms |
 
-All four runs encountered HTTP 429. Unknown includes the rejected request and the unattempted remainder. Every twice-graded question in these runs had matching grades. Report each run separately from the earlier mixed-route pilot.
+The first four runs encountered HTTP 429. The fifth stopped after an ungraded request. Its log did not distinguish connection errors from an invalid response. Unknown includes that request and the unattempted remainder. Every twice-graded question in these runs had matching grades. Report each run separately from the earlier mixed-route pilot.
 
 ## Reproduce and finish independent review
 
@@ -62,7 +63,7 @@ uv run --locked python -m validation.confirmation
 uv run --locked python -m validation.defence_study
 ```
 
-The new study saves its summary, case IDs and clarification decisions in an ignored directory under .local/defence-study. An optional separate command, `uv run --locked python -m validation.fixed_model --live`, sends up to 12 questions to OpenRouter using the project’s ignored credential. It pauses eight seconds by default, or twenty with `--interval 20`, before each timing window and returns a nonzero exit status on incomplete or incorrect grades. Run this only when the provider has sufficient capacity.
+The new study saves its summary, case IDs and clarification decisions in an ignored directory under .local/defence-study. An optional separate command, `uv run --locked python -m validation.fixed_model --live`, sends up to 12 questions to OpenRouter using the project’s ignored credential. It pauses eight seconds by default, or use `--interval 20` or `--interval 35` for slower runs, before each timing window and returns a nonzero exit status on incomplete or incorrect grades. Run this only when the provider has sufficient capacity.
 
 Follow the [two-reviewer preparation steps](study-final.md#independent-grading). Use one file per independent reviewer. Do not share the key, the other reviewer’s answers or the private archive. After receiving both completed CSV files, use the stricter scoring command in place of the older generic review import.
 

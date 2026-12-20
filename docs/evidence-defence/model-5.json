@@ -1,0 +1,47 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 3583.327,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2482.071,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": null,
+        "exact": null,
+        "ms": 42.37,
+        "checks": null,
+        "error": "Request, timeout or response format error"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 2,
+    "matched": 2,
+    "unknown": 10,
+    "paired_questions": 0,
+    "consistent_grades": 0,
+    "timed": 2,
+    "median_ms": 3032.699,
+    "complete": false
+  },
+  "delay_seconds_before_timing": 35,
+  "recorded_utc": "2026-12-20T05:35:14.585788+00:00"
+}

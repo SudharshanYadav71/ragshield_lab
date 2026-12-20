@@ -134,6 +134,7 @@ class Attempt(Record):
     observation: Observation
     outcome: Outcome
     selection_reason: str
+    follow_up_to: int | None = Field(default=None, ge=1, le=499)
     findings: tuple[Finding, ...]
     feedback: Explanation | None = None
 

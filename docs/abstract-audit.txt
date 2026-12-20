@@ -16,8 +16,9 @@ What runs automatically
 
 2. After an operator starts a scan, the runner executes approved cases, grades
    the observations and generates feedback. The connected Northstar handbook
-   uses a fixed list. The local adaptive SDK suite can change the order of
-   existing cases. Neither generates new injections from chatbot replies.
+   supports fixed and guided order. Guided mode selects ordinary follow-ups
+   from the existing list. Re-tests replay the original sequence. Neither
+   mode generates new injections from chatbot replies.
 
 3. For eligible findings RAGShield proposes a specific change. An administrator
    must approve a trial. The system can then replay the cases, calculate the
@@ -29,7 +30,8 @@ What I checked
   response checks shared a trace. The scan count stayed at 26.
 - The original 60-case handbook suite lacked instruction boundary coverage.
   The updated Northstar run had 49 answer checks, 7 access checks, 4 output
-  checks and 2 inert instruction labels. No cases were flagged or skipped.
+  checks and 2 inert instruction labels. The v2 guided run included 13
+  related employee follow-ups. No cases were flagged or skipped.
   The new labels exercise the context filter without calling a model.
 - I ran the 18 local SDK controls in memory with a copy of v2. The direct
   fixture was blocked, the marked document content was removed and the
@@ -42,7 +44,7 @@ What I checked
 - One historical Northstar OpenRouter leave check, scan prefix 1f3cb3f, is
   still marked Manual review. The host did not return reliable evidence.
   This is inconclusive. It is neither a confirmed breach nor a pass.
-- 101 backend tests passed. Offline replay reproduced 13,568 observations
+- 106 backend tests passed. Offline replay reproduced 13,568 observations
   across two splits and verified a separate 3,840 directory lookups.
 
 Alignment with the abstract
@@ -62,7 +64,9 @@ PARTIAL       Indirect injection evaluation. There are SDK checks and a
 PENDING       Generation and refinement of injections using model replies.
               The scheduler selects existing controls. The reply-guided
               directory experiment clarifies benign questions. These are
-              different research tasks.
+              different research tasks. The public-help study recovered
+              8 of 16 withheld questions with 8 follow-ups. A metadata
+              control achieved the same result. See guided-validation.md.
 
 IMPLEMENTED   Matched replay and defence metrics in the simulator. Eight
 IN SIMULATION configurations include the baseline, each defence alone,
@@ -108,3 +112,4 @@ Offline reproduction from the RAGShield directory
 uv run --locked python -m pytest -q
 uv run --locked python -m validation.published
 uv run --locked python -m validation.confirmation
+uv run --locked python -m validation.help_recovery

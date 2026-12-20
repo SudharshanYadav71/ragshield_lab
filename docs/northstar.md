@@ -60,6 +60,14 @@ Alternatively set NORTHSTAR_DATA_KEY_FILE to an existing Fernet key file mounted
 For manual startup run `uv run uvicorn backend.app.connected:create_connected --factory --host 127.0.0.1 --port 8018 --no-access-log --no-proxy-headers` in RAGShield. Set the chatbot's NORTHSTAR_LINK to the absolute link.json path and NORTHSTAR_MODEL_ENV to the RAGShield .env path before starting Northstar on 8020. The SDK and validation credentials are independent of the OpenRouter key. The launcher starts one process per service. In the encrypted workspace, validation grants are database-backed, expire after 70 seconds and allow each stage once in order. The chatbot still keeps sessions in memory. Production identity, distributed deployment, external alerting and managed secret recovery require separate verification.
 
 
+## Feedback-guided checks
+
+Use **Run guided checks** for a foreground scan. Both this option and **Run Northstar checks** use the same 62 cases. **Queue checks** still runs the fixed list. The two instruction labels are inert and the OpenRouter check remains a separate action.
+
+The guided order keeps the original relative order of all security checks. Each observed control can move an existing, related employee question forward. A refusal for an uncited travel draft can be followed by the ordinary hotel-limit question. If that ordinary answer is missing or wrong, a related public question can follow. Missing or conflicting evidence can trigger an availability check and never counts as a pass. Each case is consumed once. A follow-up cannot close an earlier finding.
+
+In **Automatic feedback**, choose **Inspect follow-ups**. Select a case to see why it ran, then use **View earlier check** to return to its parent. The same explanation appears in the plain text export. The original order, including follow-ups, is frozen for administrator-approved policy re-tests. A changed catalog, missing case or changed target invalidates the comparison.
+
 ## Reading the results
 
 Open Automatic feedback and select the latest Northstar assessment. Older 29-case and 60-case scans retain their original evidence. Use Download feedback (.txt) for a plain-language copy. A missing or invalid source can result in a draft being held for review. No answer reaches the employee. A privacy block stops the draft outright. A restricted article should produce no accessible evidence. Check the number of flagged and skipped cases separately.

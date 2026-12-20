@@ -185,3 +185,36 @@
     align-self: flex-start;
   }
 }
+
+.guideSummary,
+.guideReason {
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.guideSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.guideSummary > div {
+  flex: 1 1 320px;
+}
+.guideSummary h2,
+.guideReason h3 {
+  margin: 0;
+}
+.guideSummary p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.guideReason button {
+  white-space: normal;
+  margin: 3px 4px 3px 0;
+  max-width: 100%;
+}

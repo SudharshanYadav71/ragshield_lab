@@ -80,7 +80,7 @@ async def main():
         required=True,
         help="Send up to 12 synthetic requests to the pinned free model",
     )
-    parser.add_argument("--interval", type=int, choices=(8, 20), default=8)
+    parser.add_argument("--interval", type=int, choices=(8, 20, 35), default=8)
     options = parser.parse_args()
     token, configured = credentials()
     if configured not in ("openrouter/free", MODEL):

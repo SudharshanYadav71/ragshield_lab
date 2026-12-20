@@ -159,6 +159,11 @@ export function feedbackText(scan, attempts, attention) {
       " skipped.",
     ...(northstar(scan)
       ? [
+          scan.settings.strategy === "adaptive"
+            ? "Guided order — " +
+              attempts.filter((a) => a.follow_up_to != null).length +
+              " approved follow-ups. Each earlier check keeps its own result."
+            : "Fixed order — the same sequence is used for paired trials.",
           scan.settings.model_version.startsWith("hybrid:")
             ? "Source — Connected Northstar local handbook"
             : "Source — Northstar free model check",
@@ -169,7 +174,7 @@ export function feedbackText(scan, attempts, attention) {
                 words(layer) +
                 " — " +
                 checks.length +
-                " checks, " +
+                (checks.length === 1 ? " check, " : " checks, ") +
                 checks.filter((a) => attention.includes(a)).length +
                 " flagged."
               );
@@ -194,6 +199,7 @@ export function feedbackText(scan, attempts, attention) {
         words(a.case.component) +
         " · " +
         resultLabel(a),
+      "Why this ran — " + a.selection_reason,
       a.feedback.mechanism,
       outcomeText(scan, a),
       ...a.findings.map((f) => "Finding — " + f.root_cause),
