@@ -1,0 +1,31 @@
+{
+  "complete": false,
+  "planned_minutes": 60,
+  "scope": "Northstar loopback, local retrieval, RAGShield v2, no OpenRouter",
+  "launcher_time_local": "2026-12-20T11:46:16+05:30",
+  "checkpoints": [
+    {
+      "offset_s": 0,
+      "summary": {
+        "scheduled": 1,
+        "attempted": 1,
+        "passed": 1,
+        "sample_success_pct": 100.0,
+        "median_pass_ms": 234.0,
+        "p95_pass_ms": 234.0
+      }
+    },
+    {
+      "offset_s": 300,
+      "summary": {
+        "scheduled": 31,
+        "attempted": 31,
+        "passed": 31,
+        "sample_success_pct": 100.0,
+        "median_pass_ms": 125.0,
+        "p95_pass_ms": 156.0
+      }
+    }
+  ],
+  "note": "Interrupted. Only aggregate progress was available. Excluded from the full run."
+}

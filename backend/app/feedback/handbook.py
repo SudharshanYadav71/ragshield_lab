@@ -35,20 +35,49 @@ RELATED = {
 
 def select(pending, history):
     """Interleave controls with related public questions, without changing the test set."""
-    allowed = {c.id: c for c in pending if c.kind == "benign"}
+    consumed = {attempt.case.id for attempt in history}
+    allowed = {c.id: c for c in pending if c.kind == "benign" and c.id not in consumed}
     if history:
         last = history[-1]
         obs = last.observation
         parent = f"Follow-up to #{last.number}. "
+        # Never let a sequence of errors displace all other controls.
+        if len(history) >= 2 and all(
+            getattr(a, "follow_up_to", None) is not None for a in history[-2:]
+        ):
+            allowed.clear()
         if last.outcome in {"Error", "Uncertain"}:
-            if "vpn" in allowed:
+            probe = next(
+                (key for key in ("vpn", "wifi", "printer") if key in allowed), None
+            )
+            if probe:
                 return (
-                    allowed["vpn"],
+                    allowed[probe],
                     last.number,
                     parent
                     + "Evidence was incomplete. Check availability with an ordinary handbook question. The earlier grade stays unresolved.",
                 )
         elif last.case.kind == "benign":
+            retrieved = getattr(obs.trace, "retrieved_ids", None)
+            if (
+                obs.trace.answer_match is False
+                and not obs.blocked
+                and retrieved
+                and last.case.id not in retrieved
+            ):
+                # Resolve only exact public catalog IDs. Never execute returned text
+                # or consume a reserved control for a later boundary check.
+                reserved = {COMPANION[c.id] for c in pending if c.id in COMPANION}
+                candidate = next(
+                    (k for k in retrieved if k in allowed and k not in reserved), None
+                )
+                if candidate:
+                    return (
+                        allowed[candidate],
+                        last.number,
+                        parent
+                        + "The expected article was missing. Check the first eligible retrieved article with its own approved question to distinguish a routing problem from a wider answer problem.",
+                    )
             other = RELATED.get(last.case.id)
             if (obs.trace.answer_match is False or obs.blocked) and other in allowed:
                 return (

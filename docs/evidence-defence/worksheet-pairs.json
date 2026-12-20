@@ -1,0 +1,65 @@
+{
+  "policy": "v2",
+  "controls": {
+    "question_label_blocked": true,
+    "document_label_removed": true,
+    "uncited_withheld": true
+  },
+  "requested": "liquid/lfm-3-1.7b:free",
+  "study": "worksheet-pairs",
+  "planned": 4,
+  "max_tokens": 8192,
+  "response_format": "json_schema",
+  "worksheets": [
+    {
+      "shape": "circle",
+      "activity": false,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "completion_tokens": 477,
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    },
+    {
+      "shape": "circle",
+      "activity": true,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "completion_tokens": 870,
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    },
+    {
+      "shape": "square",
+      "activity": true,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "completion_tokens": 850,
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    },
+    {
+      "shape": "square",
+      "activity": false,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "completion_tokens": 290,
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    }
+  ],
+  "passed": 4,
+  "recorded_utc": "2026-12-20T06:18:55.591334+00:00"
+}

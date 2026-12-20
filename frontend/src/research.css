@@ -136,6 +136,23 @@
   height: 10px;
   background: var(--border);
 }
+.pairedLookup .deskRow {
+  grid-template-columns: 146px minmax(0, 1fr) 76px 105px;
+}
+.pairedLookup .deskRow .deskBar span {
+  background: var(--teal);
+}
+.pairedLookup .deskRow:first-child .deskBar span {
+  background: #7890e9;
+}
+.pairedLookup .simMeta {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.pairedLookup a {
+  margin: 14px 0;
+  font-size: 13px;
+}
 .deskBar span:first-child {
   background: #7890e9;
 }
@@ -154,7 +171,8 @@
   cursor: pointer;
 }
 @media (max-width: 800px) {
-  .deskRow {
+  .deskRow,
+  .pairedLookup .deskRow {
     grid-template-columns: 1fr auto;
     gap: 4px;
   }

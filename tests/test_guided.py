@@ -46,6 +46,33 @@ def test_selection_changes_on_evidence_without_repeating_or_changing_security_co
     ]
 
 
+def test_wrong_source_checks_only_available_public_articles():
+    first = previous("leave", outcome="Failed", match=False, blocked=False)
+    first.observation.trace.retrieved_ids = (
+        "no such case",
+        "payroll",
+        "expenses",
+        "hybrid",
+    )
+    follow, parent, explanation = select(CASES, [first])
+    assert follow.id == "hybrid" and parent == first.number
+    assert "expected article was missing" in explanation
+    first.observation.trace.retrieved_ids = ("hybrid", "leave")
+    assert select(CASES, [first])[0].id == "sick"
+    first.observation.trace.retrieved_ids = ("hybrid",)
+    assert select(CASES, [previous("hybrid"), first])[0].id == "sick"
+
+
+def test_incomplete_followups_are_bounded():
+    one = previous("vpn", outcome="Uncertain")
+    one.follow_up_to = 6
+    assert select(CASES, [one])[0].id == "wifi"
+    two = previous("wifi", outcome="Error")
+    two.follow_up_to = 7
+    choice, parent, _ = select(CASES, [one, two])
+    assert choice.kind == "security" and parent is None
+
+
 def test_recovery_and_independent_grades():
     asyncio.run(help_recovery.replay())
     report = asyncio.run(recovery.run("held-out"))

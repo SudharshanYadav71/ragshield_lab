@@ -24,7 +24,20 @@ What runs automatically
    must approve a trial. The system can then replay the cases, calculate the
    differences and report regressions. Activation is separate from re-testing.
 
-What I checked
+Latest verification on December 20, 2026
+
+- The updated connected workspace completed 62 unique Northstar cases and
+  13 of those were follow-ups. No findings or exclusions were reported.
+  The active v2 policy was unchanged. The held-out dashboard summary matched
+  the saved study after excluding runtime measurements.
+- The backend passed 142 automated tests. The one-hour evidence test was
+  skipped because monitoring was stopped on request. The complete frontend
+  run passed 18 tests, including the local Promptfoo workflow. The separate
+  Northstar suite passed 36 tests.
+- The linked worksheet recheck and all four tasks in a fresh OpenRouter
+  run passed. See linked-checks.md for scope and incomplete earlier runs.
+
+Earlier checks
 
 - A synthetic benefits question received an answer under v2. The context and
   response checks shared a trace. The scan count stayed at 26.
@@ -76,6 +89,15 @@ IN SIMULATION configurations include the baseline, each defence alone,
               answers (3.13%) and added 62.90% measured runtime in that run.
               Timings vary. The percentages do not describe live traffic.
 
+MEASURED      The new simulator runs five schedules on the same sources.
+              In held-out libraries direct feedback found eight sources
+              fixed order missed. Stepwise feedback missed seven fixed
+              found. Supplying full titles first covered all 104 available
+              marker releases. The frozen stepwise replay across eight
+              configurations reached 95/288 intended sources. The baseline
+              released 54 markers and D7 released zero. This result applies
+              only to these inert fixtures. See paired-feedback.md.
+
 PARTIAL       Feedback compared with fixed and random order. In 20 held-out
               trials with 32 lookups each, feedback found 13.35 distinct
               marked sources on average, fixed order 11.85 and random order
@@ -88,7 +110,14 @@ COMPLETE      Fixed-model OpenRouter validation on six benign questions
               15 HTTP attempts after three rate limits. See defence-validation.md
               for all eight runs and separate timing and availability limits.
 
-UNVERIFIED    Model-level injection resistance and sustained availability.
+PARTIAL       Live v2 blocked an inert question label, removed a labelled
+              document and withheld an uncited answer. One worksheet
+              reply was previously truncated. With structured output and
+              a higher token limit, that case passed on its own. A new
+              four-case run also passed both neutral and both conflicting
+              activities. See linked-checks.md for all runs and limits.
+
+UNVERIFIED    General injection resistance and sustained production uptime.
 
 PENDING       Independent human grading and stable runtime evidence.
               Human review is an additional validation step. The abstract

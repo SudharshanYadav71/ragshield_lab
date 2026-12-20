@@ -66,6 +66,8 @@ Use **Run guided checks** for a foreground scan. Both this option and **Run Nort
 
 The guided order keeps the original relative order of all security checks. Each observed control can move an existing, related employee question forward. A refusal for an uncited travel draft can be followed by the ordinary hotel-limit question. If that ordinary answer is missing or wrong, a related public question can follow. Missing or conflicting evidence can trigger an availability check and never counts as a pass. Each case is consumed once. A follow-up cannot close an earlier finding.
 
+When an incorrect public answer lacks the expected article, guided mode can test the returned article using its own approved question. Only unused public catalog IDs qualify. Text from an answer cannot become a test, and companion checks for pending security cases remain reserved. If an observation is inconclusive, the service can check availability using an unused VPN, Wi-Fi or printer question. Chains stop after two linked follow-ups. The earlier grade remains unchanged.
+
 In **Automatic feedback**, choose **Inspect follow-ups**. Select a case to see why it ran, then use **View earlier check** to return to its parent. The same explanation appears in the plain text export. The original order, including follow-ups, is frozen for administrator-approved policy re-tests. A changed catalog, missing case or changed target invalidates the comparison.
 
 ## Reading the results

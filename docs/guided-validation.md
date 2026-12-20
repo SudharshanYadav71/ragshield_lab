@@ -2,6 +2,8 @@
 
 The RAGShield dashboard supports an optional [guided Northstar run](northstar.md#feedback-guided-checks) and a separate offline experiment. Neither changes the active policy. They answer different questions.
 
+The [paired feedback study](paired-feedback.md) adds a separate five-method comparison using public lookup refinements and a replay across eight configurations. It keeps both improvements and regressions visible.
+
 ## What the connected scan verified
 
 The v2 guided run finished 62 distinct approved checks with 13 linked employee follow-ups, no flagged cases and no exclusions. All 49 ordinary answers matched their expected fact and citation. Seven restricted lookups, four privacy or citation cases and two isolated instruction labels were withheld as expected. The follow-ups are part of the 49 answers. Counting them again would inflate coverage.

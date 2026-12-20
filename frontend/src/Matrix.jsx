@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Download, Printer } from "lucide-react";
 import "./matrix.css";
 import { recoveryText } from "./Recovery";
+import { pairedText } from "./PairedFeedback";
 
 const groups = {
   employee: "Employee answers",
@@ -88,6 +89,7 @@ export function matrixReport(run) {
     ),
     "Timing measures the entire local suite. Repeat under comparable load before deployment.",
     ...(run.help_recovery ? recoveryText(run.help_recovery) : []),
+    ...(run.paired_feedback ? pairedText(run.paired_feedback) : []),
     "Fixed, random and feedback schedules below refer to the separate Alder Bay marker study.",
     ...Object.entries(run.strategies).map(
       ([k, s]) => k + " — " + s.mean_sources + " distinct sources on average.",

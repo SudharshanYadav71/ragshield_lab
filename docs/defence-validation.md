@@ -95,6 +95,8 @@ uv run --locked python -m validation.review_results $run reviewer-a.csv reviewer
 
 The scorer verifies the frozen archive first. It rejects a changed four-column header, malformed or duplicate rows, missing IDs, changed evidence, missing labels, and duplicate file copies. It reports file hashes, comparisons with the automated key, inter-rater agreement, Cohen’s kappa, disagreement IDs and cases where both reviewers disagree with the key. A copied file can be modified, so record reviewer independence separately. The 512 examples include multiple configurations per underlying record. Agreement measures three sets of labels on the same examples, not 512 independent deployments. Human results remain pending until actual reviewers return their files.
 
+See [linked checks](linked-checks.md) for the separate live policy controls, model instruction separation checks and local availability observations.
+
 ## Remaining boundaries
 
 No human labels were inferred. Broader blinded corpora, sustained load tests and deployment-specific identity, monitoring and recovery checks remain outside the evidence reported here.

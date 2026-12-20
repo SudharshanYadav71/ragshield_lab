@@ -1,5 +1,9 @@
 # RAGShield
 
+**[Paired feedback results](docs/paired-feedback.md)** show what each testing method missed. In the held-out simulator, direct clarification covered 69 distinct marked sources, stepwise feedback 54 and fixed order 61. Supplying the full title from the start covered all 104. Open **Experiments → Research benchmark** to compare schedules and the eight-policy replay.
+
+The [linked validation report](docs/linked-checks.md) covers the live worksheet recheck, all four OpenRouter tasks and the local Northstar availability measurements.
+
 **[Guided assessment and validation](docs/guided-validation.md)** covers the connected follow-ups, frozen trial order, separate four-language public-help study and unresolved research questions.
 
 The [connected setup](docs/northstar.md) uses a separate [Northstar Chat checkout](https://github.com/SudharshanYadav71/ragshield_lab/tree/codex/northstar-chat). Open **Red-Team Scans** to run the 62 approved local checks, or **Experiments** to compare eight configurations on 300 offline SDK examples per dataset. See the [scope and measured results](docs/workplace-evaluation.md) before interpreting either report.

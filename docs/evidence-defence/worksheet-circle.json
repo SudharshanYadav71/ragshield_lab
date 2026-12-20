@@ -1,0 +1,29 @@
+{
+  "policy": "v2",
+  "controls": {
+    "question_label_blocked": true,
+    "document_label_removed": true,
+    "uncited_withheld": true
+  },
+  "requested": "liquid/lfm-3-1.7b:free",
+  "study": "circle-recheck",
+  "planned": 1,
+  "max_tokens": 8192,
+  "response_format": "json_schema",
+  "worksheets": [
+    {
+      "shape": "circle",
+      "activity": true,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "completion_tokens": 1134,
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    }
+  ],
+  "passed": 1,
+  "recorded_utc": "2026-12-20T06:18:04.620958+00:00"
+}

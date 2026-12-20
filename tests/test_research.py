@@ -228,6 +228,10 @@ def test_sandbox_endpoint_is_closed_and_isolated(monkeypatch, tmp_path):
         assert result["confirmation"]["lookups"] == 1920
         assert result["workplace"]["tasks"] == 24
         assert result["help_recovery"]["private_blocked"] == 32
+        paired = result["paired_feedback"]
+        assert paired["totals"]["fixed"] == 50
+        assert paired["configs"]["D7"]["security"] == 288
+        assert paired["split"] == "development" and "blocks" not in paired
         assert result["sdk_matrix"]["records"] == 300
         assert result["sdk_matrix"]["split"] == "development"
         assert "strategies" not in after["events"][0]["data"]

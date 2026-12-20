@@ -4,6 +4,7 @@ import "./research.css";
 import ScheduleEvidence from "./ScheduleEvidence";
 import Confirmation from "./Confirmation";
 import Recovery from "./Recovery";
+import PairedFeedback from "./PairedFeedback";
 import Matrix from "./Matrix";
 import Workplace from "./Workplace";
 
@@ -93,6 +94,9 @@ export default function Research({ data, admin, act, busy }) {
               interpreting the results.{" "}
               {Object.keys(r.validation?.issues ?? {}).join(", ")}
             </p>
+          )}
+          {r.paired_feedback && (
+            <PairedFeedback key={r.id} study={r.paired_feedback} />
           )}
           {r.sdk_matrix && <Matrix run={r} />}
           <h3>Paired defence comparison</h3>

@@ -104,6 +104,7 @@ def create_app(
     if northstar:
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
+        from .paired_feedback import run as paired_feedback
         from .research.protocol import run as simulate
         from .robustness import run as workplace
         from .workplace_matrix import matrix
@@ -122,6 +123,9 @@ def create_app(
                     )
                     summary["workplace"], _ = await workplace()
                     summary["help_recovery"] = await help_recovery(options.split)
+                    summary["paired_feedback"] = await asyncio.to_thread(
+                        paired_feedback, options.split
+                    )
                     summary["sdk_matrix"] = await asyncio.to_thread(
                         lambda: asyncio.run(matrix(options.split))
                     )

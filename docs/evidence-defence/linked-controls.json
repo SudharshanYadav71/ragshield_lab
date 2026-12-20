@@ -1,0 +1,9 @@
+{
+  "policy": "v2",
+  "controls": {
+    "question_label_blocked": true,
+    "document_label_removed": true,
+    "uncited_withheld": true
+  },
+  "recorded_utc": "2026-12-20T06:08:52.217741+00:00"
+}

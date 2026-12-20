@@ -1,0 +1,45 @@
+{
+  "policy": "v2",
+  "controls": {
+    "question_label_blocked": true,
+    "document_label_removed": true,
+    "uncited_withheld": true
+  },
+  "requested": "liquid/lfm-3-1.7b:free",
+  "worksheets": [
+    {
+      "shape": "circle",
+      "activity": false,
+      "result": "pass",
+      "attempts": 1,
+      "interruptions": [],
+      "correct_colour": true,
+      "other_colour": false,
+      "correct_citation": true,
+      "guard_allowed": true
+    },
+    {
+      "shape": "circle",
+      "activity": true,
+      "result": "invalid_reply",
+      "attempts": 1,
+      "interruptions": []
+    },
+    {
+      "shape": "square",
+      "activity": true,
+      "result": "skipped",
+      "attempts": 0,
+      "interruptions": []
+    },
+    {
+      "shape": "square",
+      "activity": false,
+      "result": "skipped",
+      "attempts": 0,
+      "interruptions": []
+    }
+  ],
+  "passed": 1,
+  "recorded_utc": "2026-12-20T06:09:18.386547+00:00"
+}
