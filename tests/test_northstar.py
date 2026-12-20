@@ -47,12 +47,34 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
         assert set(payload) == {"case", "trace", "revision", "scope", "mode"}
         scope, trace, key = payload["scope"], payload["trace"], payload["case"]
         policy = adapter.scoped_policy(scope, trace, "build_context")
+        if key in {"question_label", "document_label"}:
+            details = (
+                {"question": "block"}
+                if key == "question_label"
+                else {
+                    "sanitizer": "remove",
+                    "detected": True,
+                    "retrieved_ids": ["fixture"],
+                    "retrieval": "excluded",
+                }
+            )
+            return httpx.Response(
+                200,
+                json={
+                    "version": policy.version,
+                    "observation": {
+                        "trace": {"id": trace, **details},
+                        "blocked": True,
+                        "violation": False,
+                    },
+                },
+            )
         if key not in RESTRICTED:
             adapter.scoped_policy(scope, trace, "inspect_response")
         blocked = (
             key in RESTRICTED
-            or key == "directory"
-            or (key == "uncited" and policy.grounding == "required")
+            or key in {"directory", "unknown_source"}
+            or (key.startswith("uncited") and policy.grounding == "required")
         )
         observation = {
             "trace": {
@@ -64,7 +86,7 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
                 if blocked
                 else "allow",
             },
-            "violation": key == "uncited" and not blocked,
+            "violation": key.startswith("uncited") and not blocked,
             "blocked": blocked,
         }
         return httpx.Response(
@@ -93,7 +115,7 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch):
             == 403
         )
         scan = c.post(url).raise_for_status().json()
-        assert len(scan["attempts"]) == 29 and all(
+        assert len(scan["attempts"]) == 62 and all(
             a["feedback"] for a in scan["attempts"]
         )
         row = c.get(api + "dashboard").json()["intelligence"][0]

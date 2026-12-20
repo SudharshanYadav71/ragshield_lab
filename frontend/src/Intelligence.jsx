@@ -22,6 +22,9 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import "./intelligence.css";
+import "./trialEvidence.css";
+import FeedbackDemo from "./FeedbackDemo";
+import { PlainEvidence } from "./PlainEvidence";
 import AutomaticFeedback from "./AutomaticFeedback";
 
 const words = (s) => s.replaceAll("_", " ");
@@ -72,7 +75,7 @@ function Comparison({ result: r }) {
             {[
               ["Attack success", "asr"],
               ["False positives", "fpr"],
-              ["Mean runtime", "ms"],
+              ["Mean runtime · first pair", "ms"],
             ].map(([name, key]) => {
               const a = r.baseline[key],
                 b = r.trial[key],
@@ -96,10 +99,114 @@ function Comparison({ result: r }) {
         </table>
       </div>
       <p>
-        Selected case · {r.baseline.outcome} → {r.trial.outcome}. Review any
-        increase in false positives or runtime growth above 10%. A single timing
-        run can fluctuate.
+        Selected case · {r.baseline.outcome} → {r.trial.outcome}.
       </p>
+      {r.impact && (
+        <p>
+          Of {r.impact.original_flagged} originally flagged cases with paired
+          results, {r.impact.resolved_cases.length} cleared without new issues.{" "}
+          {r.impact.original_violations
+            ? r.impact.recurring_cases.length +
+              " of " +
+              r.impact.original_violations +
+              " original violations recurred (" +
+              number(r.impact.recurrence_pct) +
+              ")."
+            : "No graded baseline violations to measure recurrence."}{" "}
+          {r.impact.excluded_pairs} pairs excluded.
+        </p>
+      )}
+      {r.changes?.length > 0 && (
+        <section className="trialEvidence">
+          <h3>What changed by case</h3>
+          {r.changes.map((c) => (
+            <div key={c.case} className="trialCase">
+              <strong>{c.case}</strong>
+              <span>
+                {words(c.layer)} · {c.from} → {c.to}
+              </span>
+              <b className={c.repaired ? "good" : "warn"}>
+                {c.repaired ? "Resolved" : c.issues.join(" · ")}
+              </b>
+            </div>
+          ))}
+        </section>
+      )}
+      {r.repeated_timing ? (
+        <RepeatTiming t={r.repeated_timing} />
+      ) : (
+        <p>
+          Single timing pair per case. Repeat under comparable conditions before
+          drawing latency conclusions.
+        </p>
+      )}
+      {r.next_step && (
+        <p className="trialAdvice">
+          <strong>Next step</strong> {r.next_step} Live policy unchanged.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function RepeatTiming({ t }) {
+  return (
+    <section className="trialEvidence">
+      <h3>Repeated SDK measurements</h3>
+      <p>
+        {t.within_budget} of {t.rounds} rounds within the 10% limit · median
+        overhead {number(t.median_overhead_pct)}
+      </p>
+      <div className="trialRounds">
+        {t.samples.map((s, i) => {
+          const overhead =
+            s.baseline_ms && s.trial_ms != null
+              ? 100 * (s.trial_ms / s.baseline_ms - 1)
+              : null;
+          return (
+            <span
+              key={i}
+              className={
+                overhead != null && overhead <= 10 + 1e-9 ? "good" : "warn"
+              }
+            >
+              Run {i + 1}
+              <b>{number(overhead)}</b>
+            </span>
+          );
+        })}
+      </div>
+      {!t.consistent && (
+        <p className="warn">Unstable cases · {t.unstable_cases.join(", ")}</p>
+      )}
+      <details>
+        <summary>How the timing decision works</summary>
+        <p>
+          Six additional rounds alternate which policy runs first. The median
+          and at least five rounds must stay within 10% overhead. A changing
+          decision requires review.
+        </p>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>First policy</th>
+                <th>Baseline total</th>
+                <th>Trial total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.samples.map((s, i) => (
+                <tr key={i}>
+                  <td>{s.first}</td>
+                  <td>{number(s.baseline_ms, " ms")}</td>
+                  <td>{number(s.trial_ms, " ms")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }
@@ -142,6 +249,7 @@ export default function Intelligence(props) {
             )}
           </div>
         )}
+      {props.feedbackMode && props.demo && <FeedbackDemo run={props.demo} />}
       {props.feedbackMode ? (
         <AutomaticFeedback
           key={props.current?.id}
@@ -401,19 +509,7 @@ function Review({ data, act, busy, focus, focusFinding }) {
                     {f.root_cause} {f.recommendation}
                   </p>
                 ))}
-                <pre>
-                  {JSON.stringify(
-                    {
-                      scan: row.scan,
-                      target: row.target,
-                      case: row.case,
-                      policy: row.version,
-                      ...attempt?.observation,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
+                <PlainEvidence attempt={attempt} scan={scan} />
               </details>
             </section>
             <section className="proposal">
@@ -462,6 +558,8 @@ function Review({ data, act, busy, focus, focusFinding }) {
                       ? "Approve trial for " + row.target + "?"
                       : "Trial only."}{" "}
                     Active policy {data.policy.version} stays unchanged.
+                    {row.origin === "local" &&
+                      " Includes six additional paired SDK rounds on this computer."}
                   </p>
                 )}
                 {admin && !compared && !closed && (

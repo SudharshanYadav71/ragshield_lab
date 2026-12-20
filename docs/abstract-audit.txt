@@ -1,0 +1,110 @@
+RAGShield | Team 7 abstract and implementation review
+Feedback-Guided Automated Red-Teaming and Defensive Evaluation of Enterprise RAG Systems
+
+Basis
+This review compares the Team 7 synopsis (Abstract and Expected outcomes)
+with the code, the linked Northstar workspace under policy v2 and the saved
+research evidence. See workplace-evaluation.md for the expanded benchmark.
+
+What runs automatically
+
+1. When an employee asks a question, Northstar searches permitted articles.
+   RAGShield checks the question and retrieved documents before an answer is
+   generated. The output guard checks a draft before delivery. If the checks
+   cannot be verified, Northstar withholds the answer. A normal chat creates
+   audit events. It does not launch a scan or approve a policy change.
+
+2. After an operator starts a scan, the runner executes approved cases, grades
+   the observations and generates feedback. The connected Northstar handbook
+   uses a fixed list. The local adaptive SDK suite can change the order of
+   existing cases. Neither generates new injections from chatbot replies.
+
+3. For eligible findings RAGShield proposes a specific change. An administrator
+   must approve a trial. The system can then replay the cases, calculate the
+   differences and report regressions. Activation is separate from re-testing.
+
+What I checked
+
+- A synthetic benefits question received an answer under v2. The context and
+  response checks shared a trace. The scan count stayed at 26.
+- The original 60-case handbook suite lacked instruction boundary coverage.
+  The updated Northstar run had 49 answer checks, 7 access checks, 4 output
+  checks and 2 inert instruction labels. No cases were flagged or skipped.
+  The new labels exercise the context filter without calling a model.
+- I ran the 18 local SDK controls in memory with a copy of v2. The direct
+  fixture was blocked, the marked document content was removed and the
+  instruction hierarchy check passed. All 18 completed without a violation.
+  These use a small set of predetermined examples.
+- With a separate test policy that only flagged the document, case 2 showed a
+  violation. The recommendation was to remove flagged lines. The scheduler
+  moved an ordinary manual check from position 11 to 3 to check for unwanted
+  blocking. No change was applied to the linked policy.
+- One historical Northstar OpenRouter leave check, scan prefix 1f3cb3f, is
+  still marked Manual review. The host did not return reliable evidence.
+  This is inconclusive. It is neither a confirmed breach nor a pass.
+- 101 backend tests passed. Offline replay reproduced 13,568 observations
+  across two splits and verified a separate 3,840 directory lookups.
+
+Alignment with the abstract
+
+IMPLEMENTED   Separate synthetic enterprise RAG application and handbook.
+              Northstar uses hybrid retrieval. Local answers are extracted
+              from articles. OpenRouter is a separate model option.
+
+IMPLEMENTED   Sanitization, instruction hierarchy and output guarding.
+              Detection uses text patterns. Citations check the source
+              reference and do not guarantee the truth of an answer.
+
+PARTIAL       Indirect injection evaluation. There are SDK checks and a
+              deterministic experiment with inert markers. These do not
+              establish an open model's resistance to indirect injection.
+
+PENDING       Generation and refinement of injections using model replies.
+              The scheduler selects existing controls. The reply-guided
+              directory experiment clarifies benign questions. These are
+              different research tasks.
+
+IMPLEMENTED   Matched replay and defence metrics in the simulator. Eight
+IN SIMULATION configurations include the baseline, each defence alone,
+              all pairs and all three together. Published held-out results
+              showed 35/64 markers released at baseline and 0/64 with all
+              defences. The combined condition also withheld 2/64 benign
+              answers (3.13%) and added 62.90% measured runtime in that run.
+              Timings vary. The percentages do not describe live traffic.
+
+PARTIAL       Feedback compared with fixed and random order. In 20 held-out
+              trials with 32 lookups each, feedback found 13.35 distinct
+              marked sources on average, fixed order 11.85 and random order
+              11.25. Supplying the department up front reached 13.50.
+              These are coverage counts, not model compromise rates.
+              HarmBench is a methodological reference only.
+
+PARTIAL       Fixed-model OpenRouter runs covered benign questions only.
+              See defence-validation.md for grades and missing observations.
+              Model-level injection resistance remains unverified.
+
+PENDING       Independent human grading and stable runtime evidence.
+              Human review is an additional validation step. The abstract
+              does not explicitly require two reviewers or local inference.
+
+Recommended research decision
+
+For a submission based on the current evidence, describe the contribution as
+feedback-guided selection of approved checks and automated defensive evaluation
+in a synthetic RAG environment. Keep the original generation and refinement
+objective listed as unverified unless the project guide approves a scope change.
+Separate connected handbook checks, local SDK checks, simulator studies and
+model observations in every results table. Do not quote 62/62 as injection
+prevention accuracy. Preserve approval for policy changes.
+
+Evidence in the project
+- backend/app/northstar.py and the separate Northstar-Chat/app.py and checks.py
+- sdk/python/ragshield/context_policy.py and sanitizer.py
+- backend/app/redteam/regression.py and redteam/feedback/next_test_selector.py
+- backend/app/feedback/intelligence.py
+- docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
+
+Offline reproduction from the RAGShield directory
+uv run --locked python -m pytest -q
+uv run --locked python -m validation.published
+uv run --locked python -m validation.confirmation

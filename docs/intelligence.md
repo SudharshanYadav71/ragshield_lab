@@ -6,7 +6,7 @@ Open the dashboard root or #/defence-intelligence. The lab-01 policy in the disp
 2. Inspect the affected layer and the precise setting change. Suggestions depend on structured trace evidence and known policy settings. Ambiguous or imported observations require manual investigation.
 3. An administrator can dismiss a case or approve its trial. Only the server selects the policy delta. Older recommendation acknowledgements do not authorize trials.
 4. Re-test runs the exact original cases in their recorded order under the candidate version. Results persist with the review history, audit events and experiment comparison. The live policy remains unchanged. Apply reviewed settings separately in Defence Policies if appropriate.
-5. Compare paired ASR, FPR and mean elapsed time. Any increase in FPR or runtime overhead above 10 percent triggers review. These are review defaults, not production service guarantees. Incomplete data cannot earn an improved verdict. Local tests are short and timings can vary widely. Repeat before drawing conclusions.
+5. Compare paired ASR, FPR, and the case changes. A new false refusal requires review even if the overall rate stays flat. The local SDK runs six additional paired timing rounds. At least five rounds and the median must stay within 10 percent overhead. External checks retain a single pass with a 10 percent review threshold. Incomplete or unstable evidence cannot earn an improved verdict. See [trial results and timing rules](defence-validation.md).
 
 The queue covers the 50 most recent scans. Trial findings remain available in Findings. Only active-version scans and isolated demo fixtures are eligible. If the active version changed, run a new baseline.
 

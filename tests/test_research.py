@@ -226,6 +226,9 @@ def test_sandbox_endpoint_is_closed_and_isolated(monkeypatch, tmp_path):
         assert after["simulation"] == result
         assert result["validation"]["passed"]
         assert result["confirmation"]["lookups"] == 1920
+        assert result["workplace"]["tasks"] == 24
+        assert result["sdk_matrix"]["records"] == 300
+        assert result["sdk_matrix"]["split"] == "development"
         assert "strategies" not in after["events"][0]["data"]
         assert before["policy"] == after["policy"] and after["scans"] == []
         assert "ALDER-CHECK-" not in json.dumps(after)

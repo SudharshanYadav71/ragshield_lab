@@ -5,6 +5,9 @@ __pycache__/
 .local/
 *.db*
 reports/*.json
+reports/ragshield-feedback-*.txt
+reports/citation-walkthrough.png
+reports/Workplace-study.*
 promptfoo/exports/*.json
 node_modules/
 dist/

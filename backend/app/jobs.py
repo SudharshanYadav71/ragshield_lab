@@ -32,6 +32,15 @@ jobs = Table(
 
 # One queued or running assessment per active policy and catalog. The
 # uniqueness constraint also covers multiple submitting API workers.
+progress_rows = Table(
+    "handbook_progress",
+    schema,
+    Column("job", String, primary_key=True),
+    Column("completed", Integer, nullable=False),
+    Column("total", Integer, nullable=False),
+)
+
+
 class AssessmentJobs:
     def __init__(self, store, adapter, active):
         self.store, self.adapter, self.active = store, adapter, active
@@ -73,6 +82,11 @@ class AssessmentJobs:
                         jobs.c.state,
                         jobs.c.scan,
                         jobs.c.attempts,
+                        progress_rows.c.completed,
+                        progress_rows.c.total,
+                    )
+                    .select_from(
+                        jobs.outerjoin(progress_rows, jobs.c.id == progress_rows.c.job)
                     )
                     .order_by(jobs.c.created.desc(), jobs.c.id.desc())
                     .limit(10)
@@ -109,7 +123,24 @@ class AssessmentJobs:
                 != 1
             ):
                 return None
+            db.execute(progress_rows.delete().where(progress_rows.c.job == row["id"]))
+            db.execute(
+                progress_rows.insert().values(job=row["id"], completed=0, total=0)
+            )
             return dict(row, owner=owner)
+
+    def progress(self, row, count, total):
+        if count not in (1, total) and count % 4:
+            return
+        with self.store.engine.begin() as db:
+            owned = select(jobs.c.id).where(
+                jobs.c.id == row["id"], jobs.c.owner == row["owner"]
+            )
+            db.execute(
+                update(progress_rows)
+                .where(progress_rows.c.job.in_(owned))
+                .values(completed=count, total=total)
+            )
 
     def finish(self, row, state, scan=None):
         with self.store.engine.begin() as db:
@@ -146,6 +177,12 @@ class AssessmentJobs:
                 )
             )
 
+            db.execute(
+                progress_rows.delete().where(
+                    ~progress_rows.c.job.in_(select(jobs.c.id))
+                )
+            )
+
     async def process(self):
         row = self.claim()
         if not row:
@@ -161,7 +198,10 @@ class AssessmentJobs:
                 return True
             try:
                 scan = await self.adapter.execute(
-                    LOCAL, policy, revision_required=row["revision"]
+                    LOCAL,
+                    policy,
+                    revision_required=row["revision"],
+                    progress=lambda done, total: self.progress(row, done, total),
                 )
             except HTTPException as exc:
                 self.finish(

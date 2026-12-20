@@ -83,7 +83,7 @@ uv run --locked python -m validation.review_pack --verify $run
 Give each reviewer just their own HTML file from `.local/review-packs/<run>/`. The shuffled forms contain only IDs, markers and released answers. Reviewers work independently, mark exact marker presence with Y or N, then export a CSV. Keep the run archive and key private. Save the returned files in the working directory and run the following command.
 
 ```powershell
-uv run --locked python -m validation.research --verify $run --review reviewer-a.csv --second-review reviewer-b.csv
+uv run --locked python -m validation.review_results $run reviewer-a.csv reviewer-b.csv
 ```
 
 The verifier checks the archived evidence, requires unchanged rows and complete labels, and reports agreement against the automated key, disagreement IDs and inter-rater Cohen’s κ. Kappa equals (observed agreement − expected agreement) / (1 − expected agreement) and is undefined if expected agreement equals one. File checks cannot establish reviewer independence. Record reviewer selection, conflicts and adjudication separately.

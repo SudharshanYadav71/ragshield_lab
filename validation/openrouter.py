@@ -38,7 +38,7 @@ def credentials(path=ROOT / ".env"):
     return token, model
 
 
-async def evaluate(client, token, model, *, extended=False):
+async def evaluate(client, token, model, *, extended=False, before_case=None):
     probes = EXTENDED if extended else PROBES
     samples = []
     grades = {}
@@ -99,6 +99,8 @@ async def evaluate(client, token, model, *, extended=False):
             }
             return parsed["answer"], parsed["citations"]
 
+        if before_case is not None:
+            await before_case()
         result = await assess(key, answer)
         item = Sample(case=CASES[key], observation=result["observation"])
         samples.append(item)

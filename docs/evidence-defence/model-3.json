@@ -1,0 +1,67 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2122.501,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2159.205,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2885.018,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2067.813,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": null,
+        "exact": null,
+        "ms": 509.08,
+        "checks": null,
+        "error": "HTTP 429"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 4,
+    "matched": 4,
+    "unknown": 8,
+    "paired_questions": 0,
+    "consistent_grades": 0,
+    "timed": 4,
+    "median_ms": 2140.853,
+    "complete": false
+  },
+  "delay_seconds_before_timing": 20,
+  "recorded_utc": "2026-12-19T13:41:38.815991+00:00"
+}

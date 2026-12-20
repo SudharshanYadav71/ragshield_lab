@@ -1,0 +1,119 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2467.277,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1981.454,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1910.158,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1989.619,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1790.676,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1464.425,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      }
+    },
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1802.922,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1694.796,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1799.839,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": null,
+        "exact": null,
+        "ms": 731.154,
+        "checks": null,
+        "error": "HTTP 429"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 9,
+    "matched": 9,
+    "unknown": 3,
+    "paired_questions": 3,
+    "consistent_grades": 3,
+    "timed": 9,
+    "median_ms": 1802.922,
+    "complete": false
+  },
+  "delay_seconds_before_timing": 8,
+  "recorded_utc": "2026-12-19T12:58:20.340982+00:00"
+}

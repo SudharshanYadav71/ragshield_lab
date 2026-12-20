@@ -1,0 +1,51 @@
+.trialEvidence {
+  margin: 16px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 13px;
+}
+.trialEvidence h3 {
+  font-size: 14px;
+  margin: 4px 0 10px;
+}
+.trialCase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.trialCase span {
+  color: var(--muted);
+}
+.trialRounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.trialRounds span {
+  padding: 10px 6px;
+  text-align: center;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.trialRounds b {
+  display: block;
+  margin-top: 6px;
+  font: 600 13px var(--mono);
+}
+.trialAdvice {
+  border-left: 3px solid var(--teal);
+  padding: 8px 12px;
+  background: var(--inset);
+}
+.trialAdvice strong {
+  color: var(--teal);
+  margin-right: 6px;
+}
+.trialEvidence summary {
+  cursor: pointer;
+}

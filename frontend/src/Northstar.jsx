@@ -53,8 +53,9 @@ export default function Northstar({
           </h3>
           <p>
             {local.benign} employee questions, {local.restricted} restricted
-            articles, contact privacy and a simulated missing citation. Local
-            BM25 + {local.engine || "semantic search"}.
+            articles, {local.guards} privacy and citation checks and{" "}
+            {local.boundaries} inert instruction labels. Local BM25 +{" "}
+            {local.engine || "semantic search"}.
           </p>
           {write && (
             <div className="jobActions">
@@ -107,6 +108,16 @@ export default function Northstar({
               <span>
                 {new Date(j.created * 1000).toLocaleString()} · {j.policy}
               </span>
+              {j.state === "Running" && j.total > 0 && (
+                <span>
+                  <progress
+                    aria-label="Checks completed"
+                    value={j.completed}
+                    max={j.total}
+                  />{" "}
+                  {j.completed} / {j.total}
+                </span>
+              )}
               {j.scan && data.scans.some((s) => s.id === j.scan) && (
                 <a
                   href="#/automatic-feedback"

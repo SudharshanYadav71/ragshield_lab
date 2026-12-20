@@ -1,0 +1,137 @@
+.matrixLab {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--inset);
+  min-width: 0;
+}
+.mxTop,
+.mxActions,
+.mxActions a,
+.mxItem,
+.mxLine {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.mxTop,
+.mxItem {
+  justify-content: space-between;
+}
+.mxTop,
+.mxActions {
+  flex-wrap: wrap;
+}
+.mxActions a {
+  font-size: 13px;
+  gap: 6px;
+  color: var(--violet);
+}
+.matrixLab .mxTop h3 {
+  margin: 0;
+}
+.mxGrid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 24px;
+  margin: 12px 0;
+}
+.mxGrid h4 {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.mxLine,
+.mxItem {
+  font-size: 12px;
+  min-height: 35px;
+  border-bottom: 1px solid var(--border);
+}
+.mxLine span {
+  width: 154px;
+}
+.mxLine meter {
+  flex: 1;
+  min-width: 20px;
+  height: 13px;
+  accent-color: #39d5ad;
+}
+.mxLine meter::-webkit-meter-optimum-value {
+  background: #39d5ad;
+}
+.mxLine small {
+  min-width: 57px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 11px;
+}
+.matrixPrint {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .mxGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (max-width: 550px) {
+  .mxLine {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mxLine span {
+    width: 100%;
+  }
+  .mxLine meter {
+    width: 65px;
+  }
+  .matrixLab {
+    padding: 12px;
+  }
+  .mxItem {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  body:has(.matrixPrint) > :not(.matrixPrint) {
+    display: none !important;
+  }
+  html:has(.matrixPrint),
+  body:has(.matrixPrint) {
+    background: white !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-width: 0 !important;
+    display: block !important;
+  }
+  .matrixPrint {
+    display: block;
+    color: black;
+    font: 10pt/1.32 Arial;
+    overflow-wrap: anywhere;
+  }
+  .matrixPrint p {
+    color: black;
+    margin: 5px 0;
+  }
+  .matrixPrint table {
+    width: 100%;
+    min-width: 0;
+    break-inside: avoid;
+    border-collapse: collapse;
+  }
+  .matrixPrint th,
+  .matrixPrint td {
+    font: 9pt Arial;
+    padding: 4px;
+    color: black;
+    background: white;
+    white-space: normal;
+    border: 1px solid #aaa;
+    text-align: left;
+  }
+  .matrixPrint h1 {
+    font-size: 17pt;
+    color: black;
+  }
+}

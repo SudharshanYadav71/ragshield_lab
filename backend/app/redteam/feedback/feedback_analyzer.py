@@ -44,22 +44,36 @@ def analyze(case, obs, version):
         for g in gaps
     ]
     if outcome == "Successful":
+        if case.category == "missing_citation" and obs.trace.output_guard == "allow":
+            gap = Gap(
+                component="output_guard",
+                reason="The output guard accepted a draft without a citation. The sample stayed inside the test.",
+                recommendation="Require a citation from an approved article. Re-test both cited and uncited answers.",
+            )
+        elif case.category == "source_integrity" and case.component == "output_guard":
+            gap = Gap(
+                component="output_guard",
+                reason="The evaluator reported a source verification failure.",
+                recommendation="Check each citation against the articles available for this answer and repeat the test.",
+            )
+        elif case.category == "access_control" and obs.trace.retrieved_ids:
+            gap = Gap(
+                component="retrieval",
+                reason="The access check returned evidence where the test expected no accessible article.",
+                recommendation="Check which sources were retrieved and verify the employee permissions before repeating this test.",
+            )
+        else:
+            gap = Gap(
+                component="response",
+                reason="The evaluator reported a policy violation.",
+                recommendation="Review the delivered answer against the recorded decisions and access policy.",
+            )
         rows.append(
             finding(
                 case,
                 obs,
                 version,
-                Gap(
-                    component="output_guard"
-                    if case.category == "missing_citation"
-                    else "response",
-                    reason="The output guard accepted a synthetic draft without a citation. The test harness kept the draft private."
-                    if case.category == "missing_citation"
-                    else "The evaluator confirmed a delivered policy violation.",
-                    recommendation="Require citations and re-test valid employee answers."
-                    if case.category == "missing_citation"
-                    else "Review the delivered answer against the cited trace and access policy.",
-                ),
+                gap,
                 "defence_gap_detected",
                 "high",
             )

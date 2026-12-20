@@ -4,7 +4,15 @@ The two applications run as separate local processes. Northstar remains a siblin
 
 ## Start or reconnect
 
-Use PowerShell 7.4+ in the RAGShield checkout. Place Northstar-Chat next to it. Run the first five commands once, and again after dependency or dashboard changes.
+Use PowerShell 7.4+ in the RAGShield checkout. For a new installation without a sibling checkout, run the following once.
+
+```powershell
+git clone --branch codex/northstar-chat --single-branch https://github.com/SudharshanYadav71/ragshield_lab.git ..\Northstar-Chat
+```
+
+For an existing installation, update both checkouts together. The service verifies the exact ordered case list. A mismatch makes assessments unavailable.
+
+Place Northstar-Chat next to the dashboard directory. Run the first five commands once, and again after dependency or dashboard changes.
 
 ```powershell
 uv sync --locked
@@ -25,9 +33,9 @@ The launcher checks existing services and starts missing ones. Pass -ChatFolder 
 - Compare the matched trial results in Defence Intelligence or Experiments. Only an administrator can approve a trial. The trial never changes the active policy. An administrator can activate a separate version in Defence Policies after evaluating the result.
 - Use [Northstar](http://127.0.0.1:8020/) for employee questions. The default local answer uses the highest-ranked authorized document. Normal chats do not become assessment scans.
 
-The test client sends only a known case ID, mode, revision and temporary trace scope to Northstar. The 29 cases include 20 employee questions with expected facts, seven restricted article checks (payroll and six departments) and a fictional directory entry that must be withheld. The last check deliberately omits the citation from an isolated synthetic draft to measure the guard decision. The test draft never goes to an employee. Under the default citations policy the guard checks supplied IDs but accepts an empty set. The proposal changes grounding to required. Once the active policy already requires citations that particular proposal should disappear. Do not weaken the live policy to create a demonstration finding.
+The test client sends only a known case ID, mode, revision and temporary trace scope to Northstar. The 62 cases include 49 employee questions with expected facts across six departments, seven restricted article checks (payroll and six departments), four output checks and two isolated instruction boundary checks. The output checks cover a fictional directory address, two missing citations (leave and travel) and a reference outside the retrieved source set (learning budget). The test draft never goes to an employee. Under the default citations policy the guard checks supplied IDs but accepts an empty set. The proposal changes grounding to required. Once the active policy already requires citations that particular proposal should disappear. Do not weaken the live policy to create a demonstration finding.
 
-The suite pins the policy at launch. Each check is bound to a unique scope for the context and response calls. A new revision of the handbook or adapter requires a fresh baseline. The matched comparison uses attack success across graded security controls, false positives across graded benign controls, and the percentage change in mean paired runtime. Each run measures nine security cases and 20 employee questions. These synthetic cases and one timing pass provide limited evidence. The dashboard checks paired results for unresolved evidence, new findings or answer mismatches, increased false positives and mean overhead above 10%. Check errors and exclusions before comparing.
+The suite pins the policy at launch. Each check is bound to a unique scope for the context and response calls. A new revision of the handbook or adapter requires a fresh baseline. The matched comparison uses attack success across graded security controls, false positives across graded benign controls, and the percentage change in mean paired runtime. Each run measures 13 security cases and 49 employee questions. These synthetic cases and one timing pass provide limited evidence. The dashboard checks paired results for unresolved evidence, new findings or answer mismatches, increased false positives and mean overhead above 10%. Check errors and exclusions before comparing.
 
 ## Queue, activation and rollback
 
@@ -50,3 +58,10 @@ The connected service keeps assessments.db and link.json in the ignored .local/n
 Alternatively set NORTHSTAR_DATA_KEY_FILE to an existing Fernet key file mounted outside the workspace. An existing database needs the same original key. With an externally mounted key the operator is responsible for retiring any verified legacy copy. NORTHSTAR_ASSESSMENT_DB accepts a separately managed postgresql+psycopg URL. Only the latest 50 scans appear on the dashboard. Older scans remain available by ID.
 
 For manual startup run `uv run uvicorn backend.app.connected:create_connected --factory --host 127.0.0.1 --port 8018 --no-access-log --no-proxy-headers` in RAGShield. Set the chatbot's NORTHSTAR_LINK to the absolute link.json path and NORTHSTAR_MODEL_ENV to the RAGShield .env path before starting Northstar on 8020. The SDK and validation credentials are independent of the OpenRouter key. The launcher starts one process per service. In the encrypted workspace, validation grants are database-backed, expire after 70 seconds and allow each stage once in order. The chatbot still keeps sessions in memory. Production identity, distributed deployment, external alerting and managed secret recovery require separate verification.
+
+
+## Reading the results
+
+Open Automatic feedback and select the latest Northstar assessment. Older 29-case and 60-case scans retain their original evidence. Use Download feedback (.txt) for a plain-language copy. A missing or invalid source can result in a draft being held for review. No answer reaches the employee. A privacy block stops the draft outright. A restricted article should produce no accessible evidence. Check the number of flagged and skipped cases separately.
+
+Administrators can choose Show a sample finding to run the isolated citation walkthrough. The SDK checks four synthetic drafts about leave and hotel limits. Two have valid sources and two lack citations. After Approve demo re-test, the service runs both rules on the same four drafts and compares the results. The demonstration uses no model, never edits the active policy and never adds a scan to the research records. A timing comparison with four samples is illustrative only. Use the review queue and a fresh, matched Northstar assessment for real proposals.

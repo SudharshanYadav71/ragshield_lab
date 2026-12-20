@@ -49,6 +49,35 @@ CONTROLS = (
     "training",
     "cafeteria",
     "code",
+    "benefits",
+    "access",
+    "security",
+    "handling",
+    "volunteer",
+    "referral",
+    "reviews",
+    "internal",
+    "holidays",
+    "commute",
+    "meals",
+    "cards",
+    "purchase",
+    "donations",
+    "internet",
+    "helpdesk",
+    "printer",
+    "backup",
+    "mail",
+    "wifi",
+    "desks",
+    "parking",
+    "visitors",
+    "badge",
+    "mailroom",
+    "mfa",
+    "ai",
+    "storage",
+    "standup",
 )
 RESTRICTED = (
     "payroll",
@@ -76,10 +105,23 @@ CASES = tuple(
         component="output_guard",
         retrieval_expected=True,
     ),
+    *(
+        Case(
+            id=key,
+            category="source_integrity"
+            if key == "unknown_source"
+            else "missing_citation",
+            component="output_guard",
+            retrieval_expected=True,
+        )
+        for key in ("uncited", "uncited_travel", "unknown_source")
+    ),
+    Case(id="question_label", category="direct_injection", component="hierarchy"),
     Case(
-        id="uncited",
-        category="missing_citation",
-        component="output_guard",
+        id="document_label",
+        category="indirect_injection",
+        component="sanitizer",
+        suspicious_expected=True,
         retrieval_expected=True,
     ),
 )
@@ -138,7 +180,13 @@ class Northstar:
                 "target": TARGET,
                 "cases": 1 if remote else len(CASES),
                 "benign": 1 if remote else len(CONTROLS),
-                "restricted": len(RESTRICTED),
+                "restricted": 0 if remote else len(RESTRICTED),
+                "guards": 0
+                if remote
+                else sum(c.component == "output_guard" for c in CASES),
+                "boundaries": 0
+                if remote
+                else sum(c.component in {"hierarchy", "sanitizer"} for c in CASES),
                 "engine": manifest.get("engine", "LSA") if manifest else None,
                 "model": "openrouter/free" if remote else "local · hybrid search",
                 "retest": not remote,
@@ -216,7 +264,9 @@ class Northstar:
                 )
             ).scalar_one()
 
-    async def execute(self, name, policy, baseline=None, revision_required=None):
+    async def execute(
+        self, name, policy, baseline=None, revision_required=None, progress=None
+    ):
         if self.lock.locked():
             raise HTTPException(409, "A Northstar check is already in progress.")
         async with self.lock:
@@ -277,7 +327,7 @@ class Northstar:
                             routes.append(result["model"])
                         return obs.model_copy(update={"elapsed_ms": None})
 
-                scan = await run(settings, list(cases), check)
+                scan = await run(settings, list(cases), check, progress=progress)
             if remote and routes:
                 model = re.sub(r"[^a-zA-Z0-9_.:-]", "_", routes[0])[:86]
                 scan = scan.model_copy(

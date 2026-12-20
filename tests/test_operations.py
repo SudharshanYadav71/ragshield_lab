@@ -98,6 +98,9 @@ def test_queue_recovers_once_and_rejects_stale_worker(stores):
     expire()
     second = b.claim()
     assert second["attempts"] == 1 and second["owner"] != first["owner"]
+    b.progress(second, 4, 62)
+    a.progress(first, 12, 62)
+    assert b.latest()[0]["completed"] == 4
     a.finish(first, "Complete")
     assert b.latest()[0]["state"] == "Running"
     expire()

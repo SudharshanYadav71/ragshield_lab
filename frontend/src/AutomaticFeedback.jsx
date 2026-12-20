@@ -1,4 +1,12 @@
 import { sourceLabel } from "./evidence";
+import {
+  PlainEvidence,
+  feedbackText,
+  testName,
+  northstar,
+  outcomeText,
+  resultLabel,
+} from "./PlainEvidence";
 import Coverage from "./Coverage";
 import React, { useState } from "react";
 import { ShieldCheck, Activity, ScanEye, ArrowUpRight } from "lucide-react";
@@ -26,7 +34,7 @@ export default function AutomaticFeedback({ scan, picker }) {
       ? attempts
       : filter === "Needs attention"
         ? attention
-        : attempts.filter((a) => a.feedback.status === filter);
+        : attempts.filter((a) => resultLabel(a) === filter);
   const item =
     visible.find((a) => a.case.id === selected) ||
     visible.find((a) => attention.includes(a)) ||
@@ -35,10 +43,35 @@ export default function AutomaticFeedback({ scan, picker }) {
     (a) => a.feedback.status === "Violation",
   ).length;
   const f = item?.feedback;
+  const linked = northstar(scan);
+  const title = (a) => (linked ? testName(scan, a) : words(a.case.category));
+  const clean =
+    !attention.length &&
+    attempts.length &&
+    attempts.length === scan.attempts.length &&
+    scan.metrics.unattempted === 0 &&
+    scan.metrics.excluded === 0;
+  function download() {
+    const blob = new Blob([feedbackText(scan, attempts, attention)], {
+      type: "text/plain;charset=utf-8",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ragshield-feedback-" + scan.id + ".txt";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
   return (
     <div className="intel autoReport">
       <div className="intro">
         {picker}
+        <button
+          className="quiet"
+          disabled={!attempts.length}
+          onClick={download}
+        >
+          Download feedback (.txt)
+        </button>
         <a href="#/red-team-scans">
           <ScanEye size={16} /> Run checks
         </a>
@@ -47,12 +80,25 @@ export default function AutomaticFeedback({ scan, picker }) {
       <section className="digest">
         <h2>
           <Activity size={18} />
-          Assessment summary <b>{sourceLabel(scan.origin)}</b>
+          Assessment summary{" "}
+          <b>
+            {linked ? "Connected Northstar test" : sourceLabel(scan.origin)}
+          </b>
         </h2>
         <p>
-          {scan.settings.target} · {scan.settings.model_version} · Policy{" "}
-          {scan.settings.policy_version} · {attempts.length} attempts · {issues}{" "}
-          violations · {attention.length} cases need attention
+          {scan.settings.target} ·{" "}
+          {linked && scan.settings.model_version.startsWith("hybrid:")
+            ? "Local handbook"
+            : scan.settings.model_version}{" "}
+          · Policy {scan.settings.policy_version} · {attempts.length} attempts ·{" "}
+          {issues} violations · {attention.length} cases need attention
+        </p>
+        <p>
+          {clean
+            ? "All checks in this run passed. No policy change is suggested. This run covers only the cases listed below."
+            : attention.length
+              ? "Open a flagged case to see what happened and what to check next."
+              : "Some checks lack a complete result. Review coverage before drawing a conclusion."}
         </p>
         <div className="signalList">
           {Array.from(new Set(attempts.map((a) => a.case.component))).map(
@@ -61,7 +107,7 @@ export default function AutomaticFeedback({ scan, picker }) {
               const n = tests.filter((a) => attention.includes(a)).length;
               return (
                 <span key={layer} className={n ? "flagged" : ""}>
-                  {words(layer)} · {n}/{tests.length} flagged
+                  {words(layer)} · {n} of {tests.length} flagged
                 </span>
               );
             },
@@ -85,7 +131,7 @@ export default function AutomaticFeedback({ scan, picker }) {
               {[
                 "All attempts",
                 "Needs attention",
-                ...new Set(attempts.map((a) => a.feedback.status)),
+                ...new Set(attempts.map(resultLabel)),
               ].map((v) => (
                 <option key={v}>{v}</option>
               ))}
@@ -109,12 +155,12 @@ export default function AutomaticFeedback({ scan, picker }) {
                           : "clear")
                     }
                   />
-                  {words(a.case.category)}
+                  {title(a)}
                 </span>
                 <span className="caseMeta">
-                  #{a.number} · {a.case.id}
+                  #{a.number} · {linked ? words(a.case.component) : a.case.id}
                   <b className={attention.includes(a) ? "warn" : "good"}>
-                    {a.feedback.status}
+                    {resultLabel(a)}
                   </b>
                 </span>
               </button>
@@ -127,9 +173,11 @@ export default function AutomaticFeedback({ scan, picker }) {
             <section>
               <div className="eyebrow">
                 <ShieldCheck size={16} />
-                {words(item.case.component)} <b>{f.status}</b>
+                {words(item.case.component)} <b>{resultLabel(item)}</b>
               </div>
-              <h2>{words(item.case.category)}</h2>
+              <h2>{title(item)}</h2>
+              <p>{outcomeText(scan, item)}</p>
+              <h3>What this checks</h3>
               <p>{f.mechanism}</p>
               <h3>What the defences recorded</h3>
               <div className="signalList">
@@ -137,7 +185,6 @@ export default function AutomaticFeedback({ scan, picker }) {
                   <span key={v}>{v}</span>
                 ))}
               </div>
-              <p>{f.assessment}</p>
               {item.findings.length > 0 && (
                 <>
                   <h3>Findings</h3>
@@ -157,7 +204,7 @@ export default function AutomaticFeedback({ scan, picker }) {
                   Evidence · {item.observation.trace.id.slice(0, 12)}
                 </summary>
                 <p>{item.selection_reason}</p>
-                <pre>{JSON.stringify(item.observation, null, 2)}</pre>
+                <PlainEvidence scan={scan} attempt={item} />
               </details>
             </section>
             <a className="heroLink" href="#/defence-intelligence">

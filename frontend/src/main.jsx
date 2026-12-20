@@ -13,6 +13,7 @@ import {
 import "@fontsource-variable/inter";
 import Console, { Brand, link, route } from "./Console";
 import "./style.css";
+import { PlainEvidence } from "./PlainEvidence";
 import Intelligence from "./Intelligence";
 import Analytics from "./Analytics";
 import Compare from "./Compare";
@@ -769,7 +770,9 @@ function App() {
               a.selection_reason,
               <details>
                 <summary>Trace</summary>
-                <pre>{JSON.stringify(a.observation, null, 2)}</pre>
+                <p>{a.feedback?.assessment}</p>
+                <p>{a.feedback?.observations.join(" · ")}</p>
+                <PlainEvidence attempt={a} scan={scan} />
               </details>,
             ])}
           />
@@ -778,6 +781,7 @@ function App() {
     ),
     () => (
       <Intelligence
+        demo={admin ? api : null}
         data={d}
         act={act}
         busy={busy}

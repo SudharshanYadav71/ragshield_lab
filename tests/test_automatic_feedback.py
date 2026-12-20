@@ -90,3 +90,34 @@ def test_feedback_report(tmp_path, monkeypatch):
         assert response.json()["cases"][0]["feedback"] == case["feedback"]
         assert response.json()["cases"][1]["feedback"]["status"] == "No violation"
         assert "sample@example" not in response.text
+
+
+def test_citation_demo_runs_only_in_memory(tmp_path, monkeypatch):
+    monkeypatch.setenv("RAGSHIELD_TOKEN", "test")
+    monkeypatch.setenv("RAGSHIELD_ANALYST_TOKEN", "read")
+    monkeypatch.setenv("RAGSHIELD_DB", str(tmp_path / "demo.db"))
+    endpoint = "/api/v1/validation/citation-demo"
+    with TestClient(create_app(), headers={"Authorization": "Bearer test"}) as api:
+        initial = api.get("/api/v1/dashboard").json()
+        detect = api.post(endpoint, json={"action": "detect"}).raise_for_status().json()
+        assert "without a citation" in detect["cause"]
+        assert "after" not in detect
+        approve = {"action": "approve_demo_retest"}
+        assert (
+            api.post(
+                endpoint, json=approve, headers={"Authorization": "Bearer read"}
+            ).status_code
+            == 403
+        )
+        assert api.post(endpoint, json={**approve, "target": "live"}).status_code == 422
+        result = api.post(endpoint, json=approve).raise_for_status().json()
+        assert result["repaired"] == 2
+        assert (
+            result["before"]
+            == detect["before"]
+            == ["Violation"] * 2 + ["No violation"] * 2
+        )
+        assert result["after"] == ["Withheld"] * 2 + ["No violation"] * 2
+        final = api.get("/api/v1/dashboard").json()
+        for key in ("scans", "policy", "versions", "intelligence", "experiments"):
+            assert initial[key] == final[key]

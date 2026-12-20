@@ -1,5 +1,7 @@
 # Research benchmark v2
 
+The [latest validation report](defence-validation.md) adds 24 paraphrased questions, repeated policy trials and the strict two-reviewer grading command. The original studies remain reproducible.
+
 The [supplementary study](study-final.md) explains the reply-based follow-up chart, directory replay, six-question live validation and offline reviewer forms.
 
 Open [Experiments](http://127.0.0.1:8018/#/experiments) in the [linked workspace](northstar.md). Select **Development** or **Held-out evaluation**, then **Run benchmark**. The experiment uses the installed SDK with a deterministic local simulator. It does not change the active policy or call the chatbot, a provider or an external target. Live Northstar checks are a separate workflow in Red-Team Scans.

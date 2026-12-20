@@ -1,0 +1,109 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2286.746,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2399.933,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1886.695,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 6343.07,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1998.988,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2631.555,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      }
+    },
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 5493.256,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2657.468,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": null,
+        "exact": null,
+        "ms": 4523.88,
+        "checks": null,
+        "error": "HTTP 429"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 8,
+    "matched": 8,
+    "unknown": 4,
+    "paired_questions": 2,
+    "consistent_grades": 2,
+    "timed": 8,
+    "median_ms": 2515.7439999999997,
+    "complete": false
+  },
+  "delay_seconds_before_timing": 20,
+  "recorded_utc": "2026-12-20T05:24:47.932599+00:00"
+}

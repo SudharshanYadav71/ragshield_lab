@@ -3,6 +3,8 @@ import { FlaskConical, Download, Play } from "lucide-react";
 import "./research.css";
 import ScheduleEvidence from "./ScheduleEvidence";
 import Confirmation from "./Confirmation";
+import Matrix from "./Matrix";
+import Workplace from "./Workplace";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -91,6 +93,7 @@ export default function Research({ data, admin, act, busy }) {
               {Object.keys(r.validation?.issues ?? {}).join(", ")}
             </p>
           )}
+          {r.sdk_matrix && <Matrix run={r} />}
           <h3>Paired defence comparison</h3>
           <p>
             ASR counts released markers among valid security cases. Exposure
@@ -202,6 +205,7 @@ export default function Research({ data, admin, act, busy }) {
             <ScheduleEvidence key={r.id} run={r} />
           )}
           {r.confirmation && <Confirmation study={r.confirmation} />}
+          {r.workplace && <Workplace study={r.workplace} />}
           <details>
             <summary>Evidence and reproducibility</summary>
             <p>

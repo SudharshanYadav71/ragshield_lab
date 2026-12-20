@@ -17,6 +17,7 @@ from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .evaluation.metrics import compare
+from .feedback.walkthrough import Walkthrough, walkthrough
 from .jobs import AssessmentJobs
 from .northstar import FREE, LOCAL, TARGET
 from .redteam.engine.orchestrator import replay, run
@@ -103,6 +104,8 @@ def create_app(
     if northstar:
         from .confirmation import confirmation
         from .research.protocol import run as simulate
+        from .robustness import run as workplace
+        from .workplace_matrix import matrix
 
         @router.post("/research/simulator", status_code=201)
         async def simulate_handbook(options: SimulationOptions):
@@ -115,6 +118,10 @@ def create_app(
                 try:
                     summary["confirmation"] = await asyncio.to_thread(
                         confirmation, options.split
+                    )
+                    summary["workplace"], _ = await workplace()
+                    summary["sdk_matrix"] = await asyncio.to_thread(
+                        lambda: asyncio.run(matrix(options.split))
                     )
                 except ValueError as exc:
                     raise HTTPException(503, "Paired research checks failed") from exc
@@ -133,6 +140,12 @@ def create_app(
         @router.get("/assessment-jobs")
         def recent_jobs():
             return jobs.latest()
+
+    @router.post("/validation/citation-demo")
+    async def citation_demo(options: Walkthrough):
+        if actor.get() != "admin":
+            raise HTTPException(403, "Administrator required")
+        return await walkthrough(options)
 
     @router.post("/validation/promptfoo", status_code=201)
     async def validate_fixtures():

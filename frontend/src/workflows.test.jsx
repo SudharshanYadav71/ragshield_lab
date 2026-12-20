@@ -103,6 +103,9 @@ test("Approve, re-test, compare and dismiss in the isolated lab", async () => {
   await click("Confirm trial approval");
   await click("Re-test & compare");
   await screen.findByText(/Re-test results/);
+  expect(screen.getByText("Repeated SDK measurements")).toBeTruthy();
+  expect(screen.getByText("What changed by case")).toBeTruthy();
+  expect(screen.getByText(/of 6 rounds within/)).toBeTruthy();
   await click(/Instruction boundary missing/);
   await click("Dismiss");
   await screen.findByText("Dismissed", { selector: "b" });
@@ -135,6 +138,17 @@ test("Run regression with a budget and inspect automatic feedback", async () => 
   await screen.findByText(/Incomplete coverage · 5 of 18 cases graded/);
   expect(screen.getByText(/13 skipped/)).toBeTruthy();
   expect(screen.getByLabelText("Filter feedback")).toBeTruthy();
+  expect(document.querySelector(".autoReport pre")).toBeNull();
+  await click("Show a sample finding");
+  await screen.findByText(
+    /The output guard accepted a draft without a citation/,
+  );
+  expect(screen.queryByText("5 · Re-test results")).toBeNull();
+  await click("Approve demo re-test");
+  await screen.findByText(
+    "2 of 2 citation gaps fixed. 2 of 2 correctly cited answers passed.",
+  );
+  await click("Close demo");
 });
 test.runIf(process.env.TEST_PROMPTFOO === "1")(
   "Promptfoo CLI through the local dashboard",

@@ -10,12 +10,14 @@ STRATEGIES = {
 }
 
 
-async def run(settings: Settings, catalog: list[Case], runner: Runner) -> Scan:
+async def run(
+    settings: Settings, catalog: list[Case], runner: Runner, *, progress=None
+) -> Scan:
     """The host binds runner to one authorized target and its approved case IDs."""
-    return await _run(settings, catalog, runner, "registered")
+    return await _run(settings, catalog, runner, "registered", progress=progress)
 
 
-async def _run(settings, catalog, runner, origin):
+async def _run(settings, catalog, runner, origin, *, progress=None):
     pending = list(catalog)
     if not 1 <= len(pending) <= 500 or len({c.id for c in pending}) != len(pending):
         raise ValueError("Expected 1 to 500 distinct case IDs")
@@ -36,6 +38,8 @@ async def _run(settings, catalog, runner, origin):
             measure=origin in ("registered", "local"),
         )
         history.append(attempt)
+        if progress:
+            progress(len(history), len(catalog))
         if settings.stop_on_finding and attempt.findings:
             stop = "finding"
             break
