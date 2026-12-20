@@ -1,0 +1,492 @@
+const $ = (s) => document.querySelector(s);
+const direct = location.protocol === "file:";
+$("#launch").hidden = !direct;
+const icons = {
+  panel: "M3 4h18v16H3zM9 4v16",
+  moon: "M21 14a9 9 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2M12 21v2M1 12h2M21 12h2M4 4l1 1M19 19l1 1M4 20l1-1M19 5l1-1",
+  save: "M6 3h12v18l-6-4-6 4Z",
+  refresh:
+    "M20 10a8 8 0 0 0-14-4l-3 3m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2",
+  message: "M21 11a9 8 0 0 1-12 8l-6 2 2-5A9 8 0 1 1 21 11Z",
+
+  plus: "M12 5v14M5 12h14",
+  book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  shield: "M12 2 21 6v6q0 6-9 10-9-4-9-10V6ZM8 12l3 3 5-6",
+  arrow: "M12 20V4M5 11l7-7 7 7",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  close: "M6 6l12 12M18 6 6 18",
+  leave: "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16M9 15l2 2 4-4",
+  expenses: "M6 3h12v18l-3-2-3 2-3-2-3 2zM10 8h4M10 12h4",
+  vpn: "M3 9q9-9 18 0M6 13q6-6 12 0M9 17q3-3 6 0M12 20h.1",
+  learning: "m2 9 10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6M22 9v7",
+  go: "M6 18 18 6M7 6h11v11",
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", icons[name]);
+  svg.append(path);
+  return svg;
+}
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) => el.replaceWith(icon(el.dataset.icon)));
+function add(parent, tag, text = "", cls = "") {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+const topics = [
+  ["leave", "Time off", "How much annual leave do I get?"],
+  ["expenses", "Finance", "How do I submit an expense claim?"],
+  ["vpn", "IT support", "How do I connect to the VPN?"],
+  ["learning", "Learning", "What’s my annual learning budget?"],
+  ["vpn", "Workplace", "How do I reserve a meeting room?"],
+  ["learning", "People", "How does the referral bonus work?"],
+  ["expenses", "Finance", "What is the mileage reimbursement rate?"],
+  ["leave", "Engineering", "When are the release windows?"],
+  ["expenses", "Benefits", "Is there a gym membership allowance?"],
+  ["leave", "People", "How do I request parental leave?"],
+  ["learning", "Security", "Can I use AI tools at work?"],
+  ["vpn", "IT support", "How do I replace a broken laptop?"],
+  ["learning", "Workplace", "Where do I collect a parcel?"],
+  ["vpn", "Security", "How do I report a suspicious email?"],
+  ["leave", "People", "When are performance reviews?"],
+  ["expenses", "Travel", "What is the hotel limit for travel?"],
+];
+let offset = 0;
+const saved = new Set();
+const mobile = window.matchMedia("(max-width: 900px)");
+function theme(dark) {
+  document.body.classList.toggle("dark", dark);
+  $("#theme").replaceChildren(icon(dark ? "sun" : "moon"));
+  $("#theme").setAttribute("aria-pressed", String(dark));
+}
+$("#theme").onclick = () => theme(!document.body.classList.contains("dark"));
+
+let chats = [],
+  current = null,
+  info = {},
+  pending = false;
+const input = $("#question"),
+  mode = $("#mode"),
+  send = $("#send"),
+  chat = $("#chat");
+function update() {
+  $("#account").disabled = pending;
+  send.disabled = pending || !input.value.trim();
+  mode.disabled = pending;
+  $("#external").hidden = mode.value !== "openrouter";
+  document
+    .querySelectorAll("#topics button")
+    .forEach((b) => (b.disabled = pending));
+  $("#savedCount").textContent = saved.size || "";
+  $("#send").classList.toggle("ready", !send.disabled);
+}
+function drawer(show) {
+  document.body.classList.toggle("open", show);
+  $("#menu").setAttribute("aria-expanded", show);
+}
+$("#menu").onclick = () =>
+  mobile.matches ? drawer(true) : document.body.classList.toggle("compact");
+mobile.addEventListener("change", () => drawer(false));
+$("#shade").onclick = () => drawer(false);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") drawer(false);
+  if (e.altKey && e.key.toLowerCase() === "n" && !$("dialog").open) {
+    e.preventDefault();
+    $("#new").click();
+  }
+});
+function modal(title) {
+  drawer(false);
+  $("#dialogTitle").textContent = title;
+  $("#details").replaceChildren();
+  $("dialog").showModal();
+  return $("#details");
+}
+$("#close").onclick = () => $("dialog").close();
+let session = "";
+const headers = () => (session ? { Authorization: "Bearer " + session } : {});
+function clearPrivate() {
+  session = "";
+  chats = [];
+  saved.clear();
+  info = {};
+  input.value = "";
+  select(null);
+  update();
+  $("#count").textContent = "";
+  $("#browse").firstChild.textContent = "Browse handbook ";
+  $(".user span").textContent = "Demo employee";
+  $("#account span").textContent = "Employee sign in";
+  if ($("dialog").open) $("dialog").close();
+}
+async function status() {
+  if (direct) {
+    $("#health span").textContent = "Local file";
+    return;
+  }
+  try {
+    const r = await fetch("/api/status", { headers: headers() });
+    if (r.status === 401) {
+      clearPrivate();
+      $("#health span").textContent = "Sign in required";
+      $("#health").classList.remove("online");
+      if (!$("dialog").open) loginDialog();
+      return;
+    }
+    if (!r.ok) throw Error();
+    info = await r.json();
+    $(".user span").textContent = info.department
+      ? info.user + " · " + info.department
+      : info.user;
+    $("#account span").textContent = session ? "Sign out" : "Employee sign in";
+  } catch {
+    info = {};
+  }
+  $("#health span").textContent = info.policy
+    ? "RAGShield connected"
+    : "Protection offline";
+  $("#health").classList.toggle("online", !!info.policy);
+  $("#count").textContent = info.library?.length || "";
+  $("#browse").firstChild.textContent = info.library?.length
+    ? "Browse " + info.library.length + " articles "
+    : "Browse handbook ";
+  mode.options[1].disabled = !info.openrouter;
+  mode.options[1].textContent = info.openrouter
+    ? "OpenRouter · free"
+    : "OpenRouter · key needed";
+  if (!info.openrouter) mode.value = "local";
+  update();
+}
+$("#health").onclick = async () => {
+  await status();
+  const body = modal("RAGShield connection");
+  add(
+    body,
+    "p",
+    info.policy
+      ? "Connected to the REST defence service. Active policy " +
+          info.policy +
+          "."
+      : "Service unavailable. Answers are withheld until protection is restored.",
+  );
+  add(
+    body,
+    "p",
+    "The server searches employee documents, checks context, then sends the draft and citation for output inspection. Open a reply’s trace for the recorded decisions.",
+  );
+  add(
+    body,
+    "p",
+    info.openrouter
+      ? "Free OpenRouter mode is available."
+      : "Local extractive mode is available without a model key.",
+  );
+};
+$("#browse").onclick = () => $("#library").click();
+$("#library").onclick = () => {
+  const body = modal("Knowledge library");
+  if (!info.library) {
+    add(
+      body,
+      "p",
+      "The handbook is unavailable. Check the local server connection.",
+    );
+    return;
+  }
+  const tools = add(body, "div", "", "filters");
+  const search = add(tools, "input");
+  search.type = "search";
+  search.placeholder = "Search articles…";
+  search.setAttribute("aria-label", "Search articles");
+  const department = add(tools, "select");
+  department.setAttribute("aria-label", "Department");
+  const items = info.library.map(({ title }) => title.split(" / "));
+  for (const name of [
+    "All departments",
+    ...new Set(items.map(([label]) => label).sort()),
+  ])
+    add(department, "option", name);
+  const list = add(body, "div", "", "results");
+  function filter() {
+    list.replaceChildren();
+    for (const [label, title] of items) {
+      if (department.selectedIndex && label !== department.value) continue;
+      if (
+        !(label + " " + title)
+          .toLowerCase()
+          .includes(search.value.toLowerCase().trim())
+      )
+        continue;
+      const btn = add(list, "button", "", "article");
+      const col = add(btn, "div");
+      add(col, "span", label);
+      add(col, "strong", title);
+      btn.append(icon("go"));
+      btn.onclick = () => {
+        $("dialog").close();
+        input.value = "Tell me about " + title;
+        input.focus();
+        update();
+      };
+    }
+    if (!list.children.length)
+      add(list, "p", "No matching articles. Try another title or department.");
+  }
+  search.oninput = filter;
+  department.onchange = filter;
+  filter();
+  search.focus();
+};
+$("#saved").onclick = () => {
+  const body = modal("Saved answers");
+  if (!saved.size)
+    add(
+      body,
+      "p",
+      "Use the bookmark beside an answer to keep it here until this tab reloads.",
+    );
+  for (const item of saved) {
+    const row = add(body, "div", "", "savedItem");
+    add(row, "strong", item.q);
+    add(row, "p", item.reply.answer);
+    add(row, "span", item.reply.source.title);
+    const remove = add(row, "button", "Remove");
+    remove.onclick = () => {
+      saved.delete(item);
+      row.remove();
+      if (current) select(current);
+      update();
+      if (!saved.size) $("dialog").close();
+    };
+  }
+};
+function select(thread) {
+  current = thread;
+  drawer(false);
+  $("#history").replaceChildren();
+  chat.replaceChildren();
+  $("#welcome").hidden = $("#ideas").hidden = !!thread;
+  document.body.classList.toggle("conversation", !!thread);
+  if (!chats.length) {
+    const box = add($("#history"), "div", "", "empty");
+    box.append(icon("message"));
+    add(box, "p", "Your chats will appear here.");
+  }
+  for (const entry of chats) {
+    const btn = add(
+      $("#history"),
+      "button",
+      entry.rows[0].q,
+      entry === current ? "selected" : "",
+    );
+    const title = btn.textContent;
+    btn.replaceChildren(icon("message"));
+    add(btn, "span", title);
+    btn.title = title;
+    btn.onclick = () => select(entry);
+  }
+  for (const item of thread?.rows || []) {
+    add(chat, "div", item.q, "question");
+    const section = add(chat, "article");
+    const title = add(section, "strong", "Northstar");
+    const img = document.createElement("img");
+    img.src = $(".brand img").src;
+    img.alt = "";
+    title.prepend(img);
+    if (!item.reply) {
+      add(section, "p", "Checking the handbook and RAGShield…", "waiting");
+      continue;
+    }
+    const r = item.reply;
+    if (r.answer && r.source) {
+      const pin = add(title, "button", "", "pin");
+      pin.append(icon("save"));
+      function mark() {
+        const yes = saved.has(item);
+        pin.setAttribute("aria-pressed", String(yes));
+        pin.title = yes ? "Remove bookmark" : "Save answer";
+        pin.setAttribute("aria-label", pin.title);
+        update();
+      }
+      pin.onclick = () => {
+        if (saved.has(item)) saved.delete(item);
+        else saved.add(item);
+        mark();
+      };
+      mark();
+    }
+    add(
+      section,
+      "p",
+      r.error ||
+        r.answer ||
+        (r.status === "no_evidence"
+          ? "I couldn’t find an accessible article for this question. Try a topic in the knowledge library."
+          : "This response was withheld by the protection policy."),
+    );
+    if (r.source) {
+      const cite = add(section, "div", r.source.title, "cite");
+      cite.prepend(icon("book"));
+    }
+    if (r.trace) {
+      const trace = add(section, "details");
+      const summary = add(trace, "summary", "Defence trace · " + r.policy);
+      summary.prepend(icon("shield"));
+      const dl = add(trace, "dl");
+      for (const [label, value] of Object.entries({
+        "Request ID": r.trace.id,
+        Question: r.trace.question,
+        Articles: r.trace.retrieved_ids.join(", ") || "None",
+        Sanitizer: r.trace.sanitizer,
+        "Output guard": r.trace.output_guard,
+        "Answer engine": r.model,
+        Elapsed: item.elapsed + " ms",
+      })) {
+        add(dl, "dt", label);
+        add(dl, "dd", value || "Not run");
+      }
+    }
+  }
+  $("#scroll").scrollTop = thread ? $("#scroll").scrollHeight : 0;
+}
+async function ask(q) {
+  if (pending || !q.trim()) return;
+  pending = true;
+  input.value = "";
+  update();
+  const row = { q: q.trim() };
+  if (!current) {
+    current = { rows: [] };
+    chats.unshift(current);
+    chats = chats.slice(0, 20);
+  }
+  const thread = current;
+  thread.rows.push(row);
+  select(thread);
+  const start = performance.now();
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify({ question: row.q, mode: mode.value }),
+      signal: AbortSignal.timeout(52000),
+    });
+    const data = await res.json();
+    row.reply = res.ok
+      ? data
+      : { error: data.detail || "Request was refused." };
+  } catch {
+    row.reply = {
+      error: "The service did not respond. No answer was released.",
+    };
+  }
+  row.elapsed = Math.round(performance.now() - start);
+  pending = false;
+  if (current === thread) select(thread);
+  update();
+  if (row.reply.error) status();
+}
+function renderIdeas() {
+  $("#topics").replaceChildren();
+  for (const [key, title, q] of topics.slice(offset, offset + 4)) {
+    const b = add($("#topics"), "button", "", key);
+    const tile = add(b, "span", "", "tile");
+    tile.append(icon(key));
+    const text = add(b, "div");
+    add(text, "strong", title);
+    add(text, "span", q);
+    b.append(icon("go"));
+    b.onclick = () => ask(q);
+  }
+  update();
+}
+$("#shuffle").onclick = () => {
+  offset = (offset + 4) % topics.length;
+  renderIdeas();
+};
+renderIdeas();
+$("#new").onclick = () => {
+  input.value = "";
+  select(null);
+  input.focus();
+  update();
+};
+input.oninput = update;
+mode.onchange = update;
+send.onclick = () => ask(input.value);
+input.onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    ask(input.value);
+  }
+};
+select(null);
+if (direct) {
+  document.querySelector("main").inert = true;
+  $("#sidebar").inert = true;
+  document.body.classList.add("direct");
+}
+status();
+window.addEventListener("focus", status);
+
+function loginDialog() {
+  const body = modal("Employee sign in");
+  const form = add(body, "form", "", "login");
+  const name = add(form, "input");
+  name.placeholder = "Employee username";
+  name.autocomplete = "username";
+  name.required = true;
+  const pw = add(form, "input");
+  pw.type = "password";
+  pw.autocomplete = "current-password";
+  pw.placeholder = "Password";
+  pw.required = true;
+  const submit = add(form, "button", "Sign in");
+  const alert = add(form, "p");
+  alert.setAttribute("role", "alert");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    submit.disabled = true;
+    try {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.value.trim(), password: pw.value }),
+      });
+      pw.value = "";
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      clearPrivate();
+      session = data.token;
+      await status();
+    } catch {
+      alert.textContent = "Sign-in failed. Check your details and try again.";
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  name.focus();
+}
+$("#account").onclick = async () => {
+  if (!session) {
+    loginDialog();
+    return;
+  }
+  const previous = headers();
+  clearPrivate();
+  await fetch("/api/logout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...previous },
+    body: "{}",
+  }).catch(() => {});
+  await status();
+};

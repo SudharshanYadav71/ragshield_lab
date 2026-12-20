@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Northstar · Employee assistant</title>
+    <link rel="icon" href="star.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="chat.js"></script>
+  </head>
+  <body>
+    <div id="launch">
+      <a href="http://127.0.0.1:8020/">Open Northstar on the local server ↗</a>
+      to connect to RAGShield.
+    </div>
+    <aside id="sidebar">
+      <div class="brand"><img src="star.svg" alt="" />Northstar</div>
+      <button id="new"><i data-icon="plus"></i>New chat<kbd>Alt N</kbd></button>
+      <button id="library">
+        <i data-icon="book"></i>Knowledge library <span id="count"></span>
+      </button>
+      <button id="saved">
+        <i data-icon="save"></i>Saved answers<span id="savedCount"></span>
+      </button>
+      <small>Recent chats</small>
+      <nav id="history" aria-label="Recent chats"></nav>
+      <button id="account">
+        <i data-icon="lock"></i><span>Employee sign in</span>
+      </button>
+      <div class="user">
+        <b>NS</b>
+        <div>Northstar Labs<span>Demo employee</span></div>
+      </div>
+    </aside>
+    <button id="shade" aria-label="Close menu"></button>
+    <main>
+      <header>
+        <button id="menu" aria-label="Menu" aria-controls="sidebar">
+          <i data-icon="panel"></i>
+        </button>
+        <strong>Employee assistant</strong>
+        <button id="health">
+          <i data-icon="shield"></i><span>Checking protection</span>
+        </button>
+        <button id="theme" aria-label="Dark mode" title="Toggle theme">
+          <i data-icon="moon"></i>
+        </button>
+      </header>
+      <div id="scroll">
+        <div id="content">
+          <section id="welcome">
+            <div class="hero">
+              <div class="intro">
+                <img src="star.svg" alt="" />Northstar Assistant
+              </div>
+              <h1>How can I help<br />you today?</h1>
+              <button id="browse">
+                Browse handbook <i data-icon="go"></i>
+              </button>
+            </div>
+          </section>
+          <div id="chat" role="log" aria-label="Conversation"></div>
+          <div id="composeZone">
+            <div class="composer">
+              <textarea
+                id="question"
+                rows="2"
+                maxlength="800"
+                placeholder="Ask about policies, benefits, IT support…"
+                aria-label="Your question"
+              ></textarea>
+              <div class="row">
+                <div class="engine">
+                  <i data-icon="book"></i>
+                  <select id="mode" aria-label="Answer mode">
+                    <option value="local">Local handbook</option>
+                    <option value="openrouter" disabled>
+                      OpenRouter · key needed
+                    </option>
+                  </select>
+                </div>
+                <span class="sendTip">Enter to send</span>
+                <button id="send" aria-label="Send question" disabled>
+                  <i data-icon="arrow"></i>
+                </button>
+              </div>
+            </div>
+            <p id="external" hidden>
+              OpenRouter will receive this question and approved excerpts. Use
+              synthetic data only.
+            </p>
+          </div>
+          <section id="ideas">
+            <div class="sectionTop">
+              <h2>Suggested questions</h2>
+              <button id="shuffle"><i data-icon="refresh"></i>Shuffle</button>
+            </div>
+            <div id="topics"></div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <i data-icon="lock"></i
+        ><span id="note">Synthetic handbook · Chats stay in this tab</span>
+      </footer>
+    </main>
+    <dialog aria-labelledby="dialogTitle">
+      <div class="dialog-title">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>

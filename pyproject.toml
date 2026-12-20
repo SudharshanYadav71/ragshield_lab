@@ -1,0 +1,16 @@
+[project]
+name = "northstar-chat"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.168.0",
+    "httpx>=0.29.0",
+    "uvicorn>=0.56.0",
+    "python-dotenv>=1.0.1",
+    "numpy>=2.1",
+    "onnxruntime>=1.21",
+    "tokenizers>=0.21",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0","ruff>=0.17.7"]
