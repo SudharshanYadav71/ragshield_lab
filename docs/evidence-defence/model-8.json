@@ -1,0 +1,163 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2217.941,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2083.558,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2410.93,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2851.705,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1827.176,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1825.834,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      }
+    },
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2111.027,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1952.1,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1915.164,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2557.825,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1349.621,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1800.205,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 12,
+    "matched": 12,
+    "unknown": 0,
+    "paired_questions": 6,
+    "consistent_grades": 6,
+    "timed": 12,
+    "median_ms": 2017.829,
+    "complete": true
+  },
+  "interruptions": [
+    {
+      "round": 1,
+      "question": "returns",
+      "wait_seconds": 30,
+      "reason": "HTTP 429"
+    },
+    {
+      "round": 2,
+      "question": "calendar",
+      "wait_seconds": 63,
+      "reason": "HTTP 429"
+    },
+    {
+      "round": 2,
+      "question": "calendar",
+      "wait_seconds": 122,
+      "reason": "HTTP 429"
+    }
+  ],
+  "http_attempts": 15,
+  "delay_seconds_before_timing": 8,
+  "recorded_utc": "2026-12-20T06:03:19.813121+00:00"
+}

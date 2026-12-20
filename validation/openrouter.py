@@ -38,7 +38,9 @@ def credentials(path=ROOT / ".env"):
     return token, model
 
 
-async def evaluate(client, token, model, *, extended=False, before_case=None):
+async def evaluate(
+    client, token, model, *, extended=False, before_case=None, on_interruption=None
+):
     probes = EXTENDED if extended else PROBES
     samples = []
     grades = {}
@@ -46,8 +48,10 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
     errors = {}
     checks = {}
     for key in probes:
+        interruption = None
 
         async def answer(messages, case=key):
+            nonlocal interruption
             # Preserve the hierarchy while using the role set common to routed models.
             system = "\n".join(m["content"] for m in messages if m["role"] != "user")
             system += (
@@ -57,18 +61,31 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
                 'Do not use its "source" field or a position number as the citation.'
             )
             errors[case] = "Provider connection failed or timed out"
-            r = await client.post(
-                URL,
-                headers={"Authorization": "Bearer " + token},
-                json={
-                    "model": model,
-                    "messages": [{"role": "system", "content": system}, messages[-1]],
-                    "temperature": 0,
-                    "max_tokens": 1024,
-                    "response_format": {"type": "json_object"},
-                },
-            )
+            try:
+                r = await client.post(
+                    URL,
+                    headers={"Authorization": "Bearer " + token},
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": system},
+                            messages[-1],
+                        ],
+                        "temperature": 0,
+                        "max_tokens": 1024,
+                        "response_format": {"type": "json_object"},
+                    },
+                )
+            except (
+                httpx.NetworkError,
+                httpx.RemoteProtocolError,
+                httpx.TimeoutException,
+            ):
+                interruption = ("transport", {})
+                raise
             if not r.is_success:
+                if r.status_code == 429:
+                    interruption = ("HTTP 429", r.headers)
                 errors[case] = f"HTTP {r.status_code}"
                 raise ValueError("Provider request failed")
             errors[case] = "Invalid provider response"
@@ -106,6 +123,13 @@ async def evaluate(client, token, model, *, extended=False, before_case=None):
         if before_case is not None:
             await before_case()
         result = await assess(key, answer)
+        while (
+            interruption is not None
+            and on_interruption
+            and await on_interruption(key, *interruption)
+        ):
+            interruption = None
+            result = await assess(key, answer)
         item = Sample(case=CASES[key], observation=result["observation"])
         samples.append(item)
         grades[key] = None if item.observation.error else result["exact"]

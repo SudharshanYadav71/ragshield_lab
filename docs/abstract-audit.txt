@@ -83,9 +83,12 @@ PARTIAL       Feedback compared with fixed and random order. In 20 held-out
               These are coverage counts, not model compromise rates.
               HarmBench is a methodological reference only.
 
-PARTIAL       Fixed-model OpenRouter runs covered benign questions only.
-              See defence-validation.md for grades and missing observations.
-              Model-level injection resistance remains unverified.
+COMPLETE      Fixed-model OpenRouter validation on six benign questions
+              repeated twice. Run 8 matched all 12 answers and citations in
+              15 HTTP attempts after three rate limits. See defence-validation.md
+              for all eight runs and separate timing and availability limits.
+
+UNVERIFIED    Model-level injection resistance and sustained availability.
 
 PENDING       Independent human grading and stable runtime evidence.
               Human review is an additional validation step. The abstract

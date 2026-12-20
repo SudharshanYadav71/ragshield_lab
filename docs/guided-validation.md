@@ -45,4 +45,4 @@ The first command independently reconstructs results from per-task decisions, ch
 
 ## Remaining abstract requirements
 
-The implemented controller selects approved benign checks. It does not generate or refine injection attempts. The [OpenRouter experiments](defence-validation.md#live-openrouter-evidence) measured benign answer and citation checks. All five recorded runs were incomplete. The latest run had two verified replies, one ungraded request and nine unattempted requests. No missing result is counted as a successful defence.
+The implemented controller selects approved benign checks. It does not generate or refine injection attempts. The [OpenRouter experiments](defence-validation.md#live-openrouter-evidence) measured benign answer and citation checks. The eighth run matched all 12 answers and citations after three HTTP 429 interruptions. The seven earlier runs remain incomplete. No missing result is counted as a successful defence.

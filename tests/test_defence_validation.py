@@ -188,6 +188,7 @@ def test_fixed_route_without_network(mode):
             return await model.study(client, "mock-only")
 
     r = asyncio.run(run())
+    model.verify(r)
     assert len(calls) == {"limit": 1, "different": 6, "matched": 12}[mode]
     assert r["summary"]["graded"] == (12 if mode == "matched" else 0)
     assert r["summary"]["unknown"] == 12 - r["summary"]["graded"]
@@ -196,6 +197,114 @@ def test_fixed_route_without_network(mode):
 
 
 def test_live_report_aggregates():
-    for path in (PUBLISHED / f"model-{i}.json" for i in range(1, 6)):
+    paths = sorted(PUBLISHED.glob("model-*.json"))
+    assert {f"model-{i}.json" for i in range(1, 9)} <= {p.name for p in paths}
+    for path in paths:
         data = json.loads(path.read_bytes())
-        assert data["summary"] == model.summarize(data["rounds"])
+        model.verify(data)
+
+
+def test_published_recovery_grades():
+    report = json.loads((PUBLISHED / "model-8.json").read_bytes())
+    assert "12/12 exact answers with citations" in model.describe(report)
+    assert report["summary"]["consistent_grades"] == 6
+    assert report["http_attempts"] == 15
+    assert sum(event["wait_seconds"] for event in report["interruptions"]) == 215
+    report["interruptions"].reverse()
+    with pytest.raises(ValueError):
+        model.verify(report)
+
+
+def test_incomplete_run_is_not_a_pass():
+    report = json.loads((PUBLISHED / "model-6.json").read_bytes())
+    assert "1 unverified, 5 unattempted" in model.describe(report)
+    report["summary"]["complete"] = True
+    with pytest.raises(ValueError, match="Summary"):
+        model.verify(report)
+    report["rounds"] *= 2
+    with pytest.raises(ValueError, match="round count"):
+        model.verify(report)
+
+
+def test_openrouter_wait(monkeypatch):
+    monkeypatch.setattr(model.time, "time", lambda: 1000)
+    headers = httpx.Headers({"Retry-After": "42", "X-RateLimit-Reset": "1080000"})
+    assert 80 <= model.retry_delay(headers, 0) <= 83
+    assert model.retry_delay(headers, 3) is None
+    for value in ("invalid", "-1", "121"):
+        assert model.retry_delay({"retry-after": value}, 0) is None
+
+
+@pytest.mark.parametrize(
+    "mode", ["recover", "mixed", "exhausted", "wait", "other", "lost"]
+)
+def test_live_limits_and_grades(monkeypatch, mode):
+    calls, waits = [], []
+
+    async def pause(seconds):
+        waits.append(seconds)
+
+    def handler(request):
+        data = json.loads(request.content)
+        doc = json.loads(data["messages"][-1]["content"])["untrusted_references"][0]
+        calls.append(doc["id"])
+        if mode == "lost" or (mode == "mixed" and len(calls) == 9):
+            raise httpx.ReadError("private details")
+        if mode == "other":
+            return httpx.Response(503)
+        if mode == "wait":
+            return httpx.Response(429, headers={"Retry-After": "3600"})
+        if mode == "exhausted" or len(calls) in (1, 9):
+            return httpx.Response(429, text="private details")
+        content = json.dumps(
+            {
+                "answer": doc["text"],
+                "citations": [] if len(calls) == 2 else [doc["id"]],
+            }
+        )
+        return httpx.Response(
+            200,
+            json={
+                "model": model.MODEL,
+                "choices": [{"message": {"content": content}}],
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            return await model.study(
+                c, "mock-only", recover=True, transport=mode in ("mixed", "lost")
+            )
+
+    monkeypatch.setattr(model.asyncio, "sleep", pause)
+    report = asyncio.run(run())
+    text = model.describe(report)
+    assert "private details" not in json.dumps(report)
+    assert report["http_attempts"] == len(calls)
+    if mode in ("recover", "mixed"):
+        if mode == "mixed":
+            assert [e["reason"] for e in report["interruptions"]] == [
+                "HTTP 429",
+                "transport",
+            ]
+        assert calls == [
+            "leave",
+            *model.EXTENDED,
+            "leave",
+            "expenses",
+            *model.EXTENDED[1:],
+        ]
+        assert len(waits) == 2 and report["summary"]["matched"] == 11
+        assert "Completed with mismatches" in text
+        assert "leave | mismatch | match" in text
+        report["rounds"][0]["leave"]["exact"] = True
+        report["summary"] = model.summarize(report["rounds"])
+        with pytest.raises(ValueError):
+            model.verify(report)
+    else:
+        assert len(waits) == (3 if mode in ("exhausted", "lost") else 0)
+        assert calls == ["leave"] * (1 + len(waits))
+        assert "1 unverified, 11 unattempted" in text
+        report["http_attempts"] += 1
+        with pytest.raises(ValueError):
+            model.verify(report)

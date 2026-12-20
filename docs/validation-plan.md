@@ -22,6 +22,18 @@ After the third run was interrupted, repeat the 20-second schedule once on the f
 
 Run one separate replication at a 35-second interval with the same six benign questions, same pinned free route and same 12-call maximum. Stop at the first provider error. Do not retry, use a fallback, pool runs or discard the previous results. This measures availability and exact answers with citations only.
 
+### Replication with provider diagnostics
+
+After the fifth run ended with an ambiguous error, verify the free model listing and credential before starting a separate run at the original paced interval of eight seconds. Use the same 12-call ceiling and no retries or fallback. Keep the existing grading and round stop rules. Record HTTP, connection, response format and truncation failures separately where available. Preserve the five previous runs unchanged.
+
+### Separate rate-limit recovery check
+
+Run once after the sixth interruption. Retain the same fixed model, six questions twice, order, eight-second pacing and exact grading. Allow at most three additional HTTP requests across the entire run, exclusively for HTTP 429 rejections. Repeat the same rejected slot only. Wait at least 30, 60 and 120 seconds respectively, increasing the wait for Retry-After or X-RateLimit-Reset. Add up to three seconds of jitter. Stop for invalid delay headers, required delays above 120 seconds before jitter or exhausted retries. Never retry an answer, a malformed response or a different route. Record every rate limit and the total HTTP attempts separately. Measure graded SDK latency without pacing or rejected requests. Report whether recovery was needed. Do not merge results with any earlier run.
+
+### Final transport recovery check
+
+The seventh run recovered from a 429 but stopped at a connection failure. Allow one further independent run with the same protocol and shared three-retry budget. Include network errors, remote protocol errors and timeouts without an HTTP response. Record each interruption by type. A lost response can mean the remote provider processed an extra request. Never retry a received model reply. Keep the same 15-attempt maximum including retries. Report incomplete coverage if this budget runs out.
+
 ## Local policy comparisons
 
 Use only the existing hooks-v2 SDK catalog for all paired local trials. For the validation report compare each of three preselected single-setting improvements against its original isolated fixture, with all 18 controls in original order. Change flag to remove, disabled hierarchy to enabled, and allow to block on the output guard. Time six additional paired rounds per setting with alternating first arm. Retain errors, changed labels, new control gaps and benign regressions. Report the median paired runtime change and range. Flag a median increase above 10 percent or fewer than five of six rounds within the limit. The budget is an internal review heuristic. Never promote a policy automatically.

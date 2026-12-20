@@ -1,0 +1,89 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2230.848,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2261.694,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2100.211,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1632.428,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2232.533,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 3782.743,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      }
+    },
+    {
+      "leave": {
+        "route": null,
+        "exact": null,
+        "ms": 577.011,
+        "checks": null,
+        "error": "HTTP 429"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 6,
+    "matched": 6,
+    "unknown": 6,
+    "paired_questions": 0,
+    "consistent_grades": 0,
+    "timed": 6,
+    "median_ms": 2231.6904999999997,
+    "complete": false
+  },
+  "delay_seconds_before_timing": 8,
+  "recorded_utc": "2026-12-20T05:52:51.270660+00:00"
+}

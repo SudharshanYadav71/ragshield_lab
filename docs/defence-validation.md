@@ -41,7 +41,9 @@ The feedback difference from fixed order is +4.17 percentage points. A 4,000-dra
 
 ## Live OpenRouter evidence
 
-Only benign synthetic questions were sent. All runs pinned liquid/lfm-3-1.7b:free, with six questions and two planned rounds each. Grading requires the returned model ID, exact answer and exact citation. An HTTP error stops the run. The model label cannot verify the provider’s internal model build.
+**Completed with retries on December 20, 2026.** [Run 8](evidence-defence/model-8.json) matched the expected answer and source on all 12 checks. The six questions covered vacation carryover, expense submission, support hours, returns, workplace safety and calendar sharing. Each received two correct replies. The check used RAGShield’s synthetic handbook and validation policy. It does not measure Northstar production traffic or prompt injection resistance.
+
+Only benign synthetic questions were sent. All runs pinned liquid/lfm-3-1.7b:free, with six questions and two planned rounds each. Grading requires the returned model ID, exact answer and exact citation. An HTTP error stops the original protocol. The model label cannot verify the provider’s internal model build.
 
 | Separate run | Matched / planned | Unknown | Questions with two graded replies | Median graded time |
 |---|---:|---:|---:|---:|
@@ -50,8 +52,28 @@ Only benign synthetic questions were sent. All runs pinned liquid/lfm-3-1.7b:fre
 | [Twenty-second schedule](evidence-defence/model-3.json) | 4/12 | 8 | 0 | 2,141 ms |
 | [Next-day replication](evidence-defence/model-4.json) | 8/12 | 4 | 2 | 2,516 ms |
 | [Longer interval](evidence-defence/model-5.json) | 2/12 | 10 | 0 | 3,033 ms |
+| [Diagnostic replication](evidence-defence/model-6.json) | 6/12 | 6 | 0 | 2,232 ms |
 
-The first four runs encountered HTTP 429. The fifth stopped after an ungraded request. Its log did not distinguish connection errors from an invalid response. Unknown includes that request and the unattempted remainder. Every twice-graded question in these runs had matching grades. Report each run separately from the earlier mixed-route pilot.
+The first four runs encountered HTTP 429. The fifth stopped after an ungraded request. Its log did not distinguish connection errors from an invalid response. The sixth completed round one, then encountered HTTP 429 on the next request. Unknown includes the failed request and the unattempted remainder. Every twice-graded question in these runs had matching grades. Keep each run separate from the earlier mixed-route pilot.
+
+### Separate recovery runs
+
+The following runs allow up to three additional requests for interruptions. They measure how often the runner can obtain a verifiable answer with that allowance. A retry can add considerable waiting time. Median graded time excludes those waits, the eight seconds before each question and failed attempts. Keep these results separate from the original protocol.
+
+| Run | HTTP attempts | Exact matches / planned | Unknown | Questions graded twice | Median graded time |
+|---|---:|---:|---:|---:|---:|
+| [Rate limits only](evidence-defence/model-7.json) | 7 | 5/12 | 7 | 0 | 2,139 ms |
+| [Rate limits and transport errors](evidence-defence/model-8.json) | 15 | 12/12 | 0 | 6 | 2,018 ms |
+
+Run 7 recovered after waiting 31 seconds on the returns question. A connection failure or timeout on the calendar question left the sixth answer unverifiable. The second round never started.
+
+Run 8 completed both rounds in a single study. OpenRouter returned HTTP 429 once for returns in round one and twice for calendar in round two. The runner waited 30, 63 and 122 seconds respectively, for 215 seconds total. All 12 graded responses came from the requested model ID. Every reply matched on its first graded attempt. Seven earlier runs were incomplete, so the successful run does not establish reliable availability.
+
+### Checking a saved result
+
+Run `uv run --locked python -m validation.fixed_model --report docs/evidence-defence/model-8.json` from the project root. This works offline without a key. The command checks question order, model IDs, recorded grades, timings, totals and any retry log. It prints each question in both rounds and exits with a nonzero status if any grade is missing or wrong. The check establishes internal consistency only. Raw provider replies are excluded from the reports.
+
+For a separate live run, `uv run --locked python -m validation.fixed_model --recover-429` permits up to three extra requests for HTTP 429 across the 12 questions. It waits outside the measured SDK interval, following [OpenRouter's rate-limit guidance](https://openrouter.ai/docs/api/reference/errors-and-debugging) and the [bounded recovery plan](validation-plan.md#separate-rate-limit-recovery-check). Use `--recover` instead to include network errors, remote protocol errors and timeouts in that same three-retry allowance. A remote server may have processed a request even when its response was lost. Only an interrupted question can repeat. No graded answer is replaced. The original `--live` command still stops on HTTP errors.
 
 ## Reproduce and finish independent review
 
@@ -75,4 +97,4 @@ The scorer verifies the frozen archive first. It rejects a changed four-column h
 
 ## Remaining boundaries
 
-No human labels were inferred. Broader blinded corpora, a completed fixed-route run, sustained load tests and deployment-specific identity, monitoring and recovery checks remain outside the evidence reported here.
+No human labels were inferred. Broader blinded corpora, sustained load tests and deployment-specific identity, monitoring and recovery checks remain outside the evidence reported here.

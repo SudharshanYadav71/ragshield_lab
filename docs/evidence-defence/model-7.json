@@ -1,0 +1,85 @@
+{
+  "requested": "liquid/lfm-3-1.7b:free",
+  "rounds": [
+    {
+      "leave": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2236.838,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "expenses": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2021.838,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "support": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 2138.984,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "returns": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 1959.637,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "safety": {
+        "route": "liquid/lfm-3-1.7b:free",
+        "exact": true,
+        "ms": 3879.696,
+        "checks": {
+          "draft_exact": true,
+          "citation_exact": true
+        },
+        "error": null
+      },
+      "calendar": {
+        "route": null,
+        "exact": null,
+        "ms": 174.43,
+        "checks": null,
+        "error": "Provider connection failed or timed out"
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "graded": 5,
+    "matched": 5,
+    "unknown": 7,
+    "paired_questions": 0,
+    "consistent_grades": 0,
+    "timed": 5,
+    "median_ms": 2138.984,
+    "complete": false
+  },
+  "rate_limits": [
+    {
+      "round": 1,
+      "question": "returns",
+      "wait_seconds": 31
+    }
+  ],
+  "http_attempts": 7,
+  "delay_seconds_before_timing": 8,
+  "recorded_utc": "2026-12-20T05:56:16.447472+00:00"
+}
