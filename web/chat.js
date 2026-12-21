@@ -187,7 +187,7 @@ $("#health").onclick = async () => {
     body,
     "p",
     info.openrouter
-      ? "Free OpenRouter mode is available."
+      ? "OpenRouter is configured. Check the answer engine in each trace to see which model answered."
       : "Local extractive mode is available without a model key.",
   );
 };
@@ -303,10 +303,14 @@ function select(thread) {
     img.alt = "";
     title.prepend(img);
     if (!item.reply) {
-      add(section, "p", "Checking the handbook and RAGShield…", "waiting");
+      add(section, "p", item.mode === "openrouter"
+        ? "Checking the handbook and RAGShield. The free model may take up to 36 seconds…"
+        : "Checking the handbook and RAGShield…", "waiting");
       continue;
     }
     const r = item.reply;
+    if (r.fallback) add(section, "p", r.fallback, "engineNote");
+    if (r.topic) add(section, "p", "Following up on " + r.topic, "engineNote");
     if (r.answer && r.source) {
       const pin = add(title, "button", "", "pin");
       pin.append(icon("save"));
@@ -330,12 +334,19 @@ function select(thread) {
       r.error ||
         r.answer ||
         (r.status === "no_evidence"
-          ? "I couldn’t find an accessible article for this question. Try a topic in the knowledge library."
+          ? r.guidance || "No matching article is available to you. Try a different handbook topic."
           : "This response was withheld by the protection policy."),
     );
+    if (r.status === "no_evidence") {
+      const browse = add(section, "button", "Browse knowledge library", "cite");
+      browse.prepend(icon("book"));
+      browse.onclick = () => $("#library").click();
+    }
     if (r.source) {
       const cite = add(section, "div", r.source.title, "cite");
       cite.prepend(icon("book"));
+      if (r.mode === "openrouter" && r.model)
+        add(section, "p", "OpenRouter · " + r.model, "engineNote");
     }
     if (r.trace) {
       const trace = add(section, "details");
@@ -344,10 +355,18 @@ function select(thread) {
       const dl = add(trace, "dl");
       for (const [label, value] of Object.entries({
         "Request ID": r.trace.id,
-        Question: r.trace.question,
+        "Question check": r.trace.question,
+        ...(r.status === "no_evidence"
+          ? { Result: r.trace.pipeline === "no_relevant_excerpt"
+              ? "No supported answer in the retrieved articles."
+              : "No accessible match. No answer was generated." }
+          : {}),
         Articles: r.trace.retrieved_ids.join(", ") || "None",
         Sanitizer: r.trace.sanitizer,
         "Output guard": r.trace.output_guard,
+        ...(r.provider_attempts !== undefined
+          ? { "OpenRouter attempts": String(r.provider_attempts) }
+          : {}),
         "Answer engine": r.model,
         Elapsed: item.elapsed + " ms",
       })) {
@@ -363,7 +382,8 @@ async function ask(q) {
   pending = true;
   input.value = "";
   update();
-  const row = { q: q.trim() };
+  const previous = current?.rows.at(-1)?.reply?.source?.id;
+  const row = { q: q.trim(), mode: mode.value };
   if (!current) {
     current = { rows: [] };
     chats.unshift(current);
@@ -377,7 +397,12 @@ async function ask(q) {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers() },
-      body: JSON.stringify({ question: row.q, mode: mode.value }),
+      body: JSON.stringify({
+        question: row.q,
+        mode: row.mode,
+        previous_source: previous,
+        allow_local_fallback: row.mode === "openrouter",
+      }),
       signal: AbortSignal.timeout(52000),
     });
     const data = await res.json();

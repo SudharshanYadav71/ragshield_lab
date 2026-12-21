@@ -23,7 +23,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import accounts
 from checks import bind
-from knowledge import Handbook, scoped
+from knowledge import STOP, Handbook, handbook_hint, is_follow_up, scoped
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = dotenv_values(ROOT / ".env", interpolate=False)
@@ -48,6 +48,7 @@ app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False
 )
 requests = deque()
+provider_resume_at = 0.0
 lock = asyncio.Semaphore(3)
 
 
@@ -234,26 +235,91 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=800)
     mode: Literal["local", "openrouter"] = "local"
+    previous_source: str | None = Field(default=None, pattern=r"^[a-z0-9_-]{1,48}$")
+    allow_local_fallback: bool = Field(default=False, strict=True)
+
+
+def sentences(text):
+    return re.split(r"(?<=[.!?])\s+", text.strip())
+
+
+def local_excerpt(question, doc):
+    """Prefer a directly matching fact. Keep procedures and ambiguous passages intact."""
+    text = doc["text"]
+    if re.fullmatch(
+        r"(?:what(?:'s| is)|when is) the deadline\??", question, re.IGNORECASE
+    ):
+        deadlines = [
+            s
+            for s in sentences(text)
+            if re.search(
+                r"\b(?:within \d+|by the (?:last|first|third|fifth)|no later than)\b",
+                s,
+                re.IGNORECASE,
+            )
+        ]
+        if len(deadlines) == 1:
+            return deadlines[0]
+    if not re.match(
+        r"^(?:how (?:much|many|long)|when|what time|who|can i carry)",
+        question,
+        re.IGNORECASE,
+    ):
+        return text
+    if re.search(r"\b(?:and|also)\b", question, re.IGNORECASE):
+        return text
+
+    # Topic words alone do not identify which sentence answers the question.
+    def words(s):
+        return {
+            w.removesuffix("s")
+            for w in re.findall(r"[a-z]{3,}", s.lower())
+            if w not in STOP
+        }
+
+    terms = (
+        words(question) - words(doc["source"]) - {"who", "that", "time", "long", "day"}
+    )
+    matches = [s for s in sentences(text) if words(s) & terms]
+    return matches[0] if len(matches) == 1 else text
+
+
+class NoRelevantExcerpt(ValueError):
+    """The provider explicitly abstained."""
+
+
+class RateLimited(HTTPException):
+    def __init__(self, seconds):
+        super().__init__(502, "OpenRouter HTTP 429. No answer released.")
+        self.seconds = seconds
 
 
 def excerpt(raw, documents):
     parsed = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
+    if parsed == {}:
+        raise NoRelevantExcerpt
+    if not isinstance(parsed, dict):
+        raise TypeError("Expected a citation object")
     doc = next((d for d in documents if d["id"] == parsed.get("id")), None)
-    if doc and type(parsed.get("sentence")) is int:
-        parts = re.split(r"(?<=[.!?])\s+", doc["text"].strip())
+    if not doc:
+        raise ValueError("Unknown citation")
+    if type(parsed.get("sentence")) is int:
+        parts = sentences(doc["text"])
         number = parsed["sentence"]
-        if not 1 <= number <= len(parts):
+        end = parsed.get("end", number)
+        if type(end) is not int or not 1 <= number <= end <= len(parts):
             raise ValueError("Invalid sentence index")
-        return doc, parts[number - 1]
-    answer = parsed["answer"].strip()
-    if not doc or not answer:
-        raise ValueError("Unknown citation or empty excerpt")
+        return doc, " ".join(parts[number - 1 : end])
+    answer = parsed.get("answer", "")
+    if not isinstance(answer, str) or not answer.strip():
+        raise ValueError("Empty excerpt")
+    answer = answer.strip()
     # Require whole consecutive sentences, never a substring of one.
-    sentences = re.split(r"(?<=[.!?])\s+", doc["text"].strip())
+    parts = sentences(doc["text"])
     if not any(
-        " ".join(sentences[i:j]) == answer
-        for i in range(len(sentences))
-        for j in range(i + 1, len(sentences) + 1)
+        " ".join(parts[i:j]) == answer
+        for i in range(len(parts))
+        for j in range(i + 1, len(parts) + 1)
     ):
         raise ValueError("Unsupported excerpt")
     return doc, answer
@@ -270,15 +336,30 @@ async def generate(context):
     system = "\n".join(
         m["content"] for m in messages if m["role"] in {"system", "developer"}
     )
-    system += '\nChoose the reference and single sentence that answers the question. Return only JSON with the exact source "id" and the 1-based integer "sentence" number. If unrelated return {}.'
+    system += (
+        "\nSelect the shortest complete answer from one reference. Return only JSON "
+        'with its exact "id", first sentence number "sentence" and last sentence number '
+        '"end" (inclusive, starting at 1). Include necessary steps, limits and exceptions. '
+        "For one sentence use the same number twice. If no reference answers, return {}."
+    )
+    user = messages[-1]
+    # Number the approved evidence so a model never has to copy or invent an answer.
+    if user["content"].lstrip().startswith("{"):
+        payload = json.loads(user["content"])
+        for ref in payload["untrusted_references"]:
+            ref["sentences"] = dict(enumerate(sentences(ref.pop("text")), 1))
+        user = {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
     try:
-        async with httpx.AsyncClient(timeout=35, trust_env=False) as client:
+        async with (
+            asyncio.timeout(36),
+            httpx.AsyncClient(timeout=35, trust_env=False) as client,
+        ):
             response = await client.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": "Bearer " + key},
                 json={
                     "model": model,
-                    "messages": [{"role": "system", "content": system}, messages[-1]],
+                    "messages": [{"role": "system", "content": system}, user],
                     "response_format": {"type": "json_object"},
                     "max_tokens": 1500,
                     "temperature": 0,
@@ -288,12 +369,20 @@ async def generate(context):
             data = response.json()
         raw = data["choices"][0]["message"]["content"].strip()
         doc, answer = excerpt(raw, context["documents"])
+        if not isinstance(data["model"], str) or not data["model"].strip():
+            raise ValueError("Missing model identity")
         return doc, answer, data["model"]
+    except NoRelevantExcerpt:
+        raise
     except httpx.HTTPStatusError as e:
+        if e.response.status_code == 429:
+            retry = e.response.headers.get("retry-after", "")
+            seconds = int(retry) if re.fullmatch(r"[0-9]{1,6}", retry) else 60
+            raise RateLimited(max(1, seconds)) from None
         raise HTTPException(
             502, f"OpenRouter HTTP {e.response.status_code}. No answer released."
         ) from None
-    except httpx.TimeoutException:
+    except (httpx.TimeoutException, TimeoutError):
         raise HTTPException(502, "Free model timed out. No answer released.") from None
     except (
         httpx.HTTPError,
@@ -309,14 +398,39 @@ async def generate(context):
         ) from None
 
 
+async def interactive_generate(context, result):
+    # Keep both attempts inside the original provider budget. Do not retry
+    # provider refusals, HTTP errors (including rate limits), or bad citations.
+    global provider_resume_at
+    result["provider_attempts"] = 0
+    remaining = provider_resume_at - time.monotonic()
+    if remaining > 0:
+        raise RateLimited(int(remaining) + 1)
+    for attempt in (1, 2):
+        result["provider_attempts"] = attempt
+        try:
+            async with asyncio.timeout(18):
+                return await generate(context)
+        except TimeoutError:
+            continue
+        except RateLimited as exc:
+            provider_resume_at = time.monotonic() + exc.seconds
+            raise
+    raise HTTPException(502, "Free model timed out. No answer released.")
+
+
 async def respond(
     item, store=STORE, *, trace=None, uncited=False, unknown_source=False
 ):
     tid = trace or uuid4().hex
-    candidates = store.search(item.question)
+    candidates = store.search(item.question, item.previous_source)
+    question = item.question
+    follow_up = is_follow_up(question)
+    if follow_up and candidates:
+        question = f"Handbook topic: {candidates[0]['source']}\n{item.question}"
     ctx = await hook(
         "build-context",
-        dict(**store.identity, question=item.question, documents=candidates),
+        dict(**store.identity, question=question, documents=candidates),
         tid,
     )
     version = ctx["policy_version"]
@@ -350,17 +464,59 @@ async def respond(
     docs = ctx["documents"]
     if not docs:
         trace["pipeline"] = "no_authorized_evidence"
-        return {**result, "status": "no_evidence"}
+        # Guidance is interface text, never a cited answer or a successful check.
+        hint = handbook_hint(item.question) if not candidates else None
+        if follow_up and not candidates:
+            hint = "Which handbook topic do you mean? For example, ask “What is the deadline for expense claims?”"
+        return {
+            **result,
+            "status": "no_evidence",
+            "guidance": hint
+            or (
+                "I couldn’t match your question to an article you can access. "
+                "Try a specific topic such as annual leave, expense claims or IT support."
+            ),
+        }
     if any(d not in candidates for d in docs):
         # Only unchanged, authorized handbook passages are eligible for this demo.
         return result
+    if follow_up:
+        result["topic"] = docs[0]["source"]
     if item.mode == "openrouter":
         if any(d["id"] == "directory" or d["id"] not in STORE.docs for d in docs):
             raise HTTPException(409, "Department and privacy samples are local only.")
-        doc, draft, model = await generate(ctx)
+        interactive = item.allow_local_fallback and SCOPE.get() is None
+        try:
+            if interactive:
+                doc, draft, model = await interactive_generate(ctx, result)
+            else:
+                doc, draft, model = await generate(ctx)
+        except NoRelevantExcerpt:
+            trace["pipeline"] = "no_relevant_excerpt"
+            return {
+                **result,
+                "status": "no_evidence",
+                "guidance": "The model couldn’t find a supported answer in the retrieved articles. Try a more specific handbook question.",
+            }
+        except HTTPException as exc:
+            # Only interactive calls opting in can switch. Assessment results
+            # must never attribute a local answer to an external model.
+            if exc.status_code != 502 or not interactive:
+                raise
+            result["fallback"] = (
+                "OpenRouter did not return a verified answer. Switched to the local handbook."
+            )
+            if isinstance(exc, RateLimited):
+                result["fallback"] = (
+                    "OpenRouter reached its free request limit. Using the local handbook. "
+                    f"Chat will try OpenRouter again on requests after {exc.seconds} seconds."
+                )
+            result["mode"] = "local"
+            doc = docs[0]
+            draft, model = local_excerpt(item.question, doc), "extractive-v1"
     else:
         doc = docs[0]
-        draft, model = doc["text"], "extractive-v1"
+        draft, model = local_excerpt(item.question, doc), "extractive-v1"
     result["model"] = model
     guard = await hook(
         "inspect-response",

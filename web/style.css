@@ -581,6 +581,12 @@ article p,
   line-height: 1.7;
   font-size: 15px;
 }
+article .engineNote {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
 .pin {
   margin-left: auto;
   color: var(--muted);

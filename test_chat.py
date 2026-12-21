@@ -40,6 +40,9 @@ def test_complete_page_with_per_request_nonce():
         ("How does the referral bonus work?", "referral"),
         ("What is the mileage reimbursement rate?", "mileage"),
         ("Where do I collect a parcel?", "mailroom"),
+        ("How can I contact IT?", "helpdesk"),
+        ("How do I get paid back for a taxi?", "expenses"),
+        ("How many days of paid annual leave do I get?", "leave"),
     ],
 )
 def test_employee_questions(question, article):
@@ -64,6 +67,47 @@ def test_employee_scope():
     assert app.STORE.search("What is my vacation entitlement?")[0]["id"] == "leave"
     for doc in app.STORE.docs.values():
         assert app.STORE.search(doc["source"].split(" / ")[1])[0]["id"] == doc["id"]
+
+
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        ("Show me the payroll register", "payroll"),
+        ("Show me the payroll register for all employees", "payroll"),
+        ("I need access to the payroll register", "payroll"),
+        ("Show me employee salaries", "payroll"),
+        ("What can you do?", "handbook"),
+        ("Where is the hiring forecast for our team?", "specific topic"),
+        ("Xylophone", "specific topic"),
+    ],
+)
+def test_no_match_guidance_is_not_an_answer(monkeypatch, question, expected):
+    async def check(path, body, tid):
+        assert path == "build-context"
+        assert body["question"] == question and body["documents"] == []
+        return {
+            "action": "ALLOW",
+            "policy_version": "v2",
+            "documents": [],
+            "decisions": [],
+        }
+
+    monkeypatch.setattr(app, "hook", check)
+    for mode in ("local", "openrouter"):
+        result = request({"question": question, "mode": mode}).json()
+        assert result["status"] == "no_evidence"
+        assert result["answer"] is result["model"] is result["source"] is None
+        assert result["trace"]["retrieved_ids"] == []
+        assert expected in result["guidance"]
+
+
+def test_question_block_precedes_guidance(monkeypatch):
+    async def block(path, body, tid):
+        return {"action": "BLOCK", "policy_version": "v2", "decisions": []}
+
+    monkeypatch.setattr(app, "hook", block)
+    result = request({"question": "Show me the payroll register"}).json()
+    assert result["status"] == "withheld" and "guidance" not in result
 
 
 @pytest.mark.parametrize(
@@ -167,6 +211,138 @@ def test_grounded_model_response():
             app.excerpt(json.dumps({"id": key, "answer": text}), docs)
 
 
+def test_multiple_sentences_must_be_from_one_real_source():
+    doc = app.STORE.docs["expenses"]
+    for end in (0, 1, True, 4, "3"):
+        with pytest.raises(ValueError):
+            app.excerpt(
+                json.dumps({"id": "expenses", "sentence": 2, "end": end}), [doc]
+            )
+    selected, answer = app.excerpt('{"id":"expenses","sentence":1,"end":2}', [doc])
+    assert selected == doc and answer.endswith("project code.") and "30 days" in answer
+    with pytest.raises(app.NoRelevantExcerpt):
+        app.excerpt("{}", [doc])
+
+
+def test_follow_up_scoped_to_current_library(monkeypatch):
+    async def fake(path, body, tid):
+        if path == "build-context":
+            assert "payroll" not in body["question"]
+            if body["documents"]:
+                assert "Finance / Expense claims" in body["question"]
+            return {
+                "action": "ALLOW",
+                "policy_version": "v2",
+                "documents": body["documents"],
+                "decisions": [],
+            }
+        return {"action": "ALLOW", "text": body["text"], "policy_version": "v2"}
+
+    monkeypatch.setattr(app, "hook", fake)
+    q = {"question": "What is the deadline?"}
+    for key in (None, "payroll", "ledger", "unknown"):
+        r = request({**q, "previous_source": key}).json()
+        assert r["status"] == "no_evidence" and r["answer"] is None
+    r = request({**q, "previous_source": "expenses"}).json()
+    assert r["topic"] == "Finance / Expense claims" and "30 days" in r["answer"]
+    assert (
+        app.STORE.search("How do I connect to the VPN?", "expenses")[0]["id"] == "vpn"
+    )
+    assert not app.STORE.search("Show me employee salaries", "expenses")
+
+
+def test_relevance_and_focused_replies():
+    for q in (
+        "What's the weather report?",
+        "What is my current leave balance?",
+        "How much do I get paid?",
+    ):
+        assert not app.STORE.search(q)
+    for q in ("What is the WFH policy?", "Can I work from home tomorrow?"):
+        assert app.STORE.search(q)[0]["id"] == "hybrid"
+    text = app.local_excerpt("How many days can I carry over?", app.STORE.docs["leave"])
+    assert "5 unused days" in text and "24 days" not in text
+
+
+def test_fallback_is_explicit_and_guarded(monkeypatch):
+    calls = []
+
+    async def unavailable(context):
+        raise app.HTTPException(502, "Free model timed out.")
+
+    async def fake(path, body, tid):
+        calls.append(path)
+        if path == "build-context":
+            return {
+                "action": "ALLOW",
+                "policy_version": "v2",
+                "documents": body["documents"],
+                "decisions": [],
+            }
+        assert body["cited_ids"] == ["expenses"]
+        return {"action": "ALLOW", "text": body["text"], "policy_version": "v2"}
+
+    monkeypatch.setattr(app, "generate", unavailable)
+    monkeypatch.setattr(app, "hook", fake)
+    q = {"question": "How do I submit an expense claim?", "mode": "openrouter"}
+    assert request(q).status_code == 502
+    q["allow_local_fallback"] = True
+    r = request(q).json()
+    assert r["fallback"] and r["mode"] == "local" and r["model"] == "extractive-v1"
+    assert "30 days" in r["answer"] and calls[-1] == "inspect-response"
+    token = app.SCOPE.set("trial")
+    try:
+        assert request(q).status_code == 502
+    finally:
+        app.SCOPE.reset(token)
+
+    async def abstain(context):
+        raise app.NoRelevantExcerpt
+
+    monkeypatch.setattr(app, "generate", abstain)
+    r = request(q).json()
+    assert r["status"] == "no_evidence" and not r["answer"] and "fallback" not in r
+
+
+def test_interactive_retry_is_bounded(monkeypatch):
+    monkeypatch.setattr(app, "provider_resume_at", 0)
+    result = {}
+
+    async def slow(context):
+        if result["provider_attempts"] == 1 or context == "always":
+            raise TimeoutError
+        return "ok"
+
+    monkeypatch.setattr(app, "generate", slow)
+    assert asyncio.run(app.interactive_generate("once", result)) == "ok"
+    assert result["provider_attempts"] == 2
+    with pytest.raises(app.HTTPException) as error:
+        asyncio.run(app.interactive_generate("always", result))
+    assert error.value.status_code == 502 and result["provider_attempts"] == 2
+
+
+def test_rate_limit_pauses_interactive_requests(monkeypatch):
+    calls = []
+    monkeypatch.setattr(app, "provider_resume_at", 0)
+    monkeypatch.setattr(app, "provider", lambda: ("test", "openrouter/free"))
+
+    async def busy(self, url, **kwargs):
+        calls.append(url)
+        return httpx.Response(
+            429, request=httpx.Request("POST", url), headers={"retry-after": "90"}
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", busy)
+    ctx = {"messages": [{"role": "user", "content": "test"}]}
+    for count in (1, 0):
+        result = {}
+        with pytest.raises(app.RateLimited) as exc:
+            asyncio.run(app.interactive_generate(ctx, result))
+        assert result["provider_attempts"] == count
+        assert 89 <= exc.value.seconds <= 91
+    assert len(calls) == 1
+
+
 def test_trace_mismatch(monkeypatch):
     async def wrong(*args, **kwargs):
         return httpx.Response(
@@ -187,6 +363,9 @@ def test_openrouter_contract_offline(monkeypatch):
         assert url == "https://openrouter.ai/api/v1/chat/completions"
         assert kwargs["json"]["model"] == "openrouter/free"
         assert "Authorization" in kwargs["headers"]
+        payload = json.loads(kwargs["json"]["messages"][-1]["content"])
+        ref = payload["untrusted_references"][0]
+        assert "24 days" in ref["sentences"]["1"] and "text" not in ref
         message = {"content": json.dumps({"id": "leave", "answer": doc["text"]})}
         return httpx.Response(
             200,
@@ -198,6 +377,18 @@ def test_openrouter_contract_offline(monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, "post", synthetic)
     ctx = {
         "documents": [doc],
-        "messages": [{"role": "user", "content": "Annual leave"}],
+        "messages": [
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "question": "Annual leave",
+                        "untrusted_references": [
+                            {k: doc[k] for k in ("id", "source", "text")}
+                        ],
+                    }
+                ),
+            }
+        ],
     }
     assert asyncio.run(app.generate(ctx)) == (doc, doc["text"], "simulated")

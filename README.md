@@ -43,10 +43,17 @@ Open [Northstar](http://127.0.0.1:8020/) and [RAGShield](http://127.0.0.1:8019/)
 ## What a question does
 
 1. The server indexes the employee-visible subset of handbook.json in an in-memory SQLite FTS5 table. It excludes payroll administration from the index. Titles and curated keywords are stemmed and ranked using BM25. The ranking also uses a local latent semantic index built from TF-IDF vectors of the scoped titles, tags and selected alternate phrasings. It fuses normalized BM25 with cosine similarity, and uses a minimum similarity threshold for semantic-only matches. At most three articles enter a request. This threshold is a heuristic.
-2. The application supplies its own employee roles, tenant, question and document hashes to RAGShield's build-context endpoint. It only uses unchanged, authorized passages. Each question is independent. Earlier chat messages stay in browser memory and are not used in retrieval.
-3. Local mode returns the best passage verbatim. Optional OpenRouter mode asks a free model to select a source and a sentence by number. Northstar rejects unknown citations and unsupported excerpts. There is no silent fallback between modes.
+2. The server supplies employee roles, tenant, question and document hashes to RAGShield. For a short follow-up such as “What is the deadline?”, the browser includes only the last cited article ID as context. The server checks that ID against the current employee’s library and adds its topic to the question. Previous messages stay in the tab. Explicit new topics start a fresh search. Choose **New chat** to clear the topic.
+3. Local mode quotes the best passage or a focused sentence. OpenRouter can select a range of numbered sentences from one approved source. The server reconstructs the text from the handbook and rejects unknown citations and unsupported excerpts. If the model explicitly finds no answer, the assistant asks for clarification. Payroll and personal leave balances are outside the employee handbook.
+
 4. The inspect-response endpoint evaluates the draft and citation. Both decisions must match the request ID and policy version. The application only releases allowed text or the returned redaction. Missing evidence, a block, review, service failure or mismatched trace prevents release.
 5. The dashboard audit log records defence events. Normal chats do not automatically become assessment scans.
+
+## When OpenRouter is slow
+
+Interactive OpenRouter requests allow two attempts of up to 18 seconds each when a request times out. A rate limit pauses interactive model requests for the numeric Retry-After interval, or 60 seconds by default. A provider failure or invalid excerpt can trigger a clearly labeled local answer, subject to the same output checks. Expand **Defence trace** to see the engine and number of attempts. The connection badge checks RAGShield availability only.
+
+The browser opts in with `allow_local_fallback`. Direct API requests default to strict mode. Dashboard assessments and the verification script require the selected mode and never count fallback answers as model successes.
 
 ## Verify
 
