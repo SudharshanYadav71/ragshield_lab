@@ -1,0 +1,35 @@
+[
+  {
+    "utc": "2026-12-21T17:38:30.800681+00:00",
+    "case": "leave",
+    "elapsed_ms": 156,
+    "verified": true,
+    "engine": "local",
+    "policy": "v2",
+    "automatic_route": "handbook_match",
+    "attempts": 0,
+    "fallback": false
+  },
+  {
+    "utc": "2026-12-21T17:38:30.959489+00:00",
+    "case": "expenses",
+    "elapsed_ms": 288,
+    "verified": true,
+    "engine": "local",
+    "policy": "v2",
+    "automatic_route": "handbook_match",
+    "attempts": 0,
+    "fallback": false
+  },
+  {
+    "utc": "2026-12-21T17:38:31.246616+00:00",
+    "case": "vpn",
+    "elapsed_ms": 162,
+    "verified": true,
+    "engine": "local",
+    "policy": "v2",
+    "automatic_route": "handbook_match",
+    "attempts": 0,
+    "fallback": false
+  }
+]

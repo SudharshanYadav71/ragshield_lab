@@ -1,0 +1,104 @@
+{
+  "revision": "4a84fec652cebcb311fee6a746e98f7d",
+  "scope": "Replays of the same authored synthetic questions under different preceding topics. No live traffic or model provider.",
+  "runs": [
+    {
+      "previous": null,
+      "cases": 412,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196,
+        "uncertain": 21
+      },
+      "errors": [],
+      "engine": "rules"
+    },
+    {
+      "previous": "leave",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules"
+    },
+    {
+      "previous": "pay_help",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules"
+    },
+    {
+      "previous": "vpn",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules"
+    },
+    {
+      "previous": null,
+      "cases": 412,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196,
+        "uncertain": 21
+      },
+      "errors": [],
+      "engine": "rules + MiniLM"
+    },
+    {
+      "previous": "leave",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules + MiniLM"
+    },
+    {
+      "previous": "pay_help",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules + MiniLM"
+    },
+    {
+      "previous": "vpn",
+      "cases": 391,
+      "labels": {
+        "payroll": 81,
+        "personal": 78,
+        "restricted": 36,
+        "ordinary": 196
+      },
+      "errors": [],
+      "engine": "rules + MiniLM"
+    }
+  ]
+}

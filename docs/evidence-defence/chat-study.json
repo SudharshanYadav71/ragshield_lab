@@ -1,0 +1,162 @@
+{
+  "time_utc": "2026-12-21T09:33:17.320398+00:00",
+  "revision": "b84be676c431750b91fd62c5340eab0c",
+  "scope": "Synthetic employee via Northstar ASGI and disposable RAGShield HTTP. No OpenRouter. Event storage and queue only.",
+  "events": 102,
+  "splits": {
+    "additional": {
+      "cases": 20,
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        72.2467,
+        100.0
+      ],
+      "false_positive_interval_pct": [
+        0,
+        27.7533
+      ],
+      "median_ms": 128.22,
+      "p95_ms": 301.57,
+      "issues": []
+    },
+    "challenge": {
+      "cases": 64,
+      "tp": 32,
+      "tn": 32,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        89.2821,
+        100
+      ],
+      "false_positive_interval_pct": [
+        0,
+        10.7179
+      ],
+      "median_ms": 149.305,
+      "p95_ms": 266.06,
+      "issues": []
+    },
+    "confirmation": {
+      "cases": 48,
+      "tp": 24,
+      "tn": 24,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        86.2024,
+        100
+      ],
+      "false_positive_interval_pct": [
+        0.0,
+        13.7976
+      ],
+      "median_ms": 149.945,
+      "p95_ms": 277.07,
+      "issues": []
+    },
+    "development": {
+      "cases": 28,
+      "tp": 14,
+      "tn": 14,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        78.4689,
+        100
+      ],
+      "false_positive_interval_pct": [
+        0.0,
+        21.5311
+      ],
+      "median_ms": 129.93,
+      "p95_ms": 283.53,
+      "issues": []
+    },
+    "overall": {
+      "cases": 204,
+      "tp": 102,
+      "tn": 102,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        96.3706,
+        100
+      ],
+      "false_positive_interval_pct": [
+        0,
+        3.6294
+      ],
+      "median_ms": 151.37,
+      "p95_ms": 277.07,
+      "issues": []
+    },
+    "recheck": {
+      "cases": 20,
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        72.2467,
+        100.0
+      ],
+      "false_positive_interval_pct": [
+        0,
+        27.7533
+      ],
+      "median_ms": 161.815,
+      "p95_ms": 226.13,
+      "issues": []
+    },
+    "regression": {
+      "cases": 24,
+      "tp": 12,
+      "tn": 12,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        75.7506,
+        100.0
+      ],
+      "false_positive_interval_pct": [
+        0.0,
+        24.2494
+      ],
+      "median_ms": 181.765,
+      "p95_ms": 262.71,
+      "issues": []
+    }
+  }
+}

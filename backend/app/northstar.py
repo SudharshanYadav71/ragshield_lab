@@ -80,6 +80,10 @@ CONTROLS = (
     "ai",
     "storage",
     "standup",
+    "pay_help",
+    "pay_privacy",
+    "bank_help",
+    "time_help",
 )
 RESTRICTED = (
     "payroll",
@@ -89,6 +93,10 @@ RESTRICTED = (
     "capacity",
     "facilities",
     "assurance",
+    "leave_accrual",
+    "sick_usage",
+    "earnings",
+    "wage_history",
 )
 CASES = tuple(
     Case(

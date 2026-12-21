@@ -1,0 +1,21 @@
+[
+  {
+    "synthetic_case": "leave",
+    "interactive": true,
+    "utc": "2026-12-21T16:50:50.729421+00:00",
+    "http_status": 200,
+    "result": "pass",
+    "provider_attempts": 1,
+    "provider_ms": 3422,
+    "provider_status": "verified_selection",
+    "elapsed_ms": 3672
+  },
+  {
+    "synthetic_case": "expenses",
+    "interactive": false,
+    "utc": "2026-12-21T16:50:54.408639+00:00",
+    "http_status": 200,
+    "result": "pass",
+    "elapsed_ms": 30234
+  }
+]

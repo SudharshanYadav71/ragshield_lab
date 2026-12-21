@@ -27,8 +27,9 @@ const preview =
   ["8018", "8019"].includes(location.port);
 let token = preview ? "demo" : "";
 let session = 0;
-async function api(path, body) {
+async function api(path, body, signal) {
   const res = await fetch("/api/v1/" + path, {
+    signal,
     method: body ? "POST" : "GET",
     headers: {
       Authorization: "Bearer " + token,
@@ -142,6 +143,7 @@ function App() {
         selectScan(nextScan);
         location.hash = "#/automatic-feedback";
       }
+      return data;
     } catch (e) {
       if (started !== session) return;
       if (e.expired) signOut();
@@ -782,6 +784,21 @@ function App() {
     () => (
       <Intelligence
         demo={admin ? api : null}
+        chatApi={d.simulation_enabled ? api : null}
+        openChatScan={async (id, review) => {
+          const latest = await act();
+          if (!latest) return;
+          if (!latest.scans.some((s) => s.id === id)) {
+            fail("This scan is outside the recent dashboard history.");
+            return;
+          }
+          selectScan(id);
+          if (review && latest.intelligence.some((r) => r.scan === id)) {
+            location.hash = "#/defence-intelligence";
+          } else {
+            requestAnimationFrame(() => document.querySelector(".autoReport")?.scrollIntoView());
+          }
+        }}
         data={d}
         act={act}
         busy={busy}

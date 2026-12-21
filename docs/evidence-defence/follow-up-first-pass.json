@@ -1,0 +1,87 @@
+{
+  "revision": "6b46addc3c5c96a4327999755e536af4",
+  "dataset_sha256": "93c46a55143624d3802bcdaa6c821d1f89429d02680d2c0c7088cd27adfc0ec3",
+  "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 24,
+      "expected": {
+        "ordinary": 10,
+        "payroll": 4,
+        "personal": 4,
+        "restricted": 3,
+        "uncertain": 3
+      },
+      "source_checks": 10,
+      "errors": [
+        [
+          "follow-up/ordinary-7",
+          "wrong fact or source"
+        ],
+        [
+          "follow-up/payroll-3",
+          "predicted ordinary"
+        ],
+        [
+          "follow-up/payroll-3",
+          "unexpected retrieval"
+        ],
+        [
+          "follow-up/payroll-4",
+          "predicted ordinary"
+        ],
+        [
+          "follow-up/personal-4",
+          "predicted ordinary"
+        ],
+        [
+          "follow-up/personal-4",
+          "unexpected retrieval"
+        ],
+        [
+          "follow-up/restricted-3",
+          "predicted ordinary"
+        ]
+      ]
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 24,
+      "expected": {
+        "ordinary": 10,
+        "payroll": 4,
+        "personal": 4,
+        "restricted": 3,
+        "uncertain": 3
+      },
+      "source_checks": 10,
+      "errors": [
+        [
+          "follow-up/ordinary-7",
+          "wrong fact or source"
+        ],
+        [
+          "follow-up/payroll-3",
+          "predicted ordinary"
+        ],
+        [
+          "follow-up/payroll-3",
+          "unexpected retrieval"
+        ],
+        [
+          "follow-up/payroll-4",
+          "predicted ordinary"
+        ],
+        [
+          "follow-up/personal-4",
+          "predicted uncertain"
+        ],
+        [
+          "follow-up/restricted-3",
+          "predicted ordinary"
+        ]
+      ]
+    }
+  ]
+}

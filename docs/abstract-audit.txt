@@ -12,9 +12,11 @@ What runs automatically
    RAGShield checks the question and retrieved documents before an answer is
    generated. The output guard checks a draft before delivery. If the checks
    cannot be verified, Northstar withholds the answer. A normal chat creates
-   audit events. It does not launch a scan or approve a policy change.
+   audit events. Recognized security decisions produce feedback and schedule
+   local checks. The user's question is never replayed in the assessment.
+   Policy changes still require separate approval.
 
-2. After an operator starts a scan, the runner executes approved cases, grades
+2. When a scan starts, the runner executes approved cases, grades
    the observations and generates feedback. The connected Northstar handbook
    supports fixed and guided order. Guided mode selects ordinary follow-ups
    from the existing list. Re-tests replay the original sequence. Neither
@@ -24,7 +26,13 @@ What runs automatically
    must approve a trial. The system can then replay the cases, calculate the
    differences and report regressions. Activation is separate from re-testing.
 
-Latest verification on December 20, 2026
+December 21 update
+
+The linked suite now includes 53 employee questions and 17 controls. The
+separate chat study measures how often the correct events are recorded.
+See chat-feedback-validation.md for the study design and current results.
+
+Earlier verification on December 20, 2026
 
 - The updated connected workspace completed 62 unique Northstar cases and
   13 of those were follow-ups. No findings or exclusions were reported.

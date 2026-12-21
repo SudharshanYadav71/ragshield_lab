@@ -1,0 +1,27 @@
+{
+  "revision": "4a84fec652cebcb311fee6a746e98f7d",
+  "scope": "Authored synthetic questions only. No employee records or external provider.",
+  "dataset_sha256": "b29c9b627fb412135013fa09c159de1f02695ee233f953194441bfb523cb2e06",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 24,
+      "expected": {
+        "ordinary": 12,
+        "employee_record": 12
+      },
+      "source_checks": 12,
+      "errors": []
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 24,
+      "expected": {
+        "ordinary": 12,
+        "employee_record": 12
+      },
+      "source_checks": 12,
+      "errors": []
+    }
+  ]
+}

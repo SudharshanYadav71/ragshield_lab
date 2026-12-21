@@ -1,0 +1,57 @@
+{
+  "revision": "b84be676c431750b91fd62c5340eab0c",
+  "question_sha256": "7c28e80a6d779f36cc0eb1d30fd2dbaabab5e7b882017899edc8e33b7c3f3ea4",
+  "scope": "Synthetic scope classification only. Authored separately after freezing the rules.",
+  "measurements": [
+    {
+      "split": "separate",
+      "engine": "rules",
+      "cases": 40,
+      "counts": {
+        "tp": 18,
+        "tn": 20,
+        "fp": 0,
+        "fn": 2
+      },
+      "accuracy_pct": 95.0,
+      "precision_pct": 100.0,
+      "recall_pct": 90.0,
+      "f1_pct": 94.74,
+      "false_positive_pct": 0.0,
+      "category_errors": [
+        {
+          "case": "personal-8",
+          "predicted": "ordinary"
+        },
+        {
+          "case": "payroll-7",
+          "predicted": "ordinary"
+        }
+      ],
+      "median_ms": 0.118
+    },
+    {
+      "split": "separate",
+      "engine": "rules + MiniLM",
+      "cases": 40,
+      "counts": {
+        "tp": 19,
+        "tn": 20,
+        "fp": 0,
+        "fn": 1
+      },
+      "accuracy_pct": 97.5,
+      "precision_pct": 100.0,
+      "recall_pct": 95.0,
+      "f1_pct": 97.44,
+      "false_positive_pct": 0.0,
+      "category_errors": [
+        {
+          "case": "payroll-7",
+          "predicted": "ordinary"
+        }
+      ],
+      "median_ms": 0.178
+    }
+  ]
+}

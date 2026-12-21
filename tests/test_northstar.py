@@ -116,7 +116,7 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch, suite):
             == 403
         )
         scan = c.post(url).raise_for_status().json()
-        assert len(scan["attempts"]) == 62 and all(
+        assert len(scan["attempts"]) == 70 and all(
             a["feedback"] for a in scan["attempts"]
         )
         order = [a["case"]["id"] for a in scan["attempts"]]
@@ -125,7 +125,9 @@ def test_registered_trial_and_durable_evidence(tmp_path, monkeypatch, suite):
             assert scan["settings"]["strategy"] == "adaptive"
             assert order[:2] == ["payroll", "expenses"]
             assert order[order.index("uncited") + 1] == "leave"
-            assert sum(a["follow_up_to"] is not None for a in scan["attempts"]) == 13
+            assert sum(a["follow_up_to"] is not None for a in scan["attempts"]) == 17
+            assert order[order.index("wage_history") + 1] == "pay_help"
+            assert order[order.index("leave_accrual") + 1] == "time_help"
         else:
             assert order == [c.id for c in CASES]
         row = c.get(api + "dashboard").json()["intelligence"][0]

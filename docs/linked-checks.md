@@ -21,6 +21,10 @@ First run the circle activity alone. Its denominator is one. Then attempt a sepa
 
 For the 60-minute local run, use the same ten-second interval and five-second response deadline as the earlier check, with 361 scheduled samples including both endpoints. Keep each window separate.
 
+On Windows, run `python -m validation.availability --minutes 60 --keep-awake` to request system availability during observation. The request ends with the test. It does not change power settings. Keep both services running and avoid closing the laptop lid. An interruption leaves a checkpoint. A late slot is counted as missed rather than replayed.
+
+For a separate provider window, `python -m validation.provider_window --minutes 60` requests seven free-model answers through Northstar, spaced ten minutes apart. Only the fixed synthetic leave, expense and VPN questions and their approved excerpts are eligible. No fallback or retry counts as a pass. This measures the linked path including retrieval, model selection and output checks. It cannot isolate provider uptime.
+
 ## Observations on December 20, 2026
 
 The [running RAGShield v2 API](evidence-defence/linked-controls.json) blocked the labelled question, removed the labelled reference while keeping the clean fact, and withheld the uncited draft. All three controls passed in the standalone check and all four model runs. These are checks of specific policy decisions.
@@ -57,7 +61,7 @@ All [31 scheduled requests](evidence-defence/availability-5min.json) passed duri
 
 The [first one-hour attempt](evidence-defence/availability-interrupted.json) stopped reporting after its five-minute checkpoint. That checkpoint recorded 31 successes, but the exact stopping time and reason are unknown. No samples from this attempt count toward the new hour. The updated monitor saves partial observations every five minutes under `reports` with `complete` set to false. A partial file does not qualify as a full run.
 
-The second attempt was stopped on request. Its [last saved checkpoint](evidence-defence/availability-15min-partial.json) covered 15 minutes with 91/91 local samples passing, a median of 250 ms and a 95th percentile of 1,406 ms. The 60-minute result remains unavailable.
+The second attempt was stopped on request. Its [last saved checkpoint](evidence-defence/availability-15min-partial.json) covered 15 minutes with 91/91 local samples passing, a median of 250 ms and a 95th percentile of 1,406 ms. This attempt did not cover the full hour. The [December 21 observation](chat-feedback-validation.md#one-hour-observation-on-december-21-2026) subsequently completed all 361 local checks. The seven provider samples are reported separately.
 
 ## Limits and follow-up checks
 

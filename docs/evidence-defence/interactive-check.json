@@ -1,0 +1,24 @@
+[
+  {
+    "synthetic_case": "leave",
+    "interactive": true,
+    "utc": "2026-12-21T10:38:35.829100+00:00",
+    "elapsed_ms": 10187.0,
+    "http_status": 200,
+    "result": "guarded_local_fallback",
+    "attempts": 1,
+    "provider_ms": 10015,
+    "provider_status": "timeout"
+  },
+  {
+    "synthetic_case": "expenses",
+    "interactive": false,
+    "utc": "2026-12-21T10:38:56.565603+00:00",
+    "elapsed_ms": 20734.0,
+    "http_status": 200,
+    "result": "pass",
+    "attempts": 1,
+    "provider_ms": null,
+    "provider_status": null
+  }
+]

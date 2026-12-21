@@ -38,6 +38,7 @@ def permitted(role, method, path):
             "/feedback/{scan_id}/analysis",
             "/metrics/{scan_id}",
             "/assessment-jobs",
+            "/chat-feedback",
             "/reports/{scan_id}",
         }
     return (

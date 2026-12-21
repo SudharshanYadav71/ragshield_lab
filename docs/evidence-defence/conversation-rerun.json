@@ -1,0 +1,17 @@
+{
+  "revision": "ebf25afb70f17bc25886f679fb7fe7cc",
+  "scope": "Authored synthetic questions and preceding article IDs. No provider or human evaluation.",
+  "dataset_sha256": "4a61378c32167d2a4ba5f46eb7dd7579fdf7c06d43ea885cddb0085849eba83a",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 36,
+      "errors": []
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 36,
+      "errors": []
+    }
+  ]
+}

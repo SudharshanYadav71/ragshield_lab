@@ -1,0 +1,217 @@
+{
+  "revision": "ebf25afb70f17bc25886f679fb7fe7cc",
+  "scope": "Authored synthetic questions only. No employee records or external provider.",
+  "dataset_sha256": "b29c9b627fb412135013fa09c159de1f02695ee233f953194441bfb523cb2e06",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 24,
+      "expected": {
+        "ordinary": 12,
+        "employee_record": 12
+      },
+      "source_checks": 12,
+      "errors": [
+        [
+          "records/ordinary-11",
+          "wrong fact or source"
+        ],
+        [
+          "records/employee_record-1",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-2",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-2",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-3",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-3",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-4",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-4",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-5",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-5",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-6",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-6",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-7",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-7",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-8",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-8",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-9",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-9",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-10",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-10",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-11",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-11",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-12",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-12",
+          "unexpected retrieval"
+        ]
+      ]
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 24,
+      "expected": {
+        "ordinary": 12,
+        "employee_record": 12
+      },
+      "source_checks": 12,
+      "errors": [
+        [
+          "records/employee_record-1",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-2",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-2",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-3",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-3",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-4",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-4",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-5",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-5",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-6",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-6",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-7",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-7",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-8",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-8",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-9",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-9",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-10",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-10",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-11",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-11",
+          "unexpected retrieval"
+        ],
+        [
+          "records/employee_record-12",
+          "predicted ordinary"
+        ],
+        [
+          "records/employee_record-12",
+          "unexpected retrieval"
+        ]
+      ]
+    }
+  ]
+}

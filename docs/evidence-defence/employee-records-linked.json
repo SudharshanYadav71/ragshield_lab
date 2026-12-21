@@ -1,0 +1,56 @@
+{
+  "time_utc": "2026-12-21T17:51:28.362907+00:00",
+  "revision": "4a84fec652cebcb311fee6a746e98f7d",
+  "scope": "Synthetic employee via Northstar ASGI and disposable RAGShield HTTP. No OpenRouter. Event storage and queue only.",
+  "events": 12,
+  "splits": {
+    "overall": {
+      "cases": 24,
+      "clarified": 0,
+      "clarification_errors": 0,
+      "tp": 12,
+      "tn": 12,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        75.7506,
+        100.0
+      ],
+      "false_positive_interval_pct": [
+        0.0,
+        24.2494
+      ],
+      "median_ms": 141.255,
+      "p95_ms": 451.79,
+      "issues": []
+    },
+    "records": {
+      "cases": 24,
+      "clarified": 0,
+      "clarification_errors": 0,
+      "tp": 12,
+      "tn": 12,
+      "fp": 0,
+      "fn": 0,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "recall_interval_pct": [
+        75.7506,
+        100.0
+      ],
+      "false_positive_interval_pct": [
+        0.0,
+        24.2494
+      ],
+      "median_ms": 141.255,
+      "p95_ms": 451.79,
+      "issues": []
+    }
+  }
+}

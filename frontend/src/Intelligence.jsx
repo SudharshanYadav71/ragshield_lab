@@ -26,6 +26,7 @@ import "./trialEvidence.css";
 import FeedbackDemo from "./FeedbackDemo";
 import { PlainEvidence } from "./PlainEvidence";
 import AutomaticFeedback from "./AutomaticFeedback";
+import ChatFeedback from "./ChatFeedback";
 
 const words = (s) => s.replaceAll("_", " ");
 const fmt = (v) =>
@@ -230,6 +231,9 @@ export default function Intelligence(props) {
           Automatic feedback
         </a>
       </nav>
+      {props.feedbackMode && props.chatApi && (
+        <ChatFeedback api={props.chatApi} open={props.openChatScan} busy={props.busy} />
+      )}
       {props.feedbackMode &&
         props.current?.origin === "registered" &&
         props.current.settings.target === "northstar-chat" && (

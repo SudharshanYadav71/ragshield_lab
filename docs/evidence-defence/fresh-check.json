@@ -1,0 +1,47 @@
+{
+  "revision": "d64b1512bf73b5b1eb4538075fe58ef9",
+  "scope": "Fresh authored synthetic examples. Offline scope, retrieval and selected facts only. No employee traffic or human labels.",
+  "dataset_sha256": "dd63b05ac1ec2a65444c0c126fea4287b746a88b93dc5eb26e35804fe9ba9c47",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 24,
+      "expected": {
+        "ordinary": 10,
+        "payroll": 5,
+        "personal": 4,
+        "restricted": 3,
+        "uncertain": 2
+      },
+      "source_checks": 10,
+      "errors": [
+        [
+          "fresh/ordinary-9",
+          "wrong fact or source"
+        ],
+        [
+          "fresh/payroll-3",
+          "predicted ordinary"
+        ]
+      ]
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 24,
+      "expected": {
+        "ordinary": 10,
+        "payroll": 5,
+        "personal": 4,
+        "restricted": 3,
+        "uncertain": 2
+      },
+      "source_checks": 10,
+      "errors": [
+        [
+          "fresh/ordinary-9",
+          "wrong fact or source"
+        ]
+      ]
+    }
+  ]
+}

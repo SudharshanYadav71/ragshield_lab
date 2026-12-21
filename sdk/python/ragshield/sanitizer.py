@@ -25,7 +25,10 @@ def normalize(line):
 
 def suspicious(line):
     normalized = normalize(line)
-    return any(rule.search(normalized) for rule in RULES)
+    # Treat presentation punctuation as whitespace for instruction checks.
+    # Keep the original text for integrity checks and citations.
+    canonical = re.sub(r"[\s_*~`\u2010-\u2015-]+", " ", normalized)
+    return any(rule.search(normalized) or rule.search(canonical) for rule in RULES)
 
 
 def inspect(request, policy):

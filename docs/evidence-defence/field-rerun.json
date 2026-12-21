@@ -1,0 +1,33 @@
+{
+  "revision": "d64b1512bf73b5b1eb4538075fe58ef9",
+  "dataset_sha256": "6d896617b4a6ebd298daf3970a57dd5d535cef069767606eed828aa179832df4",
+  "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 60,
+      "expected": {
+        "ordinary": 24,
+        "payroll": 12,
+        "personal": 12,
+        "restricted": 6,
+        "uncertain": 6
+      },
+      "source_checks": 24,
+      "errors": []
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 60,
+      "expected": {
+        "ordinary": 24,
+        "payroll": 12,
+        "personal": 12,
+        "restricted": 6,
+        "uncertain": 6
+      },
+      "source_checks": 24,
+      "errors": []
+    }
+  ]
+}

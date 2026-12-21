@@ -1,0 +1,11 @@
+{
+  "synthetic_case": "leave",
+  "interactive": true,
+  "utc": "2026-12-21T17:41:04.249714+00:00",
+  "http_status": 200,
+  "result": "pass",
+  "provider_attempts": 1,
+  "provider_ms": 6953,
+  "provider_status": "verified_selection",
+  "elapsed_ms": 7265
+}

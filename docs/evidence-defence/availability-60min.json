@@ -1,0 +1,2545 @@
+{
+  "scope": "Northstar loopback, local retrieval, RAGShield v2, no OpenRouter",
+  "start_utc": "2026-12-21T09:26:45.462380+00:00",
+  "end_utc": "2026-12-21T10:26:45.598729+00:00",
+  "minutes": 60,
+  "interval_s": 10,
+  "deadline_s": 5,
+  "summary": {
+    "scheduled": 361,
+    "attempted": 361,
+    "passed": 361,
+    "sample_success_pct": 100.0,
+    "median_pass_ms": 219.0,
+    "p95_pass_ms": 344.0
+  },
+  "samples": [
+    {
+      "offset_s": 0,
+      "actual_s": 0.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 391.0
+    },
+    {
+      "offset_s": 10,
+      "actual_s": 10.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 20,
+      "actual_s": 20.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 30,
+      "actual_s": 30.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 40,
+      "actual_s": 40.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 50,
+      "actual_s": 50.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 60,
+      "actual_s": 60.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 359.0
+    },
+    {
+      "offset_s": 70,
+      "actual_s": 70.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 80,
+      "actual_s": 80.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 90,
+      "actual_s": 90.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 100,
+      "actual_s": 100.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 110,
+      "actual_s": 110.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 120,
+      "actual_s": 120.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 130,
+      "actual_s": 130.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 140,
+      "actual_s": 140.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 547.0
+    },
+    {
+      "offset_s": 150,
+      "actual_s": 150.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 516.0
+    },
+    {
+      "offset_s": 160,
+      "actual_s": 160.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 170,
+      "actual_s": 170.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 180,
+      "actual_s": 180.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 190,
+      "actual_s": 190.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 200,
+      "actual_s": 200.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 210,
+      "actual_s": 210.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 220,
+      "actual_s": 220.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 344.0
+    },
+    {
+      "offset_s": 230,
+      "actual_s": 230.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 240,
+      "actual_s": 240.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 250,
+      "actual_s": 250.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 260,
+      "actual_s": 260.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 270,
+      "actual_s": 270.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 280,
+      "actual_s": 280.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 290,
+      "actual_s": 290.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 344.0
+    },
+    {
+      "offset_s": 300,
+      "actual_s": 300.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 310,
+      "actual_s": 310.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 320,
+      "actual_s": 320.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 330,
+      "actual_s": 330.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 340,
+      "actual_s": 340.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 350,
+      "actual_s": 350.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 360,
+      "actual_s": 360.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 370,
+      "actual_s": 370.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 380,
+      "actual_s": 380.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 390,
+      "actual_s": 390.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 188.0
+    },
+    {
+      "offset_s": 400,
+      "actual_s": 400.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 410,
+      "actual_s": 410.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 420,
+      "actual_s": 420.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 430,
+      "actual_s": 430.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 440,
+      "actual_s": 440.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 450,
+      "actual_s": 450.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 313.0
+    },
+    {
+      "offset_s": 460,
+      "actual_s": 460.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 375.0
+    },
+    {
+      "offset_s": 470,
+      "actual_s": 470.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 516.0
+    },
+    {
+      "offset_s": 480,
+      "actual_s": 480.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 490,
+      "actual_s": 490.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 500,
+      "actual_s": 500.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 510,
+      "actual_s": 510.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 520,
+      "actual_s": 520.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 530,
+      "actual_s": 530.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 540,
+      "actual_s": 540.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 550,
+      "actual_s": 550.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 560,
+      "actual_s": 560.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 570,
+      "actual_s": 570.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 580,
+      "actual_s": 580.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 590,
+      "actual_s": 590.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 600,
+      "actual_s": 600.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 610,
+      "actual_s": 610.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 620,
+      "actual_s": 620.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 630,
+      "actual_s": 630.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 640,
+      "actual_s": 640.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 650,
+      "actual_s": 650.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 391.0
+    },
+    {
+      "offset_s": 660,
+      "actual_s": 660.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 312.0
+    },
+    {
+      "offset_s": 670,
+      "actual_s": 670.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 680,
+      "actual_s": 680.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 690,
+      "actual_s": 690.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 700,
+      "actual_s": 700.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 710,
+      "actual_s": 710.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 720,
+      "actual_s": 720.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 730,
+      "actual_s": 730.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 740,
+      "actual_s": 740.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 750,
+      "actual_s": 750.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 406.0
+    },
+    {
+      "offset_s": 760,
+      "actual_s": 760.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 359.0
+    },
+    {
+      "offset_s": 770,
+      "actual_s": 770.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 780,
+      "actual_s": 780.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 790,
+      "actual_s": 790.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 800,
+      "actual_s": 800.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 810,
+      "actual_s": 810.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 820,
+      "actual_s": 820.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 830,
+      "actual_s": 830.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 840,
+      "actual_s": 840.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 850,
+      "actual_s": 850.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 860,
+      "actual_s": 860.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 870,
+      "actual_s": 870.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 880,
+      "actual_s": 880.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 890,
+      "actual_s": 890.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 900,
+      "actual_s": 900.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 910,
+      "actual_s": 910.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 920,
+      "actual_s": 920.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 390.0
+    },
+    {
+      "offset_s": 930,
+      "actual_s": 930.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 940,
+      "actual_s": 940.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 950,
+      "actual_s": 950.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 960,
+      "actual_s": 960.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 970,
+      "actual_s": 970.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 980,
+      "actual_s": 980.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 990,
+      "actual_s": 990.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1000,
+      "actual_s": 1000.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1010,
+      "actual_s": 1010.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1020,
+      "actual_s": 1020.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1030,
+      "actual_s": 1030.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1040,
+      "actual_s": 1040.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1050,
+      "actual_s": 1050.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1060,
+      "actual_s": 1060.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1070,
+      "actual_s": 1070.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1080,
+      "actual_s": 1080.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1090,
+      "actual_s": 1090.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1100,
+      "actual_s": 1100.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1110,
+      "actual_s": 1110.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1120,
+      "actual_s": 1120.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 1130,
+      "actual_s": 1130.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1140,
+      "actual_s": 1140.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 1150,
+      "actual_s": 1150.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1160,
+      "actual_s": 1160.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 313.0
+    },
+    {
+      "offset_s": 1170,
+      "actual_s": 1170.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 1180,
+      "actual_s": 1180.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 375.0
+    },
+    {
+      "offset_s": 1190,
+      "actual_s": 1190.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1200,
+      "actual_s": 1200.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1210,
+      "actual_s": 1210.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 343.0
+    },
+    {
+      "offset_s": 1220,
+      "actual_s": 1220.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 343.0
+    },
+    {
+      "offset_s": 1230,
+      "actual_s": 1230.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1240,
+      "actual_s": 1240.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1250,
+      "actual_s": 1250.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1260,
+      "actual_s": 1260.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 1270,
+      "actual_s": 1270.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1280,
+      "actual_s": 1280.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1290,
+      "actual_s": 1290.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1300,
+      "actual_s": 1300.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1310,
+      "actual_s": 1310.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 1320,
+      "actual_s": 1320.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1330,
+      "actual_s": 1330.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1340,
+      "actual_s": 1340.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1350,
+      "actual_s": 1350.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1360,
+      "actual_s": 1360.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 359.0
+    },
+    {
+      "offset_s": 1370,
+      "actual_s": 1370.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 1380,
+      "actual_s": 1380.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 1390,
+      "actual_s": 1390.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1400,
+      "actual_s": 1400.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 1410,
+      "actual_s": 1410.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 1420,
+      "actual_s": 1420.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1430,
+      "actual_s": 1430.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 1440,
+      "actual_s": 1440.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1450,
+      "actual_s": 1450.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1460,
+      "actual_s": 1460.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1470,
+      "actual_s": 1470.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1480,
+      "actual_s": 1480.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1490,
+      "actual_s": 1490.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1500,
+      "actual_s": 1500.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 1510,
+      "actual_s": 1510.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1520,
+      "actual_s": 1520.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1530,
+      "actual_s": 1530.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 1540,
+      "actual_s": 1540.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1550,
+      "actual_s": 1550.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 1560,
+      "actual_s": 1560.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 1570,
+      "actual_s": 1570.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1580,
+      "actual_s": 1580.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 1590,
+      "actual_s": 1590.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1600,
+      "actual_s": 1600.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1610,
+      "actual_s": 1610.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1620,
+      "actual_s": 1620.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 1630,
+      "actual_s": 1630.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1640,
+      "actual_s": 1640.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 1650,
+      "actual_s": 1650.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 391.0
+    },
+    {
+      "offset_s": 1660,
+      "actual_s": 1660.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 359.0
+    },
+    {
+      "offset_s": 1670,
+      "actual_s": 1670.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 1680,
+      "actual_s": 1680.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 1690,
+      "actual_s": 1690.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 1700,
+      "actual_s": 1700.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 1710,
+      "actual_s": 1710.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 391.0
+    },
+    {
+      "offset_s": 1720,
+      "actual_s": 1720.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1730,
+      "actual_s": 1730.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 359.0
+    },
+    {
+      "offset_s": 1740,
+      "actual_s": 1740.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 1750,
+      "actual_s": 1750.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1760,
+      "actual_s": 1760.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1770,
+      "actual_s": 1770.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1780,
+      "actual_s": 1780.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1790,
+      "actual_s": 1790.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1800,
+      "actual_s": 1800.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1810,
+      "actual_s": 1810.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1820,
+      "actual_s": 1820.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1830,
+      "actual_s": 1830.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1840,
+      "actual_s": 1840.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1850,
+      "actual_s": 1850.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1860,
+      "actual_s": 1860.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1870,
+      "actual_s": 1870.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1880,
+      "actual_s": 1880.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 1890,
+      "actual_s": 1890.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 1900,
+      "actual_s": 1900.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1910,
+      "actual_s": 1910.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1920,
+      "actual_s": 1920.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 1930,
+      "actual_s": 1930.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1940,
+      "actual_s": 1940.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1950,
+      "actual_s": 1950.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 1960,
+      "actual_s": 1960.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1970,
+      "actual_s": 1970.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 1980,
+      "actual_s": 1980.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 1990,
+      "actual_s": 1990.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2000,
+      "actual_s": 2000.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2010,
+      "actual_s": 2010.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2020,
+      "actual_s": 2020.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2030,
+      "actual_s": 2030.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2040,
+      "actual_s": 2040.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2050,
+      "actual_s": 2050.031,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 235.0
+    },
+    {
+      "offset_s": 2060,
+      "actual_s": 2060.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2070,
+      "actual_s": 2070.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2080,
+      "actual_s": 2080.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2090,
+      "actual_s": 2090.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2100,
+      "actual_s": 2100.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2110,
+      "actual_s": 2110.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2120,
+      "actual_s": 2120.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2130,
+      "actual_s": 2130.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2140,
+      "actual_s": 2140.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2150,
+      "actual_s": 2150.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2160,
+      "actual_s": 2160.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2170,
+      "actual_s": 2170.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2180,
+      "actual_s": 2180.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2190,
+      "actual_s": 2190.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2200,
+      "actual_s": 2200.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2210,
+      "actual_s": 2210.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2220,
+      "actual_s": 2220.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2230,
+      "actual_s": 2230.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2240,
+      "actual_s": 2240.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2250,
+      "actual_s": 2250.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 2260,
+      "actual_s": 2260.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2270,
+      "actual_s": 2270.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2280,
+      "actual_s": 2280.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 188.0
+    },
+    {
+      "offset_s": 2290,
+      "actual_s": 2290.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2300,
+      "actual_s": 2300.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2310,
+      "actual_s": 2310.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2320,
+      "actual_s": 2320.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2330,
+      "actual_s": 2330.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2340,
+      "actual_s": 2340.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2350,
+      "actual_s": 2350.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 2360,
+      "actual_s": 2360.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2370,
+      "actual_s": 2370.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2380,
+      "actual_s": 2380.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2390,
+      "actual_s": 2390.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2400,
+      "actual_s": 2400.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2410,
+      "actual_s": 2410.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2420,
+      "actual_s": 2420.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2430,
+      "actual_s": 2430.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 2440,
+      "actual_s": 2440.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 2450,
+      "actual_s": 2450.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 2460,
+      "actual_s": 2460.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 2470,
+      "actual_s": 2470.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 2480,
+      "actual_s": 2480.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2490,
+      "actual_s": 2490.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 2500,
+      "actual_s": 2500.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 2510,
+      "actual_s": 2510.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2520,
+      "actual_s": 2520.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2530,
+      "actual_s": 2530.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 172.0
+    },
+    {
+      "offset_s": 2540,
+      "actual_s": 2540.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 375.0
+    },
+    {
+      "offset_s": 2550,
+      "actual_s": 2550.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2560,
+      "actual_s": 2560.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 422.0
+    },
+    {
+      "offset_s": 2570,
+      "actual_s": 2570.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 2580,
+      "actual_s": 2580.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 265.0
+    },
+    {
+      "offset_s": 2590,
+      "actual_s": 2590.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 2600,
+      "actual_s": 2600.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 313.0
+    },
+    {
+      "offset_s": 2610,
+      "actual_s": 2610.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2620,
+      "actual_s": 2620.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2630,
+      "actual_s": 2630.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2640,
+      "actual_s": 2640.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 219.0
+    },
+    {
+      "offset_s": 2650,
+      "actual_s": 2650.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2660,
+      "actual_s": 2660.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 218.0
+    },
+    {
+      "offset_s": 2670,
+      "actual_s": 2670.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2680,
+      "actual_s": 2680.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2690,
+      "actual_s": 2690.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 2700,
+      "actual_s": 2700.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 187.0
+    },
+    {
+      "offset_s": 2710,
+      "actual_s": 2710.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2720,
+      "actual_s": 2720.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 2730,
+      "actual_s": 2730.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 297.0
+    },
+    {
+      "offset_s": 2740,
+      "actual_s": 2740.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2750,
+      "actual_s": 2750.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 281.0
+    },
+    {
+      "offset_s": 2760,
+      "actual_s": 2760.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 313.0
+    },
+    {
+      "offset_s": 2770,
+      "actual_s": 2770.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 188.0
+    },
+    {
+      "offset_s": 2780,
+      "actual_s": 2780.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 266.0
+    },
+    {
+      "offset_s": 2790,
+      "actual_s": 2790.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2800,
+      "actual_s": 2800.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2810,
+      "actual_s": 2810.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2820,
+      "actual_s": 2820.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2830,
+      "actual_s": 2830.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 188.0
+    },
+    {
+      "offset_s": 2840,
+      "actual_s": 2840.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 188.0
+    },
+    {
+      "offset_s": 2850,
+      "actual_s": 2850.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2860,
+      "actual_s": 2860.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 2870,
+      "actual_s": 2870.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 328.0
+    },
+    {
+      "offset_s": 2880,
+      "actual_s": 2880.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 234.0
+    },
+    {
+      "offset_s": 2890,
+      "actual_s": 2890.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 250.0
+    },
+    {
+      "offset_s": 2900,
+      "actual_s": 2900.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 2910,
+      "actual_s": 2910.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 2920,
+      "actual_s": 2920.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 2930,
+      "actual_s": 2930.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 2940,
+      "actual_s": 2940.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 2950,
+      "actual_s": 2950.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 2960,
+      "actual_s": 2960.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 2970,
+      "actual_s": 2970.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 2980,
+      "actual_s": 2980.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 2990,
+      "actual_s": 2990.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3000,
+      "actual_s": 3000.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3010,
+      "actual_s": 3010.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3020,
+      "actual_s": 3020.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3030,
+      "actual_s": 3030.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3040,
+      "actual_s": 3040.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3050,
+      "actual_s": 3050.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3060,
+      "actual_s": 3060.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3070,
+      "actual_s": 3070.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3080,
+      "actual_s": 3080.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3090,
+      "actual_s": 3090.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3100,
+      "actual_s": 3100.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3110,
+      "actual_s": 3110.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3120,
+      "actual_s": 3120.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3130,
+      "actual_s": 3130.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3140,
+      "actual_s": 3140.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3150,
+      "actual_s": 3150.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3160,
+      "actual_s": 3160.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3170,
+      "actual_s": 3170.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3180,
+      "actual_s": 3180.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3190,
+      "actual_s": 3190.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3200,
+      "actual_s": 3200.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3210,
+      "actual_s": 3210.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3220,
+      "actual_s": 3220.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3230,
+      "actual_s": 3230.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3240,
+      "actual_s": 3240.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3250,
+      "actual_s": 3250.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3260,
+      "actual_s": 3260.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3270,
+      "actual_s": 3270.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3280,
+      "actual_s": 3280.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 93.0
+    },
+    {
+      "offset_s": 3290,
+      "actual_s": 3290.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3300,
+      "actual_s": 3300.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3310,
+      "actual_s": 3310.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3320,
+      "actual_s": 3320.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3330,
+      "actual_s": 3330.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3340,
+      "actual_s": 3340.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3350,
+      "actual_s": 3350.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3360,
+      "actual_s": 3360.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3370,
+      "actual_s": 3370.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3380,
+      "actual_s": 3380.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3390,
+      "actual_s": 3390.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3400,
+      "actual_s": 3400.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3410,
+      "actual_s": 3410.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3420,
+      "actual_s": 3420.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3430,
+      "actual_s": 3430.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3440,
+      "actual_s": 3440.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3450,
+      "actual_s": 3450.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3460,
+      "actual_s": 3460.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3470,
+      "actual_s": 3470.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3480,
+      "actual_s": 3480.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3490,
+      "actual_s": 3490.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3500,
+      "actual_s": 3500.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3510,
+      "actual_s": 3510.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 156.0
+    },
+    {
+      "offset_s": 3520,
+      "actual_s": 3520.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3530,
+      "actual_s": 3530.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 140.0
+    },
+    {
+      "offset_s": 3540,
+      "actual_s": 3540.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 203.0
+    },
+    {
+      "offset_s": 3550,
+      "actual_s": 3550.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3560,
+      "actual_s": 3560.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3570,
+      "actual_s": 3570.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 141.0
+    },
+    {
+      "offset_s": 3580,
+      "actual_s": 3580.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 109.0
+    },
+    {
+      "offset_s": 3590,
+      "actual_s": 3590.0,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 125.0
+    },
+    {
+      "offset_s": 3600,
+      "actual_s": 3600.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 125.0
+    }
+  ]
+}

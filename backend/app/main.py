@@ -4,6 +4,7 @@ import subprocess
 from collections import Counter
 from contextlib import asynccontextmanager, suppress
 from copy import copy
+from time import perf_counter
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
@@ -17,6 +18,7 @@ from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .evaluation.metrics import compare
+from .feedback.chat import explain_chat
 from .feedback.walkthrough import Walkthrough, walkthrough
 from .jobs import AssessmentJobs
 from .northstar import FREE, GUIDED, LOCAL, TARGET
@@ -57,13 +59,18 @@ def create_app(
             update={"tenant": os.environ["RAGSHIELD_TENANT"]}
         )
     jobs = None
+    chat_loop = None
+    chat_changed = asyncio.Event()
 
     @asynccontextmanager
     async def lifespan(_app):
+        nonlocal chat_loop
+        chat_loop = asyncio.get_running_loop()
         task = asyncio.create_task(jobs.worker()) if jobs else None
         try:
             yield
         finally:
+            chat_loop = None
             if task:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -147,6 +154,28 @@ def create_app(
         def recent_jobs():
             return jobs.latest()
 
+        @router.get("/chat-feedback")
+        async def chat_feedback(after: int | None = Query(None, ge=0)):
+            # Capture the current event before reading to avoid missing a commit.
+            signal = chat_changed
+            rows = await asyncio.to_thread(jobs.feed)
+            if after is not None and after == (rows[0]["id"] if rows else 0):
+                running = any(
+                    row["data"].get("run", {}).get("state") in ("Queued", "Running")
+                    for row in rows
+                )
+                try:
+                    await asyncio.wait_for(signal.wait(), 2 if running else 20)
+                except TimeoutError:
+                    pass
+                rows = await asyncio.to_thread(jobs.feed)
+            return rows
+
+        def publish():
+            nonlocal chat_changed
+            chat_changed.set()
+            chat_changed = asyncio.Event()
+
     @router.post("/validation/citation-demo")
     async def citation_demo(options: Walkthrough):
         if actor.get() != "admin":
@@ -177,7 +206,8 @@ def create_app(
                 ) from None
             return store.save(scan)
 
-    def hook(method, request, trace_id, scope=None):
+    def hook(method, request, trace_id, scope=None, chat=None, revision=None):
+        started = perf_counter()
         instance = copy(defence)
         if scope:
             if not northstar or actor.get() != "sdk":
@@ -196,10 +226,29 @@ def create_app(
             audit["decision_counts"] = dict(
                 Counter(d["action"] for d in result["decisions"])
             )
-        store.log(
-            "defence." + method,
-            audit,
-        )
+        feedback = None
+        if (
+            northstar
+            and not scope
+            and actor.get() == "sdk"
+            and request.tenant == "northstar"
+            and chat
+        ):
+            feedback = explain_chat(chat, method, audit, result)
+        with store.engine.begin() as conn:
+            store.log("defence." + method, audit, conn)
+            if feedback:
+                feedback.update(
+                    jobs.schedule_chat(conn, audit["policy_version"], revision)
+                )
+                feedback["decision_ms"] = round((perf_counter() - started) * 1000, 2)
+                store.log("chat.feedback", feedback, conn)
+        if feedback:
+            # Signal a committed event without exposing the job ID or internal
+            # recommendation to the employee.
+            result["feedback_recorded"] = True
+            if chat_loop:
+                chat_loop.call_soon_threadsafe(publish)
         return result
 
     @router.get("/defence/policy")
@@ -215,13 +264,23 @@ def create_app(
     @router.post("/defence/build-context")
     def context(request: Context, http: Request, trace_id: TraceId = None):
         return hook(
-            "build_context", request, trace_id, http.headers.get("x-northstar-check")
+            "build_context",
+            request,
+            trace_id,
+            http.headers.get("x-northstar-check"),
+            http.headers.get("x-northstar-chat"),
+            http.headers.get("x-northstar-revision"),
         )
 
     @router.post("/defence/inspect-response")
     def response(request: Draft, http: Request, trace_id: TraceId = None):
         return hook(
-            "inspect_response", request, trace_id, http.headers.get("x-northstar-check")
+            "inspect_response",
+            request,
+            trace_id,
+            http.headers.get("x-northstar-check"),
+            http.headers.get("x-northstar-chat"),
+            http.headers.get("x-northstar-revision"),
         )
 
     @router.post("/defence/validate-tool")

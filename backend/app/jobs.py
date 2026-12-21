@@ -2,17 +2,22 @@
 
 import asyncio
 import logging
+import re
+from collections import Counter
 from time import time
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import Column, Integer, String, Table, select, update
+from sqlalchemy import Column, Integer, String, Table, case, select, update
 from sqlalchemy.exc import IntegrityError
 
-from .northstar import LOCAL
+from .evaluation.metrics import control_metrics
+from .northstar import GUIDED, LOCAL
 from .redteam.engine.scan_manager import actor, schema
 
 log = logging.getLogger("ragshield.assessments")
+MONITOR = "chat-monitor"
+COOLDOWN = 300
 jobs = Table(
     "handbook_jobs",
     schema,
@@ -45,6 +50,102 @@ class AssessmentJobs:
     def __init__(self, store, adapter, active):
         self.store, self.adapter, self.active = store, adapter, active
 
+    def schedule_chat(self, db, version, revision):
+        """Called inside the chat audit transaction. Never enqueue a user's text."""
+        if not revision or not re.fullmatch("[0-9a-f]{32}", revision):
+            return {"schedule": "Catalog unavailable"}
+        now = int(time())
+        recent = (
+            db.execute(
+                select(jobs)
+                .where(
+                    jobs.c.role == MONITOR,
+                    (jobs.c.slot.is_not(None))
+                    | (jobs.c.expires > now)
+                    | (jobs.c.created > now - COOLDOWN),
+                )
+                .order_by(
+                    jobs.c.created.desc(),
+                    (jobs.c.state == "Queued").desc(),
+                    jobs.c.slot.is_not(None).desc(),
+                )
+                .limit(1)
+            )
+            .mappings()
+            .first()
+        )
+        if (
+            recent
+            and recent["slot"]
+            and (recent["revision"], recent["policy"]) == (revision, version)
+        ):
+            return {
+                "job": recent["id"],
+                "schedule": "Shared run",
+            }
+        # Never attribute a completed assessment to a later event. For monitor
+        # rows expires is the earliest start when queued, a lease while running,
+        # and the end of the cooldown after completion.
+        if recent and recent["state"] == "Queued":
+            return {
+                "schedule": "Another version is queued. Check again when it finishes."
+            }
+        deadline = None
+        if recent:
+            deadline = recent["created"] + COOLDOWN
+            if not recent["slot"] and recent["expires"]:
+                deadline = recent["expires"]
+        jid = uuid4().hex
+        try:
+            with db.begin_nested():
+                db.execute(
+                    jobs.insert().values(
+                        id=jid,
+                        created=now,
+                        state="Queued",
+                        expires=deadline,
+                        slot=version + "/" + revision,
+                        policy=version,
+                        revision=revision,
+                        attempts=0,
+                        role=MONITOR,
+                    )
+                )
+        except IntegrityError:
+            existing = db.execute(
+                select(jobs.c.id).where(
+                    jobs.c.slot == version + "/" + revision,
+                    jobs.c.role == MONITOR,
+                )
+            ).scalar_one_or_none()
+            if existing:
+                return {"job": existing, "schedule": "Shared run"}
+            return {"schedule": "Matching checks already in progress"}
+        self.store.log(
+            "assessment.queued", {"job": jid, "policy": version, "source": MONITOR}, db
+        )
+        return {
+            "job": jid,
+            "schedule": "Queued after cooldown" if deadline else "New run",
+        }
+
+    def feed(self):
+        events = self.store.history("chat.feedback", 30)
+        ids = {e["data"].get("job") for e in events} - {None}
+        runs = {r["id"]: r for r in self.latest(ids)} if ids else {}
+        if runs:
+            for record in self.store.history("chat.graded", 30):
+                grade = record["data"]
+                if grade["job"] in runs:
+                    runs[grade["job"]]["grade"] = grade["metrics"]
+        counts = Counter((e["data"]["layer"], e["data"]["title"]) for e in events)
+        for event in events:
+            item = event["data"]
+            item["repeat_count"] = counts[item["layer"], item["title"]]
+            if item.get("job") in runs:
+                item["run"] = runs[item["job"]]
+        return events
+
     async def submit(self):
         rev = (await self.adapter.describe())["revision"]
         version = self.active().version
@@ -70,7 +171,7 @@ class AssessmentJobs:
             ) from None
         return {"job": jid}
 
-    def latest(self):
+    def latest(self, ids=None):
         with self.store.engine.connect() as db:
             return [
                 dict(row)
@@ -78,6 +179,9 @@ class AssessmentJobs:
                     select(
                         jobs.c.id,
                         jobs.c.created,
+                        case((jobs.c.state == "Queued", jobs.c.expires)).label(
+                            "scheduled_after"
+                        ),
                         jobs.c.policy,
                         jobs.c.state,
                         jobs.c.scan,
@@ -88,16 +192,18 @@ class AssessmentJobs:
                     .select_from(
                         jobs.outerjoin(progress_rows, jobs.c.id == progress_rows.c.job)
                     )
+                    .where(jobs.c.id.in_(ids) if ids is not None else True)
                     .order_by(jobs.c.created.desc(), jobs.c.id.desc())
-                    .limit(10)
+                    .limit(30 if ids is not None else 10)
                 ).mappings()
             ]
 
     def claim(self):
         now = int(time())
-        available = (jobs.c.state == "Queued") | (
-            (jobs.c.state == "Running") & (jobs.c.expires <= now)
-        )
+        available = (
+            (jobs.c.state == "Queued")
+            & (jobs.c.expires.is_(None) | (jobs.c.expires <= now))
+        ) | ((jobs.c.state == "Running") & (jobs.c.expires <= now))
         with self.store.engine.begin() as db:
             row = (
                 db.execute(
@@ -151,7 +257,9 @@ class AssessmentJobs:
                     .values(
                         slot=None,
                         owner=None,
-                        expires=None,
+                        expires=int(time()) + COOLDOWN
+                        if row["role"] == MONITOR
+                        else None,
                         state=state,
                         scan=scan.id if scan else None,
                     )
@@ -161,6 +269,16 @@ class AssessmentJobs:
                 return
             if scan:
                 self.store.save(scan, db)
+                if row["role"] == MONITOR:
+                    self.store.log(
+                        "chat.graded",
+                        {
+                            "job": row["id"],
+                            "scan": scan.id,
+                            "metrics": control_metrics(scan.attempts),
+                        },
+                        db,
+                    )
             self.store.log(
                 "assessment.finished",
                 {"job": row["id"], "state": state, "scan": scan.id if scan else None},
@@ -198,7 +316,7 @@ class AssessmentJobs:
                 return True
             try:
                 scan = await self.adapter.execute(
-                    LOCAL,
+                    GUIDED if row["role"] == MONITOR else LOCAL,
                     policy,
                     revision_required=row["revision"],
                     progress=lambda done, total: self.progress(row, done, total),

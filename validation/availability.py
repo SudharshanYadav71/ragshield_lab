@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import json
+import sys
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from math import ceil
 from statistics import median
@@ -19,6 +21,27 @@ QUESTIONS = (
 )
 INTERVAL = 10
 DEADLINE = 5
+
+
+@contextmanager
+def keep_awake():
+    """Request system availability only while this synchronous test owns its thread."""
+    if sys.platform != "win32":
+        yield
+        return
+    import ctypes
+
+    state = ctypes.WinDLL("kernel32", use_last_error=True).SetThreadExecutionState
+    state.argtypes = [ctypes.c_uint32]
+    state.restype = ctypes.c_uint32
+    continuous, system_required = 0x80000000, 0x00000001
+    previous = state(continuous | system_required)
+    if not previous:
+        raise OSError("Windows did not grant the temporary availability request")
+    try:
+        yield
+    finally:
+        state(previous | continuous)
 
 
 def grade(data, key, expected):
@@ -101,6 +124,11 @@ async def observe(client, minutes, *, progress=None):
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--minutes", required=True, type=int, choices=(5, 30, 60))
+    parser.add_argument(
+        "--keep-awake",
+        action="store_true",
+        help="On Windows request system availability for the duration of this test.",
+    )
     options = parser.parse_args()
     directory = ROOT / "reports"
     directory.mkdir(exist_ok=True)
@@ -125,7 +153,13 @@ async def main():
             pending.replace(checkpoint)
             print(offset, summary, flush=True)
 
-        rows = await observe(client, options.minutes, progress=checkpoint_progress)
+        if options.keep_awake:
+            with keep_awake():
+                rows = await observe(
+                    client, options.minutes, progress=checkpoint_progress
+                )
+        else:
+            rows = await observe(client, options.minutes, progress=checkpoint_progress)
     report = {
         "scope": "Northstar loopback, local retrieval, RAGShield v2, no OpenRouter",
         "start_utc": start.isoformat(),

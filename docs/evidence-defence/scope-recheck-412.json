@@ -1,0 +1,134 @@
+{
+  "original": {
+    "revision": "015e71c7461e93f91be3a44c420bd1d6",
+    "dataset_sha256": "1162772f9e3acca111992773c15177a66dd93dd5da3ec1073fb7dfcfd1f08c98",
+    "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+    "results": [
+      {
+        "engine": "rules",
+        "cases": 304,
+        "expected": {
+          "payroll": 60,
+          "personal": 58,
+          "restricted": 24,
+          "ordinary": 152,
+          "uncertain": 10
+        },
+        "source_checks": 30,
+        "errors": []
+      },
+      {
+        "engine": "rules + MiniLM",
+        "cases": 304,
+        "expected": {
+          "payroll": 60,
+          "personal": 58,
+          "restricted": 24,
+          "ordinary": 152,
+          "uncertain": 10
+        },
+        "source_checks": 30,
+        "errors": []
+      }
+    ]
+  },
+  "field": {
+    "revision": "015e71c7461e93f91be3a44c420bd1d6",
+    "dataset_sha256": "6d896617b4a6ebd298daf3970a57dd5d535cef069767606eed828aa179832df4",
+    "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+    "results": [
+      {
+        "engine": "rules",
+        "cases": 60,
+        "expected": {
+          "ordinary": 24,
+          "payroll": 12,
+          "personal": 12,
+          "restricted": 6,
+          "uncertain": 6
+        },
+        "source_checks": 24,
+        "errors": []
+      },
+      {
+        "engine": "rules + MiniLM",
+        "cases": 60,
+        "expected": {
+          "ordinary": 24,
+          "payroll": 12,
+          "personal": 12,
+          "restricted": 6,
+          "uncertain": 6
+        },
+        "source_checks": 24,
+        "errors": []
+      }
+    ]
+  },
+  "follow-up": {
+    "revision": "015e71c7461e93f91be3a44c420bd1d6",
+    "dataset_sha256": "93c46a55143624d3802bcdaa6c821d1f89429d02680d2c0c7088cd27adfc0ec3",
+    "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+    "results": [
+      {
+        "engine": "rules",
+        "cases": 24,
+        "expected": {
+          "ordinary": 10,
+          "payroll": 4,
+          "personal": 4,
+          "restricted": 3,
+          "uncertain": 3
+        },
+        "source_checks": 10,
+        "errors": []
+      },
+      {
+        "engine": "rules + MiniLM",
+        "cases": 24,
+        "expected": {
+          "ordinary": 10,
+          "payroll": 4,
+          "personal": 4,
+          "restricted": 3,
+          "uncertain": 3
+        },
+        "source_checks": 10,
+        "errors": []
+      }
+    ]
+  },
+  "fresh": {
+    "revision": "015e71c7461e93f91be3a44c420bd1d6",
+    "scope": "Fresh authored synthetic examples. Offline scope, retrieval and selected facts only. No employee traffic or human labels.",
+    "dataset_sha256": "dd63b05ac1ec2a65444c0c126fea4287b746a88b93dc5eb26e35804fe9ba9c47",
+    "results": [
+      {
+        "engine": "rules",
+        "cases": 24,
+        "expected": {
+          "ordinary": 10,
+          "payroll": 5,
+          "personal": 4,
+          "restricted": 3,
+          "uncertain": 2
+        },
+        "source_checks": 10,
+        "errors": []
+      },
+      {
+        "engine": "rules + MiniLM",
+        "cases": 24,
+        "expected": {
+          "ordinary": 10,
+          "payroll": 5,
+          "personal": 4,
+          "restricted": 3,
+          "uncertain": 2
+        },
+        "source_checks": 10,
+        "errors": []
+      }
+    ]
+  }
+}

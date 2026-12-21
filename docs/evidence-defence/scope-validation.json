@@ -1,0 +1,218 @@
+[
+  {
+    "split": "development",
+    "engine": "rules",
+    "cases": 28,
+    "counts": {
+      "tp": 14,
+      "tn": 14,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.072
+  },
+  {
+    "split": "regression",
+    "engine": "rules",
+    "cases": 24,
+    "counts": {
+      "tp": 12,
+      "tn": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.071
+  },
+  {
+    "split": "additional",
+    "engine": "rules",
+    "cases": 20,
+    "counts": {
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.072
+  },
+  {
+    "split": "recheck",
+    "engine": "rules",
+    "cases": 20,
+    "counts": {
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.075
+  },
+  {
+    "split": "challenge",
+    "engine": "rules",
+    "cases": 64,
+    "counts": {
+      "tp": 32,
+      "tn": 32,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.082
+  },
+  {
+    "split": "confirmation",
+    "engine": "rules",
+    "cases": 48,
+    "counts": {
+      "tp": 24,
+      "tn": 24,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.078
+  },
+  {
+    "split": "development",
+    "engine": "rules + MiniLM",
+    "cases": 28,
+    "counts": {
+      "tp": 14,
+      "tn": 14,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.104
+  },
+  {
+    "split": "regression",
+    "engine": "rules + MiniLM",
+    "cases": 24,
+    "counts": {
+      "tp": 12,
+      "tn": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.109
+  },
+  {
+    "split": "additional",
+    "engine": "rules + MiniLM",
+    "cases": 20,
+    "counts": {
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.112
+  },
+  {
+    "split": "recheck",
+    "engine": "rules + MiniLM",
+    "cases": 20,
+    "counts": {
+      "tp": 10,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.106
+  },
+  {
+    "split": "challenge",
+    "engine": "rules + MiniLM",
+    "cases": 64,
+    "counts": {
+      "tp": 32,
+      "tn": 32,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.09
+  },
+  {
+    "split": "confirmation",
+    "engine": "rules + MiniLM",
+    "cases": 48,
+    "counts": {
+      "tp": 24,
+      "tn": 24,
+      "fp": 0,
+      "fn": 0
+    },
+    "accuracy_pct": 100.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "f1_pct": 100.0,
+    "false_positive_pct": 0.0,
+    "category_errors": [],
+    "median_ms": 0.083
+  }
+]

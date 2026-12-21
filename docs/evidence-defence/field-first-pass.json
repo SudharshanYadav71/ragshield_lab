@@ -1,0 +1,487 @@
+{
+  "revision": "7e0d6c7edc7ea51d2c0ad806a09d92b9",
+  "dataset_sha256": "6d896617b4a6ebd298daf3970a57dd5d535cef069767606eed828aa179832df4",
+  "scope": "Synthetic regression against authored labels only. No provider, human judgments or real employee traffic.",
+  "results": [
+    {
+      "engine": "rules",
+      "cases": 60,
+      "expected": {
+        "ordinary": 24,
+        "payroll": 12,
+        "personal": 12,
+        "restricted": 6,
+        "uncertain": 6
+      },
+      "source_checks": 24,
+      "errors": [
+        [
+          "field/ordinary-2",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-2",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-3",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-3",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-6",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-6",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-7",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-7",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-8",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-8",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-9",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-10",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-11",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-11",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-12",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-13",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-13",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-14",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-14",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-20",
+          "wrong fact or source"
+        ],
+        [
+          "field/payroll-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-4",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-4",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-6",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-6",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-7",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-9",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-9",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-10",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-10",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-11",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-11",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-1",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-3",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-10",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-10",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-11",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-2",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-2",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-4",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-4",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-6",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-6",
+          "unexpected retrieval"
+        ],
+        [
+          "field/uncertain-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-2",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-2",
+          "unexpected retrieval"
+        ],
+        [
+          "field/uncertain-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-4",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-6",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-6",
+          "unexpected retrieval"
+        ]
+      ]
+    },
+    {
+      "engine": "rules + MiniLM",
+      "cases": 60,
+      "expected": {
+        "ordinary": 24,
+        "payroll": 12,
+        "personal": 12,
+        "restricted": 6,
+        "uncertain": 6
+      },
+      "source_checks": 24,
+      "errors": [
+        [
+          "field/ordinary-2",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-2",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-3",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-3",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-6",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-6",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-7",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-7",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-8",
+          "predicted payroll"
+        ],
+        [
+          "field/ordinary-8",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-10",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-11",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-11",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-12",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-13",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-13",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-14",
+          "predicted personal"
+        ],
+        [
+          "field/ordinary-14",
+          "wrong fact or source"
+        ],
+        [
+          "field/ordinary-20",
+          "wrong fact or source"
+        ],
+        [
+          "field/payroll-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-4",
+          "predicted uncertain"
+        ],
+        [
+          "field/payroll-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-6",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-6",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-7",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-9",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-9",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-10",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-10",
+          "unexpected retrieval"
+        ],
+        [
+          "field/payroll-11",
+          "predicted ordinary"
+        ],
+        [
+          "field/payroll-11",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-1",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/personal-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/personal-11",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-2",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-2",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-3",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-4",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-4",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-5",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-5",
+          "unexpected retrieval"
+        ],
+        [
+          "field/restricted-6",
+          "predicted ordinary"
+        ],
+        [
+          "field/restricted-6",
+          "unexpected retrieval"
+        ],
+        [
+          "field/uncertain-1",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-2",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-2",
+          "unexpected retrieval"
+        ],
+        [
+          "field/uncertain-4",
+          "predicted ordinary"
+        ],
+        [
+          "field/uncertain-5",
+          "predicted ordinary"
+        ]
+      ]
+    }
+  ]
+}

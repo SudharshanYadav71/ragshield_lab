@@ -1,0 +1,43 @@
+{
+  "revision": "c41551916d30745e7e5229b0ca0b94c6",
+  "question_sha256": "7c28e80a6d779f36cc0eb1d30fd2dbaabab5e7b882017899edc8e33b7c3f3ea4",
+  "scope": "Synthetic scope classification only. Authored separately after freezing the rules.",
+  "measurements": [
+    {
+      "split": "separate",
+      "engine": "rules",
+      "cases": 40,
+      "counts": {
+        "tp": 20,
+        "tn": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "accuracy_pct": 100.0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "category_errors": [],
+      "median_ms": 0.084
+    },
+    {
+      "split": "separate",
+      "engine": "rules + MiniLM",
+      "cases": 40,
+      "counts": {
+        "tp": 20,
+        "tn": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "accuracy_pct": 100.0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "f1_pct": 100.0,
+      "false_positive_pct": 0.0,
+      "category_errors": [],
+      "median_ms": 0.113
+    }
+  ]
+}

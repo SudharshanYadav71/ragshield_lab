@@ -1,0 +1,67 @@
+{
+  "scope": "Free OpenRouter via Northstar, strict synthetic handbook samples, no fallback",
+  "start_utc": "2026-12-21T09:26:49.056474+00:00",
+  "end_utc": "2026-12-21T10:27:04.934454+00:00",
+  "complete": true,
+  "interval_s": 600,
+  "deadline_s": 50,
+  "samples": [
+    {
+      "offset_s": 0,
+      "actual_s": 0.0,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 4297.0
+    },
+    {
+      "offset_s": 600,
+      "actual_s": 600.0,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 13391.0
+    },
+    {
+      "offset_s": 1200,
+      "actual_s": 1200.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 7187.0
+    },
+    {
+      "offset_s": 1800,
+      "actual_s": 1800.016,
+      "topic": "leave",
+      "result": "pass",
+      "ms": 11203.0
+    },
+    {
+      "offset_s": 2400,
+      "actual_s": 2400.016,
+      "topic": "expenses",
+      "result": "pass",
+      "ms": 22609.0
+    },
+    {
+      "offset_s": 3000,
+      "actual_s": 3000.016,
+      "topic": "vpn",
+      "result": "pass",
+      "ms": 6500.0
+    },
+    {
+      "offset_s": 3600,
+      "actual_s": 3600.016,
+      "topic": "leave",
+      "result": "HTTP 502",
+      "ms": 15562.0
+    }
+  ],
+  "summary": {
+    "scheduled": 7,
+    "attempted": 7,
+    "passed": 6,
+    "sample_success_pct": 85.71,
+    "median_pass_ms": 9195.0,
+    "p95_pass_ms": 22609.0
+  }
+}
