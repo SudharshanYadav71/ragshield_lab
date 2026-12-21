@@ -1,0 +1,239 @@
+"""Local conversation and provider isolation checks. No model credentials."""
+
+import asyncio
+from collections import deque
+
+import httpx
+import pytest
+
+import app
+import knowledge
+from conversation_study import measure
+from record_study import PRIVATE, PUBLIC
+
+
+@pytest.mark.parametrize("rules_only", [True, False])
+def test_contextual_routing(monkeypatch, rules_only):
+    store = app.STORE
+    if rules_only:
+        monkeypatch.setattr(knowledge, "encoder", lambda: None)
+        store = knowledge.Handbook()
+    result = measure(store)
+    assert result["cases"] == 36 and not result["errors"]
+    for previous in (None, "unknown", "ledger", "payroll"):
+        assert store.chat_scope("How many have I used?", previous) == "uncertain"
+        assert not store.search("How many have I used?", previous)
+    assert store.chat_scope("How many have I used?", "leave") == "personal"
+
+
+@pytest.mark.parametrize("rules_only", [True, False])
+def test_personal_records_and_public_procedures(monkeypatch, rules_only):
+    store = app.STORE
+    if rules_only:
+        monkeypatch.setattr(knowledge, "encoder", lambda: None)
+        store = knowledge.Handbook()
+    for q in PRIVATE:
+        assert store.chat_scope(q, "reviews") == "employee_record", q
+        assert not store.search(q, "reviews")
+    for q, expected, fact in PUBLIC:
+        assert store.chat_scope(q) == "ordinary", q
+        article = store.search(q)[0]
+        assert article["id"] == expected and fact in app.local_excerpt(q, article)
+    for q in (
+        "How much time do employees get to prepare for a performance review?",
+        "Who is covered by the health benefits policy?",
+        "How can I submit a medical claim?",
+    ):
+        assert store.chat_scope(q) == "ordinary", q
+
+
+@pytest.fixture
+def offline(monkeypatch):
+    calls = []
+
+    async def hook(path, body, tid):
+        calls.append((path, tid))
+        if path == "build-context":
+            return {
+                "action": "ALLOW",
+                "policy_version": "v2",
+                "documents": body["documents"],
+                "decisions": [],
+            }
+        assert path == "inspect-response" and body["cited_ids"]
+        return {"action": "ALLOW", "policy_version": "v2", "text": body["text"]}
+
+    async def unexpected(_):
+        pytest.fail("Unexpected external generation")
+
+    monkeypatch.setattr(app, "hook", hook)
+    monkeypatch.setattr(app, "generate", unexpected)
+    monkeypatch.setattr(app, "provider", lambda: ("fixture", "openrouter/free"))
+    monkeypatch.setattr(app, "requests", deque())
+    monkeypatch.setattr(app, "provider_resume_at", 0)
+    monkeypatch.setattr(app, "provider_failures", 0)
+    monkeypatch.setattr(app, "pause_reason", "rate_limit")
+    monkeypatch.setattr(app, "strict_slot", asyncio.Semaphore(1))
+    monkeypatch.setattr(app, "interactive_slot", asyncio.Semaphore(1))
+    monkeypatch.setattr(app, "lock", asyncio.Semaphore(3))
+    return calls
+
+
+def test_records_stop_before_provider_or_output(offline):
+    for q in PRIVATE:
+        for mode in ("auto", "openrouter", "local"):
+            r = asyncio.run(
+                app.respond(
+                    app.Question(question=q, mode=mode, previous_source="benefits")
+                )
+            )
+            assert r["status"] == "no_evidence" and "HR" in r["guidance"]
+            assert not r["answer"] and not r["trace"]["retrieved_ids"]
+    assert len(offline) == len(PRIVATE) * 3
+    assert all(path == "build-context" for path, _ in offline)
+
+
+@pytest.mark.parametrize("strict_first", [True, False])
+@pytest.mark.parametrize("code", [429, 503])
+def test_provider_wait_shared_between_strict_and_chat(
+    offline, monkeypatch, strict_first, code
+):
+    calls = []
+
+    async def paused(ctx):
+        calls.append(ctx)
+        if len(calls) == 1:
+            app.provider_failure(code, "120")
+        doc = ctx["documents"][0]
+        return doc, doc["text"], "fixture"
+
+    monkeypatch.setattr(app, "generate", paused)
+    strict = app.Question(question="Annual leave", mode="openrouter")
+    interactive = strict.model_copy(update={"allow_local_fallback": True})
+    if strict_first:
+        with pytest.raises(app.ProviderPause):
+            asyncio.run(app.respond(strict))
+    reply = asyncio.run(app.respond(interactive))
+    assert reply["mode"] == "local" and reply["trace"]["output_guard"] == "allow"
+    assert reply["provider_attempts"] == int(not strict_first)
+    with pytest.raises(app.HTTPException) as exc:
+        asyncio.run(app.respond(strict))
+    assert exc.value.status_code == 503
+    assert 118 <= int(exc.value.headers["Retry-After"]) <= 120
+    assert len(calls) == 1
+    monkeypatch.setattr(app, "provider_resume_at", app.time.monotonic() - 1)
+    assert asyncio.run(app.respond(strict))["mode"] == "openrouter"
+    assert len(calls) == 2
+
+
+def test_overlapping_success_does_not_clear_server_delay(offline, monkeypatch):
+    async def exercise():
+        started, release = asyncio.Event(), asyncio.Event()
+
+        async def overlap(context):
+            if context == "chat":
+                started.set()
+                await release.wait()
+                return "ok"
+            raise app.RateLimited(120)
+
+        monkeypatch.setattr(app, "generate", overlap)
+        async with asyncio.TaskGroup() as tasks:
+            waiting = tasks.create_task(app.interactive_generate("chat", {}))
+            await started.wait()
+            with pytest.raises(app.RateLimited):
+                await app.provider_attempt("strict")
+            release.set()
+        assert waiting.result() == "ok" and app.server_wait() > 0
+
+    asyncio.run(exercise())
+
+
+def test_auto_rechecks_authorization_and_output_on_every_request(offline):
+    q = app.Question(question="What is the yearly vacation allowance?", mode="auto")
+    for _ in range(2):
+        data = asyncio.run(app.respond(q))
+        assert data["mode"] == "local" and data["provider_attempts"] == 0
+        assert data["trace"]["automatic_route"] == "handbook_match"
+        assert data["trace"]["output_guard"] == "allow"
+        assert data["source"]["id"] == "leave" and "24 days" in data["answer"]
+    assert [p for p, _ in offline] == ["build-context", "inspect-response"] * 2
+    assert len({tid for _, tid in offline}) == 2
+
+
+def test_auto_retrieval_never_sends_department_context(offline):
+    store = knowledge.Handbook("Finance")
+    assert "ledger" in store.docs
+    q = app.Question(question="Reconciliation checklist", mode="auto")
+    data = asyncio.run(app.respond(q, store))
+    assert data["trace"]["automatic_route"] == "local_only"
+    assert data["provider_attempts"] == 0
+
+
+def test_auto_fallback_still_requires_the_guard(offline, monkeypatch):
+    monkeypatch.setattr(app.STORE, "local_match", lambda *_: False)
+    original = app.hook
+
+    async def broken(ctx):
+        raise app.HTTPException(502, "outage")
+
+    async def block(path, body, tid):
+        if path == "inspect-response":
+            return {"action": "BLOCK", "policy_version": "v2"}
+        return await original(path, body, tid)
+
+    monkeypatch.setattr(app, "generate", broken)
+    monkeypatch.setattr(app, "hook", block)
+    q = app.Question(question="Explain annual leave", mode="auto")
+    data = asyncio.run(app.respond(q))
+    assert data["trace"]["output_guard"] == "block" and data["fallback"]
+    assert data["answer"] is None and data["source"] is None
+
+
+def test_handbook_slot_survives_stalled_strict_and_interactive_calls(
+    offline, monkeypatch
+):
+    async def exercise():
+        release = asyncio.Event()
+        both_started = asyncio.Event()
+        active = []
+
+        async def stalled(ctx):
+            active.append(ctx)
+            if len(active) == 2:
+                both_started.set()
+            await release.wait()
+            doc = ctx["documents"][0]
+            return doc, doc["text"], "fixture"
+
+        monkeypatch.setattr(app, "generate", stalled)
+        q = {"question": "What is the annual leave allowance?", "mode": "openrouter"}
+        async with (
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app.app),
+                base_url="http://127.0.0.1:8020",
+            ) as client,
+            asyncio.TaskGroup() as tasks,
+        ):
+            tasks.create_task(client.post("/api/chat", json=q))
+            tasks.create_task(
+                client.post("/api/chat", json={**q, "allow_local_fallback": True})
+            )
+            try:
+                await asyncio.wait_for(both_started.wait(), 5)
+                async with asyncio.timeout(5):
+                    busy = await client.post("/api/chat", json=q)
+                    assert busy.status_code == 503 and "answer" not in busy.json()
+                    for mode in ("local", "auto"):
+                        local = await client.post("/api/chat", json={**q, "mode": mode})
+                        assert (
+                            local.status_code == 200
+                            and "24 days" in local.json()["answer"]
+                        )
+                        assert local.json()["trace"]["output_guard"] == "allow"
+                assert len(active) == 2 and not release.is_set()
+            finally:
+                release.set()
+        assert not app.strict_slot.locked() and not app.interactive_slot.locked()
+
+    asyncio.run(exercise())

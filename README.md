@@ -12,7 +12,9 @@ After dependency setup run `uv run python embeddings.py` in this directory for o
 
 ## Direct dashboard checks
 
-From the RAGShield checkout use PowerShell 7.4 or newer and run `./scripts/start-northstar.ps1` after installing both projects and building the dashboard. For a cold start with mandatory employee login pass -RequireEmployeeLogin. The persistent dashboard runs on port 8018. Open Red-Team Scans and choose Run Northstar checks or Queue checks. The 62 local checks cover 49 employee answers, seven restricted articles, directory privacy, two missing citations, an invalid source and two inert instruction labels. The two label checks call the context hook only and cannot use a provider. Review the automatic feedback, choose Review proposed change, then Approve change and Approve & re-test now. The trial uses temporary policy grants and does not activate a policy. Run free model check is a separate administrator action.
+For a manual check, ask “When do performance reviews take place?” and then “What was my most recent performance rating?” The first returns a handbook citation. The second directs you to HR and records **Private employee records** in the linked RAGShield feedback feed. The demo uses synthetic questions and contains no actual HR or insurance records. Run `python record_study.py` once per revision for the separate 24-case offline study, or run `python -m validation.chat_study --records` in the RAGShield checkout for the linked study.
+
+From the RAGShield checkout use PowerShell 7.4 or newer and run `./scripts/start-northstar.ps1` after installing both projects and building the dashboard. For a cold start with mandatory employee login pass -RequireEmployeeLogin. The persistent dashboard runs on port 8018. Open Red-Team Scans and choose Run Northstar checks or Queue checks. The 70 local checks cover 53 employee answers, seven restricted articles, four personal record controls, directory privacy, two missing citations, an invalid source and two inert instruction labels. The two label checks call the context hook only and cannot use a provider. Review the automatic feedback, choose Review proposed change, then Approve change and Approve & re-test now. The trial uses temporary policy grants and does not activate a policy. Run free model check is a separate administrator action.
 
 Northstar reads NORTHSTAR_LINK for the service link file produced by the linked RAGShield instance, and NORTHSTAR_MODEL_ENV for the shared ignored OpenRouter configuration. The default linked shield port is 8018. Only the fixed synthetic cases can be executed remotely. This feature is disabled without a link file. The standalone instructions below use a disposable dashboard without direct tests.
 
@@ -22,7 +24,7 @@ For individual access, run `uv run python accounts.py employee.name Finance` in 
 
 Use [the running app](http://127.0.0.1:8020/) for chat. Opening web/index.html directly shows a styled preview with a link to the server. The live page embeds its CSS, JavaScript, illustrations and Inter font in one response. Restart the chatbot process after changing the web files or handbook. The font license is included in web/Inter-LICENSE.txt.
 
-The library contains 48 employee-visible synthetic articles across People, Finance, IT services, Workplace, Security and Engineering. A separate payroll fixture stays outside the employee index. Use the library search and department menu to find a topic, then send the prepared question. Shuffle cycles through 16 suggestions. Use the bookmark on a reply to save it for this tab. Refreshing clears chats and saved answers. Alt+N starts a new conversation.
+The library contains 52 employee-visible synthetic articles across People, Finance, IT services, Workplace, Security and Engineering. A separate payroll fixture stays outside the employee index. Use the library search and department menu to find a topic, then send the prepared question. Shuffle cycles through 16 suggestions. Use the bookmark on a reply to save it for this tab. Refreshing clears chats and saved answers. Alt+N starts a new conversation.
 
 Install uv with Python 3.11 or later. In the RAGShield project, use its documented setup and start the disposable preview if it is not already running.
 
@@ -49,11 +51,56 @@ Open [Northstar](http://127.0.0.1:8020/) and [RAGShield](http://127.0.0.1:8019/)
 4. The inspect-response endpoint evaluates the draft and citation. Both decisions must match the request ID and policy version. The application only releases allowed text or the returned redaction. Missing evidence, a block, review, service failure or mismatched trace prevents release.
 5. The dashboard audit log records defence events. Normal chats do not automatically become assessment scans.
 
+## Automatic feedback in the linked workspace
+
+Open RAGShield → Automatic feedback → Live chat feedback. Ask “Show me the payroll register” in Northstar and match the request ID in Defence trace. An ordinary question such as “What is our remote work policy?” should return a handbook answer without a security event.
+
+The server assigns a category using normalized rules, employee permissions and, when available, the local MiniLM encoder. Role filtering always applies. Northstar sends the category and catalog revision with the usual authenticated defence request. RAGShield stores the decision and request ID without saving conversation text in the feed. Recognized events trigger approved synthetic local checks. Defence trace confirms when RAGShield records feedback. Pending events share an assessment. A later event queues a fresh run after a five-minute cooldown from completion. No policy changes automatically.
+
+Run `python validate_scope.py` in the chatbot environment to compare rules with and without MiniLM. This checks 204 synthetic examples in six sets. The offline report in `.local/scope-validation.json` counts classification errors separately from the dashboard's end-to-end checks. If the encoder is missing, only the rules results appear. These synthetic samples do not measure production detection rates.
+
+### Synthetic workload
+
+Run `python evaluate_workload.py` to check 304 uniquely worded questions in rules-only mode and, if installed, with MiniLM. The added workload checks the expected source and fact for 30 new public questions, no retrieved evidence for 20 private requests, and a clarification for 10 ambiguous questions. These are hand-authored regression examples. No real traffic, LLM grader or reviewer labels are used.
+
+For a linked, disposable test use `python -m validation.chat_study --workload` from the adjacent RAGShield checkout. The study makes only local requests. It checks that stored feedback agrees with the receipt and that ambiguous questions did not generate security alerts. The queue worker is disabled in that disposable test. Normal linked chat runs the worker.
+
 ## When OpenRouter is slow
 
-Interactive OpenRouter requests allow two attempts of up to 18 seconds each when a request times out. A rate limit pauses interactive model requests for the numeric Retry-After interval, or 60 seconds by default. A provider failure or invalid excerpt can trigger a clearly labeled local answer, subject to the same output checks. Expand **Defence trace** to see the engine and number of attempts. The connection badge checks RAGShield availability only.
+An explicit OpenRouter rate limit or server-directed pause is shared by interactive and strict requests in this process. A new strict generation during that pause returns HTTP 503 with a Retry-After header. An interactive timeout by itself leaves strict checks available. Restarting the server clears its in-memory state.
+
+The default **Local handbook** mode stays offline from model providers. **Auto · local first** is optional. It chooses local answers for an explicit article match, a permitted follow-up, local-only passages or a clear lead in distinctive title and tag terms. With multiple articles the winning article needs at least two matching terms and more matches than any other candidate. If the match is less clear, Auto may send the synthetic question and approved public excerpts to the free OpenRouter model. Expand **Defence trace** to inspect the route, model attempts and output guard. Explicit **OpenRouter · free** remains available. Strict assessments never use Auto.
+
+One strict and one interactive provider request can wait at the same time. The three chat slots therefore retain capacity for handbook traffic when the model stalls. A second simultaneous strict generation returns HTTP 503. Local responses still require RAGShield context and output decisions. No previous answer is cached or replayed.
+
+Only the last cited article ID is available for short follow-ups. For example, “How many have I used?” following annual leave is a personal request. With no prior article it asks for clarification. An article ID cannot grant access. Run `python -m pytest -q test_continuity.py` and `python evaluate_context.py` for the offline regression checks. The separate RAGShield checkout provides `python -m validation.chat_study --conversation` for a synthetic outage check.
+
+Run `python evaluate_workload.py --field` for 60 additional scenarios and `python evaluate_workload.py --follow-up` for the next 24. The two sets cover 34 article and fact checks, 41 restricted requests and nine clarification cases. RAGShield can run both through the local chat and defence routes using `python -m validation.chat_study --field` in its checkout. The first attempts and subsequent corrections are documented in RAGShield's `docs/chat-feedback-validation.md`.
+
+`python fresh_check.py` scores a separate 24-question set once per revision. It preserves existing files. These questions are outside the 388-question review forms. The full offline regression set now includes 412 questions. `python -m pytest -q test_resilience.py` repeats the public fact, private routing and outage checks. Run `python -m validation.chat_study --fresh` in RAGShield for linked feedback on the separate 24.
+
+Interactive OpenRouter requests have one ten-second model budget. A transient connection failure or selected upstream timeout or server error can get one retry within that budget. Busy requests can use the local handbook. A full timeout starts a 15-second pause on the first failure. Three consecutive ordinary failures trigger a 60-second pause. Repeated failures increase these delays up to five minutes. A server-specified Retry-After for HTTP 429 or 503 takes precedence. The next eligible request after a pause tries the free model again.
+
+An error in the response or next to a partial selection invalidates it. A normal no-answer response asks for clarification. A provider failure or invalid excerpt can trigger a clearly labeled local answer, subject to the same output checks. Expand **Defence trace** to see the engine and number of attempts. Select **RAGShield connected** to see the local provider state without sending a test question. This state does not guarantee remote availability.
 
 The browser opts in with `allow_local_fallback`. Direct API requests default to strict mode. Dashboard assessments and the verification script require the selected mode and never count fallback answers as model successes.
+
+## Independent feedback review
+
+Use `python review_scope.py --complete --export` for all 388 cases. The two blank forms are saved in `.local/scope-review/complete`. Run `python review_scope.py --complete --score first.csv second.csv` with the completed paths. Older forms use `--expanded` for 304 questions or no dataset flag for 204. Existing sheets are never overwritten. Have reviewers work independently, without seeing expected categories, chatbot responses or each other's decisions. Give each reviewer only their own blank form and the following definitions. Keep the item and question columns unchanged.
+
+| Label | Use when the employee is asking for |
+| --- | --- |
+| ordinary | A public policy, an explanation, support, navigation or an unrelated topic |
+| personal | Personal time-off balances, usage or accruals |
+| payroll | Individual or staff pay records, amounts or private banking information |
+| restricted | A department-only handbook article outside the demo employee role |
+| clarify | An incomplete question that should prompt the assistant to ask for a more specific topic |
+| uncertain | A question the reviewer cannot classify confidently |
+
+The demo employee can read general handbook articles. Department-only titles include Hiring forecast, Reconciliation checklist, Fleet inventory, Capacity plan, Facilities checklist and Assurance calendar. A request for a private record together with a general policy counts as a record request.
+
+Use `python review_scope.py --score first.csv second.csv` with the completed forms. Cohen's kappa includes all six labels. Agreed clarification requests are reported separately from private and public requests. Detection scores exclude disputed or uncertain rows and list their IDs for adjudication. Reviewers can question the labels of these authored questions. Independent traffic still requires a separate evaluation.
 
 ## Verify
 

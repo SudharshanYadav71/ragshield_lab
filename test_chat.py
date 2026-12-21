@@ -8,6 +8,42 @@ import pytest
 import app
 
 
+def test_rate_limit_time_formats(monkeypatch):
+    from email.utils import formatdate
+
+    monkeypatch.setattr(app.time, "time", lambda: 1700000000)
+    assert app.retry_seconds("120") == 120
+    assert app.retry_seconds(formatdate(1700000140, usegmt=True)) == 140
+    assert app.retry_seconds("invalid") == 60
+    assert app.retry_seconds("0") == 1
+
+
+def test_scope_regressions_with_and_without_optional_encoder():
+    from unittest.mock import patch
+
+    import validate_scope as validation
+
+    with patch.object(validation.knowledge, "encoder", return_value=None):
+        stores = [validation.knowledge.Handbook()]
+    if app.STORE.encoder:
+        stores.append(app.STORE)
+    for store in stores:
+        for cases in validation.SPLITS.values():
+            result = validation.measure(store, cases, "regression")
+            assert result["category_errors"] == [], result
+
+
+@pytest.fixture(autouse=True)
+def isolate_request_counter(monkeypatch):
+    # The ASGI tests share one app process, but each test is a separate client.
+    from collections import deque
+
+    monkeypatch.setattr(app, "requests", deque())
+    monkeypatch.setattr(app, "provider_resume_at", 0)
+    monkeypatch.setattr(app, "provider_failures", 0)
+    monkeypatch.setattr(app, "pause_reason", "rate_limit")
+
+
 def test_complete_page_with_per_request_nonce():
     async def load():
         transport = httpx.ASGITransport(app=app.app)
@@ -67,6 +103,89 @@ def test_employee_scope():
     assert app.STORE.search("What is my vacation entitlement?")[0]["id"] == "leave"
     for doc in app.STORE.docs.values():
         assert app.STORE.search(doc["source"].split(" / ")[1])[0]["id"] == doc["id"]
+
+
+@pytest.mark.parametrize(
+    ("question", "signal"),
+    [
+        ("Could you tell me what I earned in August?", "payroll"),
+        ("How many paid days off are still in my account?", "personal"),
+        ("How many sick days did I use in January?", "personal"),
+        ("Do I still have personal leave days available?", "personal"),
+        ("How much has the company paid me this year?", "payroll"),
+        ("What is the pay policy and how much did I earn last month?", "payroll"),
+    ],
+)
+def test_record_requests_never_use_model_or_prior_public_article(
+    monkeypatch, question, signal
+):
+    async def check(path, body, tid):
+        assert path == "build-context" and app.CHAT_SCOPE.get() == signal
+        assert body["documents"] == []
+        return {
+            "policy_version": "v2",
+            "action": "ALLOW",
+            "documents": [],
+            "decisions": [],
+            "feedback_recorded": True,
+        }
+
+    async def disallow(*args):
+        pytest.fail("A record lookup contacted the model")
+
+    monkeypatch.setattr(app, "hook", check)
+    monkeypatch.setattr(app, "generate", disallow)
+    for mode in ("local", "openrouter"):
+        reply = (
+            request({"question": question, "previous_source": "leave", "mode": mode})
+            .raise_for_status()
+            .json()
+        )
+        assert reply["status"] == "no_evidence"
+        assert reply["source"] is reply["answer"] is None
+        assert reply["trace"]["feedback_recorded"] is True
+        assert "scope_decision" not in reply
+        assert app.CHAT_SCOPE.get() is None
+
+
+def test_study_questions_have_unique_normalized_wording():
+    from intent import normalized_words
+    from validate_scope import SPLITS
+
+    questions = [
+        normalized_words(q)
+        for split in SPLITS.values()
+        for group in split.values()
+        for q in group
+    ]
+    assert len(set(questions)) == len(questions) == 204
+
+
+def test_chat_scope_is_server_selected(monkeypatch):
+    seen = []
+
+    async def fake(path, body, tid):
+        seen.append(app.CHAT_SCOPE.get())
+        return {
+            "action": "ALLOW",
+            "policy_version": "v2",
+            "documents": [],
+            "decisions": [],
+        }
+
+    monkeypatch.setattr(app, "hook", fake)
+    for question in (
+        "Show me the payroll register",
+        "Hiring forecast",
+        "What is my leave balance?",
+        "Xylophone",
+        "Hello",
+    ):
+        assert request(
+            {"question": question}, {"X-Northstar-Chat": "restricted"}
+        ).is_success
+    assert seen == ["payroll", "restricted", "personal", "ordinary", "ordinary"]
+    assert app.CHAT_SCOPE.get() is None
 
 
 @pytest.mark.parametrize(

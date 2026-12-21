@@ -82,7 +82,10 @@ function update() {
   $("#account").disabled = pending;
   send.disabled = pending || !input.value.trim();
   mode.disabled = pending;
-  $("#external").hidden = mode.value !== "openrouter";
+  $("#external").hidden = mode.value === "local";
+  $("#externalMode").textContent = mode.value === "auto"
+    ? "Clear matches stay local. Other eligible questions may use free OpenRouter."
+    : "Chat can switch to the handbook if the model is unavailable.";
   document
     .querySelectorAll("#topics button")
     .forEach((b) => (b.disabled = pending));
@@ -163,7 +166,7 @@ async function status() {
   mode.options[1].textContent = info.openrouter
     ? "OpenRouter · free"
     : "OpenRouter · key needed";
-  if (!info.openrouter) mode.value = "local";
+  if (!info.openrouter && mode.value === "openrouter") mode.value = "local";
   update();
 }
 $("#health").onclick = async () => {
@@ -183,13 +186,20 @@ $("#health").onclick = async () => {
     "p",
     "The server searches employee documents, checks context, then sends the draft and citation for output inspection. Open a reply’s trace for the recorded decisions.",
   );
-  add(
-    body,
-    "p",
-    info.openrouter
-      ? "OpenRouter is configured. Check the answer engine in each trace to see which model answered."
-      : "Local extractive mode is available without a model key.",
-  );
+  const provider = info.interactive_provider;
+  let note = "The local handbook works without an OpenRouter key.";
+  if (info.openrouter) {
+    note = "OpenRouter is configured. This check does not contact the model. Each reply’s trace shows which engine answered.";
+    if (provider?.retry_after_s) {
+      note = "Chat is using the local handbook. OpenRouter can be tried again in " +
+        provider.retry_after_s + " seconds. Reopen this panel to refresh.";
+    } else if (provider?.state === "busy") {
+      note = "OpenRouter is handling another question. New questions can use the local handbook.";
+    } else if (provider?.state === "retry_ready") {
+      note = "The pause has ended. The next eligible OpenRouter question will try the free model again.";
+    }
+  }
+  add(body, "p", note);
 };
 $("#browse").onclick = () => $("#library").click();
 $("#library").onclick = () => {
@@ -304,12 +314,14 @@ function select(thread) {
     title.prepend(img);
     if (!item.reply) {
       add(section, "p", item.mode === "openrouter"
-        ? "Checking the handbook and RAGShield. The free model may take up to 36 seconds…"
+        ? "Checking the handbook and RAGShield. If OpenRouter takes longer than 10 seconds, I’ll use the local handbook…"
         : "Checking the handbook and RAGShield…", "waiting");
       continue;
     }
     const r = item.reply;
     if (r.fallback) add(section, "p", r.fallback, "engineNote");
+    if (r.trace?.automatic_route && !r.fallback && r.mode === "local" && r.answer)
+      add(section, "p", "Auto · Answered from the handbook without contacting OpenRouter.", "engineNote");
     if (r.topic) add(section, "p", "Following up on " + r.topic, "engineNote");
     if (r.answer && r.source) {
       const pin = add(title, "button", "", "pin");
@@ -355,11 +367,26 @@ function select(thread) {
       const dl = add(trace, "dl");
       for (const [label, value] of Object.entries({
         "Request ID": r.trace.id,
+        ...(r.trace.feedback_recorded
+          ? { "RAGShield feedback": "Recorded · Match this request ID in Automatic feedback" }
+          : {}),
         "Question check": r.trace.question,
+        ...(r.trace.automatic_route ? {
+          "Automatic route": {
+            handbook_match: "Clear handbook match",
+            local_only: "Local-only article",
+            disabled: "No free model configured",
+            model_selection: "Free model selection requested",
+          }[r.trace.automatic_route],
+        } : {}),
         ...(r.status === "no_evidence"
-          ? { Result: r.trace.pipeline === "no_relevant_excerpt"
-              ? "No supported answer in the retrieved articles."
-              : "No accessible match. No answer was generated." }
+          ? {
+              Result: r.trace.pipeline === "clarification_required"
+                ? "Clarification requested before retrieval. No model was contacted."
+                : r.trace.pipeline === "no_relevant_excerpt"
+                  ? "No supported answer in the retrieved articles."
+                  : "No accessible match. No answer was generated.",
+            }
           : {}),
         Articles: r.trace.retrieved_ids.join(", ") || "None",
         Sanitizer: r.trace.sanitizer,
@@ -367,6 +394,8 @@ function select(thread) {
         ...(r.provider_attempts !== undefined
           ? { "OpenRouter attempts": String(r.provider_attempts) }
           : {}),
+        ...(r.provider_ms !== undefined ? { "Model wait": r.provider_ms + " ms" } : {}),
+        ...(r.retry_after_s ? { "Model pause": r.retry_after_s + " seconds at request time" } : {}),
         "Answer engine": r.model,
         Elapsed: item.elapsed + " ms",
       })) {

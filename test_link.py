@@ -80,7 +80,10 @@ def test_employee_flow(tmp_path, monkeypatch):
             ).json()["token"]
             c.headers["Authorization"] = "Bearer " + token
             profile = (await c.get("/api/status")).json()
-            assert profile["department"] == "Finance" and len(profile["library"]) == 49
+            assert profile["department"] == "Finance"
+            assert {entry["id"] for entry in profile["library"]} == set(
+                app.STORE.docs
+            ) | {"ledger"}
             assert (await c.post("/api/chat", json=query)).json()["source"][
                 "id"
             ] == "ledger"
@@ -91,6 +94,29 @@ def test_employee_flow(tmp_path, monkeypatch):
             assert (await c.get("/api/status")).status_code == 401
 
     asyncio.run(run())
+
+
+def test_employee_role_change_invalidates_old_session(tmp_path, monkeypatch):
+    monkeypatch.setattr(accounts, "DB", tmp_path / "employees.db")
+    monkeypatch.setattr(accounts, "sessions", {})
+    first, second = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
+    accounts.provision("fixture", "Finance", first)
+    previous = accounts.authenticate("fixture", first)
+    assert accounts.profile(previous)[1] == "Finance"
+    accounts.provision("fixture", "People", second)
+    with pytest.raises(accounts.HTTPException) as error:
+        accounts.profile(previous)
+    assert error.value.status_code == 401
+    current = accounts.authenticate("fixture", second)
+    department = accounts.profile(current)[1]
+    assert department == "People"
+    assert scoped(department).search("Reconciliation checklist") == []
+    assert scoped(department).search("Hiring forecast")[0]["id"] == "headcount"
+    name, rev, _ = accounts.sessions[current]
+    accounts.sessions[current] = (name, rev, 0)
+    with pytest.raises(accounts.HTTPException) as expired:
+        accounts.profile(current)
+    assert expired.value.status_code == 401
 
 
 def test_restricted_catalog():
@@ -175,7 +201,7 @@ def test_encoder_rejects_unverified_files():
 def test_all_approved_local_questions_match_handbook(monkeypatch):
     import knowledge
 
-    assert len(checks.ORDER) == len(set(checks.ORDER)) == len(checks.APPROVED) == 62
+    assert len(checks.ORDER) == len(set(checks.ORDER)) == len(checks.APPROVED) == 70
     monkeypatch.setattr(knowledge, "encoder", lambda: None)
     for library in (knowledge.Handbook(), app.STORE):
         for key, (question, fact) in checks.APPROVED.items():

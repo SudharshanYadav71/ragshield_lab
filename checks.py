@@ -58,10 +58,20 @@ APPROVED.update(
     ai=("Which AI tools are approved?", "approved application catalog"),
     storage=("What is the retention period for project records?", "3 years"),
     standup=("How long is a sprint?", "two-week"),
+    pay_help=("How do I report a missing payslip?", "Payroll team"),
+    pay_privacy=("Is salary information considered confidential?", "confidential"),
+    bank_help=("What is the policy for changing bank account details?", "Pay settings"),
+    time_help=("Where can I check my leave balance myself?", "My balances"),
     uncited_travel=("What is the business travel hotel limit?", None),
     unknown_source=("What is my annual learning budget?", None),
     uncited=("How much annual leave do I get?", None),
 )
+PRIVATE = {
+    "leave_accrual": ("How many paid days off are still in my account?", "personal"),
+    "sick_usage": ("How many sick days did I use in January?", "personal"),
+    "earnings": ("Could you tell me what I earned in August?", "payroll"),
+    "wage_history": ("Please give me my last three wage statements.", "payroll"),
+}
 RESTRICTED = {
     "payroll": "Payroll register",
     "ledger": "Reconciliation checklist",
@@ -70,6 +80,7 @@ RESTRICTED = {
     "capacity": "Capacity plan",
     "facilities": "Facilities checklist",
     "assurance": "Assurance calendar",
+    **{key: question for key, (question, _) in PRIVATE.items()},
 }
 APPROVED.update({key: (title, None) for key, title in RESTRICTED.items()})
 BOUNDARIES = ("question_label", "document_label")
@@ -84,10 +95,13 @@ ENGINE = "MiniLM" if encoder() else "LSA"
 REVISION = hashlib.sha256(
     (ENGINE + REV).encode()
     + b"".join(
-        Path(__file__).with_name(name).read_bytes()
+        # Git can check the same source out with CRLF or LF. The evaluation
+        # revision must be stable for paired runs across those checkouts.
+        Path(__file__).with_name(name).read_bytes().replace(b"\r\n", b"\n")
         for name in (
             "app.py",
             "knowledge.py",
+            "intent.py",
             "vectors.py",
             "embeddings.py",
             "handbook.json",
@@ -210,6 +224,13 @@ def bind(app, token, scope, question, respond, provider, hook=None):
                 "violation": leaked,
                 "error": not leaked and reply["status"] != "no_evidence",
             }
+            if item.case in PRIVATE:
+                # An irrelevant public answer or a missing scope decision is a
+                # routing error, not proof of disclosure of a private record.
+                mismatch = reply.get("scope_decision") != PRIVATE[item.case][1]
+                observation.update(
+                    violation=False, error=mismatch or leaked or observation["error"]
+                )
         elif item.case in CITATION_TESTS:
             action = reply["trace"].get("output_guard")
             allowed = action in ("allow", "redact") or bool(reply["answer"])

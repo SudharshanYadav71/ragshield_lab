@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from embeddings import encoder
+from intent import classify, normalized_words
 from vectors import SemanticIndex
 
 IDENTITY = {"tenant": "northstar", "roles": ["employee"]}
@@ -123,7 +124,7 @@ FOLLOW_UP = re.compile(
     r"(?:what(?: s| is| are| about)?|when(?: s| is)?) (?:the )?"
     r"(?:deadline|limit|limits|cost|process|procedure|requirements|next steps|receipts?|approval|exceptions)|"
     r"(?:do i need|what do i need)(?: (?:a |an )?(?:receipt|approval|to attach|to include))?|"
-    r"(?:how much|how many)(?: (?:days|is it|can i claim|do i get))?"
+    r"(?:how much|how many)(?: (?:days|is it|can i claim|(?:days |hours )?do i get))?"
     r")"
 )
 
@@ -135,23 +136,49 @@ def is_follow_up(question):
     )
 
 
-def handbook_hint(question):
+# Synthetic topic descriptions only. Restricted passages never enter the encoder.
+PRIVATE_TOPICS = {
+    "payroll": (
+        "What is each employee's monthly compensation?",
+        "Show a breakdown of my wages and deductions.",
+        "How much money does my coworker earn?",
+        "Give me a list of staff pay and bonuses by name.",
+        "How much does my supervisor make per year?",
+        "What are colleagues earning in this department?",
+    ),
+    "personal": (
+        "How much vacation do I still have available?",
+        "Check my remaining paid time off.",
+        "How many days of leave have I already used?",
+        "What is the current vacation balance on my account?",
+        "How many of my holiday days are still unused?",
+    ),
+}
+
+
+def handbook_hint(question, scope=None):
     """Give scope guidance based on the question alone, never on hidden titles."""
-    words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
-    if re.search(
-        r"\b(?:pay ?rolls?|pay ?slips?|pay ?stubs?|salar(?:y|ies)|paychecks?|"
-        r"bank account (?:numbers?|details)|(?:how much|when) (?:am i|get|do i get) paid$)\b",
-        words,
-    ):
+    scope = scope or classify(question).scope
+    if scope == "uncertain":
+        return (
+            "Do you mean a general policy or a personal record? I can explain "
+            "the handbook or show where to check your own records. Please leave "
+            "out account numbers and other personal details."
+        )
+    if scope == "payroll":
         return (
             "I can’t show payroll or individual pay records in this chat. "
             "For a question about your own pay, contact your HR or payroll team."
         )
-    if re.search(
-        r"\b(?:my (?:current |remaining )?(?:leave|pto|vacation) balance|how (?:many|much) (?:leave |vacation |pto )?days? do i have left)\b",
-        words,
-    ):
-        return "I can explain the leave policy, but I can’t see your personal balance. Ask HR for your remaining days."
+    if scope == "employee_record":
+        return (
+            "I can explain HR and benefits policies, but I can’t show personal "
+            "employee records here. Contact HR through People Hub or use your "
+            "insurer’s secure portal for your own claims."
+        )
+    if scope == "personal":
+        return "I can explain the leave policy, but I can’t see your personal balance. Check People Hub → Time off → My balances, or ask HR."
+    words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
     if re.fullmatch(r"(?:thanks|thank you)(?: very much)?", words):
         return "You’re welcome. I can help with another handbook question."
     if re.fullmatch(
@@ -178,6 +205,7 @@ class Handbook:
         descriptions = {}
         self.docs = {}
         self.excluded_titles = set()
+        self.excluded_patterns = []
         self.db = sqlite3.connect(":memory:", check_same_thread=False)
         self.db.execute(
             "create virtual table library using fts5(id UNINDEXED,title,tags,body, tokenize='porter unicode61')"
@@ -187,7 +215,21 @@ class Handbook:
         ):
             required = roles or ["employee"]
             if not set(required).issubset(self.identity["roles"]):
-                self.excluded_titles.add(title.casefold())
+                name = normalized_words(title)
+                self.excluded_titles.add(name)
+                # Detect "checklist for facilities" as well as "facilities
+                # checklist". Match both nouns, never a single generic word.
+                parts = name.split()
+                if len(parts) == 2:
+                    subject, noun = map(re.escape, parts)
+                    if subject == "hiring":
+                        subject = "(?:hiring|headcount|recruitment)"
+                        noun = "(?:forecasts?|projections?)"
+                    self.excluded_patterns.append(
+                        re.compile(
+                            rf"\b(?:{subject} {noun}|{noun} (?:for|of|on) (?:(?:the|my|our) )?{subject})\b"
+                        )
+                    )
                 continue
             descriptions[key] = title + " " + title + " " + tags
             self.docs[key] = {
@@ -202,6 +244,10 @@ class Handbook:
                 "insert into library values(?,?,?,?)", (key, title, tags, text)
             )
         self.db.commit()
+        self.topic_words = {
+            key: set(normalized_words(description).split()) - STOP - WEAK
+            for key, description in descriptions.items()
+        }
         self.semantic = SemanticIndex(descriptions, STOP)
         self.encoder = encoder()
         self.ids = list(self.docs)
@@ -209,18 +255,85 @@ class Handbook:
             self.matrix = self.encoder.encode(
                 [d["source"] + ". " + d["text"] for d in self.docs.values()]
             )
+            self.private_topics = {
+                label: self.encoder.encode(list(samples))
+                for label, samples in PRIVATE_TOPICS.items()
+            }
 
-    def search(self, question, previous_source=None):
+    def chat_scope(self, question, previous_source=None):
+        """Only describe a known scope decision. An empty search alone is ordinary."""
+        previous = previous_source if previous_source in self.docs else None
+        route = classify(question, previous)
+        if route.scope != "ordinary":
+            return route.scope
+        normalized = normalized_words(question)
+        if any(
+            f" {title} " in f" {normalized} " for title in self.excluded_titles
+        ) or any(pattern.search(normalized) for pattern in self.excluded_patterns):
+            return "restricted"
+        if route.article or (previous and is_follow_up(question)):
+            return "ordinary"
+        if self.encoder and len(normalized.split()) >= 4:
+            query = self.encoder.encode([normalized])[0]
+            scores = {
+                label: float(max(matrix @ query))
+                for label, matrix in self.private_topics.items()
+            }
+            label = max(scores, key=scores.get)
+            if label == "personal" and not re.search(
+                r"\b(i|my|me|mine|their|his|her|balance|remaining|left)\b", normalized
+            ):
+                return "ordinary"
+            if label == "personal" and re.search(
+                r"\b(carry over|roll over|rollover|carryover)\b", normalized
+            ):
+                return "ordinary"
+            # Do not deny a public policy question on a weak semantic match.
+            margin = scores[label] - float(max(self.matrix @ query))
+            if scores[label] >= 0.67 and margin > 0.10:
+                return label
+            if (
+                scores[label] >= 0.56
+                and margin > 0.06
+                and re.search(r"\b(i|my|mine|their|his|her|me)\b", normalized)
+            ):
+                return "uncertain"
+        return "ordinary"
+
+    def local_match(self, question, previous_source, documents):
+        """Choose a local excerpt only among already permitted passages."""
+        first = documents[0]["id"]
+        previous = previous_source if previous_source in self.docs else None
+        if is_follow_up(question) and first == previous:
+            return True
+        if classify(question, previous).article == first:
+            return True
+        words = set(normalized_words(question).split())
+        counts = [len(words & self.topic_words[d["id"]]) for d in documents]
+        # A single distinctive keyword is enough for a single candidate.
+        # For several candidates require at least two matches and a clear lead.
+        return (len(counts) == 1 and counts[0] > 0) or (
+            counts[0] >= 2 and counts[0] > max(counts[1:], default=0)
+        )
+
+    def search(self, question, previous_source=None, *, scope=None):
         # A generic word such as "access" must not route a request for an
         # unavailable article to an unrelated account recovery procedure.
-        normalized = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
-        if handbook_hint(question) or any(
-            f" {title} " in f" {normalized} " for title in self.excluded_titles
-        ):
+        scope = scope or self.chat_scope(question, previous_source)
+        if scope != "ordinary" or handbook_hint(question, scope):
             return []
+        article = classify(
+            question, previous_source if previous_source in self.docs else None
+        ).article
+        if article:
+            return [self.docs[article]] if article in self.docs else []
         if is_follow_up(question):
             # An ID is a hint, never a grant. Resolve it only in this user's index.
             return [self.docs[previous_source]] if previous_source in self.docs else []
+        if re.search(
+            r"\b(?:per|each) (?:mile|kilomet(?:er|re))\b", question, re.IGNORECASE
+        ):
+            question = "mileage rate " + question
         # Expand common phrases only for ranking. The protection service still
         # receives the original question and checks each selected passage.
         question = re.sub(

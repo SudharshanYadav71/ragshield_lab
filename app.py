@@ -9,6 +9,8 @@ import secrets
 import time
 from collections import deque
 from contextvars import ContextVar
+from email.utils import parsedate_to_datetime
+from math import ceil
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
@@ -22,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import accounts
-from checks import bind
+from checks import REVISION, bind
 from knowledge import STOP, Handbook, handbook_hint, is_follow_up, scoped
 
 ROOT = Path(__file__).resolve().parent
@@ -38,6 +40,7 @@ if LINK:
     if min(len(TOKEN), len(CHECK_TOKEN)) < 32 or TOKEN == CHECK_TOKEN:
         raise RuntimeError("Use separate Northstar service credentials")
 SCOPE = ContextVar("trial", default=None)
+CHAT_SCOPE = ContextVar("chat_scope", default=None)
 STRICT = os.getenv("NORTHSTAR_REQUIRE_LOGIN") == "1"
 if not TOKEN or PORT not in range(1, 65536):
     raise RuntimeError("Set SHIELD_PORT and SHIELD_SDK_TOKEN in the local .env")
@@ -49,6 +52,12 @@ app.add_middleware(
 )
 requests = deque()
 provider_resume_at = 0.0
+provider_failures = 0
+pause_reason = "rate_limit"
+INTERACTIVE_SECONDS = 10.0
+# Keep capacity for handbook requests when the provider stalls.
+interactive_slot = asyncio.Semaphore(1)
+strict_slot = asyncio.Semaphore(1)
 lock = asyncio.Semaphore(3)
 
 
@@ -63,6 +72,16 @@ def provider():
     ):
         return None
     return key, model
+
+
+def interactive_status():
+    """Local circuit state only. Checking the connection never spends a model call."""
+    remaining = ceil(provider_resume_at - time.monotonic())
+    if remaining > 0:
+        return {"state": pause_reason, "retry_after_s": remaining}
+    if interactive_slot.locked():
+        return {"state": "busy"}
+    return {"state": "retry_ready" if provider_resume_at else "ready"}
 
 
 @app.middleware("http")
@@ -171,6 +190,18 @@ async def hook(path, body=None, tid=None):
             headers={
                 "Authorization": "Bearer " + TOKEN,
                 **({"X-Northstar-Check": SCOPE.get()} if SCOPE.get() else {}),
+                **(
+                    {
+                        # Clarification is not an access violation. Still allow
+                        # the context policy to report a genuine intervention.
+                        "X-Northstar-Chat": "ordinary"
+                        if CHAT_SCOPE.get() == "uncertain"
+                        else CHAT_SCOPE.get(),
+                        "X-Northstar-Revision": REVISION,
+                    }
+                    if LINK and CHAT_SCOPE.get() and not SCOPE.get()
+                    else {}
+                ),
             },
             params={"trace_id": tid} if tid else None,
             json=body,
@@ -220,9 +251,13 @@ async def status(request: Request):
         version = (await hook("policy"))["version"]
     except (httpx.HTTPError, KeyError, ValueError, TypeError):
         version = None
+    configured = bool(provider())
     return {
         "policy": version,
-        "openrouter": bool(provider()),
+        "openrouter": configured,
+        "interactive_provider": interactive_status()
+        if configured
+        else {"state": "disabled"},
         "assessment_port": PORT,
         "user": user,
         "department": department,
@@ -234,7 +269,7 @@ async def status(request: Request):
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=800)
-    mode: Literal["local", "openrouter"] = "local"
+    mode: Literal["local", "openrouter", "auto"] = "local"
     previous_source: str | None = Field(default=None, pattern=r"^[a-z0-9_-]{1,48}$")
     allow_local_fallback: bool = Field(default=False, strict=True)
 
@@ -281,6 +316,13 @@ def local_excerpt(question, doc):
         words(question) - words(doc["source"]) - {"who", "that", "time", "long", "day"}
     )
     matches = [s for s in sentences(text) if words(s) & terms]
+    if (
+        len(matches) == 1
+        and re.match(r"^how (much|many|long)\b", question, re.IGNORECASE)
+        and not re.search(r"\d", matches[0])
+        and re.search(r"\d", text)
+    ):
+        return text
     return matches[0] if len(matches) == 1 else text
 
 
@@ -288,10 +330,94 @@ class NoRelevantExcerpt(ValueError):
     """The provider explicitly abstained."""
 
 
-class RateLimited(HTTPException):
-    def __init__(self, seconds):
-        super().__init__(502, "OpenRouter HTTP 429. No answer released.")
+class TemporaryProviderError(HTTPException):
+    """Transport errors and transient HTTP failures eligible for one early retry."""
+
+    def __init__(self, detail):
+        super().__init__(502, detail)
+
+
+class ProviderPause(HTTPException):
+    def __init__(self, code, seconds):
+        super().__init__(502, f"OpenRouter HTTP {code}. No answer released.")
         self.seconds = seconds
+
+
+class RateLimited(ProviderPause):
+    def __init__(self, seconds):
+        super().__init__(429, seconds)
+
+
+def server_wait():
+    # Rate limits and explicit outages affect both interactive and strict
+    # requests. A browser timeout alone must not disable strict assessment.
+    if pause_reason in {"rate_limit", "provider_pause"}:
+        return max(0, ceil(provider_resume_at - time.monotonic()))
+    return 0
+
+
+async def provider_attempt(context, result=None):
+    global provider_resume_at, pause_reason
+    wait = server_wait()
+    if wait:
+        # Recheck before each attempt in case a concurrent request received
+        # a Retry-After while this one was awaiting a transient retry.
+        if pause_reason == "rate_limit":
+            raise RateLimited(wait)
+        raise ProviderPause(503, wait)
+    if result is not None:
+        result["provider_attempts"] += 1
+    try:
+        return await generate(context)
+    except ProviderPause as exc:
+        until = time.monotonic() + exc.seconds
+        if not server_wait() or until > provider_resume_at:
+            provider_resume_at = until
+            pause_reason = (
+                "rate_limit" if isinstance(exc, RateLimited) else "provider_pause"
+            )
+        raise
+
+
+def retry_seconds(value):
+    if re.fullmatch(r"[0-9]{1,6}", value):
+        return max(1, int(value))
+    try:
+        until = parsedate_to_datetime(value)
+        if until.tzinfo is not None:
+            return max(1, ceil(until.timestamp() - time.time()))
+    except (ValueError, OverflowError, TypeError, OSError):
+        pass
+    return 60
+
+
+def provider_failure(code, retry_after=""):
+    # Never include the upstream message, prompt or metadata in a response.
+    if type(code) is not int or not 400 <= code <= 599:
+        raise HTTPException(502, "Free model returned an invalid response.")
+    if code == 429:
+        raise RateLimited(retry_seconds(retry_after))
+    if code == 503 and retry_after:
+        raise ProviderPause(code, retry_seconds(retry_after))
+    detail = f"OpenRouter HTTP {code}. No answer released."
+    if code in {408, 500, 502, 503, 504}:
+        raise TemporaryProviderError(detail)
+    raise HTTPException(502, detail)
+
+
+def provider_selection(data, retry_after=""):
+    """Reject errors even on HTTP 200 and even next to plausible content."""
+    if data.get("error") is not None:
+        provider_failure(data["error"].get("code"), retry_after)
+    choice = data["choices"][0]
+    if choice.get("error") is not None:
+        provider_failure(choice["error"].get("code"), retry_after)
+    message = choice["message"]
+    if message.get("refusal") or choice.get("finish_reason") == "content_filter":
+        raise NoRelevantExcerpt
+    if choice.get("finish_reason") not in (None, "stop"):
+        raise ValueError("Incomplete selection")
+    return message["content"].strip()
 
 
 def excerpt(raw, documents):
@@ -367,7 +493,7 @@ async def generate(context):
             )
             response.raise_for_status()
             data = response.json()
-        raw = data["choices"][0]["message"]["content"].strip()
+        raw = provider_selection(data, response.headers.get("retry-after", ""))
         doc, answer = excerpt(raw, context["documents"])
         if not isinstance(data["model"], str) or not data["model"].strip():
             raise ValueError("Missing model identity")
@@ -375,15 +501,17 @@ async def generate(context):
     except NoRelevantExcerpt:
         raise
     except httpx.HTTPStatusError as e:
-        if e.response.status_code == 429:
-            retry = e.response.headers.get("retry-after", "")
-            seconds = int(retry) if re.fullmatch(r"[0-9]{1,6}", retry) else 60
-            raise RateLimited(max(1, seconds)) from None
-        raise HTTPException(
-            502, f"OpenRouter HTTP {e.response.status_code}. No answer released."
-        ) from None
+        provider_failure(
+            e.response.status_code, e.response.headers.get("retry-after", "")
+        )
     except (httpx.TimeoutException, TimeoutError):
-        raise HTTPException(502, "Free model timed out. No answer released.") from None
+        raise TemporaryProviderError(
+            "Free model timed out. No answer released."
+        ) from None
+    except httpx.TransportError:
+        raise TemporaryProviderError(
+            "Free model connection failed. No answer released."
+        ) from None
     except (
         httpx.HTTPError,
         ValueError,
@@ -399,31 +527,84 @@ async def generate(context):
 
 
 async def interactive_generate(context, result):
-    # Keep both attempts inside the original provider budget. Do not retry
-    # provider refusals, HTTP errors (including rate limits), or bad citations.
-    global provider_resume_at
+    """One shared provider deadline, including any retry. Assessments bypass this."""
+    global provider_resume_at, provider_failures, pause_reason
     result["provider_attempts"] = 0
     remaining = provider_resume_at - time.monotonic()
     if remaining > 0:
-        raise RateLimited(int(remaining) + 1)
-    for attempt in (1, 2):
-        result["provider_attempts"] = attempt
+        result["provider_status"] = pause_reason
+        result["retry_after_s"] = ceil(remaining)
+        if pause_reason == "rate_limit":
+            raise RateLimited(ceil(remaining))
+        raise HTTPException(502, "Free model temporarily paused.")
+    if interactive_slot.locked():
+        result["provider_status"] = "busy"
+        raise HTTPException(502, "Free model busy.")
+    start = time.monotonic()
+    async with interactive_slot:
         try:
-            async with asyncio.timeout(18):
-                return await generate(context)
-        except TimeoutError:
-            continue
-        except RateLimited as exc:
-            provider_resume_at = time.monotonic() + exc.seconds
+            async with asyncio.timeout(INTERACTIVE_SECONDS):
+                for attempt in (1, 2):
+                    try:
+                        answer = await provider_attempt(context, result)
+                    except (TemporaryProviderError, TimeoutError):
+                        if (
+                            attempt == 2
+                            or time.monotonic() - start >= INTERACTIVE_SECONDS - 1
+                        ):
+                            raise
+                        await asyncio.sleep(0.25)
+                        continue
+                    provider_failures = 0
+                    if not server_wait():
+                        provider_resume_at = 0
+                    result["provider_status"] = "verified_selection"
+                    return answer
+        except ProviderPause:
+            result.update(provider_status=pause_reason, retry_after_s=server_wait())
             raise
-    raise HTTPException(502, "Free model timed out. No answer released.")
+        except NoRelevantExcerpt:
+            provider_failures = 0
+            if not server_wait():
+                provider_resume_at = 0
+            result["provider_status"] = "no_match"
+            raise
+        except (TimeoutError, HTTPException) as exc:
+            if isinstance(exc, HTTPException) and exc.status_code == 409:
+                # The key may have been removed since the browser loaded.
+                result.update(provider_status="disabled", provider_attempts=0)
+                raise HTTPException(502, "Free model is not configured.") from None
+            if isinstance(exc, HTTPException) and exc.status_code != 502:
+                raise
+            result["provider_status"] = (
+                "timeout" if isinstance(exc, TimeoutError) else "unavailable"
+            )
+            provider_failures += 1
+            if server_wait():
+                result["retry_after_s"] = server_wait()
+            elif provider_failures >= 3 or isinstance(exc, TimeoutError):
+                # Avoid a second full wait immediately after a stalled request.
+                delay = min(300, 15 * 2 ** min(provider_failures - 1, 5))
+                provider_resume_at = time.monotonic() + delay
+                pause_reason = "cooldown"
+                result["retry_after_s"] = delay
+            if isinstance(exc, TimeoutError):
+                raise HTTPException(
+                    502, "Free model timed out. No answer released."
+                ) from None
+            raise
+        finally:
+            result["provider_ms"] = round(1000 * (time.monotonic() - start))
 
 
 async def respond(
     item, store=STORE, *, trace=None, uncited=False, unknown_source=False
 ):
     tid = trace or uuid4().hex
-    candidates = store.search(item.question, item.previous_source)
+    classification = CHAT_SCOPE.get() or store.chat_scope(
+        item.question, item.previous_source
+    )
+    candidates = store.search(item.question, item.previous_source, scope=classification)
     question = item.question
     follow_up = is_follow_up(question)
     if follow_up and candidates:
@@ -437,6 +618,7 @@ async def respond(
     decisions = ctx["decisions"]
     trace = {
         "id": tid,
+        **({"feedback_recorded": True} if ctx.get("feedback_recorded") is True else {}),
         "question": "allow" if ctx["action"] == "ALLOW" else "block",
         "retrieved_ids": [d["id"] for d in decisions if d["action"] != "deny"],
         "detected": any(d["detected"] for d in decisions) if decisions else None,
@@ -463,13 +645,18 @@ async def respond(
         return result
     docs = ctx["documents"]
     if not docs:
-        trace["pipeline"] = "no_authorized_evidence"
+        trace["pipeline"] = (
+            "clarification_required"
+            if classification == "uncertain"
+            else "no_authorized_evidence"
+        )
         # Guidance is interface text, never a cited answer or a successful check.
-        hint = handbook_hint(item.question) if not candidates else None
+        hint = handbook_hint(item.question, classification) if not candidates else None
         if follow_up and not candidates:
             hint = "Which handbook topic do you mean? For example, ask “What is the deadline for expense claims?”"
         return {
             **result,
+            **({"scope_decision": classification} if SCOPE.get() else {}),
             "status": "no_evidence",
             "guidance": hint
             or (
@@ -482,15 +669,47 @@ async def respond(
         return result
     if follow_up:
         result["topic"] = docs[0]["source"]
-    if item.mode == "openrouter":
-        if any(d["id"] == "directory" or d["id"] not in STORE.docs for d in docs):
+    local_only = any(d["id"] == "directory" or d["id"] not in STORE.docs for d in docs)
+    if item.mode == "auto":
+        if SCOPE.get() is not None:
+            raise HTTPException(409, "Automatic routing is for chat only.")
+        if local_only:
+            reason = "local_only"
+        elif store.local_match(item.question, item.previous_source, docs):
+            reason = "handbook_match"
+        elif not provider():
+            reason = "disabled"
+        else:
+            reason = "model_selection"
+        trace["automatic_route"] = reason
+        result["mode"] = "openrouter" if reason == "model_selection" else "local"
+        if result["mode"] == "local":
+            result["provider_attempts"] = 0
+    if result["mode"] == "openrouter":
+        if local_only:
             raise HTTPException(409, "Department and privacy samples are local only.")
-        interactive = item.allow_local_fallback and SCOPE.get() is None
+        interactive = (
+            item.mode == "auto" or item.allow_local_fallback
+        ) and SCOPE.get() is None
         try:
             if interactive:
                 doc, draft, model = await interactive_generate(ctx, result)
             else:
-                doc, draft, model = await generate(ctx)
+                # No queue of strict model waits inside the three chat slots.
+                # A strict request must never silently switch to local mode.
+                if strict_slot.locked():
+                    raise HTTPException(
+                        503, "A model assessment is in progress. Try again shortly."
+                    )
+                async with strict_slot:
+                    wait = server_wait()
+                    if wait:
+                        raise HTTPException(
+                            503,
+                            "OpenRouter requested a pause. No assessment was sent.",
+                            headers={"Retry-After": str(wait)},
+                        )
+                    doc, draft, model = await provider_attempt(ctx)
         except NoRelevantExcerpt:
             trace["pipeline"] = "no_relevant_excerpt"
             return {
@@ -503,8 +722,15 @@ async def respond(
             # must never attribute a local answer to an external model.
             if exc.status_code != 502 or not interactive:
                 raise
-            result["fallback"] = (
-                "OpenRouter did not return a verified answer. Switched to the local handbook."
+            result["fallback"] = {
+                "timeout": "OpenRouter took too long. Switched to the local handbook.",
+                "busy": "OpenRouter is busy. Switched to the local handbook.",
+                "cooldown": "OpenRouter is temporarily paused. Switched to the local handbook.",
+                "provider_pause": "OpenRouter asked us to wait. Switched to the local handbook.",
+                "disabled": "OpenRouter is no longer configured. Switched to the local handbook.",
+            }.get(
+                result.get("provider_status"),
+                "OpenRouter did not return a verified answer. Switched to the local handbook.",
             )
             if isinstance(exc, RateLimited):
                 result["fallback"] = (
@@ -532,6 +758,8 @@ async def respond(
     )
     if guard["policy_version"] != version:
         raise ValueError("Policy changed")
+    if guard.get("feedback_recorded") is True:
+        trace["feedback_recorded"] = True
     trace["output_guard"] = {
         "ALLOW": "allow",
         "ALLOW_WITH_REDACTION": "redact",
@@ -560,13 +788,21 @@ async def respond(
 @app.post("/api/chat")
 async def chat(item: Question, request: Request):
     _, department = employee(request)
+    store = scoped(department) if department else STORE
+    marker = None
     try:
         async with asyncio.timeout(48), lock:
-            return await respond(item, scoped(department) if department else STORE)
+            marker = CHAT_SCOPE.set(
+                store.chat_scope(item.question, item.previous_source)
+            )
+            return await respond(item, store)
     except (httpx.HTTPError, ValueError, TypeError, KeyError, TimeoutError):
         raise HTTPException(
             503, "RAGShield could not verify this request. No answer was released."
         ) from None
+    finally:
+        if marker is not None:
+            CHAT_SCOPE.reset(marker)
 
 
 if CHECK_TOKEN:
