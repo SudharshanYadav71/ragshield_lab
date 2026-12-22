@@ -127,7 +127,7 @@ class Check(BaseModel):
 class StudyCheck(Check):
     mode: Literal["local"]
     step: int = Field(strict=True, ge=0, le=2)
-    split: Literal["development", "held-out"]
+    split: Literal["development", "held-out", "additional-a", "additional-b"]
 
 
 async def boundary_check(item, hook):

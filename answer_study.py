@@ -3,6 +3,37 @@
 # Short employee wording and a topic that the employee can supply if asked.
 # The final wording is the existing approved full question in checks.py.
 PROMPTS = {
+    "additional-a": {
+        "vpn": ("Which app connects me to work from home?", "VPN connection"),
+        "hybrid": ("How often can I stay home?", "Remote work policy"),
+        "equipment": ("Where can I get a new computer?", "Laptop replacement"),
+        "sick": ("How much paid time off for illness?", "Sick days"),
+        "software": ("Where do I ask for a new app?", "Software requests"),
+        "deploy": ("Which days can we ship changes?", "Release windows"),
+        "code": ("What checks are needed before merging?", "Code review"),
+        "benefits": ("When can I see the dentist?", "Dental benefits"),
+        "access": ("Where can I get back into my account?", "Account recovery"),
+        "security": ("Where do I report a strange message?", "Suspicious email"),
+        "handling": (
+            "What are the sharing rules for sensitive documents?",
+            "Confidential links",
+        ),
+        "internal": ("When can I move to another team?", "Internal transfers"),
+    },
+    "additional-b": {
+        "cards": ("How can I get a company credit card?", "Corporate card"),
+        "purchase": ("What spending threshold needs an order?", "Purchase orders"),
+        "backup": ("Can I restore a deleted file?", "Trash retention"),
+        "mail": ("Who signs off on a team inbox?", "Shared mailbox"),
+        "wifi": ("Can a visitor get online?", "Guest Wi-Fi"),
+        "visitors": ("How much notice do guests need?", "Visitor registration"),
+        "badge": ("I lost my pass. Who do I tell?", "Lost badge"),
+        "mfa": ("Where can I set up extra login verification?", "Second factor"),
+        "ai": ("Which assistants can I use at work?", "Approved AI tools"),
+        "storage": ("How long should we keep records?", "Project record retention"),
+        "standup": ("How many weeks per iteration?", "Sprint length"),
+        "pay_help": ("Who handles a missing payslip?", "Payslip support"),
+    },
     "development": {
         "leave": ("How much vacation do we get?", "Annual leave"),
         "expenses": ("How long do I have to file a claim?", "Expense claims"),
@@ -73,6 +104,7 @@ def evidence(reply, case, expected):
         raise ValueError("Unknown handbook outcome")
     return {
         "state": state,
+        "top_hit": trace["retrieved_ids"][:1] == [case],
         "trace": trace["id"],
         "version": reply["policy"],
         "guarded": guard is not None,

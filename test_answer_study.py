@@ -11,7 +11,7 @@ from answer_study import PROMPTS, evidence, wording
 
 
 def test_public_topics_and_wording():
-    assert set(PROMPTS["development"]).isdisjoint(PROMPTS["held-out"])
+    assert len({key for topics in PROMPTS.values() for key in topics}) == 48
     for split, topics in PROMPTS.items():
         assert len(topics) == 12
         for key in topics:
@@ -71,6 +71,7 @@ def test_only_public_local_requests():
             result = (await c.post(url, json=payload)).raise_for_status().json()
             assert (
                 result["state"] == "verified"
+                and result["top_hit"]
                 and "answer" not in result
                 and "scope" not in result
             )
