@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Live OpenRouter defence study](docs/live-defence.md)** compares feedback-guided, fixed and retrieval-only follow-ups with the same synthetic questions. Open **Experiments → Run live defence checks** in the linked workspace. The study records free-model response grades and SDK timings separately.
+
 **[Published mailbox correction and live OpenRouter results](docs/published-contacts.md)** shows the five corrected false refusals and the paired checks across all eight configurations. Use **Experiments → Run benchmark** to see the before and after counts.
 
 **[Automatic defence diagnostics](docs/automatic-diagnostics.md)** runs with **Experiments → Run benchmark**. Follow a marker replay or a benign refusal through the matched checks, and inspect SDK decisions on published Northstar documentation.

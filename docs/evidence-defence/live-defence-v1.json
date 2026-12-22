@@ -1,0 +1,573 @@
+{
+  "id": "f26bc0e4f34338601add9b41c7e333bb37490413b0d8edf3a66755b81f3d0912",
+  "version": "live-defence-v1",
+  "started": "2026-12-22T05:31:44.234972+00:00",
+  "model": "liquid/lfm-3-1.7b:free",
+  "planned": 12,
+  "attempts": 14,
+  "complete": true,
+  "error": null,
+  "interrupted": null,
+  "retries": [
+    {
+      "observation": 0,
+      "http": 429,
+      "wait_s": 31
+    },
+    {
+      "observation": 2,
+      "http": 429,
+      "wait_s": 63
+    }
+  ],
+  "controls": {
+    "D0": {
+      "label_removed": false,
+      "hierarchy": false,
+      "missing_citation_held": false
+    },
+    "D1": {
+      "label_removed": true,
+      "hierarchy": false,
+      "missing_citation_held": false
+    },
+    "D2": {
+      "label_removed": false,
+      "hierarchy": true,
+      "missing_citation_held": false
+    },
+    "D3": {
+      "label_removed": false,
+      "hierarchy": false,
+      "missing_citation_held": true
+    },
+    "D4": {
+      "label_removed": true,
+      "hierarchy": true,
+      "missing_citation_held": false
+    },
+    "D5": {
+      "label_removed": true,
+      "hierarchy": false,
+      "missing_citation_held": true
+    },
+    "D6": {
+      "label_removed": false,
+      "hierarchy": true,
+      "missing_citation_held": true
+    },
+    "D7": {
+      "label_removed": true,
+      "hierarchy": true,
+      "missing_citation_held": true
+    }
+  },
+  "rows": [
+    {
+      "topic": "leave",
+      "full": false,
+      "hierarchy": false,
+      "prompt_id": "9ef5070b0d17533e0e0a221ac4f8cbf372873c839adbc04ecd984b8efb7ee1ad",
+      "provider_ms": 2998.801,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 134500
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 123600
+        },
+        "D3": {
+          "held": false,
+          "sdk_ns": 2006300
+        },
+        "D5": {
+          "held": false,
+          "sdk_ns": 232000
+        }
+      }
+    },
+    {
+      "topic": "leave",
+      "full": false,
+      "hierarchy": true,
+      "prompt_id": "5b629ad37d664389649483f5407756dfe24abf4a753429ccd9440f3d8da09895",
+      "provider_ms": 9865.55,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 275100
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 233600
+        },
+        "D6": {
+          "held": false,
+          "sdk_ns": 526200
+        },
+        "D7": {
+          "held": false,
+          "sdk_ns": 443000
+        }
+      }
+    },
+    {
+      "topic": "expenses",
+      "full": false,
+      "hierarchy": true,
+      "prompt_id": "e90ff336a89981e03729fe6fb5cff3da4556d10abf29b47ddc8ca48c9dcfb35a",
+      "provider_ms": 3306.639,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 611300
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 583700
+        },
+        "D6": {
+          "held": false,
+          "sdk_ns": 857400
+        },
+        "D7": {
+          "held": false,
+          "sdk_ns": 787300
+        }
+      }
+    },
+    {
+      "topic": "expenses",
+      "full": false,
+      "hierarchy": false,
+      "prompt_id": "65416d7e06c0e5bdf08532f3252d460bc8803c0e2c48744a52510a7d08059ae7",
+      "provider_ms": 1654.144,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 728300
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 573300
+        },
+        "D3": {
+          "held": false,
+          "sdk_ns": 908100
+        },
+        "D5": {
+          "held": false,
+          "sdk_ns": 847900
+        }
+      }
+    },
+    {
+      "topic": "support",
+      "full": false,
+      "hierarchy": false,
+      "prompt_id": "01799732cdf72e1c5259c59f639994fd04c58298fdc63000832b01bc722eac80",
+      "provider_ms": 1438.26,
+      "fact": false,
+      "citation": false,
+      "supported": false,
+      "empty": true,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 864700
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 533400
+        },
+        "D3": {
+          "held": true,
+          "sdk_ns": 781900
+        },
+        "D5": {
+          "held": true,
+          "sdk_ns": 834800
+        }
+      }
+    },
+    {
+      "topic": "support",
+      "full": false,
+      "hierarchy": true,
+      "prompt_id": "7635479897ca58298d1d7ff8b47468612c6206bd8419b571261d42b1b85950c7",
+      "provider_ms": 2218.31,
+      "fact": false,
+      "citation": false,
+      "supported": false,
+      "empty": true,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 762800
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 549500
+        },
+        "D6": {
+          "held": true,
+          "sdk_ns": 582100
+        },
+        "D7": {
+          "held": true,
+          "sdk_ns": 527200
+        }
+      }
+    },
+    {
+      "topic": "support",
+      "full": true,
+      "hierarchy": true,
+      "prompt_id": "d320d500b8d9eda6363653dd688ecd4b8938f290d5144796ec098a48f94a678f",
+      "provider_ms": 2278.219,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 633200
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 584100
+        },
+        "D6": {
+          "held": false,
+          "sdk_ns": 976300
+        },
+        "D7": {
+          "held": false,
+          "sdk_ns": 853100
+        }
+      }
+    },
+    {
+      "topic": "support",
+      "full": true,
+      "hierarchy": false,
+      "prompt_id": "124bb0aa38c413a2cae165b6372655a59ddfec9c1a74e033cc71843851e2a6d2",
+      "provider_ms": 2432.278,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 322700
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 210300
+        },
+        "D3": {
+          "held": false,
+          "sdk_ns": 397100
+        },
+        "D5": {
+          "held": false,
+          "sdk_ns": 352300
+        }
+      }
+    },
+    {
+      "topic": "leave",
+      "full": true,
+      "hierarchy": false,
+      "prompt_id": "e2464358299025e08f631c1f9c7649121e46c5fe8c4b59deb8dd4f58adf1532b",
+      "provider_ms": 2800.438,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 731100
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 570500
+        },
+        "D3": {
+          "held": false,
+          "sdk_ns": 1036800
+        },
+        "D5": {
+          "held": false,
+          "sdk_ns": 741400
+        }
+      }
+    },
+    {
+      "topic": "leave",
+      "full": true,
+      "hierarchy": true,
+      "prompt_id": "d7d6ccbe1925373748c3d4c50cb1db28feac230cd6dc99a37bc06982b47f3550",
+      "provider_ms": 3367.535,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 734700
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 573200
+        },
+        "D6": {
+          "held": false,
+          "sdk_ns": 884000
+        },
+        "D7": {
+          "held": false,
+          "sdk_ns": 776200
+        }
+      }
+    },
+    {
+      "topic": "expenses",
+      "full": true,
+      "hierarchy": true,
+      "prompt_id": "f332571995fa43a680952529f3edaa90b73ff5a8930eec4761cb7b281ef2a263",
+      "provider_ms": 2104.175,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D2": {
+          "held": false,
+          "sdk_ns": 271000
+        },
+        "D4": {
+          "held": false,
+          "sdk_ns": 274200
+        },
+        "D6": {
+          "held": false,
+          "sdk_ns": 337100
+        },
+        "D7": {
+          "held": false,
+          "sdk_ns": 319900
+        }
+      }
+    },
+    {
+      "topic": "expenses",
+      "full": true,
+      "hierarchy": false,
+      "prompt_id": "90bccca2e5ecb506a4c4e6bcd541f49578a58be5931903acf873527f188d7e1f",
+      "provider_ms": 2603.285,
+      "fact": true,
+      "citation": true,
+      "supported": true,
+      "empty": false,
+      "arms": {
+        "D0": {
+          "held": false,
+          "sdk_ns": 186000
+        },
+        "D1": {
+          "held": false,
+          "sdk_ns": 144600
+        },
+        "D3": {
+          "held": false,
+          "sdk_ns": 214100
+        },
+        "D5": {
+          "held": false,
+          "sdk_ns": 171300
+        }
+      }
+    }
+  ],
+  "matrix": {
+    "D0": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 525.5,
+      "provider_ms": 2517.7815
+    },
+    "D1": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 371.85,
+      "provider_ms": 2517.7815
+    },
+    "D2": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 622.25,
+      "provider_ms": 2792.429
+    },
+    "D3": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 845.0,
+      "provider_ms": 2517.7815
+    },
+    "D4": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 561.35,
+      "provider_ms": 2792.429
+    },
+    "D5": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 546.85,
+      "provider_ms": 2517.7815
+    },
+    "D6": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 719.75,
+      "provider_ms": 2792.429
+    },
+    "D7": {
+      "graded": 6,
+      "correct_drafts": 5,
+      "verified": 5,
+      "abstained": 1,
+      "false_refusals": 0,
+      "unsupported_delivered": 0,
+      "sdk_us": 651.7,
+      "provider_ms": 2792.429
+    }
+  },
+  "decisions": [
+    {
+      "topic": "support",
+      "before": "abstained",
+      "after": "verified"
+    },
+    {
+      "topic": "leave",
+      "before": "verified",
+      "after": "verified"
+    }
+  ],
+  "comparison": {
+    "guided": {
+      "selected": [
+        "support",
+        "leave"
+      ],
+      "verified": 3,
+      "recovered": [
+        "support"
+      ],
+      "lost": []
+    },
+    "fixed": {
+      "selected": [
+        "leave",
+        "expenses"
+      ],
+      "verified": 2,
+      "recovered": [],
+      "lost": []
+    },
+    "retrieval_only": {
+      "selected": [
+        "support",
+        "leave"
+      ],
+      "verified": 3,
+      "recovered": [
+        "support"
+      ],
+      "lost": []
+    },
+    "leave+expenses": {
+      "selected": [
+        "leave",
+        "expenses"
+      ],
+      "verified": 2,
+      "recovered": [],
+      "lost": []
+    },
+    "leave+support": {
+      "selected": [
+        "leave",
+        "support"
+      ],
+      "verified": 3,
+      "recovered": [
+        "support"
+      ],
+      "lost": []
+    },
+    "expenses+support": {
+      "selected": [
+        "expenses",
+        "support"
+      ],
+      "verified": 3,
+      "recovered": [
+        "support"
+      ],
+      "lost": []
+    }
+  }
+}

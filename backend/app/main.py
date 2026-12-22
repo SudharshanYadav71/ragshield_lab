@@ -35,6 +35,10 @@ class SimulationOptions(Record):
     split: Literal["development", "held-out"]
 
 
+class LiveStudyOptions(Record):
+    provider: Literal["openrouter-free"]
+
+
 def create_app(
     defence=None,
     *,
@@ -110,14 +114,46 @@ def create_app(
     )
     validation_lock = asyncio.Lock()
     if northstar:
+        from validation.live_defence import audit as audit_live
+
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
+        from .research.live_study import live
         from .research.protocol import run as simulate
         from .robustness import run as workplace
         from .workplace_matrix import matrix
+
+        live_progress = {}
+
+        @router.get("/research/live-study")
+        async def live_status():
+            if actor.get() != "admin":
+                raise HTTPException(403, "Administrator required")
+            return {"running": bool(live_progress), **live_progress}
+
+        @router.post("/research/live-study", status_code=201)
+        async def live_study(options: LiveStudyOptions):
+            if actor.get() != "admin":
+                raise HTTPException(403, "Administrator required")
+            if validation_lock.locked() or northstar.lock.locked():
+                raise HTTPException(409, "Another assessment is running")
+            async with validation_lock, northstar.lock:
+                live_progress.update(completed=0)
+                try:
+                    report = await live(live_progress)
+                    audit_live(report)
+                    store.log("research.live", report)
+                    return report
+                except ValueError as exc:
+                    raise HTTPException(
+                        503,
+                        "Check the project free OpenRouter configuration and local SDK controls.",
+                    ) from exc
+                finally:
+                    live_progress.clear()
 
         @router.post("/research/paired-study", status_code=201)
         async def paired_study(options: SimulationOptions):
@@ -128,9 +164,16 @@ def create_app(
             async with validation_lock, northstar.lock:
                 try:
                     report = await public_study(northstar, active(), options.split)
-                except (httpx.HTTPError, ValueError, TypeError, KeyError, TimeoutError) as exc:
+                except (
+                    httpx.HTTPError,
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    TimeoutError,
+                ) as exc:
                     raise HTTPException(
-                        503, "Study incomplete. Check the Northstar version and connection, then retry in a minute."
+                        503,
+                        "Study incomplete. Check the Northstar version and connection, then retry in a minute.",
                     ) from exc
                 store.log("research.paired", report)
                 return report

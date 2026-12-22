@@ -9,6 +9,7 @@ import Matrix from "./Matrix";
 import Workplace from "./Workplace";
 import AnswerStudy from "./AnswerStudy";
 import Diagnostics from "./Diagnostics";
+import LiveStudy from "./LiveStudy";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -25,7 +26,7 @@ function Bar({ value }) {
   );
 }
 
-export default function Research({ data, admin, act, busy }) {
+export default function Research({ data, admin, act, read, busy }) {
   const [split, setSplit] = useState(
     data.paired_study?.split ?? data.simulation?.split ?? "development",
   );
@@ -64,6 +65,13 @@ export default function Research({ data, admin, act, busy }) {
           </button>
         </form>
       )}
+      <LiveStudy
+        report={data.live_study}
+        admin={admin}
+        act={act}
+        read={read}
+        busy={busy}
+      />
       {r?.diagnostics && (
         <Diagnostics
           key={r.id}

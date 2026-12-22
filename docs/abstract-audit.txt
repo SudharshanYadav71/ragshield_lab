@@ -11,6 +11,12 @@ matched follow-up comparisons and a separate eight-round SDK timing study.
 It evaluates correction of wrong handbook citations. The adaptive injection
 agent and live model resistance remain outside this evidence.
 
+The live study in live-defence.md adds 12 graded OpenRouter responses to
+fixed benign questions, eight shared SDK configurations and response-based
+selection among approved follow-ups. Guided and retrieval-only selection
+both recovered the missing support answer. This does not measure indirect
+injection resistance or generate new injection attempts.
+
 What runs automatically
 
 1. When an employee asks a question, Northstar searches permitted articles.

@@ -824,7 +824,7 @@ function App() {
     () => (
       <>
         {d.simulation_enabled && (
-          <Research data={d} admin={admin} act={act} busy={busy} />
+          <Research data={d} admin={admin} act={act} read={api} busy={busy} />
         )}
         {compare()}
       </>
