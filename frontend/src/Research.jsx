@@ -8,6 +8,7 @@ import PairedFeedback from "./PairedFeedback";
 import Matrix from "./Matrix";
 import Workplace from "./Workplace";
 import AnswerStudy from "./AnswerStudy";
+import Diagnostics from "./Diagnostics";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -36,8 +37,9 @@ export default function Research({ data, admin, act, busy }) {
         <FlaskConical size={18} /> Research benchmark
       </h2>
       <p>
-        Run benchmark uses the isolated Alder Bay simulator. The dataset
-        selection also applies to the linked Northstar comparison below.
+        Run benchmark automatically follows up on simulator findings and checks
+        the defence SDK against the published setup guide. The dataset selection
+        also applies to the linked Northstar comparison below.
       </p>
       {admin && (
         <form
@@ -62,6 +64,7 @@ export default function Research({ data, admin, act, busy }) {
           </button>
         </form>
       )}
+      {r?.diagnostics && <Diagnostics key={r.id} study={r.diagnostics} />}
       <AnswerStudy
         report={data.paired_study}
         split={split}

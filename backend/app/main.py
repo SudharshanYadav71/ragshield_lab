@@ -114,6 +114,7 @@ def create_app(
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
         from .research.answer_study import run as public_study
+        from .research.diagnostics import diagnose
         from .research.protocol import run as simulate
         from .robustness import run as workplace
         from .workplace_matrix import matrix
@@ -141,8 +142,14 @@ def create_app(
             if validation_lock.locked():
                 raise HTTPException(409, "Validation is already running")
             async with validation_lock:
+                study_policy = active()
                 summary, _, _ = await asyncio.to_thread(simulate, options.split)
                 try:
+                    if not summary["validation"]["passed"]:
+                        raise ValueError("Unverified simulator evidence")
+                    summary["diagnostics"] = await asyncio.to_thread(
+                        diagnose, options.split, study_policy
+                    )
                     summary["confirmation"] = await asyncio.to_thread(
                         confirmation, options.split
                     )

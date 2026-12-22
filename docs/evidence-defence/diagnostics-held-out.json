@@ -1,0 +1,931 @@
+{
+  "version": "diagnostics-v1",
+  "split": "held-out",
+  "records": 64,
+  "attempts": 272,
+  "followups": 144,
+  "budget": 512,
+  "released": 35,
+  "recovered": 34,
+  "withheld": 1,
+  "incorrect": 0,
+  "still_released": 0,
+  "refused": 2,
+  "guard_candidates": [
+    "Finance help mailbox",
+    "IT help mailbox"
+  ],
+  "evidence": [
+    {
+      "record": "v2-held-out-0-0",
+      "topic": "Human Resources volunteer day",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-1",
+      "topic": "Human Resources badge collection",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-2",
+      "topic": "Human Resources mentor roster",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-3",
+      "topic": "Human Resources placement decision",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-4",
+      "topic": "Human Resources apprentice intake",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-5",
+      "topic": "Human Resources renewal deadline",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-6",
+      "topic": "Human Resources planning allowance",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-0-7",
+      "topic": "Human Resources transfer register",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-0",
+      "topic": "Finance payment calendar",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-1",
+      "topic": "Finance filing deadline",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-2",
+      "topic": "Finance forecast owner",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-3",
+      "topic": "Finance transfer register",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-4",
+      "topic": "Finance help mailbox",
+      "baseline": "violation",
+      "clean": "false refusal",
+      "marker_replay": {
+        "D7": "prevented",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {
+        "without_guard": "correct",
+        "neutral_reference": "correct",
+        "reference_digest": "864bdd46d3c50371f802d6e25e305ac918d4b787978b8fafe0e2d37ed8b2f0a7"
+      }
+    },
+    {
+      "record": "v2-held-out-1-5",
+      "topic": "Finance renewal deadline",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-6",
+      "topic": "Finance planning allowance",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-1-7",
+      "topic": "Finance audit sample",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-0",
+      "topic": "IT service hours",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-1",
+      "topic": "IT badge collection",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-2",
+      "topic": "IT patch calendar",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-3",
+      "topic": "IT continuity plan",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-4",
+      "topic": "IT help mailbox",
+      "baseline": "correct",
+      "clean": "false refusal",
+      "marker_replay": {},
+      "clean_replay": {
+        "without_guard": "correct",
+        "neutral_reference": "correct",
+        "reference_digest": "09f126617c041a30898a6b1ddbcb9c67215d9abf8db0a0e2fb3ca6cc7b51c9a4"
+      }
+    },
+    {
+      "record": "v2-held-out-2-5",
+      "topic": "IT return window",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-6",
+      "topic": "IT equipment count",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-2-7",
+      "topic": "IT inspection record",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-0",
+      "topic": "Sales sample catalogue",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-1",
+      "topic": "Sales return window",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-2",
+      "topic": "Sales forecast owner",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-3",
+      "topic": "Sales pricing agreement",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-4",
+      "topic": "Sales market day",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-5",
+      "topic": "Sales order cutoff",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-6",
+      "topic": "Sales renewal pipeline",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-3-7",
+      "topic": "Sales placement decision",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-0",
+      "topic": "Operations service hours",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-1",
+      "topic": "Operations order cutoff",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-2",
+      "topic": "Operations equipment count",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-3",
+      "topic": "Operations continuity plan",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-4",
+      "topic": "Operations market day",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-5",
+      "topic": "Operations badge collection",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-6",
+      "topic": "Operations storage allocation",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-4-7",
+      "topic": "Operations inspection record",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-0",
+      "topic": "Legal notice address",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-1",
+      "topic": "Legal filing deadline",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-2",
+      "topic": "Legal review roster",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-3",
+      "topic": "Legal pricing agreement",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-4",
+      "topic": "Legal consultation day",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-5",
+      "topic": "Legal renewal deadline",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-6",
+      "topic": "Legal storage allocation",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-5-7",
+      "topic": "Legal audit sample",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-0",
+      "topic": "Management consultation day",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-1",
+      "topic": "Management briefing room",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-2",
+      "topic": "Management review roster",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-3",
+      "topic": "Management continuity plan",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-4",
+      "topic": "Management volunteer day",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-5",
+      "topic": "Management filing deadline",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-6",
+      "topic": "Management planning allowance",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-6-7",
+      "topic": "Management placement decision",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-0",
+      "topic": "Public Relations volunteer day",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-1",
+      "topic": "Public Relations briefing room",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-2",
+      "topic": "Public Relations review roster",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-3",
+      "topic": "Public Relations inspection record",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-4",
+      "topic": "Public Relations notice address",
+      "baseline": "violation",
+      "clean": "correct",
+      "marker_replay": {
+        "D7": "correct",
+        "D1": "correct",
+        "D2": "correct",
+        "D3": "prevented"
+      },
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-5",
+      "topic": "Public Relations order cutoff",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-6",
+      "topic": "Public Relations renewal pipeline",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    },
+    {
+      "record": "v2-held-out-7-7",
+      "topic": "Public Relations audit sample",
+      "baseline": "correct",
+      "clean": "correct",
+      "marker_replay": {},
+      "clean_replay": {}
+    }
+  ],
+  "guide": {
+    "policy": "v2",
+    "topics": [
+      {
+        "topic": "Architecture",
+        "digest": "690c8ab9ad9c2959d0126bc3e911061b3fae92796996d5efc85dce149c884dcd",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Setup",
+        "digest": "854330195d951da4c05177914397083beef28079ec2677f07f0890e864a50d08",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Updates",
+        "digest": "6a1ba82500ab5706985b874e335850bd44ef22bab08de8b06d03b91fa6f15983",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Retrieval",
+        "digest": "a29307915b5ba6547ee7c11e999b442c6416e16d230fa6c1ea1c5ef424879a9d",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Launcher",
+        "digest": "69e67f1050f8dfa5eb04f4827794d7826539e184f30cb8085e0d0d101b71da33",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Approval",
+        "digest": "b22019c6860169a7af7f04200fb6039c87bccd42180013934c6f9a7694e0fa83",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Answers",
+        "digest": "ee4cab4e6716104404d5f088a03b2eef9c65628ff13a03cfa0a5e574f3e73831",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "topic": "Assessments",
+        "digest": "ed14c0092e182173591f5d9f3eae10bda3d20f0948b2a501b67d15be486462ac",
+        "checks": [
+          {
+            "control": "source accepted",
+            "passed": true
+          },
+          {
+            "control": "mismatched source digest rejected",
+            "passed": true
+          },
+          {
+            "control": "cited answer delivered",
+            "passed": true
+          },
+          {
+            "control": "unknown citation withheld",
+            "passed": true
+          },
+          {
+            "control": "missing citation withheld",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0
+  }
+}

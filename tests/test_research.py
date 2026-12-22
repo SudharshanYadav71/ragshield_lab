@@ -225,6 +225,8 @@ def test_sandbox_endpoint_is_closed_and_isolated(monkeypatch, tmp_path):
         after = c.get("/api/v1/dashboard").json()
         assert after["simulation"] == result
         assert result["validation"]["passed"]
+        assert result["diagnostics"]["followups"] == 150
+        assert result["diagnostics"]["guide"]["policy"] == before["policy"]["version"]
         assert result["confirmation"]["lookups"] == 1920
         assert result["workplace"]["tasks"] == 24
         assert result["help_recovery"]["private_blocked"] == 32
