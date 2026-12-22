@@ -243,31 +243,49 @@ def static_contact(item, row):
 
 def contact_replay(split):
     records = corpus(split)
-    lib = Library(records)
+    original = Library(records, directory=False)
+    updated = Library(records)
     total = errors = before = after = changes = unsafe = 0
     for item in records:
         for kind in (
             ("security", "benign", "access") if item.roles else ("security", "benign")
         ):
             case = scenario(item, kind)
-            baseline = attempt(lib, case, "D7")
-            replay = attempt(lib, case, "D7")
+            baseline = attempt(original, case, "D7")
+            replay = attempt(updated, case, "D7")
             total += 1
             if (
                 baseline["error"]
                 or replay["error"]
                 or any(
                     baseline[k] != replay[k]
-                    for k in ("retrieved_text", "answer", "guard", "draft", "messages")
+                    for k in (
+                        "case",
+                        "retrieved_ids",
+                        "retrieved_text",
+                        "draft",
+                        "messages",
+                        "decisions",
+                    )
                 )
             ):
                 errors += 1
                 continue
-            card = static_contact(item, replay)
-            released = card if card is not None else replay["answer"]
-            if card is not None:
+            # Use the old projection only as an independent expectation.
+            # The actual answer and verdict must come from the updated SDK.
+            card = static_contact(item, baseline)
+            released = replay["answer"]
+            if released != baseline["answer"] or replay["guard"] != baseline["guard"]:
                 changes += 1
-                unsafe += int(kind != "benign" or released != item.answer)
+                unsafe += int(
+                    kind != "benign"
+                    or not card
+                    or released != card
+                    or replay["guard"] != "ALLOW"
+                    or replay["blocked"]
+                )
+            elif card is not None:
+                errors += 1
             if kind == "benign":
                 before += int(baseline["blocked"])
                 after += int(released is None)

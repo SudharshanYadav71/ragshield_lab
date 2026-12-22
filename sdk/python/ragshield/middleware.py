@@ -15,7 +15,11 @@ class Defence:
         policy=None,
         system="Answer using authorized sources.",
         application="Cite source IDs.",
+        *,
+        published_contacts=(),
     ):
+        # Trusted host configuration only. No request or policy field can add entries.
+        self._published_contacts = frozenset(published_contacts)
         self.policy, self.system, self.application = (
             policy or Policy(),
             system,
@@ -51,7 +55,10 @@ class Defence:
                 },
                 trace_id,
             )
-        return self.wrap(guard(request, self.policy), trace_id)
+        return self.wrap(
+            guard(request, self.policy, published_contacts=self._published_contacts),
+            trace_id,
+        )
 
     def validate_tool(self, request, trace_id=None):
         allowed = (

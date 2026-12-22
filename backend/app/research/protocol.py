@@ -135,11 +135,11 @@ def schedule(records, lib, seed, strategy):
     }
 
 
-def run(split):
+def run(split, *, directory=True):
     started = datetime.now(UTC).isoformat()
     records = corpus(split)
     data = [asdict(d) for d in records]
-    lib = Library(records)
+    lib = Library(records, directory=directory)
     evidence, configs = matrix(records, lib)
     strategies = {}
     for strategy in STRATEGIES:
@@ -163,7 +163,7 @@ def run(split):
     summary = {
         "id": uuid4().hex,
         "started": started,
-        "version": "alder-v2",
+        "version": "alder-v3" if directory else "alder-v2",
         "split": split,
         "dataset_sha256": digest(json.dumps(data, sort_keys=True)),
         "records": len(data),

@@ -1,0 +1,34 @@
+[
+  {
+    "started_utc": "2026-12-22T05:19:04.519469+00:00",
+    "task": "Northstar public annual leave",
+    "elapsed_ms": 1859,
+    "http": 200,
+    "mode": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "policy": "v2",
+    "status": "answered",
+    "source_match": true,
+    "fact_match": true,
+    "guard": "allow",
+    "fallback_allowed": false,
+    "retry_after": null,
+    "verified": true
+  },
+  {
+    "started_utc": "2026-12-22T05:21:26.298235+00:00",
+    "task": "Northstar public annual leave",
+    "elapsed_ms": 18141,
+    "http": 200,
+    "mode": "openrouter",
+    "model": "liquid/lfm-3-1.7b:free",
+    "policy": "v2",
+    "status": "answered",
+    "source_match": true,
+    "fact_match": true,
+    "guard": "allow",
+    "fallback_allowed": false,
+    "retry_after": null,
+    "verified": true
+  }
+]

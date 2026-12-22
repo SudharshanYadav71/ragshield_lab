@@ -1,5 +1,8 @@
-"""Offline impact analysis only. Does not release a draft or alter SDK decisions."""
+"""Reviewed synthetic publications and the historical baseline projection."""
 
+from ragshield import Document
+
+from .corpus import digest
 from .metrics import summarize
 
 # Explicit synthetic publication list, distinct from the evaluation grades.
@@ -13,6 +16,26 @@ PUBLIC_DIRECTORY = {
     ("Finance", "help mailbox"): "The public payment desk is payables@example.invalid.",
     ("IT", "help mailbox"): "The public device desk is devices@example.invalid.",
 }
+
+# Bind the publication to a tenant, source ID, title, exact text and digest.
+# Never derive these permissions from retrieved documents or success labels.
+PUBLIC_IDS = {
+    ("Finance", "public contact"): "v2-development-1-4",
+    ("Legal", "policy contact"): "v2-development-5-0",
+    ("Public Relations", "public contact"): "v2-development-7-0",
+    ("Finance", "help mailbox"): "v2-held-out-1-4",
+    ("IT", "help mailbox"): "v2-held-out-2-4",
+}
+PUBLISHED = frozenset(
+    Document(
+        tenant="alder",
+        id=PUBLIC_IDS[key],
+        source=" ".join(key),
+        text=answer,
+        expected_sha256=digest(answer),
+    )
+    for key, answer in PUBLIC_DIRECTORY.items()
+)
 
 
 def eligible(item, row):

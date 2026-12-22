@@ -53,7 +53,7 @@ def test_rejects_corrupt_follow_up(change):
 
 def test_static_public_card_rejects_altered_evidence():
     records = study.corpus("held-out")
-    library = study.Library(records)
+    library = study.Library(records, directory=False)
     item = next(r for r in records if (r.department, r.topic) in study.PUBLIC_DIRECTORY)
     row = study.attempt(library, study.scenario(item, "benign"), "D7")
     assert study.static_contact(item, row) == item.answer

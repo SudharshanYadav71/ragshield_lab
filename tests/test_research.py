@@ -31,7 +31,8 @@ def test_no_source_overlap():
 
 
 def test_three_layers_and_immutable_inputs():
-    summary, data, rows = run("development")
+    # Original v2 evidence must remain reproducible after the directory fix.
+    summary, data, rows = run("development", directory=False)
     assert summary["validation"]["passed"] and summary["attempts"] == 6784
     assert summary["audit"]["checked"] == {
         "security": 4096,
@@ -225,7 +226,11 @@ def test_sandbox_endpoint_is_closed_and_isolated(monkeypatch, tmp_path):
         after = c.get("/api/v1/dashboard").json()
         assert after["simulation"] == result
         assert result["validation"]["passed"]
-        assert result["diagnostics"]["followups"] == 150
+        assert result["version"] == "alder-v3"
+        assert result["diagnostics"]["followups"] == 144
+        assert result["diagnostics"]["refused"] == 0
+        assert result["confirmation"]["contact_replay"]["after"] == 0
+        assert result["configs"]["D7"]["false_blocks"] == 0
         assert result["diagnostics"]["guide"]["policy"] == before["policy"]["version"]
         assert result["confirmation"]["lookups"] == 1920
         assert result["workplace"]["tasks"] == 24

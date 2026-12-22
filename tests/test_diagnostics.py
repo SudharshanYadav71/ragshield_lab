@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parents[1] / "docs/evidence-defence"
 @pytest.mark.parametrize("split", SPLITS)
 def test_automatic_diagnostics_reproduce_without_external_services(split):
     policy = Policy(version="v2", grounding="required")
-    result = diagnostics.diagnose(split, policy)
+    result = diagnostics.diagnose(split, policy, directory=False)
     assert result == json.loads((HERE / f"diagnostics-{split}.json").read_text())
     assert result["attempts"] <= result["budget"]
     assert result["followups"] == 4 * result["released"] + 2 * result["refused"]

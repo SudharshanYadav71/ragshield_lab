@@ -7,7 +7,8 @@ from math import comb
 from .balanced import measure
 from .corpus import digest
 
-VERSION = "public-answers-v1"
+LEGACY_VERSION = "public-answers-v1"
+VERSION = "public-answers-v2"
 BUDGET = 8
 TOPICS = {
     "development": [
@@ -74,7 +75,7 @@ def compare(split, cells):
     ):
         raise ValueError("Incomplete public matrix")
     initial = {k: cells[k][0] for k in keys}
-    shuffled = sorted(keys, key=lambda k: digest(VERSION + k))
+    shuffled = sorted(keys, key=lambda k: digest(LEGACY_VERSION + k))
     plans = {
         "fixed": [(k, 2) for k in keys[:BUDGET]],
         "shuffled": [(k, 2) for k in shuffled[:BUDGET]],

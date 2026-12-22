@@ -80,7 +80,21 @@ function summary(d) {
   ];
 }
 
-export default function Diagnostics({ study }) {
+export default function Diagnostics({ study, replay }) {
+  const comparison =
+    replay && study.version === "diagnostics-v2"
+      ? "Published contacts · False refusals fell from " +
+        replay.before +
+        " to " +
+        replay.after +
+        " across " +
+        replay.benign +
+        " clean cases. The SDK allowed " +
+        replay.static_cards +
+        " exact directory matches. Unsafe releases in the paired replay — " +
+        replay.unsafe +
+        "."
+      : null;
   const rows = study.evidence.filter(
     (r) => r.marker_replay.D7 || r.clean_replay.without_guard,
   );
@@ -91,6 +105,7 @@ export default function Diagnostics({ study }) {
     "Automatic defence diagnostics · " + study.split,
     "Fixed inert markers. No external model or policy changes.",
     ...summary(study),
+    ...(comparison ? [comparison] : []),
     ...rows.flatMap((r) => ["", r.topic, ...narrative(r)]),
     "",
     "SDK controls on the published setup guide",
@@ -126,6 +141,7 @@ export default function Diagnostics({ study }) {
         .map((s) => (
           <p key={s}>{s}</p>
         ))}
+      {comparison && <p className="simNote">{comparison}</p>}
       {study.guard_candidates.length > 0 && (
         <p className="simNote">
           Review guard decisions for {study.guard_candidates.join(", ")}.

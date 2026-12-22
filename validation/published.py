@@ -23,7 +23,7 @@ def compare_table(path, expected, ignore=()):
 
 
 def reproduce(split):
-    summary, _, rows = run(split)
+    summary, _, rows = run(split, directory=False)
     reference = json.loads(
         (EVIDENCE / f"{split}-summary.json").read_text(encoding="utf8")
     )

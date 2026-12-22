@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Published mailbox correction and live OpenRouter results](docs/published-contacts.md)** shows the five corrected false refusals and the paired checks across all eight configurations. Use **Experiments → Run benchmark** to see the before and after counts.
+
 **[Automatic defence diagnostics](docs/automatic-diagnostics.md)** runs with **Experiments → Run benchmark**. Follow a marker replay or a benign refusal through the matched checks, and inspect SDK decisions on published Northstar documentation.
 
 **[Guided Northstar answer study](docs/answer-study.md)** compares follow-up choices on 24 public handbook topics. In the linked workspace open **Experiments → Compare guided checks**. Download the explanation to see which citations improved and where the isolated SDK refused benign answers. This study runs locally with the companion `codex/northstar-chat` branch.

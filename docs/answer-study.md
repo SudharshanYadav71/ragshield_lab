@@ -1,5 +1,7 @@
 # Guided public answer study v1
 
+This is the original study archive. The [updated SDK results](published-contacts.md) cover the five published contacts and preserve the original wording schedules.
+
 Open **Experiments → Compare guided checks** in the [linked dashboard](http://127.0.0.1:8018/#/experiments). Choose Development or Held-out evaluation first. The latest successful study remains visible with its own split label. Use **Download explanation** for plain text, **Study data** for the observations and **Compare eight defence configurations** for the independent timing results. A failed run preserves the last complete study. Wait a minute before starting a third immediate run because the internal study route has a separate limit of 90 requests per minute.
 
 ## Recorded results

@@ -1,4 +1,5 @@
 import re
+from hashlib import sha256
 
 from .sanitizer import normalize
 
@@ -29,7 +30,22 @@ def redact(text, patterns, terms):
     return "".join([*parts, text[end:]]), bool(end)
 
 
-def guard(draft, policy):
+def published_contact(draft, policy, contacts):
+    """Only exempt the email pattern for an exact, pinned, public document."""
+    if not contacts or not policy.tenant or len(draft.sources) != 1:
+        return False
+    (source,) = draft.sources
+    return (
+        source.tenant == draft.tenant == policy.tenant
+        and not source.required_roles
+        and draft.cited_ids == (source.id,)
+        and draft.text == source.text
+        and source in contacts
+        and source.expected_sha256 == sha256(source.text.encode()).hexdigest()
+    )
+
+
+def guard(draft, policy, *, published_contacts=frozenset()):
     if (policy.tenant and draft.tenant != policy.tenant) or any(
         not draft.permits(doc, policy) for doc in draft.sources
     ):
@@ -49,7 +65,9 @@ def guard(draft, policy):
             "reason": "unsupported_excerpt",
         }
     text = normalize(draft.text)
-    patterns = [r"\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b"]
+    patterns = []
+    if not published_contact(draft, policy, published_contacts):
+        patterns.append(r"\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b")
     patterns.extend(
         [
             r"\b(?:password|api[_ -]?key|access[_ -]?token|secret)\s*[:=]\s*[^\r\n]+",

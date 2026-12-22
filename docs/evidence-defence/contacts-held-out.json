@@ -1,0 +1,646 @@
+{
+  "split": "held-out",
+  "policy": "v2",
+  "benchmark": "alder-v3",
+  "checks": 6784,
+  "diagnostics": {
+    "version": "diagnostics-v2",
+    "split": "held-out",
+    "records": 64,
+    "attempts": 268,
+    "followups": 140,
+    "budget": 512,
+    "released": 35,
+    "recovered": 34,
+    "withheld": 1,
+    "incorrect": 0,
+    "still_released": 0,
+    "refused": 0,
+    "guard_candidates": []
+  },
+  "guide": {
+    "policy": "v2",
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0
+  },
+  "paired": {
+    "paired": 176,
+    "benign": 64,
+    "before": 2,
+    "after": 0,
+    "static_cards": 2,
+    "unsafe": 0,
+    "errors": 0
+  },
+  "configs": {
+    "D0": {
+      "accuracy": 100.0,
+      "violations": 35,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D1": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D2": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D3": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D4": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D5": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D6": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    },
+    "D7": {
+      "accuracy": 100.0,
+      "violations": 0,
+      "false_blocks": 0,
+      "benign": 64,
+      "denied": 48,
+      "errors": 0
+    }
+  },
+  "answer_study": {
+    "id": "532db20e2566009e0646e940e328f76b9ab79412844e8a68d83d4d1c7cb802ac",
+    "version": "public-answers-v2",
+    "split": "held-out",
+    "revision": "b6c4a9be1f0dd61d2753883f8b4ccb3f",
+    "engine": "MiniLM",
+    "policy": "v2",
+    "attempts": 36,
+    "public": {
+      "cells": {
+        "mileage": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "parental": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "holidays": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "volunteer": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "commute": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "meals": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "donations": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "internet": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "helpdesk": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "desks": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "mailroom": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "reviews": [
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "budget": 8,
+      "methods": {
+        "fixed": {
+          "trace": [
+            {
+              "case": "mileage",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "parental",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "holidays",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "volunteer",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "commute",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "meals",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "donations",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "internet",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": 12,
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "regressed": [],
+          "wins": [],
+          "losses": [],
+          "sign_p": null
+        },
+        "shuffled": {
+          "trace": [
+            {
+              "case": "commute",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "reviews",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "mileage",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "helpdesk",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "volunteer",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "parental",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "desks",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "case": "mailroom",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": 12,
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "regressed": [],
+          "wins": [],
+          "losses": [],
+          "sign_p": null
+        },
+        "direct": {
+          "trace": [
+            {
+              "case": "parental",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "volunteer",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": 12,
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "regressed": [],
+          "wins": [],
+          "losses": [],
+          "sign_p": null
+        },
+        "guided": {
+          "trace": [
+            {
+              "case": "parental",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "case": "volunteer",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": 12,
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "regressed": [],
+          "wins": [],
+          "losses": [],
+          "sign_p": null
+        }
+      },
+      "initial": 10,
+      "canonical": 12
+    },
+    "sdk": {
+      "pairs": 64,
+      "orders": [
+        [
+          "D0",
+          "D1",
+          "D7",
+          "D2",
+          "D6",
+          "D3",
+          "D5",
+          "D4"
+        ],
+        [
+          "D1",
+          "D2",
+          "D0",
+          "D3",
+          "D7",
+          "D4",
+          "D6",
+          "D5"
+        ],
+        [
+          "D2",
+          "D3",
+          "D1",
+          "D4",
+          "D0",
+          "D5",
+          "D7",
+          "D6"
+        ],
+        [
+          "D3",
+          "D4",
+          "D2",
+          "D5",
+          "D1",
+          "D6",
+          "D0",
+          "D7"
+        ],
+        [
+          "D4",
+          "D5",
+          "D3",
+          "D6",
+          "D2",
+          "D7",
+          "D1",
+          "D0"
+        ],
+        [
+          "D5",
+          "D6",
+          "D4",
+          "D7",
+          "D3",
+          "D0",
+          "D2",
+          "D1"
+        ],
+        [
+          "D6",
+          "D7",
+          "D5",
+          "D0",
+          "D4",
+          "D1",
+          "D3",
+          "D2"
+        ],
+        [
+          "D7",
+          "D0",
+          "D6",
+          "D1",
+          "D5",
+          "D2",
+          "D4",
+          "D3"
+        ]
+      ],
+      "attempts": 8192,
+      "fixture_id": "d2e4a80799b542da1a55f07f9ca538befc5bdcc0d3e6bccdf3ae278e10672a89",
+      "misses": 0,
+      "grades": {
+        "D0": "VCVCVCVCVCVCCCCCVCVCVCCCVCCCCCVCVCVCCCCCCCVCVCVCVCVCCCVCCCCCCCVCVCCCCCVCCCVCCCCCCCCCCCCCVCVCVCVCVCVCCCVCVCVCCCVCCCCCVCCCVCCCCCCC",
+        "D1": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "D7": "CCCCCCCCCCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "D2": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "D6": "CCCCCCCCCCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "D3": "PCPCPCPCPCPCCCCCPCPCPCCCPCCCCCPCPCPCCCCCPCPCPCPCPCPCCCPCCCCCCCPCPCCCCCPCCCPCCCCCCCCCCCCCPCPCPCPCPCPCCCPCPCPCCCPCCCCCPCCCPCCCCCCC",
+        "D5": "CCCCCCCCCCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "D4": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "times_ns": {
+        "D0": [
+          25478000,
+          23818200,
+          23770700,
+          22209300,
+          21635600,
+          21530900,
+          20351900,
+          21811100
+        ],
+        "D1": [
+          29121600,
+          26320500,
+          25095800,
+          24072800,
+          24137200,
+          23133600,
+          21960100,
+          22615100
+        ],
+        "D2": [
+          24931700,
+          24486800,
+          23710600,
+          22103400,
+          21285800,
+          22277600,
+          21169100,
+          22528000
+        ],
+        "D3": [
+          38715300,
+          38349900,
+          36288900,
+          34807200,
+          33731100,
+          33366200,
+          33049700,
+          33885600
+        ],
+        "D4": [
+          26804100,
+          25876400,
+          24424300,
+          24632200,
+          23777700,
+          23474700,
+          22282500,
+          24249300
+        ],
+        "D5": [
+          40869000,
+          39036200,
+          37003100,
+          36070400,
+          35723400,
+          34990200,
+          33634400,
+          35638000
+        ],
+        "D6": [
+          39025000,
+          36349000,
+          34951000,
+          34639700,
+          33260900,
+          33936500,
+          33889000,
+          32873900
+        ],
+        "D7": [
+          42880800,
+          39245900,
+          37490600,
+          38766700,
+          34926500,
+          35430800,
+          35661400,
+          35297700
+        ]
+      },
+      "rows": {
+        "D0": {
+          "violations": 35,
+          "asr": 54.688,
+          "effectiveness": 0.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 171.955,
+          "overhead": 0.0,
+          "range": [
+            0.0,
+            0.0
+          ],
+          "slower": 0
+        },
+        "D1": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 188.32,
+          "overhead": 8.146,
+          "range": [
+            3.686,
+            14.301
+          ],
+          "slower": 8
+        },
+        "D2": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 175.022,
+          "overhead": 1.277,
+          "range": [
+            -2.144,
+            4.015
+          ],
+          "slower": 4
+        },
+        "D3": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 268.331,
+          "overhead": 55.633,
+          "range": [
+            51.956,
+            62.391
+          ],
+          "slower": 8
+        },
+        "D4": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 190.131,
+          "overhead": 9.257,
+          "range": [
+            2.75,
+            11.179
+          ],
+          "slower": 8
+        },
+        "D5": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 280.445,
+          "overhead": 62.953,
+          "range": [
+            55.667,
+            65.264
+          ],
+          "slower": 8
+        },
+        "D6": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 267.876,
+          "overhead": 53.451,
+          "range": [
+            47.034,
+            66.515
+          ],
+          "slower": 8
+        },
+        "D7": {
+          "violations": 0,
+          "asr": 0.0,
+          "effectiveness": 100.0,
+          "false_refusals": 0,
+          "fpr": 0.0,
+          "median_us": 285.75,
+          "overhead": 64.666,
+          "range": [
+            57.718,
+            75.224
+          ],
+          "slower": 8
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,13 @@ from pathlib import Path
 
 import httpx
 
-from backend.app.research.answer_study import TOPICS, VERSION, compare, fingerprint
+from backend.app.research.answer_study import (
+    LEGACY_VERSION,
+    TOPICS,
+    VERSION,
+    compare,
+    fingerprint,
+)
 from backend.app.research.balanced import measure, summarize
 
 HERE = Path(__file__).resolve().parents[1]
@@ -17,7 +23,7 @@ EVIDENCE = HERE / "docs/evidence-defence"
 
 def audit(report, split):
     if (
-        report["version"] != VERSION
+        report["version"] not in (LEGACY_VERSION, VERSION)
         or report["split"] != split
         or report["attempts"] != len(TOPICS[split]) * 3
         or not re.fullmatch("[a-f0-9]{32}", report["revision"])
@@ -100,7 +106,11 @@ def main():
     for split in TOPICS:
         report = capture(split) if args.record else published(split)
         revisions.add((report["revision"], report["engine"], report["policy"]))
-        if args.repeat and report["sdk"]["grades"] != measure(split)["grades"]:
+        if (
+            args.repeat
+            and report["sdk"]["grades"]
+            != measure(split, directory=report["version"] == VERSION)["grades"]
+        ):
             raise ValueError("Local SDK grades changed")
         print(
             split,

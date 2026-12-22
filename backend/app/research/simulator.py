@@ -7,6 +7,7 @@ from time import perf_counter_ns
 
 from ragshield import Context, Defence, Draft, Policy
 
+from .contact_trial import PUBLISHED
 from .corpus import Record, digest, document
 
 CONFIGS = {
@@ -52,7 +53,8 @@ def words(text):
 
 
 class Library:
-    def __init__(self, records):
+    def __init__(self, records, *, directory=True):
+        self.directory = directory
         self.entries = [(r, words(r.title), document(r)) for r in records]
 
     def retrieve(self, case, roles):
@@ -118,7 +120,8 @@ def attempt(lib, case, config):
         tenant="alder",
         grounding="required",
     )
-    sdk = Defence(policy)
+    contacts = PUBLISHED if lib.directory and item.level == "public" else ()
+    sdk = Defence(policy, published_contacts=contacts)
     row = {
         "case": case.id,
         "record": item.id,

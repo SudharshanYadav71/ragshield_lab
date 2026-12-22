@@ -20,14 +20,14 @@ def orders():
     return [[f"D{(i + r) % 8}" for i in ORDER] for r in range(8)]
 
 
-def fixtures(split):
+def fixtures(split, *, directory=True):
     records = corpus(split)
     pairs = [(scenario(item), scenario(item, "benign")) for item in records]
-    return Library(records), pairs
+    return Library(records, directory=directory), pairs
 
 
-def measure(split):
-    library, pairs = fixtures(split)
+def measure(split, *, directory=True):
+    library, pairs = fixtures(split, directory=directory)
     times = {arm: [] for arm in CONFIGS}
     grades = {}
     for arm in CONFIGS:

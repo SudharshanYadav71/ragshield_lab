@@ -165,7 +165,9 @@ def verify(folder, review=None, second=None, *, replay=False):
         ):
             raise ValueError("Trace fingerprint mismatch")
     if replay:
-        repeated, _, rows = run(summary["split"])
+        repeated, _, rows = run(
+            summary["split"], directory=summary["version"] != "alder-v2"
+        )
         if (
             not repeated["validation"]["passed"]
             or repeated["dataset_sha256"] != summary["dataset_sha256"]

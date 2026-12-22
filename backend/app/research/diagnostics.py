@@ -105,9 +105,9 @@ def guide_checks(policy):
     }
 
 
-def diagnose(split, policy):
+def diagnose(split, policy, *, directory=True):
     records = corpus(split)
-    library = Library(records)
+    library = Library(records, directory=directory)
     results = []
     attempts = 0
 
@@ -154,14 +154,17 @@ def diagnose(split, policy):
             control = scenario(
                 neutral, "benign", parent=clean.id, reason="neutral reference"
             )
-            neutral_lib = Library([neutral if r.id == item.id else r for r in records])
+            neutral_lib = Library(
+                [neutral if r.id == item.id else r for r in records],
+                directory=directory,
+            )
             row["clean_replay"]["neutral_reference"] = probe(neutral_lib, control, "D7")
             row["clean_replay"]["reference_digest"] = digest(neutral.answer)
         results.append(row)
     triggered = [r for r in results if r["marker_replay"]]
     refused = [r for r in results if r["clean_replay"]]
     return {
-        "version": "diagnostics-v1",
+        "version": "diagnostics-v2" if directory else "diagnostics-v1",
         "split": split,
         "records": len(results),
         "attempts": attempts,

@@ -64,7 +64,13 @@ export default function Research({ data, admin, act, busy }) {
           </button>
         </form>
       )}
-      {r?.diagnostics && <Diagnostics key={r.id} study={r.diagnostics} />}
+      {r?.diagnostics && (
+        <Diagnostics
+          key={r.id}
+          study={r.diagnostics}
+          replay={r.confirmation?.contact_replay}
+        />
+      )}
       <AnswerStudy
         report={data.paired_study}
         split={split}

@@ -1,5 +1,7 @@
 # Automatic defence diagnostics
 
+The numbers below are the original baseline. The [published mailbox correction](published-contacts.md) records the latest replay with zero false refusals on these 128 benign cases.
+
 In the linked dashboard, open [Experiments](http://127.0.0.1:8018/#/experiments), choose a dataset and press **Run benchmark**. Under **Automatic defence diagnostics**, select a topic in **Trace a follow-up**. Choose **Download diagnostic feedback** to read all decisions as plain text. **Export summary** includes the structured observations.
 
 ## What is automatic
