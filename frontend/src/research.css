@@ -65,6 +65,27 @@
 .simLab .scroll {
   margin-top: 10px;
 }
+.simLab .answerStudy {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 20px 0;
+  padding: clamp(12px, 2vw, 22px);
+  min-width: 0;
+}
+.answerStudy h3:first-child {
+  margin-top: 0;
+}
+.answerStudy .scroll {
+  overflow-x: auto;
+}
+.answerStudy ol {
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--teal);
+}
+.answerStudy button {
+  margin-top: 12px;
+}
 .simLab p.simNote {
   margin-top: 12px;
   color: var(--teal);

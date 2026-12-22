@@ -6,6 +6,11 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The subsequent linked public-answer study in answer-study.md covers 24 topics,
+matched follow-up comparisons and a separate eight-round SDK timing study.
+It evaluates correction of wrong handbook citations. The adaptive injection
+agent and live model resistance remain outside this evidence.
+
 What runs automatically
 
 1. When an employee asks a question, Northstar searches permitted articles.
@@ -153,3 +158,4 @@ uv run --locked python -m pytest -q
 uv run --locked python -m validation.published
 uv run --locked python -m validation.confirmation
 uv run --locked python -m validation.help_recovery
+uv run --locked python -m validation.answer_study --repeat

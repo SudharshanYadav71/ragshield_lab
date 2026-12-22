@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Guided Northstar answer study](docs/answer-study.md)** compares follow-up choices on 24 public handbook topics. In the linked workspace open **Experiments → Compare guided checks**. Download the explanation to see which citations improved and where the isolated SDK refused benign answers. This study runs locally with the companion `codex/northstar-chat` branch.
+
 **[Paired feedback results](docs/paired-feedback.md)** show what each testing method missed. In the held-out simulator, direct clarification covered 69 distinct marked sources, stepwise feedback 54 and fixed order 61. Supplying the full title from the start covered all 104. Open **Experiments → Research benchmark** to compare schedules and the eight-policy replay.
 
 The [linked validation report](docs/linked-checks.md) covers the live worksheet recheck, all four OpenRouter tasks and the local Northstar availability measurements.

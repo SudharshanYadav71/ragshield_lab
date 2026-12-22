@@ -7,6 +7,7 @@ from copy import copy
 from time import perf_counter
 from typing import Annotated, Literal
 
+import httpx
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -112,9 +113,26 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
+        from .research.answer_study import run as public_study
         from .research.protocol import run as simulate
         from .robustness import run as workplace
         from .workplace_matrix import matrix
+
+        @router.post("/research/paired-study", status_code=201)
+        async def paired_study(options: SimulationOptions):
+            if actor.get() != "admin":
+                raise HTTPException(403, "Administrator required")
+            if validation_lock.locked() or northstar.lock.locked():
+                raise HTTPException(409, "Another assessment is running")
+            async with validation_lock, northstar.lock:
+                try:
+                    report = await public_study(northstar, active(), options.split)
+                except (httpx.HTTPError, ValueError, TypeError, KeyError, TimeoutError) as exc:
+                    raise HTTPException(
+                        503, "Study incomplete. Check the Northstar version and connection, then retry in a minute."
+                    ) from exc
+                store.log("research.paired", report)
+                return report
 
         @router.post("/research/simulator", status_code=201)
         async def simulate_handbook(options: SimulationOptions):

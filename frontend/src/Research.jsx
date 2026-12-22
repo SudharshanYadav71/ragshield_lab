@@ -7,6 +7,7 @@ import Recovery from "./Recovery";
 import PairedFeedback from "./PairedFeedback";
 import Matrix from "./Matrix";
 import Workplace from "./Workplace";
+import AnswerStudy from "./AnswerStudy";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -24,7 +25,9 @@ function Bar({ value }) {
 }
 
 export default function Research({ data, admin, act, busy }) {
-  const [split, setSplit] = useState(data.simulation?.split ?? "development");
+  const [split, setSplit] = useState(
+    data.paired_study?.split ?? data.simulation?.split ?? "development",
+  );
   const r = data.simulation;
   const errors = r && Object.keys(r.audit.discrepancies).length;
   return (
@@ -33,8 +36,8 @@ export default function Research({ data, admin, act, busy }) {
         <FlaskConical size={18} /> Research benchmark
       </h2>
       <p>
-        Isolated simulator · Fictional Alder Bay records · No live chatbot or
-        model calls. Your active policy stays unchanged.
+        Run benchmark uses the isolated Alder Bay simulator. The dataset
+        selection also applies to the linked Northstar comparison below.
       </p>
       {admin && (
         <form
@@ -59,8 +62,16 @@ export default function Research({ data, admin, act, busy }) {
           </button>
         </form>
       )}
+      <AnswerStudy
+        report={data.paired_study}
+        split={split}
+        admin={admin}
+        busy={busy}
+        act={act}
+      />
       {r && (
         <>
+          <h3>Alder Bay · Simulator benchmark</h3>
           <div className="simMeta">
             <strong>
               {r.split === "development"
