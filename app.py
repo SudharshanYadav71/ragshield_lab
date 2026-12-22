@@ -51,6 +51,7 @@ app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False
 )
 requests = deque()
+study_requests = deque()
 provider_resume_at = 0.0
 provider_failures = 0
 pause_reason = "rate_limit"
@@ -104,14 +105,19 @@ async def boundary(request: Request, call_next):
         if not size.isdecimal() or len(size) > 5 or int(size) > 6000:
             return JSONResponse({}, 413)
         now = time.monotonic()
-        while requests and now - requests[0] > 60:
-            requests.popleft()
-        if len(requests) >= 45 and request.url.path != "/internal/check":
+        study = request.url.path == "/internal/public-study"
+        bucket = study_requests if study else requests
+        while bucket and now - bucket[0] > 60:
+            bucket.popleft()
+        if (
+            len(bucket) >= (90 if study else 45)
+            and request.url.path != "/internal/check"
+        ):
             return JSONResponse(
                 {"detail": "Please wait a minute before retrying."}, 429
             )
         if request.url.path != "/internal/check":
-            requests.append(now)
+            bucket.append(now)
     nonce = secrets.token_urlsafe(24)
     request.state.nonce = nonce
     response = await call_next(request)

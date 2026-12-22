@@ -9,6 +9,7 @@ from typing import Literal
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from answer_study import PROMPTS, evidence, wording
 from embeddings import REV, encoder
 from verify import CASES, grade
 
@@ -100,6 +101,7 @@ REVISION = hashlib.sha256(
         Path(__file__).with_name(name).read_bytes().replace(b"\r\n", b"\n")
         for name in (
             "app.py",
+            "answer_study.py",
             "knowledge.py",
             "intent.py",
             "vectors.py",
@@ -120,6 +122,12 @@ class Check(BaseModel):
     revision: str = Field(pattern="^[a-f0-9]{32}$")
     mode: Literal["local", "openrouter"]
     scope: str = Field(pattern="^[a-zA-Z0-9_-]{42,48}$")
+
+
+class StudyCheck(Check):
+    mode: Literal["local"]
+    step: int = Field(strict=True, ge=0, le=2)
+    split: Literal["development", "held-out"]
 
 
 async def boundary_check(item, hook):
@@ -188,6 +196,34 @@ def bind(app, token, scope, question, respond, provider, hook=None):
             "revision": REVISION,
             "enabled": bool(provider()),
             "engine": ENGINE,
+        }
+
+    @app.post("/internal/public-study")
+    async def study(item: StudyCheck, request: Request):
+        authenticate(request)
+        if item.revision != REVISION or item.case not in PROMPTS[item.split]:
+            raise HTTPException(409, "Unapproved public case or revision")
+        canonical, expected = APPROVED[item.case]
+        if not expected or not canonical:
+            raise HTTPException(409, "Missing public reference")
+        q = wording(item.split, item.case, item.step, canonical)
+        token_id = scope.set(item.scope)
+        try:
+            async with asyncio.timeout(12):
+                reply = await respond(
+                    question(question=q, mode="local"), trace=item.trace
+                )
+            result = evidence(reply, item.case, expected)
+        except (TimeoutError, ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(503, "Public study evidence unavailable") from exc
+        finally:
+            scope.reset(token_id)
+        return {
+            "case": item.case,
+            "revision": REVISION,
+            "step": item.step,
+            "split": item.split,
+            **result,
         }
 
     @app.post("/internal/check")

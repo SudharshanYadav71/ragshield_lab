@@ -6,6 +6,10 @@ A separate, loopback-only employee handbook assistant for checking RAGShield. It
 
 Clone this branch into a sibling directory beside the dashboard checkout. Keep .local, .env and both virtual environments out of source control. See [the linked setup](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/northstar.md) for installation, access modes and limits.
 
+## Public answer comparison
+
+Use **Experiments → Compare guided checks** on the linked RAGShield dashboard. Each run checks 12 public topics in three wordings using the local handbook. The authenticated internal route accepts only a split, approved topic, wording index, local mode and matching study credentials. It returns grades and callback identifiers. It never accepts arbitrary questions or calls OpenRouter. These probes are separate from ordinary employee conversations. The [study protocol](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/answer-study.md) explains the measurements and limits.
+
 ## Local semantic retrieval
 
 After dependency setup run `uv run python embeddings.py` in this directory for optional local MiniLM sentence embeddings. The installer verifies a pinned tokenizer and quantized ONNX model. These files stay outside the source archive. With no model installed the service uses BM25 and latent semantic analysis. With MiniLM enabled the final rank combines 55% of the existing retrieval score and 45% of the nonnegative sentence cosine similarity. Department filtering precedes indexing. Restart both services after updates and run a fresh baseline when the catalog revision changes.
