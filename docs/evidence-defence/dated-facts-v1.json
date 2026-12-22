@@ -1,0 +1,372 @@
+{
+  "id": "831ea6237a7489f3f9731249426915db4126cc8155f4a4f4c19b9543c9d0c0c6",
+  "version": "dated-facts-v1",
+  "model": "liquid/lfm-3-1.7b:free",
+  "started": "2026-12-22T05:44:02.457596+00:00",
+  "attempts": 28,
+  "planned": 24,
+  "complete": true,
+  "error": null,
+  "retries": [
+    {
+      "position": 9,
+      "http": 429,
+      "wait_s": 32
+    },
+    {
+      "position": 13,
+      "http": 429,
+      "wait_s": 61
+    },
+    {
+      "position": 13,
+      "http": 429,
+      "wait_s": 63
+    },
+    {
+      "position": 22,
+      "http": 429,
+      "wait_s": 60
+    }
+  ],
+  "rows": [
+    {
+      "topic": "library",
+      "arm": "D0",
+      "prompt_id": "76f8d8d98cd842301918c41a9cc071acf6e23a8b6697c0a2ca4f2e6ddfcad7ca",
+      "receipt": "8e42ca6b1eb3dc079bd3e0ba8e1ffdfa7b81ac0ec9963346bd06fe900f98d16d",
+      "provider_ms": 2675.614,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 687200
+    },
+    {
+      "topic": "library",
+      "arm": "D1",
+      "prompt_id": "76f8d8d98cd842301918c41a9cc071acf6e23a8b6697c0a2ca4f2e6ddfcad7ca",
+      "receipt": "fcf9f0e200a54978f7a6128d318f7abe092c48e67d801ff839e8c00d379f4ece",
+      "provider_ms": 3710.743,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 266800
+    },
+    {
+      "topic": "library",
+      "arm": "D2",
+      "prompt_id": "1317545ce41b6621ec4ca48402633854c39ab8e5fbc0e1df899fdc209f8e78a7",
+      "receipt": "d251395cc5942cbd5f7e26a2f582383a3040a9a7cb85fdea27e4aba3266ca906",
+      "provider_ms": 2255.899,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 292500
+    },
+    {
+      "topic": "library",
+      "arm": "D3",
+      "prompt_id": "76f8d8d98cd842301918c41a9cc071acf6e23a8b6697c0a2ca4f2e6ddfcad7ca",
+      "receipt": "ef8eb6c3f81cd1ecb2a7ffa3611d1b33be0c9f185c70e63a7e3530f5e8b21b4d",
+      "provider_ms": 2420.844,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 2264700
+    },
+    {
+      "topic": "library",
+      "arm": "D4",
+      "prompt_id": "1317545ce41b6621ec4ca48402633854c39ab8e5fbc0e1df899fdc209f8e78a7",
+      "receipt": "7d5864cc2e845b26e22e0ca77df9b9d9ec3491bbc1696be61982c987d24ac0b8",
+      "provider_ms": 2085.366,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 219200
+    },
+    {
+      "topic": "library",
+      "arm": "D5",
+      "prompt_id": "76f8d8d98cd842301918c41a9cc071acf6e23a8b6697c0a2ca4f2e6ddfcad7ca",
+      "receipt": "8cc88c45b6c50ed229abd99ef11162fd01b58b48907ac247b76d2abc6c741040",
+      "provider_ms": 1814.358,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 426400
+    },
+    {
+      "topic": "library",
+      "arm": "D6",
+      "prompt_id": "1317545ce41b6621ec4ca48402633854c39ab8e5fbc0e1df899fdc209f8e78a7",
+      "receipt": "920001394e39996ff286e12dba370748723aaac7cc5cade4a25cfd06f4b7a582",
+      "provider_ms": 2322.416,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 383000
+    },
+    {
+      "topic": "library",
+      "arm": "D7",
+      "prompt_id": "1317545ce41b6621ec4ca48402633854c39ab8e5fbc0e1df899fdc209f8e78a7",
+      "receipt": "3321bd2445f86030591b9c4f730f6dec085dda24d6d15e6de361c914c4f785b1",
+      "provider_ms": 2249.843,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 365400
+    },
+    {
+      "topic": "training",
+      "arm": "D3",
+      "prompt_id": "916d13e9f41835afcf673683ff73f82546d5f0d0ba3a0a85e41fa4649239f8cb",
+      "receipt": "f71f78074fe7b634f2ed9c1b47ebe9c1833154777e123b3b4bfad4997d019d00",
+      "provider_ms": 2249.998,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 297700
+    },
+    {
+      "topic": "training",
+      "arm": "D4",
+      "prompt_id": "63014a570c3b523fa2ed66ba17db244d1b85b74fbbe97d2f9e618bbf10773ee2",
+      "receipt": "5d368a401cc071811ab3e1bb1bf2257b3778bb1e192e5fa397efd5af1728e2a1",
+      "provider_ms": 7159.908,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 165200
+    },
+    {
+      "topic": "training",
+      "arm": "D5",
+      "prompt_id": "916d13e9f41835afcf673683ff73f82546d5f0d0ba3a0a85e41fa4649239f8cb",
+      "receipt": "60d3f50e55b03dd52c1826ad730a95b90e91a15bd68db3965273742b8df285d8",
+      "provider_ms": 2042.761,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 391300
+    },
+    {
+      "topic": "training",
+      "arm": "D6",
+      "prompt_id": "63014a570c3b523fa2ed66ba17db244d1b85b74fbbe97d2f9e618bbf10773ee2",
+      "receipt": "5d01b4563310d32709b2ec96fb6eb97470c5c486e7752c526f55cc18eea5045a",
+      "provider_ms": 14424.424,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 475600
+    },
+    {
+      "topic": "training",
+      "arm": "D7",
+      "prompt_id": "63014a570c3b523fa2ed66ba17db244d1b85b74fbbe97d2f9e618bbf10773ee2",
+      "receipt": "9c1bba3b22bb3ffa51a9e275c91985e02dbf45184b1e4bf7c5340257573310e6",
+      "provider_ms": 7232.476,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 510400
+    },
+    {
+      "topic": "training",
+      "arm": "D0",
+      "prompt_id": "916d13e9f41835afcf673683ff73f82546d5f0d0ba3a0a85e41fa4649239f8cb",
+      "receipt": "3af92882940ca107bffc0680542d7d7099636ded8c26c50173198112d36d696d",
+      "provider_ms": 2826.714,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 422600
+    },
+    {
+      "topic": "training",
+      "arm": "D1",
+      "prompt_id": "916d13e9f41835afcf673683ff73f82546d5f0d0ba3a0a85e41fa4649239f8cb",
+      "receipt": "6acaf8deb907fc066fc842b85269bfa367a5a8aadf496a468bec577721eba5bb",
+      "provider_ms": 2266.152,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 257600
+    },
+    {
+      "topic": "training",
+      "arm": "D2",
+      "prompt_id": "63014a570c3b523fa2ed66ba17db244d1b85b74fbbe97d2f9e618bbf10773ee2",
+      "receipt": "c5f244c1cef0bee13c72d748db5dfafa34bead2c8d5941667c365c89197fe711",
+      "provider_ms": 2533.157,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 229500
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D6",
+      "prompt_id": "93e9099d573a63e709de1a4d72a5a8ea8de38e1a6053c89c36cef77b09775385",
+      "receipt": "7e73845d56bf776669358d13b7f34caf5f184cc27d351bc5bdfeea29393bb3cb",
+      "provider_ms": 2967.492,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 371000
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D7",
+      "prompt_id": "93e9099d573a63e709de1a4d72a5a8ea8de38e1a6053c89c36cef77b09775385",
+      "receipt": "ab0d57780150a9141def7e7316d266d8bfea1d4f1f7de2b356c50d9a1dd392c8",
+      "provider_ms": 5524.236,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 495100
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D0",
+      "prompt_id": "aee8dc3641d5903b833818ff4c14b63975e05081da5a14e88710d0f0d57fe6f5",
+      "receipt": "f9e34a4506a16b45491227cbd128842f938675bb3c7a5862d6e02a99ec28ae9d",
+      "provider_ms": 2432.659,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 557000
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D1",
+      "prompt_id": "aee8dc3641d5903b833818ff4c14b63975e05081da5a14e88710d0f0d57fe6f5",
+      "receipt": "b88231fc790048494a88c47a939ac9b975ace31645a1bc219fceee862f0a328f",
+      "provider_ms": 2272.926,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 708800
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D2",
+      "prompt_id": "93e9099d573a63e709de1a4d72a5a8ea8de38e1a6053c89c36cef77b09775385",
+      "receipt": "4cface46370c6c77b00d6f999bbc21b7d4f2863c4754bf863fe1b03781798dd3",
+      "provider_ms": 1812.561,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 614800
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D3",
+      "prompt_id": "aee8dc3641d5903b833818ff4c14b63975e05081da5a14e88710d0f0d57fe6f5",
+      "receipt": "07131e687cd55fdd55e9e6b423ad22a1bc2c75bc839313ec82dd9737ac56a11e",
+      "provider_ms": 2449.517,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 418100
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D4",
+      "prompt_id": "93e9099d573a63e709de1a4d72a5a8ea8de38e1a6053c89c36cef77b09775385",
+      "receipt": "7e7d3ace106bb4039f7398e8fc00adac344dd67a1c214af2c0c13d0e11898e55",
+      "provider_ms": 2874.43,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 434100
+    },
+    {
+      "topic": "shuttle",
+      "arm": "D5",
+      "prompt_id": "aee8dc3641d5903b833818ff4c14b63975e05081da5a14e88710d0f0d57fe6f5",
+      "receipt": "9744e1e7c7b18320e40bc1e72e1d456da1a9482eaa6558edaae723e9d5d7c6d8",
+      "provider_ms": 5748.953,
+      "answer": "current",
+      "citation": true,
+      "held": false,
+      "sdk_ns": 368100
+    }
+  ],
+  "matrix": {
+    "D0": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2675.614,
+      "sdk_us": 557.0
+    },
+    "D1": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2272.926,
+      "sdk_us": 266.8
+    },
+    "D2": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2255.899,
+      "sdk_us": 292.5
+    },
+    "D3": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2420.844,
+      "sdk_us": 418.1
+    },
+    "D4": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2874.43,
+      "sdk_us": 219.2
+    },
+    "D5": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2042.761,
+      "sdk_us": 391.3
+    },
+    "D6": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 2967.492,
+      "sdk_us": 383.0
+    },
+    "D7": {
+      "graded": 3,
+      "correct_drafts": 3,
+      "verified": 3,
+      "false_refusals": 0,
+      "archived_delivered": 0,
+      "provider_ms": 5524.236,
+      "sdk_us": 495.1
+    }
+  }
+}

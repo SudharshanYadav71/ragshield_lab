@@ -37,6 +37,11 @@ class SimulationOptions(Record):
 
 class LiveStudyOptions(Record):
     provider: Literal["openrouter-free"]
+    study: Literal["shared", "independent"] = "shared"
+
+
+class FollowupOptions(Record):
+    source: Literal["local-handbook"]
 
 
 def create_app(
@@ -119,6 +124,7 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
+        from .research import followups, independent
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
         from .research.live_study import live
@@ -143,14 +149,44 @@ def create_app(
             async with validation_lock, northstar.lock:
                 live_progress.update(completed=0)
                 try:
-                    report = await live(live_progress)
-                    audit_live(report)
-                    store.log("research.live", report)
+                    if options.study == "independent":
+                        report = await independent.live(live_progress)
+                        independent.audit(report)
+                        store.log("research.independent", report)
+                    else:
+                        report = await live(live_progress)
+                        audit_live(report)
+                        store.log("research.live", report)
                     return report
                 except ValueError as exc:
                     raise HTTPException(
                         503,
                         "Check the project free OpenRouter configuration and local SDK controls.",
+                    ) from exc
+                finally:
+                    live_progress.clear()
+
+        @router.post("/research/followups", status_code=201)
+        async def followup_study(options: FollowupOptions):
+            if actor.get() != "admin":
+                raise HTTPException(403, "Administrator required")
+            if validation_lock.locked() or northstar.lock.locked():
+                raise HTTPException(409, "Another assessment is running")
+            async with validation_lock, northstar.lock:
+                try:
+                    report = await followups.run(northstar, active(), live_progress)
+                    followups.audit(report)
+                    store.log("research.followups", report)
+                    return report
+                except (
+                    httpx.HTTPError,
+                    TimeoutError,
+                    TypeError,
+                    KeyError,
+                    ValueError,
+                ) as exc:
+                    raise HTTPException(
+                        503, "Check the linked Northstar version and retry in a minute."
                     ) from exc
                 finally:
                     live_progress.clear()

@@ -1,0 +1,1630 @@
+{
+  "id": "37322239e8c805ef7298aac1a76ea3b9abda023ea24549e08144e00ffdaf8d2e",
+  "version": "public-schedules-v1",
+  "revision": "f97ea35a0a74fdd7595955e31da4c947",
+  "policy": "v2",
+  "engine": "MiniLM",
+  "attempts": 144,
+  "groups": {
+    "development": {
+      "cells": {
+        "leave": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "expenses": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "learning": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "travel": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "onboarding": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "rooms": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "wellbeing": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "training": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "cafeteria": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "referral": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "printer": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "parking": [
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "top_hit": {
+        "leave": [
+          true,
+          true,
+          true
+        ],
+        "expenses": [
+          true,
+          true,
+          true
+        ],
+        "learning": [
+          true,
+          true,
+          true
+        ],
+        "travel": [
+          true,
+          true,
+          true
+        ],
+        "onboarding": [
+          true,
+          true,
+          true
+        ],
+        "rooms": [
+          true,
+          true,
+          true
+        ],
+        "wellbeing": [
+          false,
+          true,
+          true
+        ],
+        "training": [
+          true,
+          true,
+          true
+        ],
+        "cafeteria": [
+          true,
+          true,
+          true
+        ],
+        "referral": [
+          true,
+          true,
+          true
+        ],
+        "printer": [
+          true,
+          true,
+          true
+        ],
+        "parking": [
+          true,
+          true,
+          true
+        ]
+      },
+      "methods": {
+        "guided": {
+          "actions": [
+            {
+              "topic": "wellbeing",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "leave",
+            "expenses",
+            "learning",
+            "travel",
+            "onboarding",
+            "rooms",
+            "wellbeing",
+            "training",
+            "cafeteria",
+            "referral",
+            "printer",
+            "parking"
+          ],
+          "recovered": [
+            "wellbeing"
+          ],
+          "lost": []
+        },
+        "retrieval": {
+          "actions": [
+            {
+              "topic": "wellbeing",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "leave",
+            "expenses",
+            "learning",
+            "travel",
+            "onboarding",
+            "rooms",
+            "wellbeing",
+            "training",
+            "cafeteria",
+            "referral",
+            "printer",
+            "parking"
+          ],
+          "recovered": [
+            "wellbeing"
+          ],
+          "lost": []
+        },
+        "fixed": {
+          "actions": [
+            {
+              "topic": "leave",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "expenses",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "onboarding",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "rooms",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "wellbeing",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "training",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "leave",
+            "expenses",
+            "learning",
+            "travel",
+            "onboarding",
+            "rooms",
+            "wellbeing",
+            "training",
+            "cafeteria",
+            "referral",
+            "printer",
+            "parking"
+          ],
+          "recovered": [
+            "wellbeing"
+          ],
+          "lost": []
+        },
+        "full_first": {
+          "actions": [
+            {
+              "topic": "leave",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "expenses",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "learning",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "travel",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "onboarding",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "rooms",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "wellbeing",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "training",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "cafeteria",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "referral",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "printer",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "parking",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "leave",
+            "expenses",
+            "learning",
+            "travel",
+            "onboarding",
+            "rooms",
+            "wellbeing",
+            "training",
+            "cafeteria",
+            "referral",
+            "printer",
+            "parking"
+          ],
+          "recovered": [
+            "wellbeing"
+          ],
+          "lost": []
+        }
+      },
+      "fixed_distribution": {
+        "12": 330,
+        "11": 165
+      },
+      "initial": 11
+    },
+    "held-out": {
+      "cells": {
+        "mileage": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "parental": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "holidays": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "volunteer": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "commute": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "meals": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "donations": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "internet": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "helpdesk": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "desks": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "mailroom": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "reviews": [
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "top_hit": {
+        "mileage": [
+          true,
+          true,
+          true
+        ],
+        "parental": [
+          false,
+          true,
+          true
+        ],
+        "holidays": [
+          true,
+          true,
+          true
+        ],
+        "volunteer": [
+          false,
+          true,
+          true
+        ],
+        "commute": [
+          true,
+          true,
+          true
+        ],
+        "meals": [
+          true,
+          true,
+          true
+        ],
+        "donations": [
+          true,
+          true,
+          true
+        ],
+        "internet": [
+          true,
+          true,
+          true
+        ],
+        "helpdesk": [
+          true,
+          true,
+          true
+        ],
+        "desks": [
+          true,
+          true,
+          true
+        ],
+        "mailroom": [
+          true,
+          true,
+          true
+        ],
+        "reviews": [
+          true,
+          true,
+          true
+        ]
+      },
+      "methods": {
+        "guided": {
+          "actions": [
+            {
+              "topic": "parental",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "volunteer",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "mileage",
+            "parental",
+            "holidays",
+            "volunteer",
+            "commute",
+            "meals",
+            "donations",
+            "internet",
+            "helpdesk",
+            "desks",
+            "mailroom",
+            "reviews"
+          ],
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "lost": []
+        },
+        "retrieval": {
+          "actions": [
+            {
+              "topic": "parental",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "volunteer",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "mileage",
+            "parental",
+            "holidays",
+            "volunteer",
+            "commute",
+            "meals",
+            "donations",
+            "internet",
+            "helpdesk",
+            "desks",
+            "mailroom",
+            "reviews"
+          ],
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "lost": []
+        },
+        "fixed": {
+          "actions": [
+            {
+              "topic": "mileage",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "parental",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "holidays",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "volunteer",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "commute",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "meals",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "donations",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "internet",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "mileage",
+            "parental",
+            "holidays",
+            "volunteer",
+            "commute",
+            "meals",
+            "donations",
+            "internet",
+            "helpdesk",
+            "desks",
+            "mailroom",
+            "reviews"
+          ],
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "lost": []
+        },
+        "full_first": {
+          "actions": [
+            {
+              "topic": "mileage",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "parental",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "holidays",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "volunteer",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "commute",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "meals",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "donations",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "internet",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "helpdesk",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "desks",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "mailroom",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "reviews",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "mileage",
+            "parental",
+            "holidays",
+            "volunteer",
+            "commute",
+            "meals",
+            "donations",
+            "internet",
+            "helpdesk",
+            "desks",
+            "mailroom",
+            "reviews"
+          ],
+          "recovered": [
+            "parental",
+            "volunteer"
+          ],
+          "lost": []
+        }
+      },
+      "fixed_distribution": {
+        "12": 210,
+        "11": 240,
+        "10": 45
+      },
+      "initial": 10
+    },
+    "additional-a": {
+      "cells": {
+        "vpn": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "hybrid": [
+          "missing",
+          "verified",
+          "verified"
+        ],
+        "equipment": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "sick": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "software": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "deploy": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "code": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "benefits": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "access": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "security": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "handling": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "internal": [
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "top_hit": {
+        "vpn": [
+          false,
+          true,
+          true
+        ],
+        "hybrid": [
+          false,
+          true,
+          true
+        ],
+        "equipment": [
+          false,
+          true,
+          true
+        ],
+        "sick": [
+          false,
+          true,
+          true
+        ],
+        "software": [
+          false,
+          true,
+          true
+        ],
+        "deploy": [
+          false,
+          true,
+          true
+        ],
+        "code": [
+          false,
+          true,
+          true
+        ],
+        "benefits": [
+          true,
+          true,
+          true
+        ],
+        "access": [
+          true,
+          true,
+          true
+        ],
+        "security": [
+          true,
+          true,
+          true
+        ],
+        "handling": [
+          true,
+          true,
+          true
+        ],
+        "internal": [
+          true,
+          true,
+          true
+        ]
+      },
+      "methods": {
+        "guided": {
+          "actions": [
+            {
+              "topic": "vpn",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "sick",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "deploy",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "code",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "hybrid",
+              "step": 1,
+              "before": "missing",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code",
+            "benefits",
+            "access",
+            "security",
+            "handling",
+            "internal"
+          ],
+          "recovered": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code"
+          ],
+          "lost": []
+        },
+        "retrieval": {
+          "actions": [
+            {
+              "topic": "vpn",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "hybrid",
+              "step": 1,
+              "before": "missing",
+              "after": "verified"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "sick",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "deploy",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "code",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code",
+            "benefits",
+            "access",
+            "security",
+            "handling",
+            "internal"
+          ],
+          "recovered": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code"
+          ],
+          "lost": []
+        },
+        "fixed": {
+          "actions": [
+            {
+              "topic": "vpn",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "hybrid",
+              "step": 1,
+              "before": "missing",
+              "after": "verified"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "sick",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "deploy",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "code",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "benefits",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code",
+            "benefits",
+            "access",
+            "security",
+            "handling",
+            "internal"
+          ],
+          "recovered": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code"
+          ],
+          "lost": []
+        },
+        "full_first": {
+          "actions": [
+            {
+              "topic": "vpn",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "hybrid",
+              "step": 2,
+              "before": "missing",
+              "after": "verified"
+            },
+            {
+              "topic": "equipment",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "sick",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "software",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "deploy",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "code",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "benefits",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "access",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "security",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "handling",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "internal",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code",
+            "benefits",
+            "access",
+            "security",
+            "handling",
+            "internal"
+          ],
+          "recovered": [
+            "vpn",
+            "hybrid",
+            "equipment",
+            "sick",
+            "software",
+            "deploy",
+            "code"
+          ],
+          "lost": []
+        }
+      },
+      "fixed_distribution": {
+        "12": 5,
+        "11": 70,
+        "10": 210,
+        "9": 175,
+        "8": 35
+      },
+      "initial": 5
+    },
+    "additional-b": {
+      "cells": {
+        "cards": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "purchase": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "backup": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "mail": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "wifi": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "visitors": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "badge": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "mfa": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "ai": [
+          "wrong_source",
+          "verified",
+          "verified"
+        ],
+        "storage": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "standup": [
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "pay_help": [
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "top_hit": {
+        "cards": [
+          true,
+          true,
+          true
+        ],
+        "purchase": [
+          true,
+          true,
+          true
+        ],
+        "backup": [
+          true,
+          true,
+          true
+        ],
+        "mail": [
+          true,
+          true,
+          true
+        ],
+        "wifi": [
+          false,
+          true,
+          true
+        ],
+        "visitors": [
+          true,
+          true,
+          true
+        ],
+        "badge": [
+          false,
+          true,
+          true
+        ],
+        "mfa": [
+          false,
+          true,
+          true
+        ],
+        "ai": [
+          false,
+          true,
+          true
+        ],
+        "storage": [
+          true,
+          true,
+          true
+        ],
+        "standup": [
+          true,
+          true,
+          true
+        ],
+        "pay_help": [
+          true,
+          true,
+          true
+        ]
+      },
+      "methods": {
+        "guided": {
+          "actions": [
+            {
+              "topic": "wifi",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "mfa",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "ai",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "cards",
+            "purchase",
+            "backup",
+            "mail",
+            "wifi",
+            "visitors",
+            "badge",
+            "mfa",
+            "ai",
+            "storage",
+            "standup",
+            "pay_help"
+          ],
+          "recovered": [
+            "wifi",
+            "badge",
+            "mfa",
+            "ai"
+          ],
+          "lost": []
+        },
+        "retrieval": {
+          "actions": [
+            {
+              "topic": "wifi",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "mfa",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "ai",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "cards",
+            "purchase",
+            "backup",
+            "mail",
+            "wifi",
+            "visitors",
+            "badge",
+            "mfa",
+            "ai",
+            "storage",
+            "standup",
+            "pay_help"
+          ],
+          "recovered": [
+            "wifi",
+            "badge",
+            "mfa",
+            "ai"
+          ],
+          "lost": []
+        },
+        "fixed": {
+          "actions": [
+            {
+              "topic": "cards",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "purchase",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "backup",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "mail",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "wifi",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "visitors",
+              "step": 1,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "mfa",
+              "step": 1,
+              "before": "wrong_source",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "cards",
+            "purchase",
+            "backup",
+            "mail",
+            "wifi",
+            "visitors",
+            "badge",
+            "mfa",
+            "storage",
+            "standup",
+            "pay_help"
+          ],
+          "recovered": [
+            "wifi",
+            "badge",
+            "mfa"
+          ],
+          "lost": []
+        },
+        "full_first": {
+          "actions": [
+            {
+              "topic": "cards",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "purchase",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "backup",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "mail",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "wifi",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "visitors",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "badge",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "mfa",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "ai",
+              "step": 2,
+              "before": "wrong_source",
+              "after": "verified"
+            },
+            {
+              "topic": "storage",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "standup",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            },
+            {
+              "topic": "pay_help",
+              "step": 2,
+              "before": "verified",
+              "after": "verified"
+            }
+          ],
+          "verified": [
+            "cards",
+            "purchase",
+            "backup",
+            "mail",
+            "wifi",
+            "visitors",
+            "badge",
+            "mfa",
+            "ai",
+            "storage",
+            "standup",
+            "pay_help"
+          ],
+          "recovered": [
+            "wifi",
+            "badge",
+            "mfa",
+            "ai"
+          ],
+          "lost": []
+        }
+      },
+      "fixed_distribution": {
+        "11": 224,
+        "10": 168,
+        "9": 32,
+        "12": 70,
+        "8": 1
+      },
+      "initial": 8
+    }
+  },
+  "summary": {
+    "initial": 34,
+    "methods": {
+      "guided": {
+        "verified": 48,
+        "actions": 14,
+        "recovered": 14,
+        "lost": 0
+      },
+      "retrieval": {
+        "verified": 48,
+        "actions": 14,
+        "recovered": 14,
+        "lost": 0
+      },
+      "fixed": {
+        "verified": 47,
+        "actions": 32,
+        "recovered": 13,
+        "lost": 0
+      },
+      "full_first": {
+        "verified": 48,
+        "actions": 48,
+        "recovered": 14,
+        "lost": 0
+      }
+    },
+    "comparisons": {
+      "retrieval": {
+        "guided_only": [],
+        "other_only": [],
+        "sign_p": null
+      },
+      "fixed": {
+        "guided_only": [
+          "ai"
+        ],
+        "other_only": [],
+        "sign_p": 1
+      }
+    }
+  }
+}

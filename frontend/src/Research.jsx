@@ -10,6 +10,7 @@ import Workplace from "./Workplace";
 import AnswerStudy from "./AnswerStudy";
 import Diagnostics from "./Diagnostics";
 import LiveStudy from "./LiveStudy";
+import ExtendedStudy from "./ExtendedStudy";
 
 const percent = (value) =>
   value == null ? "—" : Number(value.toFixed(2)) + "%";
@@ -65,6 +66,13 @@ export default function Research({ data, admin, act, read, busy }) {
           </button>
         </form>
       )}
+      <ExtendedStudy
+        data={data}
+        admin={admin}
+        act={act}
+        read={read}
+        busy={busy}
+      />
       <LiveStudy
         report={data.live_study}
         admin={admin}

@@ -120,8 +120,9 @@ def fingerprint(data):
     return digest(json.dumps(data, sort_keys=True, separators=(",", ":")))
 
 
-async def collect(link, policy, split, revision):
-    keys = TOPICS[split]
+async def collect(link, policy, split, revision, *, keys=None, ranks=None):
+    if keys is None:
+        keys = TOPICS[split]
     cells = {k: [None] * 3 for k in keys}
     async with link.client() as client:
 
@@ -156,6 +157,10 @@ async def collect(link, policy, split, revision):
                     != (None if guarded else "inspect_response")
                 ):
                     raise ValueError("Unmatched public evidence")
+                if ranks is not None:
+                    if type(result.get("top_hit")) is not bool:
+                        raise ValueError("Missing retrieval evidence")
+                    ranks[k][step] = result["top_hit"]
                 cells[k][step] = state
 
         for k in keys:

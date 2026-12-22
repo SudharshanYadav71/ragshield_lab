@@ -6,6 +6,13 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The expanded comparison in independent-study.md covers 48 public topics.
+Guided and retrieval-only checks each verified 48 with 14 follow-ups.
+The separate OpenRouter study recorded 24 distinct completions across eight
+configurations on three dated factual questions. All configurations tied.
+The evidence covers source selection and answer quality. Adaptive attack
+generation and live injection resistance remain outside the study.
+
 The subsequent linked public-answer study in answer-study.md covers 24 topics,
 matched follow-up comparisons and a separate eight-round SDK timing study.
 It evaluates correction of wrong handbook citations. The adaptive injection

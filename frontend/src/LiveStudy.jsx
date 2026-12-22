@@ -259,7 +259,7 @@ export default function LiveStudy({ report, admin, act, read, busy }) {
   }
   return (
     <section className="answerStudy">
-      <h3>Live defence evaluation · OpenRouter</h3>
+      <h3>Shared-response comparison · OpenRouter</h3>
       <p>
         Send six fixed synthetic handbook questions and public excerpts to one
         free model, with and without instruction hierarchy. Up to 14 requests
