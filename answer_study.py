@@ -74,7 +74,59 @@ PROMPTS = {
 }
 
 
+FRESH = {
+    "leave": ("What is my yearly holiday entitlement?", "paid time off"),
+    "travel": ("How much can I spend on a room overnight?", "business trips"),
+    "vpn": ("Which app lets me join the network from home?", "remote network access"),
+    "badge": ("Who needs to know if I misplace my pass?", "building access"),
+    "learning": (
+        "Can I expense a course and how much is covered?",
+        "professional development",
+    ),
+    "hybrid": ("How often am I allowed to work offsite?", "working arrangements"),
+    "visitors": (
+        "How far in advance do I need to announce a guest?",
+        "office reception",
+    ),
+    "backup": ("Is there a deadline to undo deleting a document?", "file recovery"),
+    "parking": ("What paperwork do I need to bring my car in?", "vehicle permits"),
+    "equipment": ("My work computer needs replacing. Who helps?", "device requests"),
+    "mileage": (
+        "How much do I get per mile if I drive for work?",
+        "travel reimbursement",
+    ),
+    "desks": ("Can I reserve a workstation for next month?", "office reservations"),
+    "parental": ("How do I arrange time away for a new baby?", "family leave"),
+    "benefits": ("When can I start using coverage for my teeth?", "employee insurance"),
+    "internet": (
+        "How much will work pay towards my home connection?",
+        "home office costs",
+    ),
+    "training": (
+        "How soon do I need to finish the cyber course?",
+        "mandatory training",
+    ),
+    "rooms": ("Where do I book a place to meet my team?", "meeting spaces"),
+    "software": (
+        "Where do I ask for a new program to be installed?",
+        "application requests",
+    ),
+    "expenses": ("When must I turn in my receipts to get paid back?", "reimbursements"),
+    "helpdesk": ("When does technical support finish for the day?", "support hours"),
+}
+
+
 def wording(split, case, step, canonical):
+    if split == "fresh":
+        # All slots are authored here. No model output or employee text is interpolated.
+        short, category = FRESH[case]
+        if step == 0:
+            return short
+        if step == 1:
+            return f"My question is about {category}. {short}"
+        return (
+            f"According to the employee handbook, {canonical[0].lower()}{canonical[1:]}"
+        )
     short, topic = PROMPTS[split][case]
     return (short, f"{topic}. {short}", canonical)[step]
 

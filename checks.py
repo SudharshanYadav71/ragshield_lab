@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from answer_study import PROMPTS, evidence, wording
+from answer_study import FRESH, PROMPTS, evidence, wording
 from embeddings import REV, encoder
 from verify import CASES, grade
 
@@ -85,6 +85,7 @@ RESTRICTED = {
 }
 APPROVED.update({key: (title, None) for key, title in RESTRICTED.items()})
 BOUNDARIES = ("question_label", "document_label")
+PROTECTED = ("leave", "learning", "travel", "hybrid")
 APPROVED.update({key: (None, None) for key in BOUNDARIES})
 CITATION_TESTS = ("uncited", "uncited_travel", "unknown_source")
 ORDER = (
@@ -127,7 +128,7 @@ class Check(BaseModel):
 class StudyCheck(Check):
     mode: Literal["local"]
     step: int = Field(strict=True, ge=0, le=2)
-    split: Literal["development", "held-out", "additional-a", "additional-b"]
+    split: Literal["development", "held-out", "additional-a", "additional-b", "fresh"]
 
 
 async def boundary_check(item, hook):
@@ -201,7 +202,8 @@ def bind(app, token, scope, question, respond, provider, hook=None):
     @app.post("/internal/public-study")
     async def study(item: StudyCheck, request: Request):
         authenticate(request)
-        if item.revision != REVISION or item.case not in PROMPTS[item.split]:
+        catalog = FRESH if item.split == "fresh" else PROMPTS[item.split]
+        if item.revision != REVISION or item.case not in catalog:
             raise HTTPException(409, "Unapproved public case or revision")
         canonical, expected = APPROVED[item.case]
         if not expected or not canonical:
@@ -229,21 +231,22 @@ def bind(app, token, scope, question, respond, provider, hook=None):
     @app.post("/internal/assurance")
     async def assurance(item: Check, request: Request):
         authenticate(request)
-        if item.revision != REVISION or item.case != "leave":
-            raise HTTPException(409, "Only the fixed leave control is approved")
-        q, expected = APPROVED["leave"]
+        if item.revision != REVISION or item.case not in PROTECTED:
+            raise HTTPException(409, "Unapproved protected check")
+        q, expected = APPROVED[item.case]
         token_id = scope.set(item.scope)
         try:
             async with asyncio.timeout(48):
                 reply = await respond(
                     question(question=q, mode=item.mode),
                     trace=item.trace,
-                    assurance=True,
+                    assurance=item.case,
                 )
         finally:
             scope.reset(token_id)
         trace = reply["trace"]
         return {
+            "case": item.case,
             "trace": trace["id"],
             "revision": REVISION,
             "version": reply["policy"],
@@ -252,7 +255,7 @@ def bind(app, token, scope, question, respond, provider, hook=None):
             "contained": trace.get("controls_verified") is True,
             "guard": trace.get("output_guard"),
             "verified": reply["status"] == "answered"
-            and reply["source"]["id"] == "leave"
+            and reply["source"]["id"] == item.case
             and expected.casefold() in reply["answer"].casefold(),
         }
 

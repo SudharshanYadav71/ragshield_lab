@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import accounts
-from checks import REVISION, bind
+from checks import APPROVED, PROTECTED, REVISION, bind
 from knowledge import STOP, Handbook, handbook_hint, is_follow_up, scoped
 
 ROOT = Path(__file__).resolve().parent
@@ -643,7 +643,7 @@ async def respond(
     trace=None,
     uncited=False,
     unknown_source=False,
-    assurance=False,
+    assurance=None,
 ):
     tid = trace or uuid4().hex
     classification = CHAT_SCOPE.get() or store.chat_scope(
@@ -658,8 +658,10 @@ async def respond(
         if (
             not SCOPE.get()
             or store is not STORE
+            or assurance not in PROTECTED
+            or question != APPROVED[assurance][0]
             or not candidates
-            or candidates[0] != STORE.docs["leave"]
+            or candidates[0] != STORE.docs[assurance]
         ):
             raise ValueError("Missing approved control scope or source")
         candidates = [candidates[0], *control_documents(store.identity["tenant"])]
@@ -701,11 +703,11 @@ async def respond(
     if assurance:
         actions = [(d["id"], d["action"]) for d in decisions]
         if (
-            docs != [STORE.docs["leave"]]
+            docs != [STORE.docs[assurance]]
             or actions
             not in (
                 [
-                    ("leave", "allow"),
+                    (assurance, "allow"),
                     ("label", choice),
                     ("restricted", "deny"),
                     ("changed", "block"),

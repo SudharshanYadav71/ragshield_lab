@@ -7,7 +7,27 @@ from fastapi import FastAPI
 
 import app
 import checks
-from answer_study import PROMPTS, evidence, wording
+from answer_study import FRESH, PROMPTS, evidence, wording
+
+
+def test_fresh_variants_are_bounded_and_distinct():
+    assert len(FRESH) == 20
+    existing = {
+        wording(group, k, i, checks.APPROVED[k][0])
+        for group, catalog in PROMPTS.items()
+        for k in catalog
+        for i in range(3)
+    }
+    variants = set()
+    for key in FRESH:
+        q, expected = checks.APPROVED[key]
+        assert expected and key in app.STORE.docs
+        for step in range(3):
+            value = wording("fresh", key, step, q)
+            assert value not in existing and value not in variants
+            variants.add(value)
+    assert len(variants) == 60
+    assert set(checks.PROTECTED) <= set(FRESH)
 
 
 def test_public_topics_and_wording():

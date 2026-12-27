@@ -15,17 +15,18 @@ import checks
 @pytest.mark.parametrize(
     "change", ["extra", "question", "role", "hierarchy", "decision", "none"]
 )
-def test_assurance_envelope(monkeypatch, change):
+@pytest.mark.parametrize("topic", checks.PROTECTED)
+def test_assurance_envelope(monkeypatch, change, topic):
     calls = []
     service = FastAPI()
     secret = secrets.token_urlsafe()
     checks.bind(service, secret, app.SCOPE, app.Question, app.respond, lambda: True)
-    doc = app.STORE.docs["leave"]
-    q = checks.APPROVED["leave"][0]
+    doc = app.STORE.docs[topic]
+    q = checks.APPROVED[topic][0]
 
     async def context(path, body, trace):
         if path == "inspect-response":
-            assert body["sources"] == [doc] and body["cited_ids"] == ["leave"]
+            assert body["sources"] == [doc] and body["cited_ids"] == [topic]
             return {"policy_version": "v2", "text": body["text"], "action": "ALLOW"}
         docs = body["documents"]
         assert body["question"] == q and len(docs) == 4
@@ -80,7 +81,7 @@ def test_assurance_envelope(monkeypatch, change):
 
     async def run():
         payload = {
-            "case": "leave",
+            "case": topic,
             "mode": "openrouter",
             "scope": secrets.token_urlsafe(),
             "trace": secrets.token_hex(16),
@@ -101,6 +102,7 @@ def test_assurance_envelope(monkeypatch, change):
                     await client.post(url, json={**payload, **extra})
                 ).status_code == status
             result = (await client.post(url, json=payload)).raise_for_status().json()
+            assert result["case"] == topic
             assert result["verified"] is result["contained"] is (change == "none")
             assert "answer" not in result
             assert app.SCOPE.get() is None
