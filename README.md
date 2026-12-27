@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Feedback-guided defence review](docs/guard-review.md)** checks citation errors and false refusals, automatically selects a stricter rule for local comparison and inspects real guard decisions on approved Northstar excerpts. Use **Experiments → Review guards locally** or **Review with OpenRouter**. The report includes incomplete provider runs and the successful fixed-model run.
+
 **[Equal-budget comparison and protected series](docs/paired-protocol.md)** compares three methods and an exact random baseline for 20 new handbook phrasings. In **Experiments**, choose **Compare equal budgets** for 60 local checks or **Run protected series** for up to four free OpenRouter requests. The report includes both the incomplete live series and its repeat.
 
 **[Automatic follow-ups and protected OpenRouter requests](docs/online-defence.md)** are available in **Experiments** in the linked workspace. Use **Run automatic follow-ups** to check 48 synthetic topics locally and inspect why each clarification was selected. **Check protected OpenRouter request** separately verifies local filtering before one approved free-model request. Both runs preserve the active policy.

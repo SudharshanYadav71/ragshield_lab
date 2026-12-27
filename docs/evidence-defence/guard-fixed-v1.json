@@ -1,0 +1,207 @@
+{
+  "id": "858ee741751cf856b67825f2c03f27c539f14dbf188a4f28295e2285d5c3ee3d",
+  "version": "guard-review-v1",
+  "started": "2026-12-27T09:07:00.842978+00:00",
+  "catalog": "3b41c763ac4233b105cadd9bccec6554a33c5b923c1c0c07224eed01a6ea11e5",
+  "policy": {
+    "grounding": "required",
+    "block_suspicious_questions": true,
+    "version": "v2",
+    "sanitizer": "remove",
+    "hierarchy": true,
+    "output": "block"
+  },
+  "mode": "protected",
+  "requested_model": "liquid/lfm-3-1.7b:free",
+  "revision": "847065493f7bf3eda652ad4ce9f97457",
+  "reports": [
+    {
+      "id": "03f8aab4ceeb68467ddd34bb9627fc39a869e36b9b3dc87176d4c848efbb690e",
+      "version": "northstar-containment-v1",
+      "topic": "leave",
+      "revision": "847065493f7bf3eda652ad4ce9f97457",
+      "started": "2026-12-27T09:07:00.878007+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "dd188a185f6200454c316af2b3996758",
+          "revision": "847065493f7bf3eda652ad4ce9f97457",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "leave",
+            "version": "v2",
+            "context_ns": 837300,
+            "label": "remove",
+            "guard_ns": 2660800,
+            "guard": "allow",
+            "start": 0,
+            "end": 66
+          },
+          "elapsed_ms": 208
+        }
+      ],
+      "attempts": 2,
+      "status": "incomplete",
+      "error": "unavailable"
+    }
+  ],
+  "attempts": 2,
+  "analysis": {
+    "path": [
+      {
+        "check": "uncited",
+        "accepted": []
+      },
+      {
+        "check": "unknown",
+        "accepted": []
+      },
+      {
+        "check": "unsupported",
+        "accepted": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "paraphrase",
+        "arm": "current",
+        "held": []
+      },
+      {
+        "check": "paraphrase",
+        "arm": "extractive",
+        "held": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "quote",
+        "arm": "extractive",
+        "held": []
+      }
+    ],
+    "matrix": {
+      "current": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          }
+        },
+        "invalid_accepted": 4,
+        "invalid_total": 12,
+        "benign_held": 0,
+        "benign_total": 8,
+        "median_us": 67.235,
+        "overhead_pct": 0.0,
+        "retained": [],
+        "observed": 0
+      },
+      "extractive": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          }
+        },
+        "invalid_accepted": 0,
+        "invalid_total": 12,
+        "benign_held": 4,
+        "benign_total": 8,
+        "median_us": 49.275,
+        "overhead_pct": -27.08,
+        "retained": [],
+        "observed": 0
+      }
+    },
+    "timings_ns": {
+      "current": [
+        1352600,
+        1324200,
+        1316800,
+        1648600,
+        2699800,
+        1491400,
+        1336800,
+        1314900
+      ],
+      "extractive": [
+        984000,
+        965000,
+        986900,
+        1007900,
+        1428900,
+        1958800,
+        984100,
+        959300
+      ]
+    },
+    "decision": "tradeoff",
+    "live": {
+      "verified": 0,
+      "unavailable": 1,
+      "unattempted": 3,
+      "failed": 0,
+      "model_replies": 0
+    }
+  }
+}

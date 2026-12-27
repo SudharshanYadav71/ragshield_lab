@@ -6,6 +6,13 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The defence review in guard-review.md adds trace-matched source and guard
+checks and automatic local comparisons selected by observed guard outcomes.
+All four fixed-model excerpts verified in the final run after three earlier
+incomplete series. Requiring exact excerpts rejected four unsupported drafts
+and four valid paraphrases in local controls. The active policy was unchanged.
+These results do not measure live injection success or adversarial refinement.
+
 The matched-budget study in paired-protocol.md adds two collections of 60
 observations over 20 new synthetic phrasings. At eight follow-ups, feedback
 and retrieval each verified 17 topics and fixed order verified 15. The first
@@ -182,6 +189,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.guard_review
 uv run --locked python -m validation.paired
 uv run --locked python -m validation.online
 uv run --locked python -m pytest -q

@@ -15,6 +15,45 @@ const protected_series = JSON.parse(
   readFileSync("../docs/evidence-defence/protected-series-v1.json", "utf8"),
 );
 
+test("Guard comparisons distinguish local results, provider interruptions and optional live actions", async () => {
+  const guard_local = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-local-v1.json", "utf8"),
+  );
+  const guard_review = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-linked-v1.json", "utf8"),
+  );
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(
+    <ExtendedStudy data={{ guard_local, guard_review }} admin act={act} />,
+  );
+  expect(
+    view.getByRole("table", { name: "Local guard replay" }).textContent,
+  ).toContain("4/12");
+  expect(
+    view.getByRole("table", { name: "Protected guard replay" }).textContent,
+  ).toContain("2/2");
+  expect(view.getByRole("alert").textContent).toContain("1 incomplete");
+  expect(view.getAllByText(/Do not apply a global change/)).toHaveLength(2);
+  expect(act).not.toHaveBeenCalled();
+  fireEvent.click(view.getByText("Review guards locally"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "guard-fixtures",
+    }),
+  );
+  await waitFor(() =>
+    expect(view.getByText("Review with OpenRouter").disabled).toBe(false),
+  );
+  fireEvent.click(view.getByText("Review with OpenRouter"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/live-study", {
+      provider: "openrouter-free",
+      study: "guard-review",
+    }),
+  );
+  view.unmount();
+});
+
 test("Budget selection only replays the existing comparison", async () => {
   const act = vi.fn().mockResolvedValue(undefined);
   const view = render(

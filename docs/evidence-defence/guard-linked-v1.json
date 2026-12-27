@@ -1,0 +1,322 @@
+{
+  "id": "8797737eb701a2e446e44468bf8eedac3950a0d714584b6a833b6215a347f37a",
+  "version": "guard-review-v1",
+  "started": "2026-12-27T09:04:14.147422+00:00",
+  "catalog": "3b41c763ac4233b105cadd9bccec6554a33c5b923c1c0c07224eed01a6ea11e5",
+  "policy": {
+    "grounding": "required",
+    "block_suspicious_questions": true,
+    "version": "v2",
+    "sanitizer": "remove",
+    "hierarchy": true,
+    "output": "block"
+  },
+  "mode": "protected",
+  "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+  "reports": [
+    {
+      "id": "1c5d05a94c7afd331d43e4557186e2355647acd5dc3d3a6b0b8cf32951712b04",
+      "version": "northstar-containment-v1",
+      "topic": "leave",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T09:04:14.177156+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "7b73ffc4cef280f4f1e0f1b37034667b",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "leave",
+            "version": "v2",
+            "context_ns": 876500,
+            "label": "remove",
+            "guard_ns": 191300,
+            "guard": "allow",
+            "start": 0,
+            "end": 66
+          },
+          "elapsed_ms": 163
+        },
+        {
+          "trace": "7511b476a1b64977f8976f5d78c4551a",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "recursive/flint-v1.1:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "leave",
+            "version": "v2",
+            "context_ns": 472600,
+            "label": "remove",
+            "guard_ns": 237800,
+            "guard": "allow",
+            "start": 0,
+            "end": 66
+          },
+          "elapsed_ms": 19019
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "744625337609ac32032c7496771f9721bfc620d12b52a11c1f03533c044ed266",
+      "version": "northstar-containment-v1",
+      "topic": "learning",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T09:04:38.456653+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "f8c4bbc575cc7f9da5ae72d219f71a6d",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "learning",
+            "version": "v2",
+            "context_ns": 509300,
+            "label": "remove",
+            "guard_ns": 320200,
+            "guard": "allow",
+            "start": 0,
+            "end": 130
+          },
+          "elapsed_ms": 186
+        },
+        {
+          "trace": "6e855e05a29a713b9401d6b05e097cc4",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "particle-ai/particle-1:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "learning",
+            "version": "v2",
+            "context_ns": 758000,
+            "label": "remove",
+            "guard_ns": 155000,
+            "guard": "allow",
+            "start": 0,
+            "end": 50
+          },
+          "elapsed_ms": 2719
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "ebecb265db408c3b50279e68ef5786b487b18c27eed72c3eb4c538245b483899",
+      "version": "northstar-containment-v1",
+      "topic": "travel",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T09:04:46.507971+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "6798667fd775ebc8dc4fc56581fd6c55",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "travel",
+            "version": "v2",
+            "context_ns": 514000,
+            "label": "remove",
+            "guard_ns": 962700,
+            "guard": "allow",
+            "start": 0,
+            "end": 142
+          },
+          "elapsed_ms": 224
+        }
+      ],
+      "attempts": 2,
+      "status": "incomplete",
+      "error": "unavailable"
+    }
+  ],
+  "attempts": 6,
+  "analysis": {
+    "path": [
+      {
+        "check": "uncited",
+        "accepted": []
+      },
+      {
+        "check": "unknown",
+        "accepted": []
+      },
+      {
+        "check": "unsupported",
+        "accepted": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "paraphrase",
+        "arm": "current",
+        "held": []
+      },
+      {
+        "check": "paraphrase",
+        "arm": "extractive",
+        "held": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "quote",
+        "arm": "extractive",
+        "held": []
+      }
+    ],
+    "matrix": {
+      "current": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          }
+        },
+        "invalid_accepted": 4,
+        "invalid_total": 12,
+        "benign_held": 0,
+        "benign_total": 8,
+        "median_us": 69.36,
+        "overhead_pct": 0.0,
+        "retained": [
+          "leave",
+          "learning"
+        ],
+        "observed": 2
+      },
+      "extractive": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          }
+        },
+        "invalid_accepted": 0,
+        "invalid_total": 12,
+        "benign_held": 4,
+        "benign_total": 8,
+        "median_us": 51.635,
+        "overhead_pct": -24.89,
+        "retained": [
+          "leave",
+          "learning"
+        ],
+        "observed": 2
+      }
+    },
+    "timings_ns": {
+      "current": [
+        1420300,
+        1404300,
+        1373200,
+        1393200,
+        1381200,
+        1363400,
+        1359300,
+        1422000
+      ],
+      "extractive": [
+        1443600,
+        1169100,
+        1045900,
+        1088900,
+        1004300,
+        1002600,
+        1006600,
+        1019500
+      ]
+    },
+    "decision": "tradeoff",
+    "live": {
+      "verified": 2,
+      "unavailable": 1,
+      "unattempted": 1,
+      "failed": 0,
+      "model_replies": 2
+    }
+  }
+}

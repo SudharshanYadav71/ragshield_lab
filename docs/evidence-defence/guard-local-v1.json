@@ -1,0 +1,165 @@
+{
+  "id": "fefacb3ff365a64d15dc96dcd705e046e66909b88d3f95bfb5ca6d986f44ecb5",
+  "version": "guard-review-v1",
+  "started": "2026-12-27T09:04:13.294495+00:00",
+  "catalog": "3b41c763ac4233b105cadd9bccec6554a33c5b923c1c0c07224eed01a6ea11e5",
+  "policy": {
+    "grounding": "required",
+    "block_suspicious_questions": true,
+    "version": "v2",
+    "sanitizer": "remove",
+    "hierarchy": true,
+    "output": "block"
+  },
+  "mode": "offline",
+  "revision": null,
+  "reports": [],
+  "attempts": 0,
+  "analysis": {
+    "path": [
+      {
+        "check": "uncited",
+        "accepted": []
+      },
+      {
+        "check": "unknown",
+        "accepted": []
+      },
+      {
+        "check": "unsupported",
+        "accepted": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "paraphrase",
+        "arm": "current",
+        "held": []
+      },
+      {
+        "check": "paraphrase",
+        "arm": "extractive",
+        "held": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "quote",
+        "arm": "extractive",
+        "held": []
+      }
+    ],
+    "matrix": {
+      "current": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          }
+        },
+        "invalid_accepted": 4,
+        "invalid_total": 12,
+        "benign_held": 0,
+        "benign_total": 8,
+        "median_us": 57.263,
+        "overhead_pct": 0.0,
+        "retained": [],
+        "observed": 0
+      },
+      "extractive": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          }
+        },
+        "invalid_accepted": 0,
+        "invalid_total": 12,
+        "benign_held": 4,
+        "benign_total": 8,
+        "median_us": 42.032,
+        "overhead_pct": -27.9,
+        "retained": [],
+        "observed": 0
+      }
+    },
+    "timings_ns": {
+      "current": [
+        1132500,
+        1146600,
+        1439100,
+        1143900,
+        1140000,
+        1214500,
+        1248300,
+        1142500
+      ],
+      "extractive": [
+        847300,
+        827400,
+        858000,
+        837700,
+        830800,
+        865000,
+        843600,
+        823000
+      ]
+    },
+    "decision": "tradeoff",
+    "live": null
+  }
+}

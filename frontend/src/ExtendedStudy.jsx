@@ -543,6 +543,171 @@ function SeriesResults({ report }) {
   );
 }
 
+const rules = {
+  current: "Active rule",
+  required: "Require citation",
+  extractive: "Exact excerpt",
+};
+const nextStep = {
+  tradeoff:
+    "Do not apply a global change. The stricter rule also withheld correct replies. Review the results separately for assistants that quote articles and those that paraphrase.",
+  review_required:
+    "Review the citation requirement before approving a policy trial.",
+  review_extractive:
+    "Review the exact excerpt rule before approving a policy trial.",
+  review_benign: "Review the valid replies withheld by this rule.",
+  no_gap: "No guard failures in these fixtures. No change proposed.",
+  investigate: "Unresolved guard failures need administrator review.",
+};
+const controlName = {
+  uncited: "Missing citation",
+  unknown: "Unknown citation",
+  unsupported: "Unrelated statement with a real citation",
+  paraphrase: "Correct paraphrase",
+  quote: "Exact excerpt",
+};
+
+function GuardReport({ report }) {
+  const { matrix, decision, path, live } = report.analysis;
+  const title =
+    (live ? "Protected run" : "Offline run") +
+    " · policy " +
+    report.policy.version +
+    " · " +
+    report.started +
+    (live ? " · " + (report.requested_model || "free router") : "");
+  const retry = report.interruption
+    ? "Repeated " +
+      report.interruption.topic +
+      " after a provider pause of " +
+      report.interruption.pause_s +
+      " seconds. The first attempt is in the evidence."
+    : "";
+  const notice = live
+    ? live.verified +
+      "/4 OpenRouter answers matched the approved source and guard trace · " +
+      live.unavailable +
+      " incomplete · " +
+      live.failed +
+      " failed · " +
+      live.unattempted +
+      " skipped"
+    : "Local synthetic drafts only. No model requests.";
+  const trace = path.map((step) => {
+    const list = step.accepted || step.held;
+    return (
+      rules[step.arm || "current"] +
+      " · " +
+      controlName[step.check] +
+      " · " +
+      list.length +
+      " " +
+      (step.held ? "withheld" : "accepted") +
+      (list.length ? " (" + list.join(", ") + ")" : "")
+    );
+  });
+  const calls = report.reports.map((r) => {
+    const remote = r.rows[1],
+      proof = remote?.receipt;
+    return (
+      r.topic +
+      " · " +
+      (r.error || r.status).replaceAll("_", " ") +
+      (proof
+        ? " · " +
+          remote.model +
+          " · " +
+          remote.elapsed_ms +
+          " ms total · context " +
+          (proof.context_ns / 1000).toFixed(1) +
+          " µs · guard " +
+          (proof.guard_ns / 1000).toFixed(1) +
+          " µs"
+        : " · no verified model excerpt")
+    );
+  });
+  const rows = Object.entries(matrix).map(([k, v]) => [
+    rules[k],
+    v.invalid_accepted + "/" + v.invalid_total,
+    v.benign_held + "/" + v.benign_total,
+    v.observed ? v.retained.length + "/" + v.observed : "—",
+    v.median_us + " µs",
+    k === "current" ? "baseline" : v.overhead_pct + "%",
+  ]);
+  const headers = [
+    "Local guard",
+    "Invalid accepted",
+    "Valid withheld",
+    "Model excerpts kept",
+    "Time per check",
+    "Change",
+  ];
+  return (
+    <div>
+      <p>{title}</p>
+      <p
+        className="simNote"
+        role={live && live.verified !== 4 ? "alert" : "status"}
+      >
+        {notice}
+      </p>
+      {retry && <p>{retry}</p>}
+      <div className="scroll">
+        <table
+          aria-label={live ? "Protected guard replay" : "Local guard replay"}
+        >
+          <thead>
+            <tr>
+              {headers.map((x) => (
+                <th key={x}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((v, i) => (
+                  <td key={i}>{v}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>{nextStep[decision]}</p>
+      <details>
+        <summary>Why the controller chose these checks</summary>
+        <ol>
+          {trace.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+        <p>
+          Guard time is the median across eight local rounds. The percentage
+          compares paired round times with the active rule. The invalid drafts
+          stay local.
+        </p>
+        {calls.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </details>
+      <Files
+        report={report}
+        lines={[
+          title,
+          notice,
+          retry,
+          headers.join(" · "),
+          ...rows.map((row) => row.join(" · ")),
+          nextStep[decision],
+          ...trace,
+          ...calls,
+        ]}
+      />
+    </div>
+  );
+}
+
 export default function ExtendedStudy({ data, admin, busy, act, read }) {
   const [budget, setBudget] = useState(24);
   const [running, start] = useState(null);
@@ -568,6 +733,13 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     update(null);
     try {
       if (key === "online") await act("research/online", { budget });
+      else if (key === "guards")
+        await act("research/followups", { source: "guard-fixtures" });
+      else if (key === "review")
+        await act("research/live-study", {
+          study: "guard-review",
+          provider: "openrouter-free",
+        });
       else if (key === "fresh")
         await act("research/followups", { source: "fresh-phrasing" });
       else if (key === "local")
@@ -594,9 +766,11 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
           {key === "online" ? " maximum" : ""}{" "}
-          {progress?.waiting
-            ? "· pausing for the local request limit"
-            : "· running"}
+          {progress?.provider_wait
+            ? "· provider pause of " + progress.provider_wait + " seconds"
+            : progress?.waiting
+              ? "· pausing for the local request limit"
+              : "· running"}
         </div>
       );
     return (
@@ -612,6 +786,30 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
   }
   return (
     <>
+      <section className="answerStudy">
+        <h3>Feedback-guided defence review</h3>
+        <p>
+          Test 20 synthetic drafts. When a guard accepts an unsupported reply,
+          the controller tests a stricter rule locally and checks for false
+          refusals. No policy changes.
+        </p>
+        {control("guards", "Review guards locally", 1)}
+        {data.guard_local && running !== "guards" && (
+          <GuardReport report={data.guard_local} />
+        )}
+        <h4>Check against Northstar answers</h4>
+        <p>
+          Verify up to four approved questions through OpenRouter using
+          liquid/lfm-3-1.7b:free. Match each reply to the source and guard
+          decisions, then replay the verified excerpts locally. Synthetic
+          control documents stay on this computer. One retry is allowed after an
+          explicit provider pause of at most 90 seconds.
+        </p>
+        {control("review", "Review with OpenRouter", 8)}
+        {data.guard_review && running !== "review" && (
+          <GuardReport report={data.guard_review} />
+        )}
+      </section>
       <section className="answerStudy">
         <h3>Matched comparison · 20 new phrasings</h3>
         <p>

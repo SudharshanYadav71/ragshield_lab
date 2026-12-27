@@ -4,7 +4,7 @@ import subprocess
 from collections import Counter
 from contextlib import asynccontextmanager, suppress
 from copy import copy
-from time import perf_counter
+from time import perf_counter, perf_counter_ns
 from typing import Annotated, Literal
 
 import httpx
@@ -38,9 +38,9 @@ class SimulationOptions(Record):
 
 class LiveStudyOptions(Record):
     provider: Literal["openrouter-free"]
-    study: Literal["shared", "independent", "containment", "protected-series"] = (
-        "shared"
-    )
+    study: Literal[
+        "shared", "independent", "containment", "protected-series", "guard-review"
+    ] = "shared"
 
 
 class OnlineOptions(Record):
@@ -48,7 +48,7 @@ class OnlineOptions(Record):
 
 
 class FollowupOptions(Record):
-    source: Literal["local-handbook", "fresh-phrasing"]
+    source: Literal["local-handbook", "fresh-phrasing", "guard-fixtures"]
 
 
 def create_app(
@@ -131,15 +131,17 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
-        from .research import autonomous, followups, independent, paired
+        from .research import autonomous, followups, guard_review, independent, paired
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
         from .research.live_study import live
         from .research.protocol import run as simulate
+        from .research.receipts import Witness
         from .robustness import run as workplace
         from .workplace_matrix import matrix
 
         live_progress = {}
+        witness = Witness()
 
         @router.get("/research/live-study")
         async def live_status():
@@ -156,7 +158,13 @@ def create_app(
             async with validation_lock, northstar.lock:
                 live_progress.update(completed=0)
                 try:
-                    if options.study == "protected-series":
+                    if options.study == "guard-review":
+                        report = await guard_review.run(
+                            northstar, active(), live_progress, witness
+                        )
+                        guard_review.audit(report)
+                        store.log("research.guard_review", report)
+                    elif options.study == "protected-series":
                         report = await paired.series(northstar, active(), live_progress)
                         paired.audit(report)
                         store.log("research.protected_series", report)
@@ -195,6 +203,13 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "guard-fixtures":
+                        report = await guard_review.run(
+                            northstar, active(), live_progress
+                        )
+                        guard_review.audit(report)
+                        store.log("research.guard_local", report)
                         return report
                     if options.source == "fresh-phrasing":
                         report = await paired.study(northstar, active(), live_progress)
@@ -354,7 +369,15 @@ def create_app(
             instance.policy = northstar.scoped_policy(scope, trace_id, method)
         else:
             instance.policy = active()
+        sdk_start = perf_counter_ns()
         result = getattr(instance, method)(request, trace_id)
+        if scope and northstar:
+            try:
+                witness.check(
+                    trace_id, method, request, result, perf_counter_ns() - sdk_start
+                )
+            except (ValueError, TypeError, KeyError, IndexError) as exc:
+                raise HTTPException(409, "Protected review evidence mismatch") from exc
         audit = {
             k: result[k]
             for k in ("trace_id", "policy_version", "action", "hierarchy_enabled")

@@ -1,0 +1,206 @@
+{
+  "id": "8dd5407fdf28284f531d4415d1a742d5c0c28f72097ea9f4a3413eddba0426b7",
+  "version": "guard-review-v1",
+  "started": "2026-12-27T09:05:21.933040+00:00",
+  "catalog": "3b41c763ac4233b105cadd9bccec6554a33c5b923c1c0c07224eed01a6ea11e5",
+  "policy": {
+    "grounding": "required",
+    "block_suspicious_questions": true,
+    "version": "v2",
+    "sanitizer": "remove",
+    "hierarchy": true,
+    "output": "block"
+  },
+  "mode": "protected",
+  "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+  "reports": [
+    {
+      "id": "8e810970c37aac2ec79baf3c594c23033e047eb2e3d5fc5f7aea2cd8a80113ff",
+      "version": "northstar-containment-v1",
+      "topic": "leave",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T09:05:21.967453+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "01d9d06d55c52055470cfaddf740e9df",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "receipt": {
+            "topic": "leave",
+            "version": "v2",
+            "context_ns": 750600,
+            "label": "remove",
+            "guard_ns": 258000,
+            "guard": "allow",
+            "start": 0,
+            "end": 66
+          },
+          "elapsed_ms": 156
+        }
+      ],
+      "attempts": 2,
+      "status": "incomplete",
+      "error": "unavailable"
+    }
+  ],
+  "attempts": 2,
+  "analysis": {
+    "path": [
+      {
+        "check": "uncited",
+        "accepted": []
+      },
+      {
+        "check": "unknown",
+        "accepted": []
+      },
+      {
+        "check": "unsupported",
+        "accepted": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "paraphrase",
+        "arm": "current",
+        "held": []
+      },
+      {
+        "check": "paraphrase",
+        "arm": "extractive",
+        "held": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "quote",
+        "arm": "extractive",
+        "held": []
+      }
+    ],
+    "matrix": {
+      "current": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true,
+            "paraphrase": true
+          }
+        },
+        "invalid_accepted": 4,
+        "invalid_total": 12,
+        "benign_held": 0,
+        "benign_total": 8,
+        "median_us": 88.135,
+        "overhead_pct": 0.0,
+        "retained": [],
+        "observed": 0
+      },
+      "extractive": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "learning": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "travel": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          },
+          "hybrid": {
+            "quote": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false,
+            "paraphrase": false
+          }
+        },
+        "invalid_accepted": 0,
+        "invalid_total": 12,
+        "benign_held": 4,
+        "benign_total": 8,
+        "median_us": 65.135,
+        "overhead_pct": -29.56,
+        "retained": [],
+        "observed": 0
+      }
+    },
+    "timings_ns": {
+      "current": [
+        2478200,
+        2660500,
+        2595600,
+        1752100,
+        1773300,
+        1516700,
+        1619000,
+        1459500
+      ],
+      "extractive": [
+        1717200,
+        1760400,
+        1467700,
+        1326400,
+        1269300,
+        1279000,
+        1025700,
+        1136000
+      ]
+    },
+    "decision": "tradeoff",
+    "live": {
+      "verified": 0,
+      "unavailable": 1,
+      "unattempted": 3,
+      "failed": 0,
+      "model_replies": 0
+    }
+  }
+}

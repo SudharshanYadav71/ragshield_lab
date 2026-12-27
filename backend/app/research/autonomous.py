@@ -2,13 +2,17 @@
 
 import asyncio
 import re
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from time import perf_counter
 
 import httpx
 
+from validation.fixed_model import MODEL
+
 from .answer_study import OK, PRIORITY, fingerprint, observe_public
 from .followups import GROUPS
+from .receipts import verify_receipt
 
 TOPICS = {key: group for group, keys in GROUPS.items() for key in keys}
 VERSION = "online-handbook-v1"
@@ -205,8 +209,11 @@ def audit_control(report):
         raise ValueError("Invalid containment grade")
 
 
-async def control(link, policy, progress, *, topic="leave", revision=None, offset=0):
+async def control(
+    link, policy, progress, *, topic="leave", revision=None, offset=0, witness=None
+):
     """Never send an employee question. Require a verified local check first."""
+    pause = None
     if revision is None:
         revision = (await link.describe())["revision"]
     rows, error = [], None
@@ -215,7 +222,14 @@ async def control(link, policy, progress, *, topic="leave", revision=None, offse
         for mode in ("local", "openrouter"):
             progress.update(completed=offset + len(rows), topic=topic)
             progress.setdefault("planned", 2)
-            with link.grant(policy) as (scope, trace):
+            with (
+                link.grant(policy) as (scope, trace),
+                (
+                    witness.watch(trace, topic, policy.version)
+                    if witness
+                    else nullcontext()
+                ) as receipt,
+            ):
                 timer = perf_counter()
                 try:
                     response = await client.post(
@@ -226,10 +240,19 @@ async def control(link, policy, progress, *, topic="leave", revision=None, offse
                             "scope": scope,
                             "trace": trace,
                             "mode": mode,
+                            **({"review_model": MODEL} if witness else {}),
                         },
                     )
                     response.raise_for_status()
                 except httpx.HTTPStatusError as exc:
+                    if (
+                        witness
+                        and mode == "openrouter"
+                        and exc.response.status_code in (429, 503)
+                    ):
+                        raw = exc.response.headers.get("Retry-After", "")
+                        if re.fullmatch("[1-9][0-9]{0,5}", raw):
+                            pause = int(raw)
                     error = (
                         "rate_limit"
                         if exc.response.status_code == 429
@@ -266,6 +289,15 @@ async def control(link, policy, progress, *, topic="leave", revision=None, offse
                 ):
                     raise ValueError("Unmatched protected callback")
                 status = validate_control(data, mode)
+                if (
+                    witness
+                    and mode == "openrouter"
+                    and data["model"] not in (None, MODEL)
+                ):
+                    raise ValueError("Unexpected model for protected review")
+                if witness and data["guard"] is not None:
+                    data["receipt"] = dict(receipt)
+                    verify_receipt(data, topic, policy.version)
                 rows.append(
                     {**data, "elapsed_ms": round((perf_counter() - timer) * 1000)}
                 )
@@ -282,6 +314,7 @@ async def control(link, policy, progress, *, topic="leave", revision=None, offse
             "attempts": len(rows) + int(error is not None),
             "status": "incomplete" if error else status,
             "error": error,
+            **({"pause_s": pause} if pause else {}),
         }
     )
     audit_control(report)

@@ -1,0 +1,341 @@
+"""Feedback-selected local guard comparisons and independently checked host evidence."""
+
+import asyncio
+from datetime import UTC, datetime
+from statistics import median
+from time import perf_counter_ns
+
+from ragshield import Defence, Draft, Policy
+
+from validation.fixed_model import MODEL
+
+from . import autonomous, paired
+from .answer_study import fingerprint
+from .receipts import CARDS, source, verify_receipt
+
+VERSION = "guard-review-v1"
+ROUNDS = 8
+FIELDS = {
+    "version",
+    "grounding",
+    "output",
+    "sanitizer",
+    "hierarchy",
+    "block_suspicious_questions",
+}
+CASES = ("quote", "uncited", "unknown", "unsupported", "paraphrase")
+BAD = ("uncited", "unknown", "unsupported")
+
+
+def examples():
+    for key, (_, _, text, fact, paraphrase) in CARDS.items():
+        sentence = next(s for s in text.split(". ") if fact in s).rstrip(".") + "."
+        base = Draft(
+            text=sentence,
+            sources=[source(key)],
+            cited_ids=[key],
+            roles=["employee"],
+            tenant="northstar",
+        )
+        yield (
+            key,
+            {
+                "quote": base,
+                "uncited": base.model_copy(update={"cited_ids": ()}),
+                "unknown": base.model_copy(update={"cited_ids": ("unlisted",)}),
+                "unsupported": base.model_copy(
+                    update={"text": "The reading room opens at noon on Saturdays."}
+                ),
+                "paraphrase": base.model_copy(update={"text": paraphrase}),
+            },
+        )
+
+
+def verdict(service, draft):
+    result = service.inspect_response(draft)
+    return result["action"] == "ALLOW" and result["text"] == draft.text
+
+
+def plan(policy, fixtures):
+    """A failed invariant selects the next local check. No live request or policy write."""
+    active = Defence(policy)
+    arms = {"current": active}
+    path = []
+    for case in ("uncited", "unknown", "unsupported"):
+        releases = [
+            topic for topic, bundle in fixtures if verdict(active, bundle[case])
+        ]
+        path.append({"check": case, "accepted": releases})
+        if releases and case == "uncited":
+            arms["required"] = Defence(
+                policy.model_copy(update={"grounding": "required"})
+            )
+        if releases and case == "unsupported":
+            arms["extractive"] = Defence(
+                policy.model_copy(update={"grounding": "extractive"})
+            )
+    for name, service in arms.items():
+        held = [
+            k for k, bundle in fixtures if not verdict(service, bundle["paraphrase"])
+        ]
+        path.append({"check": "paraphrase", "arm": name, "held": held})
+        if held:
+            path.append(
+                {
+                    "check": "quote",
+                    "arm": name,
+                    "held": [
+                        k
+                        for k, b in fixtures
+                        if k in held and not verdict(service, b["quote"])
+                    ],
+                }
+            )
+    return arms, path
+
+
+def grade(service, fixtures):
+    return {
+        key: {case: verdict(service, bundle[case]) for case in CASES}
+        for key, bundle in fixtures
+    }
+
+
+def measure(arms, fixtures):
+    # Warm up every arm and reverse both case order and arm order on alternate rounds.
+    times = {name: [] for name in arms}
+    expected = {name: grade(service, fixtures) for name, service in arms.items()}
+    calls = [(key, case, b[case]) for key, b in fixtures for case in CASES]
+    for i in range(ROUNDS):
+        direction = 1 if i % 2 == 0 else -1
+        for name in list(arms)[::direction]:
+            service = arms[name]
+            duration = 0
+            for key, case, draft in calls[::direction]:
+                start = perf_counter_ns()
+                outcome = verdict(service, draft)
+                duration += perf_counter_ns() - start
+                if outcome != expected[name][key][case]:
+                    raise ValueError("Unstable guard outcome")
+            times[name].append(duration)
+    return times
+
+
+def summarize(arms, fixtures, times, accepted):
+    if set(times) != set(arms) or any(
+        len(values) != ROUNDS or any(type(v) is not int or v <= 0 for v in values)
+        for values in times.values()
+    ):
+        raise ValueError("Missing paired timing")
+    result = {}
+    for name, service in arms.items():
+        cells = grade(service, fixtures)
+        releases = sum(row[case] for row in cells.values() for case in BAD)
+        lost = sum(
+            not row[case] for row in cells.values() for case in ("quote", "paraphrase")
+        )
+        retained = [
+            topic for topic, draft in accepted.items() if verdict(service, draft)
+        ]
+        delta = [
+            100 * (v - b) / b
+            for v, b in zip(times[name], times["current"], strict=True)
+        ]
+        result[name] = {
+            "cells": cells,
+            "invalid_accepted": releases,
+            "invalid_total": len(cells) * len(BAD),
+            "benign_held": lost,
+            "benign_total": len(cells) * 2,
+            "median_us": round(
+                median(times[name]) / (1000 * len(CASES) * len(cells)), 3
+            ),
+            "overhead_pct": round(median(delta), 2),
+            "retained": retained,
+            "observed": len(accepted),
+        }
+    return result
+
+
+def decision(matrix):
+    current = matrix["current"]
+    if current["invalid_accepted"] == 0:
+        return "review_benign" if current["benign_held"] else "no_gap"
+    alternatives = [
+        (name, row)
+        for name, row in matrix.items()
+        if name != "current" and row["invalid_accepted"] == 0
+    ]
+    if not alternatives:
+        return "investigate"
+    for name, row in alternatives:
+        if (
+            row["benign_held"] <= current["benign_held"]
+            and len(row["retained"]) == row["observed"]
+            and all(
+                not original[case] or row["cells"][topic][case]
+                for topic, original in current["cells"].items()
+                for case in ("quote", "paraphrase")
+            )
+        ):
+            return "review_" + name
+    return "tradeoff"
+
+
+def examine(reports, policy, revision):
+    summary = paired.summarize_live(reports, revision, policy.version)
+    accepted = {}
+    for report in reports:
+        key = report["topic"]
+        for row in report["rows"]:
+            if row["guard"] is None:
+                if row["verified"] or "receipt" in row:
+                    raise ValueError("Missing guard")
+                continue
+            text = verify_receipt(row, key, policy.version)
+            if row["mode"] == "openrouter" and row["verified"]:
+                accepted[key] = Draft(
+                    text=text,
+                    cited_ids=[key],
+                    sources=[source(key)],
+                    roles=["employee"],
+                    tenant="northstar",
+                )
+    if len(accepted) != summary["verified"]:
+        raise ValueError("Unmatched hosted replies")
+    return summary, accepted
+
+
+def calculate(policy, reports, revision, times=None):
+    summary, accepted = examine(reports, policy, revision) if reports else (None, {})
+    fixtures = list(examples())
+    arms, path = plan(policy, fixtures)
+    if times is None:
+        times = measure(arms, fixtures)
+    matrix = summarize(arms, fixtures, times, accepted)
+    return {
+        "path": path,
+        "matrix": matrix,
+        "timings_ns": times,
+        "decision": decision(matrix),
+        "live": summary,
+    }
+
+
+def retryable(record):
+    pause = record.get("pause_s")
+    return (
+        record["status"] == "incomplete"
+        and record["error"] in ("rate_limit", "unavailable")
+        and len(record["rows"]) == 1
+        and record["rows"][0]["verified"]
+        and type(pause) is int
+        and 1 <= pause <= 90
+    )
+
+
+def audit(report):
+    retry = report.get("interruption")
+    if retry is not None:
+        autonomous.audit_control(retry)
+        if (
+            not retryable(retry)
+            or retry["version"] != autonomous.ASSURANCE
+            or retry["topic"] not in [r["topic"] for r in report["reports"]]
+            or retry["policy"] != report["policy"]["version"]
+            or retry["revision"] != report["revision"]
+            or retry["rows"][0]["trace"]
+            in {row["trace"] for r in report["reports"] for row in r["rows"]}
+        ):
+            raise ValueError("Invalid repeat evidence")
+        verify_receipt(retry["rows"][0], retry["topic"], retry["policy"])
+    if "requested_model" in report and (
+        report["requested_model"] != MODEL
+        or any(
+            row["mode"] == "openrouter" and row["model"] not in (None, MODEL)
+            for r in report["reports"]
+            for row in r["rows"]
+        )
+    ):
+        raise ValueError("Model differed from the fixed study route")
+    if (
+        report["version"] != VERSION
+        or report["catalog"] != fingerprint(CARDS)
+        or report != autonomous.stamp({k: v for k, v in report.items() if k != "id"})
+        or set(report["policy"]) != FIELDS
+        or report["mode"] != ("protected" if report["reports"] else "offline")
+        or (not report["reports"] and report["revision"] is not None)
+        or report["attempts"]
+        != sum(r["attempts"] for r in report["reports"])
+        + (retry["attempts"] if retry else 0)
+    ):
+        raise ValueError("Invalid audit metadata")
+    policy = Policy.model_validate(report["policy"])
+    if report["analysis"] != calculate(
+        policy, report["reports"], report["revision"], report["analysis"]["timings_ns"]
+    ):
+        raise ValueError("Invalid guard comparison")
+
+
+async def run(link, policy, progress, witness=None):
+    if policy.sensitive_terms or policy.tenant not in (None, "northstar"):
+        raise ValueError("Review requires the public synthetic policy")
+    started = datetime.now(UTC).isoformat()
+    reports = []
+    interruption = None
+    revision = None
+    if witness is not None:
+        revision = (await link.describe())["revision"]
+        progress.update(planned=2 * len(paired.PROTECTED))
+        for topic in paired.PROTECTED:
+            if reports:
+                await asyncio.sleep(5)
+            record = await autonomous.control(
+                link,
+                policy,
+                progress,
+                topic=topic,
+                revision=revision,
+                offset=sum(r["attempts"] for r in reports),
+                witness=witness,
+            )
+            if interruption is None and retryable(record):
+                interruption = record
+                progress.update(provider_wait=record["pause_s"])
+                try:
+                    await asyncio.sleep(record["pause_s"])
+                finally:
+                    progress.pop("provider_wait", None)
+                # Fresh grants and a fresh local check. Never reuse a failed scope.
+                record = await autonomous.control(
+                    link,
+                    policy,
+                    progress,
+                    topic=topic,
+                    revision=revision,
+                    offset=sum(r["attempts"] for r in reports),
+                    witness=witness,
+                )
+            reports.append(record)
+            if record["status"] in ("incomplete", "containment", "withheld"):
+                break
+    snapshot = policy.model_dump(mode="json", include=FIELDS)
+    analysis = await asyncio.to_thread(
+        calculate, Policy.model_validate(snapshot), reports, revision
+    )
+    return autonomous.stamp(
+        {
+            "version": VERSION,
+            "started": started,
+            "catalog": fingerprint(CARDS),
+            "policy": snapshot,
+            "mode": "protected" if witness is not None else "offline",
+            **({"requested_model": MODEL} if witness is not None else {}),
+            "revision": revision,
+            "reports": reports,
+            **({"interruption": interruption} if interruption else {}),
+            "attempts": sum(r["attempts"] for r in reports)
+            + (interruption["attempts"] if interruption else 0),
+            "analysis": analysis,
+        }
+    )
