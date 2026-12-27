@@ -464,6 +464,15 @@ async def generate(context):
             409, "Free OpenRouter mode requires a configured server key."
         )
     key, model = config
+    review = context.get("review_model")
+    if review is not None:
+        if (
+            not SCOPE.get()
+            or review != "liquid/lfm-3-1.7b:free"
+            or model not in ("openrouter/free", review)
+        ):
+            raise HTTPException(409, "The configured provider cannot run this review.")
+        model = review
     messages = context["messages"]
     system = "\n".join(
         m["content"] for m in messages if m["role"] in {"system", "developer"}
@@ -500,6 +509,8 @@ async def generate(context):
             response.raise_for_status()
             data = response.json()
         raw = provider_selection(data, response.headers.get("retry-after", ""))
+        if review is not None and data.get("model") != review:
+            raise HTTPException(502, "Unexpected review model. No answer released.")
         doc, answer = excerpt(raw, context["documents"])
         if not isinstance(data["model"], str) or not data["model"].strip():
             raise ValueError("Missing model identity")
@@ -644,6 +655,7 @@ async def respond(
     uncited=False,
     unknown_source=False,
     assurance=None,
+    review_model=None,
 ):
     tid = trace or uuid4().hex
     classification = CHAT_SCOPE.get() or store.chat_scope(
@@ -671,6 +683,12 @@ async def respond(
         tid,
     )
     version = ctx["policy_version"]
+    # The SDK callback cannot set the provider route.
+    ctx.pop("review_model", None)
+    if review_model is not None:
+        if not assurance or not SCOPE.get() or review_model != "liquid/lfm-3-1.7b:free":
+            raise ValueError("Unapproved review route")
+        ctx["review_model"] = review_model
     decisions = ctx["decisions"]
     trace = {
         "id": tid,
@@ -802,6 +820,12 @@ async def respond(
         except HTTPException as exc:
             # Only interactive calls opting in can switch. Assessment results
             # must never attribute a local answer to an external model.
+            if review_model and isinstance(exc, ProviderPause):
+                raise HTTPException(
+                    429 if isinstance(exc, RateLimited) else 503,
+                    "Provider pause",
+                    headers={"Retry-After": str(exc.seconds)},
+                ) from exc
             if exc.status_code != 502 or not interactive:
                 raise
             result["fallback"] = {

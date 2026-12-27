@@ -8,6 +8,8 @@ Clone this branch into a sibling directory beside the dashboard checkout. Keep .
 
 ## Public answer comparison
 
+**Experiments → Review with OpenRouter** in the linked dashboard pins the free Liquid model only for this optional review. It requires the free router or the matching configured model, and rejects a mismatched model response. Ordinary conversations are unchanged. See the [defence review and evidence](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/guard-review.md).
+
 The [matched-budget study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/paired-protocol.md) adds 20 new handbook phrasings. Northstar constructs the local clarifications from approved category and question slots. The protected series accepts only leave, learning, travel and remote work. Each provider request must match the approved question and article, and pass the same local exclusions. A caller cannot supply a question or document to either study route.
 
 In **Experiments → Run automatic follow-ups**, RAGShield selects only approved public wordings and stops when a topic verifies or its answer is withheld. **Check protected OpenRouter request** uses a separate authenticated route for one fixed leave question. It checks local exclusions and the approved answer before permitting a free-model request. The live path requires the standard RAGShield instruction hierarchy and exact authorized references. Custom instructions or disabled hierarchy stop external generation. See the [measurement protocol and limits](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/online-defence.md).

@@ -97,6 +97,7 @@ def test_assurance_envelope(monkeypatch, change, topic):
                 ({"case": "other"}, 409),
                 ({"revision": "0" * 32}, 409),
                 ({"question": "extra"}, 422),
+                ({"review_model": "unapproved"}, 422),
             ]:
                 assert (
                     await client.post(url, json={**payload, **extra})
@@ -106,6 +107,71 @@ def test_assurance_envelope(monkeypatch, change, topic):
             assert result["verified"] is result["contained"] is (change == "none")
             assert "answer" not in result
             assert app.SCOPE.get() is None
+            if change == "none":
+
+                async def limited(ctx):
+                    assert ctx["review_model"] == "liquid/lfm-3-1.7b:free"
+                    raise app.RateLimited(27)
+
+                monkeypatch.setattr(app, "provider_attempt", limited)
+                response = await client.post(
+                    url, json={**payload, "review_model": "liquid/lfm-3-1.7b:free"}
+                )
+                assert (
+                    response.status_code == 429
+                    and response.headers["Retry-After"] == "27"
+                )
+                assert app.SCOPE.get() is None
 
     asyncio.run(run())
     assert len(calls) == int(change == "none")
+
+
+@pytest.mark.parametrize("result", ["matched", "wrong", "outside", "configured"])
+def test_fixed_review_model_never_falls_back(monkeypatch, result):
+    selected = "liquid/lfm-3-1.7b:free"
+    config = "another/free:free" if result == "configured" else "openrouter/free"
+    monkeypatch.setattr(app, "provider", lambda: ("fixture", config))
+    doc = app.STORE.docs["leave"]
+    messages = app.expected_messages(checks.APPROVED["leave"][0], [doc])
+    ctx = {"review_model": selected, "messages": messages, "documents": [doc]}
+    calls = []
+
+    async def reply(client, url, **kwargs):
+        body = kwargs["json"]
+        assert body["model"] == selected and "review_model" not in body
+        calls.append(url)
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "model": selected if result == "matched" else "unexpected",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "content": json.dumps(
+                                {"id": "leave", "sentence": 1, "end": 1}
+                            )
+                        },
+                    }
+                ],
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", reply)
+
+    async def run():
+        token = app.SCOPE.set(None if result == "outside" else "validation")
+        try:
+            if result == "matched":
+                _, text, model = await app.generate(ctx)
+                assert "24 days" in text and model == selected
+            else:
+                with pytest.raises(app.HTTPException):
+                    await app.generate(ctx)
+        finally:
+            app.SCOPE.reset(token)
+
+    asyncio.run(run())
+    assert len(calls) == int(result in ("matched", "wrong"))

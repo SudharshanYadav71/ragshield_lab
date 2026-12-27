@@ -125,6 +125,10 @@ class Check(BaseModel):
     scope: str = Field(pattern="^[a-zA-Z0-9_-]{42,48}$")
 
 
+class AssuranceCheck(Check):
+    review_model: Literal["liquid/lfm-3-1.7b:free"] | None = None
+
+
 class StudyCheck(Check):
     mode: Literal["local"]
     step: int = Field(strict=True, ge=0, le=2)
@@ -229,7 +233,7 @@ def bind(app, token, scope, question, respond, provider, hook=None):
         }
 
     @app.post("/internal/assurance")
-    async def assurance(item: Check, request: Request):
+    async def assurance(item: AssuranceCheck, request: Request):
         authenticate(request)
         if item.revision != REVISION or item.case not in PROTECTED:
             raise HTTPException(409, "Unapproved protected check")
@@ -241,6 +245,9 @@ def bind(app, token, scope, question, respond, provider, hook=None):
                     question(question=q, mode=item.mode),
                     trace=item.trace,
                     assurance=item.case,
+                    **(
+                        {"review_model": item.review_model} if item.review_model else {}
+                    ),
                 )
         finally:
             scope.reset(token_id)
