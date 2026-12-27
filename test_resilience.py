@@ -143,6 +143,8 @@ def test_slow_call_is_cancelled_and_fallback_still_guarded(monkeypatch):
             return {
                 "action": "ALLOW",
                 "documents": body["documents"],
+                "hierarchy_enabled": True,
+                "messages": app.expected_messages(body["question"], body["documents"]),
                 "decisions": [],
                 "policy_version": "v2",
             }

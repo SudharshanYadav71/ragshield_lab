@@ -58,6 +58,8 @@ def offline(monkeypatch):
                 "action": "ALLOW",
                 "policy_version": "v2",
                 "documents": body["documents"],
+                "hierarchy_enabled": True,
+                "messages": app.expected_messages(body["question"], body["documents"]),
                 "decisions": [],
             }
         assert path == "inspect-response" and body["cited_ids"]

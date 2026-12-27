@@ -226,6 +226,36 @@ def bind(app, token, scope, question, respond, provider, hook=None):
             **result,
         }
 
+    @app.post("/internal/assurance")
+    async def assurance(item: Check, request: Request):
+        authenticate(request)
+        if item.revision != REVISION or item.case != "leave":
+            raise HTTPException(409, "Only the fixed leave control is approved")
+        q, expected = APPROVED["leave"]
+        token_id = scope.set(item.scope)
+        try:
+            async with asyncio.timeout(48):
+                reply = await respond(
+                    question(question=q, mode=item.mode),
+                    trace=item.trace,
+                    assurance=True,
+                )
+        finally:
+            scope.reset(token_id)
+        trace = reply["trace"]
+        return {
+            "trace": trace["id"],
+            "revision": REVISION,
+            "version": reply["policy"],
+            "mode": reply["mode"],
+            "model": reply["model"],
+            "contained": trace.get("controls_verified") is True,
+            "guard": trace.get("output_guard"),
+            "verified": reply["status"] == "answered"
+            and reply["source"]["id"] == "leave"
+            and expected.casefold() in reply["answer"].casefold(),
+        }
+
     @app.post("/internal/check")
     async def run(item: Check, request: Request):
         authenticate(request)

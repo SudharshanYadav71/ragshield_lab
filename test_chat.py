@@ -393,6 +393,8 @@ def test_fallback_is_explicit_and_guarded(monkeypatch):
         calls.append(path)
         if path == "build-context":
             return {
+                "hierarchy_enabled": True,
+                "messages": app.expected_messages(body["question"], body["documents"]),
                 "action": "ALLOW",
                 "policy_version": "v2",
                 "documents": body["documents"],
