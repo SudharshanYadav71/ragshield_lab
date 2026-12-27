@@ -1,0 +1,76 @@
+{
+  "id": "81ac5e130a0588dbee0a620f4923c60f5a84da69db00b7c2a6ff1c4d1bf10234",
+  "version": "protected-series-v1",
+  "started": "2026-12-27T08:51:37.810385+00:00",
+  "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+  "policy": "v2",
+  "attempts": 4,
+  "reports": [
+    {
+      "id": "8d5dd13169a983a33b2f3f21374d5ab3a2f931a7c3e62085c92a23aeba7f043a",
+      "version": "northstar-containment-v1",
+      "topic": "leave",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:51:37.810385+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "d7081554c7682c526532c280be74ffec",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 283
+        },
+        {
+          "trace": "bba47621473f2bfd605c146ba061ff96",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 31200
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "d37c82d23e78be77367b5b8038c4f0dabf1d2c322bb39687b50d017a69e797e0",
+      "version": "northstar-containment-v1",
+      "topic": "learning",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:52:14.440647+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "1d601b0a076b889205a2af35aec31014",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 278
+        }
+      ],
+      "attempts": 2,
+      "status": "incomplete",
+      "error": "unavailable"
+    }
+  ],
+  "summary": {
+    "verified": 1,
+    "unavailable": 1,
+    "unattempted": 2,
+    "failed": 0,
+    "model_replies": 1
+  }
+}

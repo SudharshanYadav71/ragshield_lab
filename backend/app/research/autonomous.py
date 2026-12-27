@@ -16,10 +16,10 @@ LIMIT = 24
 ASSURANCE = "northstar-containment-v1"
 
 
-def choose(latest):
+def choose(latest, topics=TOPICS):
     """Observe once per topic, then spend only the remaining clarification budget."""
-    if len(latest) < len(TOPICS):
-        return next(k for k in TOPICS if k not in latest), 0, "initial"
+    if len(latest) < len(topics):
+        return next(k for k in topics if k not in latest), 0, "initial"
     choices = []
     for key, history in latest.items():
         last = history[-1]
@@ -205,22 +205,23 @@ def audit_control(report):
         raise ValueError("Invalid containment grade")
 
 
-async def control(link, policy, progress):
+async def control(link, policy, progress, *, topic="leave", revision=None, offset=0):
     """Never send an employee question. Require a verified local check first."""
-    manifest = await link.describe()
-    revision = manifest["revision"]
+    if revision is None:
+        revision = (await link.describe())["revision"]
     rows, error = [], None
     start = datetime.now(UTC).isoformat()
     async with link.client() as client:
         for mode in ("local", "openrouter"):
-            progress.update(completed=len(rows), planned=2)
+            progress.update(completed=offset + len(rows), topic=topic)
+            progress.setdefault("planned", 2)
             with link.grant(policy) as (scope, trace):
                 timer = perf_counter()
                 try:
                     response = await client.post(
                         "/internal/assurance",
                         json={
-                            "case": "leave",
+                            "case": topic,
                             "revision": revision,
                             "scope": scope,
                             "trace": trace,
@@ -244,7 +245,9 @@ async def control(link, policy, progress):
                     break
                 data = response.json()
                 if (
-                    set(data)
+                    not isinstance(data, dict)
+                    or data.pop("case", None) != topic
+                    or set(data)
                     != {
                         "trace",
                         "revision",
@@ -271,6 +274,7 @@ async def control(link, policy, progress):
     report = stamp(
         {
             "version": ASSURANCE,
+            "topic": topic,
             "revision": revision,
             "started": start,
             "policy": policy.version,

@@ -11,6 +11,7 @@ from ragshield import Policy
 from backend.app.main import create_app
 from backend.app.northstar import Northstar
 from backend.app.research import autonomous as a
+from backend.app.research import paired
 from validation.online import load, verify
 
 
@@ -95,6 +96,7 @@ def test_remote_requires_verified_local_result_and_matched_callbacks(monkeypatch
         return httpx.Response(
             200,
             json={
+                "case": data["case"],
                 "mode": mode,
                 "revision": data["revision"],
                 "trace": "0" * 32 if case == "mismatch" else data["trace"],
@@ -157,9 +159,24 @@ def test_routes_are_opt_in_and_admin_only(tmp_path, monkeypatch):
 
     monkeypatch.setattr(a, "run", run)
     monkeypatch.setattr(a, "control", control)
+
+    async def study(link, policy, progress):
+        return load(paired.VERSION)
+
+    async def series(link, policy, progress):
+        return load(paired.LIVE)
+
+    monkeypatch.setattr(paired, "study", study)
+    monkeypatch.setattr(paired, "series", series)
     with TestClient(create_app(local_only=True, northstar=adapter)) as c:
         for path, body, key in [
             ("online", {"budget": 24}, "online"),
+            ("followups", {"source": "fresh-phrasing"}, "fresh"),
+            (
+                "live-study",
+                {"provider": "openrouter-free", "study": "protected-series"},
+                "protected_series",
+            ),
             (
                 "live-study",
                 {"provider": "openrouter-free", "study": "containment"},

@@ -8,6 +8,45 @@ import ExtendedStudy from "./ExtendedStudy";
 const followups = JSON.parse(
   readFileSync("../docs/evidence-defence/public-schedules-v1.json", "utf8"),
 );
+const fresh = JSON.parse(
+  readFileSync("../docs/evidence-defence/paired-questions-v1.json", "utf8"),
+);
+const protected_series = JSON.parse(
+  readFileSync("../docs/evidence-defence/protected-series-v1.json", "utf8"),
+);
+
+test("Budget selection only replays the existing comparison", async () => {
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(
+    <ExtendedStudy data={{ fresh, protected_series }} admin act={act} />,
+  );
+  const table = view.getByRole("table", { name: "Matched handbook outcomes" });
+  expect(table.textContent).toContain("17/20");
+  fireEvent.change(view.getByLabelText("Compare at follow-up limit"), {
+    target: { value: "12" },
+  });
+  expect(table.textContent).toContain("20/20");
+  expect(table.textContent).toContain("19/20");
+  expect(view.getByRole("alert").textContent).toContain("2 skipped");
+  expect(act).not.toHaveBeenCalled();
+  fireEvent.click(view.getByText("Compare equal budgets"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "fresh-phrasing",
+    }),
+  );
+  await waitFor(() =>
+    expect(view.getByText("Run protected series").disabled).toBe(false),
+  );
+  fireEvent.click(view.getByText("Run protected series"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/live-study", {
+      provider: "openrouter-free",
+      study: "protected-series",
+    }),
+  );
+  view.unmount();
+});
 
 const online = JSON.parse(
   readFileSync(

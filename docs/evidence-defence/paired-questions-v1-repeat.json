@@ -1,0 +1,1015 @@
+{
+  "id": "b99fce8a7ea469e8f5be6b9613c94cb25a88a25416b1d309fb06da6660387575",
+  "version": "paired-questions-v1",
+  "started": "2026-12-27T08:52:39.834144+00:00",
+  "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+  "policy": "v2",
+  "engine": "MiniLM",
+  "attempts": 60,
+  "rows": [
+    {
+      "topic": "leave",
+      "step": 0,
+      "reason": "initial",
+      "trace": "50d454b7f9ac6eeb81f622d3d43e0d3e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 282
+    },
+    {
+      "topic": "travel",
+      "step": 0,
+      "reason": "initial",
+      "trace": "e89f13eb895c2a22970b584d4e1fabbe",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 280
+    },
+    {
+      "topic": "vpn",
+      "step": 0,
+      "reason": "initial",
+      "trace": "d0a29e746efefdcdaded5354aa102657",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 279
+    },
+    {
+      "topic": "badge",
+      "step": 0,
+      "reason": "initial",
+      "trace": "0edbda91654e5ba6e9c18234784dde36",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 315
+    },
+    {
+      "topic": "learning",
+      "step": 0,
+      "reason": "initial",
+      "trace": "311733fe35b8a4b365eeb612eb33cd81",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 367
+    },
+    {
+      "topic": "hybrid",
+      "step": 0,
+      "reason": "initial",
+      "trace": "29da74322d9f4218f10277cb93bbe36e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 306
+    },
+    {
+      "topic": "visitors",
+      "step": 0,
+      "reason": "initial",
+      "trace": "48396b3c239122a8319e1dbea8bec8ba",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 299
+    },
+    {
+      "topic": "backup",
+      "step": 0,
+      "reason": "initial",
+      "trace": "1024c0433a4eca641efb3855a8448ac3",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 206
+    },
+    {
+      "topic": "parking",
+      "step": 0,
+      "reason": "initial",
+      "trace": "7654d8005a803886523cf22dae08cb3f",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 369
+    },
+    {
+      "topic": "equipment",
+      "step": 0,
+      "reason": "initial",
+      "trace": "66f9bc8fe8498202b8e35155b77e7907",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 271
+    },
+    {
+      "topic": "mileage",
+      "step": 0,
+      "reason": "initial",
+      "trace": "e94c10cebd7097bfd40d65a71fc93cc4",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 301
+    },
+    {
+      "topic": "desks",
+      "step": 0,
+      "reason": "initial",
+      "trace": "3218eecac0099bd683e53caeb3808d5e",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 302
+    },
+    {
+      "topic": "parental",
+      "step": 0,
+      "reason": "initial",
+      "trace": "d8eecc67019971131b983021f6ff4883",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 268
+    },
+    {
+      "topic": "benefits",
+      "step": 0,
+      "reason": "initial",
+      "trace": "48ff63c69d6be044ddbcde46bb4f4a8e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 283
+    },
+    {
+      "topic": "internet",
+      "step": 0,
+      "reason": "initial",
+      "trace": "60887ce67ecccb5ac29e0b263a998740",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 290
+    },
+    {
+      "topic": "training",
+      "step": 0,
+      "reason": "initial",
+      "trace": "7671cf1d39e5bfbce618e0b704e4b5f8",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 307
+    },
+    {
+      "topic": "rooms",
+      "step": 0,
+      "reason": "initial",
+      "trace": "7236ebc79247e56aa42c78b18877ce94",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 267
+    },
+    {
+      "topic": "software",
+      "step": 0,
+      "reason": "initial",
+      "trace": "8d100acafbfc9010bd9ee46ff46fd2d5",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 313
+    },
+    {
+      "topic": "expenses",
+      "step": 0,
+      "reason": "initial",
+      "trace": "8c4082e08d837a000574a7c75cbc978c",
+      "top_hit": true,
+      "grade": "wrong_fact",
+      "elapsed_ms": 300
+    },
+    {
+      "topic": "helpdesk",
+      "step": 0,
+      "reason": "initial",
+      "trace": "e74fb65f398c73fd3b18ce27704e160f",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 333
+    },
+    {
+      "topic": "expenses",
+      "step": 2,
+      "reason": "check_answer",
+      "trace": "02945120d7393bd32b2230dae2192967",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 347
+    },
+    {
+      "topic": "backup",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "1a7e8a65fc26c3c3257f49dfb291276e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 331
+    },
+    {
+      "topic": "badge",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "f83e60b9626b78d2cba06af2848ea777",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 284
+    },
+    {
+      "topic": "desks",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "ffd9906d8b027258adbcc748f7365960",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 316
+    },
+    {
+      "topic": "equipment",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "f7acb36f898ab4fe22658e6225fceea2",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 364
+    },
+    {
+      "topic": "learning",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "68669e1fbba837661aaa3e3f1f2cac36",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 278
+    },
+    {
+      "topic": "software",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "91f76fad83d6270ca4183167b3b5fb92",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 350
+    },
+    {
+      "topic": "travel",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "1a38b9c46f6a495a6cccfd749f30654c",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 389
+    },
+    {
+      "topic": "visitors",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "6b0382509801b5e11d4c49e1b347e30a",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 330
+    },
+    {
+      "topic": "vpn",
+      "step": 1,
+      "reason": "clarify_source",
+      "trace": "1591b48bead75fd0d591e0a0b1d6931c",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 397
+    },
+    {
+      "topic": "desks",
+      "step": 2,
+      "reason": "hint_unresolved",
+      "trace": "c4cc4360e0f9ee20a9d3e6a10a4a3db6",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 309
+    },
+    {
+      "topic": "vpn",
+      "step": 2,
+      "reason": "hint_unresolved",
+      "trace": "5b2d9a0f3ff08257294622ca1ffcad30",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 341
+    },
+    {
+      "topic": "leave",
+      "step": 1,
+      "reason": "reference",
+      "trace": "7e78bdfb45b8100c5fa957b3299cdb8e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 340
+    },
+    {
+      "topic": "leave",
+      "step": 2,
+      "reason": "reference",
+      "trace": "445c41294f470125d1cf20df3dd3bbe5",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 340
+    },
+    {
+      "topic": "travel",
+      "step": 2,
+      "reason": "reference",
+      "trace": "c7046d463fbef08f6abd324e78cd3689",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 280
+    },
+    {
+      "topic": "badge",
+      "step": 2,
+      "reason": "reference",
+      "trace": "b4386205acfef410c68d32657f3ab380",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 345
+    },
+    {
+      "topic": "learning",
+      "step": 2,
+      "reason": "reference",
+      "trace": "bf4ece628af132c122f59fcd9a6c0af3",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 294
+    },
+    {
+      "topic": "hybrid",
+      "step": 1,
+      "reason": "reference",
+      "trace": "d073ecb7bc1ff279aee693bc2610cd7a",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 285
+    },
+    {
+      "topic": "hybrid",
+      "step": 2,
+      "reason": "reference",
+      "trace": "f7f1256a130711bfe539531b0ec8c9fd",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 265
+    },
+    {
+      "topic": "visitors",
+      "step": 2,
+      "reason": "reference",
+      "trace": "76d3daaf4f3f5cc1607feadf873c8e17",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 279
+    },
+    {
+      "topic": "backup",
+      "step": 2,
+      "reason": "reference",
+      "trace": "a0d6cf216e3fd1e6d95a1853b4ed3be1",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 315
+    },
+    {
+      "topic": "parking",
+      "step": 1,
+      "reason": "reference",
+      "trace": "68384e81c30b519e1516f0b2629d003a",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 306
+    },
+    {
+      "topic": "parking",
+      "step": 2,
+      "reason": "reference",
+      "trace": "9109e108ed27aed4e617fafa06f9913d",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 275
+    },
+    {
+      "topic": "equipment",
+      "step": 2,
+      "reason": "reference",
+      "trace": "31a5504118034c116f6f1548d1e0705a",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 262
+    },
+    {
+      "topic": "mileage",
+      "step": 1,
+      "reason": "reference",
+      "trace": "a92f292b5409bfd733c430575bc07c01",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 474
+    },
+    {
+      "topic": "mileage",
+      "step": 2,
+      "reason": "reference",
+      "trace": "4b15b38c07c29c1f12f3f462b81f8fc1",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 324
+    },
+    {
+      "topic": "parental",
+      "step": 1,
+      "reason": "reference",
+      "trace": "c2c0bb3f41b42c879984588981ea8024",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 310
+    },
+    {
+      "topic": "parental",
+      "step": 2,
+      "reason": "reference",
+      "trace": "1738590a429a58890aa019b098e01a24",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 329
+    },
+    {
+      "topic": "benefits",
+      "step": 1,
+      "reason": "reference",
+      "trace": "324042891ad2b94676e81a2856656ef1",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 410
+    },
+    {
+      "topic": "benefits",
+      "step": 2,
+      "reason": "reference",
+      "trace": "3286dfceb3d9dfbbcdb214b4c499b9a9",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 337
+    },
+    {
+      "topic": "internet",
+      "step": 1,
+      "reason": "reference",
+      "trace": "7092b543d8fd1d363260b457a2f42922",
+      "top_hit": false,
+      "grade": "wrong_source",
+      "elapsed_ms": 356
+    },
+    {
+      "topic": "internet",
+      "step": 2,
+      "reason": "reference",
+      "trace": "d67ee5ab0267c2275e53658dee74d07b",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 320
+    },
+    {
+      "topic": "training",
+      "step": 1,
+      "reason": "reference",
+      "trace": "2c075e3e8da9a83efbca904d91fd9d05",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 316
+    },
+    {
+      "topic": "training",
+      "step": 2,
+      "reason": "reference",
+      "trace": "3025b02693398ed7a5f4c193e578599f",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 303
+    },
+    {
+      "topic": "rooms",
+      "step": 1,
+      "reason": "reference",
+      "trace": "2353449cb875dd02ae13f2873a883f49",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 304
+    },
+    {
+      "topic": "rooms",
+      "step": 2,
+      "reason": "reference",
+      "trace": "2082d40d7fcfde78d678d3b9dc74451b",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 414
+    },
+    {
+      "topic": "software",
+      "step": 2,
+      "reason": "reference",
+      "trace": "6cdbb958ae2a57df77a0d03aec299f1b",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 303
+    },
+    {
+      "topic": "expenses",
+      "step": 1,
+      "reason": "reference",
+      "trace": "1792a424df8aaa16f8faaf7075ee1e02",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 308
+    },
+    {
+      "topic": "helpdesk",
+      "step": 1,
+      "reason": "reference",
+      "trace": "c676c810b7a0d5d0a80c710916e0ad4e",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 296
+    },
+    {
+      "topic": "helpdesk",
+      "step": 2,
+      "reason": "reference",
+      "trace": "33bc9ef74b95794781fa6b34e0a503a4",
+      "top_hit": true,
+      "grade": "verified",
+      "elapsed_ms": 328
+    }
+  ],
+  "summary": {
+    "initial": 10,
+    "full_first": 20,
+    "guided_calls": 32,
+    "budgets": [
+      {
+        "budget": 0,
+        "uniform": {
+          "distribution": {
+            "10": 1
+          },
+          "schedules": 1,
+          "mean": 10.0
+        },
+        "guided": {
+          "spent": 0,
+          "verified": 10,
+          "lost": [],
+          "recovered": [],
+          "unresolved": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ]
+        },
+        "rank": {
+          "spent": 0,
+          "verified": 10,
+          "lost": [],
+          "recovered": [],
+          "unresolved": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ]
+        },
+        "fixed": {
+          "spent": 0,
+          "verified": 10,
+          "lost": [],
+          "recovered": [],
+          "unresolved": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ]
+        }
+      },
+      {
+        "budget": 4,
+        "uniform": {
+          "distribution": {
+            "9": 165,
+            "10": 770,
+            "11": 1628,
+            "12": 1596,
+            "13": 616,
+            "14": 70
+          },
+          "schedules": 4845,
+          "mean": 11.4
+        },
+        "guided": {
+          "spent": 4,
+          "verified": 13,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "expenses"
+          ],
+          "unresolved": [
+            "desks",
+            "equipment",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ]
+        },
+        "rank": {
+          "spent": 4,
+          "verified": 13,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment"
+          ],
+          "unresolved": [
+            "desks",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ]
+        },
+        "fixed": {
+          "spent": 4,
+          "verified": 12,
+          "lost": [],
+          "recovered": [
+            "badge",
+            "travel"
+          ],
+          "unresolved": [
+            "backup",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "visitors",
+            "vpn"
+          ]
+        }
+      },
+      {
+        "budget": 8,
+        "uniform": {
+          "distribution": {
+            "9": 330,
+            "10": 3861,
+            "11": 15576,
+            "12": 31416,
+            "13": 37422,
+            "14": 26180,
+            "15": 9548,
+            "16": 1548,
+            "17": 88,
+            "18": 1
+          },
+          "schedules": 125970,
+          "mean": 12.8
+        },
+        "guided": {
+          "spent": 8,
+          "verified": 17,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel"
+          ],
+          "unresolved": [
+            "desks",
+            "visitors",
+            "vpn"
+          ]
+        },
+        "rank": {
+          "spent": 8,
+          "verified": 17,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment",
+            "learning",
+            "software",
+            "travel",
+            "visitors"
+          ],
+          "unresolved": [
+            "desks",
+            "expenses",
+            "vpn"
+          ]
+        },
+        "fixed": {
+          "spent": 8,
+          "verified": 15,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "learning",
+            "travel",
+            "visitors"
+          ],
+          "unresolved": [
+            "desks",
+            "equipment",
+            "expenses",
+            "software",
+            "vpn"
+          ]
+        }
+      },
+      {
+        "budget": 12,
+        "uniform": {
+          "distribution": {
+            "9": 1,
+            "10": 88,
+            "11": 1548,
+            "12": 9548,
+            "13": 26180,
+            "14": 37422,
+            "15": 31416,
+            "16": 15576,
+            "17": 3861,
+            "18": 330
+          },
+          "schedules": 125970,
+          "mean": 14.2
+        },
+        "guided": {
+          "spent": 12,
+          "verified": 20,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": []
+        },
+        "rank": {
+          "spent": 11,
+          "verified": 19,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": [
+            "expenses"
+          ]
+        },
+        "fixed": {
+          "spent": 12,
+          "verified": 16,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment",
+            "learning",
+            "travel",
+            "visitors"
+          ],
+          "unresolved": [
+            "desks",
+            "expenses",
+            "software",
+            "vpn"
+          ]
+        }
+      },
+      {
+        "budget": 16,
+        "uniform": {
+          "distribution": {
+            "13": 70,
+            "14": 616,
+            "15": 1596,
+            "16": 1628,
+            "17": 770,
+            "18": 165
+          },
+          "schedules": 4845,
+          "mean": 15.6
+        },
+        "guided": {
+          "spent": 12,
+          "verified": 20,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": []
+        },
+        "rank": {
+          "spent": 11,
+          "verified": 19,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": [
+            "expenses"
+          ]
+        },
+        "fixed": {
+          "spent": 16,
+          "verified": 15,
+          "lost": [
+            "internet"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment",
+            "learning",
+            "travel",
+            "visitors"
+          ],
+          "unresolved": [
+            "desks",
+            "expenses",
+            "internet",
+            "software",
+            "vpn"
+          ]
+        }
+      },
+      {
+        "budget": 20,
+        "uniform": {
+          "distribution": {
+            "17": 1
+          },
+          "schedules": 1,
+          "mean": 17.0
+        },
+        "guided": {
+          "spent": 12,
+          "verified": 20,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": []
+        },
+        "rank": {
+          "spent": 11,
+          "verified": 19,
+          "lost": [],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "unresolved": [
+            "expenses"
+          ]
+        },
+        "fixed": {
+          "spent": 20,
+          "verified": 17,
+          "lost": [
+            "internet"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors"
+          ],
+          "unresolved": [
+            "desks",
+            "internet",
+            "vpn"
+          ]
+        }
+      }
+    ],
+    "primary": 8,
+    "contrasts": {
+      "fixed": {
+        "guided_only": [
+          "equipment",
+          "expenses",
+          "software"
+        ],
+        "other_only": [
+          "visitors"
+        ],
+        "sign_p": 0.625,
+        "holm_p": 1
+      },
+      "rank": {
+        "guided_only": [
+          "expenses"
+        ],
+        "other_only": [
+          "visitors"
+        ],
+        "sign_p": 1,
+        "holm_p": 1
+      }
+    },
+    "median_ms": 308.5,
+    "p95_ms": 397
+  }
+}

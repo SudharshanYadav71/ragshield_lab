@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Equal-budget comparison and protected series](docs/paired-protocol.md)** compares three methods and an exact random baseline for 20 new handbook phrasings. In **Experiments**, choose **Compare equal budgets** for 60 local checks or **Run protected series** for up to four free OpenRouter requests. The report includes both the incomplete live series and its repeat.
+
 **[Automatic follow-ups and protected OpenRouter requests](docs/online-defence.md)** are available in **Experiments** in the linked workspace. Use **Run automatic follow-ups** to check 48 synthetic topics locally and inspect why each clarification was selected. **Check protected OpenRouter request** separately verifies local filtering before one approved free-model request. Both runs preserve the active policy.
 
 **[Separate model calls and 48-topic comparison](docs/independent-study.md)** expands both studies. In the linked workspace open **Experiments → Compare 48 topics** for a local run. The **Separate model calls** panel displays the saved OpenRouter results. **Run 24 separate calls** starts a fresh free-model study. Feedback and retrieval-only follow-ups tied in the expanded comparison.

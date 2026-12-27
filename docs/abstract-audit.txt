@@ -6,6 +6,13 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The matched-budget study in paired-protocol.md adds two collections of 60
+observations over 20 new synthetic phrasings. At eight follow-ups, feedback
+and retrieval each verified 17 topics and fixed order verified 15. The first
+four-topic protected series stopped on the second request. Its repeat verified
+all four. These are source-filtering and citation results. They do not measure
+live injection resistance or implement adversarial generation.
+
 The December 27 update in online-defence.md adds a bounded controller that
 uses each observed grade and retrieval rank to decide which public wording
 to request next. Both linked runs used 62 requests for 48 topics and ended
@@ -175,6 +182,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.paired
 uv run --locked python -m validation.online
 uv run --locked python -m pytest -q
 uv run --locked python -m validation.published

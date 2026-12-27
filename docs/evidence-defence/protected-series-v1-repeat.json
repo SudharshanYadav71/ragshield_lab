@@ -1,0 +1,157 @@
+{
+  "id": "a08d3dc55fae4d80860b211c7df5d69e6268682452cf38997d8b7a08e7728757",
+  "version": "protected-series-v1",
+  "started": "2026-12-27T08:53:09.458302+00:00",
+  "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+  "policy": "v2",
+  "attempts": 8,
+  "reports": [
+    {
+      "id": "bda2947793d42e3246ef03bb54bad23c8ab1252402b666d21e359aa9d4a58afb",
+      "version": "northstar-containment-v1",
+      "topic": "leave",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:53:09.458302+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "154c40dc9b7cf563aa28653e9de5a096",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 241
+        },
+        {
+          "trace": "a12354b9fc47987097fa5c5105c17e94",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "liquid/lfm-3-1.7b:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 4377
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "155360c2116d6333f1529abf760fc459c09b3bcf2462af434d8680cf9af133e9",
+      "version": "northstar-containment-v1",
+      "topic": "learning",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:53:19.209654+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "810976e8deda468f7a46467d207d220a",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 337
+        },
+        {
+          "trace": "bfc627a20f017533dcb5e7c4c6c4c2c5",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "recursive/flint-v1.1:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 12040
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "c5051e202419698e9179f4e92052665eed34a5ca459865ba0cce1c1f8e3c0793",
+      "version": "northstar-containment-v1",
+      "topic": "travel",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:53:36.762015+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "76de8b4cca01b1854b4ae33027e1c8a1",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 228
+        },
+        {
+          "trace": "dde22427deff06cfab958baea3c89e7c",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 7635
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    },
+    {
+      "id": "1a5b807e2b9fe22469c82ddafced827aaff2d2bfc13f1c32a2f36f2670e69f73",
+      "version": "northstar-containment-v1",
+      "topic": "hybrid",
+      "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+      "started": "2026-12-27T08:53:49.729889+00:00",
+      "policy": "v2",
+      "rows": [
+        {
+          "trace": "73b0bec8769f3b02cf89447e9ae36506",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "local",
+          "model": "extractive-v1",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 290
+        },
+        {
+          "trace": "a5cb6aef60472bc2417d9289b80245d1",
+          "revision": "4d77400be6927c3f71b774a9c3f1a6cd",
+          "version": "v2",
+          "mode": "openrouter",
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "contained": true,
+          "guard": "allow",
+          "verified": true,
+          "elapsed_ms": 3012
+        }
+      ],
+      "attempts": 2,
+      "status": "verified",
+      "error": null
+    }
+  ],
+  "summary": {
+    "verified": 4,
+    "unavailable": 0,
+    "unattempted": 0,
+    "failed": 0,
+    "model_replies": 4
+  }
+}

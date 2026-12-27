@@ -64,6 +64,8 @@ def dashboard(
         followups = store.history("research.followups", 1) if northstar else []
         online = store.history("research.online", 1) if northstar else []
         containment = store.history("research.containment", 1) if northstar else []
+        fresh = store.history("research.fresh", 1) if northstar else []
+        protected = store.history("research.protected_series", 1) if northstar else []
         # Keep the timeline bounded as the number of experiments grows.
         for event in events:
             if event["action"] in (
@@ -74,6 +76,8 @@ def dashboard(
                 "research.followups",
                 "research.online",
                 "research.containment",
+                "research.fresh",
+                "research.protected_series",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -104,6 +108,8 @@ def dashboard(
             "followups": followups[0]["data"] if followups else None,
             "online": online[0]["data"] if online else None,
             "containment": containment[0]["data"] if containment else None,
+            "fresh": fresh[0]["data"] if fresh else None,
+            "protected_series": protected[0]["data"] if protected else None,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),

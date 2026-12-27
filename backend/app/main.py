@@ -38,7 +38,9 @@ class SimulationOptions(Record):
 
 class LiveStudyOptions(Record):
     provider: Literal["openrouter-free"]
-    study: Literal["shared", "independent", "containment"] = "shared"
+    study: Literal["shared", "independent", "containment", "protected-series"] = (
+        "shared"
+    )
 
 
 class OnlineOptions(Record):
@@ -46,7 +48,7 @@ class OnlineOptions(Record):
 
 
 class FollowupOptions(Record):
-    source: Literal["local-handbook"]
+    source: Literal["local-handbook", "fresh-phrasing"]
 
 
 def create_app(
@@ -129,7 +131,7 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
-        from .research import autonomous, followups, independent
+        from .research import autonomous, followups, independent, paired
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
         from .research.live_study import live
@@ -154,7 +156,11 @@ def create_app(
             async with validation_lock, northstar.lock:
                 live_progress.update(completed=0)
                 try:
-                    if options.study == "containment":
+                    if options.study == "protected-series":
+                        report = await paired.series(northstar, active(), live_progress)
+                        paired.audit(report)
+                        store.log("research.protected_series", report)
+                    elif options.study == "containment":
                         report = await autonomous.control(
                             northstar, active(), live_progress
                         )
@@ -189,6 +195,11 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "fresh-phrasing":
+                        report = await paired.study(northstar, active(), live_progress)
+                        paired.audit(report)
+                        store.log("research.fresh", report)
                         return report
                     report = await followups.run(northstar, active(), live_progress)
                     followups.audit(report)

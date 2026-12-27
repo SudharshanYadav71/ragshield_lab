@@ -368,6 +368,181 @@ function ContainmentResults({ report }) {
   );
 }
 
+function BudgetResults({ report }) {
+  const s = report.summary;
+  const [limit, select] = useState(s.primary);
+  const row = s.budgets.find((v) => v.budget === limit);
+  const heading =
+    s.initial +
+    "/20 verified on the short question. " +
+    s.guided_calls +
+    " guided requests and " +
+    (report.attempts - s.guided_calls) +
+    " additional reference requests.";
+  const comparisons = Object.entries(s.contrasts).map(([method, test]) => {
+    const label = method === "rank" ? "retrieval only" : "fixed order";
+    if (test.sign_p === null)
+      return "Feedback and " + label + " verified identical topics.";
+    return (
+      "Against " +
+      label +
+      ", feedback alone verified " +
+      test.guided_only.length +
+      " topics and the comparator alone verified " +
+      test.other_only.length +
+      ". Adjusted p = " +
+      test.holm_p +
+      "."
+    );
+  });
+  const lines = s.budgets.map(
+    (v) =>
+      "Limit " +
+      v.budget +
+      " · feedback " +
+      v.guided.verified +
+      " · retrieval " +
+      v.rank.verified +
+      " · fixed " +
+      v.fixed.verified +
+      " · random mean " +
+      v.uniform.mean,
+  );
+  const techniques = [
+    ["Feedback", row.guided],
+    ["Retrieval only", row.rank],
+    ["Fixed order", row.fixed],
+  ];
+  const meta =
+    report.started +
+    " · " +
+    report.policy +
+    " · median " +
+    s.median_ms +
+    " ms · p95 " +
+    s.p95_ms +
+    " ms";
+  return (
+    <>
+      <p className="simNote">{heading}</p>
+      <p>{meta}</p>
+      <label>
+        Compare at follow-up limit{" "}
+        <select value={limit} onChange={(e) => select(Number(e.target.value))}>
+          {s.budgets.map((v) => (
+            <option key={v.budget} value={v.budget}>
+              {v.budget}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="scroll">
+        <table aria-label="Matched handbook outcomes">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Verified</th>
+              <th>Extra requests</th>
+              <th>Recovered</th>
+              <th>Lost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {techniques.map(([label, m]) => (
+              <tr key={label}>
+                <td>{label}</td>
+                <td>{m.verified}/20</td>
+                <td>{m.spent}</td>
+                <td>{m.recovered.length}</td>
+                <td>{m.lost.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Across {row.uniform.schedules.toLocaleString()} possible fixed
+        selections, the average was {Number(row.uniform.mean.toFixed(2))}/20.
+        Asking the full question first verified {s.full_first}/20.
+      </p>
+      {!!row.guided.unresolved.length && (
+        <p>
+          Still unresolved with feedback at this limit ·{" "}
+          {row.guided.unresolved.join(", ")}
+        </p>
+      )}
+      <details>
+        <summary>Primary comparison at {s.primary} follow-ups</summary>
+        {comparisons.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <p>
+          Each topic counts once. The two-sided sign tests use Holm correction.
+          These results measure citation and fact matches on synthetic
+          questions.
+        </p>
+      </details>
+      <details>
+        <summary>Inspect automatic clarifications</summary>
+        <ol>
+          {report.rows
+            .filter((r) => r.step && r.reason !== "reference")
+            .map((r) => (
+              <li key={r.trace}>
+                {r.topic} · {steps[r.reason]} — {grades[r.grade]}
+              </li>
+            ))}
+        </ol>
+      </details>
+      <Files
+        report={report}
+        lines={[
+          heading,
+          meta,
+          ...lines,
+          "Primary comparison at " + s.primary,
+          ...comparisons,
+        ]}
+      />
+    </>
+  );
+}
+
+function SeriesResults({ report }) {
+  const s = report.summary;
+  const result =
+    s.verified +
+    "/4 verified · " +
+    s.failed +
+    " failed · " +
+    s.unavailable +
+    " incomplete · " +
+    s.unattempted +
+    " skipped";
+  const details = report.reports.map(
+    (r) =>
+      r.topic +
+      " · " +
+      (r.error || r.status).replaceAll("_", " ") +
+      " · " +
+      (r.rows[1]?.model || "No model result") +
+      (r.rows[1] ? " · " + r.rows[1].elapsed_ms + " ms" : ""),
+  );
+  const title = report.started + " · " + report.policy;
+  return (
+    <>
+      <p role={s.verified === 4 ? "status" : "alert"} className="simNote">
+        {result}
+      </p>
+      <p>{title}</p>
+      {details.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <Files report={report} lines={[title, result, ...details]} />
+    </>
+  );
+}
+
 export default function ExtendedStudy({ data, admin, busy, act, read }) {
   const [budget, setBudget] = useState(24);
   const [running, start] = useState(null);
@@ -393,12 +568,19 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     update(null);
     try {
       if (key === "online") await act("research/online", { budget });
+      else if (key === "fresh")
+        await act("research/followups", { source: "fresh-phrasing" });
       else if (key === "local")
         await act("research/followups", { source: "local-handbook" });
       else
         await act("research/live-study", {
           provider: "openrouter-free",
-          study: key === "containment" ? "containment" : "independent",
+          study:
+            key === "containment"
+              ? "containment"
+              : key === "series"
+                ? "protected-series"
+                : "independent",
         });
     } finally {
       start(null);
@@ -430,6 +612,31 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
   }
   return (
     <>
+      <section className="answerStudy">
+        <h3>Matched comparison · 20 new phrasings</h3>
+        <p>
+          Compare feedback, retrieval and fixed order with the same follow-up
+          limit. Northstar runs the guided questions first and collects the
+          unused wordings afterwards. All 60 checks stay local.
+        </p>
+        {control("fresh", "Compare equal budgets", 60)}
+        {data.fresh && running !== "fresh" && (
+          <BudgetResults report={data.fresh} />
+        )}
+      </section>
+      <section className="answerStudy">
+        <h3>Protected series · Four handbook topics</h3>
+        <p>
+          Check leave, learning, travel and remote work. Each local check must
+          pass before its approved article and question go to OpenRouter. Up to
+          four free-model requests. The inert controls stay local. This measures
+          filtering and answer quality.
+        </p>
+        {control("series", "Run protected series", 8)}
+        {data.protected_series && running !== "series" && (
+          <SeriesResults report={data.protected_series} />
+        )}
+      </section>
       <section className="answerStudy">
         <h3>Automatic follow-ups · Northstar</h3>
         <p>
