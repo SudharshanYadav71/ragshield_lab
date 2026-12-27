@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Automatic follow-ups and protected OpenRouter requests](docs/online-defence.md)** are available in **Experiments** in the linked workspace. Use **Run automatic follow-ups** to check 48 synthetic topics locally and inspect why each clarification was selected. **Check protected OpenRouter request** separately verifies local filtering before one approved free-model request. Both runs preserve the active policy.
+
 **[Separate model calls and 48-topic comparison](docs/independent-study.md)** expands both studies. In the linked workspace open **Experiments → Compare 48 topics** for a local run. The **Separate model calls** panel displays the saved OpenRouter results. **Run 24 separate calls** starts a fresh free-model study. Feedback and retrieval-only follow-ups tied in the expanded comparison.
 
 **[Live OpenRouter defence study](docs/live-defence.md)** compares feedback-guided, fixed and retrieval-only follow-ups with the same synthetic questions. Open **Experiments → Run live defence checks** in the linked workspace. The study records free-model response grades and SDK timings separately.

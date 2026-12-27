@@ -6,6 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The December 27 update in online-defence.md adds a bounded controller that
+uses each observed grade and retrieval rank to decide which public wording
+to request next. Both linked runs used 62 requests for 48 topics and ended
+with all topics verified. Withheld answers end that topic for review.
+Northstar also checked three document exclusions before one approved leave
+question in each of two free-model runs. This tests the application boundary.
+Autonomous adversarial generation and live injection resistance remain open.
+
 The expanded comparison in independent-study.md covers 48 public topics.
 Guided and retrieval-only checks each verified 48 with 14 follow-ups.
 The separate OpenRouter study recorded 24 distinct completions across eight
@@ -167,6 +175,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.online
 uv run --locked python -m pytest -q
 uv run --locked python -m validation.published
 uv run --locked python -m validation.confirmation

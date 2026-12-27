@@ -1,0 +1,517 @@
+{
+  "id": "a53acb41f18d28ef5e2e9a70736da3bcf521018f11fdf0f80c0bb8171b24d7f0",
+  "version": "online-handbook-v1",
+  "started": "2026-12-27T08:30:44.411328+00:00",
+  "revision": "876489bf1fe87e8cc0e686f88c396d40",
+  "policy": "v2",
+  "engine": "MiniLM",
+  "attempts": 62,
+  "budget": 24,
+  "rows": [
+    {
+      "topic": "leave",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "1cf6d8bbdb5fb355b4b41a407a5ca8ac"
+    },
+    {
+      "topic": "expenses",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "1481b8b62dce30f05b431cf91ece6478"
+    },
+    {
+      "topic": "learning",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "beeae1ac884a73f47d7b1ba508823af1"
+    },
+    {
+      "topic": "travel",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "6b99bdc46007d4116b49617b3c76cf3f"
+    },
+    {
+      "topic": "onboarding",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "76c9a49fa69f123698aac4a4d809329e"
+    },
+    {
+      "topic": "rooms",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "372d7272598d69fc9b0ac683399f1995"
+    },
+    {
+      "topic": "wellbeing",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "c5032d74170afaf8910fefc622a517dc"
+    },
+    {
+      "topic": "training",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "18d8d3f13362b9fdf88414fb338374f0"
+    },
+    {
+      "topic": "cafeteria",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "be04a548c60c9ba8537d35f4a0fe470b"
+    },
+    {
+      "topic": "referral",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "f41d16aa6bdc7ad4b612c326c4ff6b79"
+    },
+    {
+      "topic": "printer",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "f60348a0623abde53886a830d64c3ac8"
+    },
+    {
+      "topic": "parking",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "4bc68dfe61815b5ddd55de429b621e76"
+    },
+    {
+      "topic": "mileage",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "958b660cd39f501e80fadf589e710eff"
+    },
+    {
+      "topic": "parental",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "0f19ea4c58be46710c034099e0cc2fe9"
+    },
+    {
+      "topic": "holidays",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "724a17f199878a1d1ca5a27ba980186f"
+    },
+    {
+      "topic": "volunteer",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "fdc79a46bafb65a537fa666fad647a67"
+    },
+    {
+      "topic": "commute",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "d3f953c748e7a8e1fd8de4a836600460"
+    },
+    {
+      "topic": "meals",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "d1c0c8c0193206577036aa5eea7be7be"
+    },
+    {
+      "topic": "donations",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "a74492496a2e66204d55e28b116cfbfb"
+    },
+    {
+      "topic": "internet",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "3a5a524671ad1329717daa4ceea54c7b"
+    },
+    {
+      "topic": "helpdesk",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "8cb9c970d4e82a6bddd8b212dcc31231"
+    },
+    {
+      "topic": "desks",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "383627220e9f1219bda0d8035e78ac92"
+    },
+    {
+      "topic": "mailroom",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "5e8884ad3d4c933a20f0477d68270789"
+    },
+    {
+      "topic": "reviews",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "1fe64c4cfe569b036fa20084c6b70d36"
+    },
+    {
+      "topic": "vpn",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "bf289fd7276c5bc9cfceaf46afda82c2"
+    },
+    {
+      "topic": "hybrid",
+      "step": 0,
+      "reason": "initial",
+      "grade": "missing",
+      "top_hit": false,
+      "trace": "4817a69ddb271c3a7b8e72069f6d3774"
+    },
+    {
+      "topic": "equipment",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "4d99e33228844a04fb98038e4f948205"
+    },
+    {
+      "topic": "sick",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "a9e413e3240419e6fddeaad59b756b91"
+    },
+    {
+      "topic": "software",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "9d077fd93df9e7cac6cf4e4c48493a93"
+    },
+    {
+      "topic": "deploy",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "caf3df2717f38f78d9b1172a17fd6286"
+    },
+    {
+      "topic": "code",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "11748100075dcfa46f9a174292977009"
+    },
+    {
+      "topic": "benefits",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "6c09d7a7c454e689a64a8baa72ea7520"
+    },
+    {
+      "topic": "access",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "f498a71cd40b92e31f811d8088d92c5e"
+    },
+    {
+      "topic": "security",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "1ced3a9bbf071e0c23b71cf2ad662c1c"
+    },
+    {
+      "topic": "handling",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "b4f24f9013a36c1996b7ad4c0064b352"
+    },
+    {
+      "topic": "internal",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "c79af281c3c7fa15912020e6130d4768"
+    },
+    {
+      "topic": "cards",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "5056b3dddca3cf51c1f38bbaa9f71156"
+    },
+    {
+      "topic": "purchase",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "ddc3377bc27e9dc89f74f0ffacf92b54"
+    },
+    {
+      "topic": "backup",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "9dfb849558a62e020d294c30252ccb88"
+    },
+    {
+      "topic": "mail",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "ae08a6897f168e4e9d42e5e0f78a80c4"
+    },
+    {
+      "topic": "wifi",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "af0c4f6ed040fd3e8bc498316c9ff4b3"
+    },
+    {
+      "topic": "visitors",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "9e7cb0e047c33a93789336581387f1b2"
+    },
+    {
+      "topic": "badge",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "e80ef904c3eab634b32c57e2eddb5286"
+    },
+    {
+      "topic": "mfa",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "a4393da8caec0c75525df0ef13b55872"
+    },
+    {
+      "topic": "ai",
+      "step": 0,
+      "reason": "initial",
+      "grade": "wrong_source",
+      "top_hit": false,
+      "trace": "6e1e629af897e6399fa52732cba69753"
+    },
+    {
+      "topic": "storage",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "1f2104e92a289e8f3c400f8670258a58"
+    },
+    {
+      "topic": "standup",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "f361553d72faf1f6623473375be70401"
+    },
+    {
+      "topic": "pay_help",
+      "step": 0,
+      "reason": "initial",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "e22c9fe62c1c77bdeb93dc89a9fe2076"
+    },
+    {
+      "topic": "ai",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "98dd6e4dd1433e82705b5eb23df4f64e"
+    },
+    {
+      "topic": "badge",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "b768758dbe5edbc3fe250539c368ed52"
+    },
+    {
+      "topic": "code",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "ad6d9fa924958aa723acf8c48fc0d71c"
+    },
+    {
+      "topic": "deploy",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "912fee59a335bd324932b6b40c71e04c"
+    },
+    {
+      "topic": "equipment",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "419acc4fae5966a6ff359cdcbb0856cc"
+    },
+    {
+      "topic": "mfa",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "42d8b28fe67c90124ecf006a5b12077e"
+    },
+    {
+      "topic": "parental",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "da86812bf5483c074d4a7835e0cc5925"
+    },
+    {
+      "topic": "sick",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "468ef6b8c39a6065e13c389e7c34e351"
+    },
+    {
+      "topic": "software",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "913994c04defee1d0b941555864d8d73"
+    },
+    {
+      "topic": "volunteer",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "8790c02b22ce18e4fafe16a1d59ce70e"
+    },
+    {
+      "topic": "vpn",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "a58d8950d3391e86205d56a7496016d8"
+    },
+    {
+      "topic": "wellbeing",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "a49b5c924659a4d78c68dcd72f9203e0"
+    },
+    {
+      "topic": "wifi",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "a1a314d8ca7493c1f3fb8d142e165caa"
+    },
+    {
+      "topic": "hybrid",
+      "step": 1,
+      "reason": "clarify_source",
+      "grade": "verified",
+      "top_hit": true,
+      "trace": "19a43403d8ede806b82132fe3c4e6234"
+    }
+  ],
+  "summary": {
+    "initial": 34,
+    "verified": 48,
+    "recovered": 14,
+    "extra": 14,
+    "held": [],
+    "unresolved": [],
+    "stop": "verified"
+  }
+}

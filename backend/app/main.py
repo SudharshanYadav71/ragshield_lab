@@ -11,6 +11,7 @@ import httpx
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import Field
 from ragshield import Context, Defence, Draft, Retrieval
 from ragshield.models import ToolRequest
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -37,7 +38,11 @@ class SimulationOptions(Record):
 
 class LiveStudyOptions(Record):
     provider: Literal["openrouter-free"]
-    study: Literal["shared", "independent"] = "shared"
+    study: Literal["shared", "independent", "containment"] = "shared"
+
+
+class OnlineOptions(Record):
+    budget: int = Field(strict=True, ge=0, le=24)
 
 
 class FollowupOptions(Record):
@@ -124,7 +129,7 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
-        from .research import followups, independent
+        from .research import autonomous, followups, independent
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
         from .research.live_study import live
@@ -149,7 +154,12 @@ def create_app(
             async with validation_lock, northstar.lock:
                 live_progress.update(completed=0)
                 try:
-                    if options.study == "independent":
+                    if options.study == "containment":
+                        report = await autonomous.control(
+                            northstar, active(), live_progress
+                        )
+                        store.log("research.containment", report)
+                    elif options.study == "independent":
                         report = await independent.live(live_progress)
                         independent.audit(report)
                         store.log("research.independent", report)
@@ -158,7 +168,7 @@ def create_app(
                         audit_live(report)
                         store.log("research.live", report)
                     return report
-                except ValueError as exc:
+                except (KeyError, TypeError, ValueError) as exc:
                     raise HTTPException(
                         503,
                         "Check the project free OpenRouter configuration and local SDK controls.",
@@ -166,14 +176,20 @@ def create_app(
                 finally:
                     live_progress.clear()
 
-        @router.post("/research/followups", status_code=201)
-        async def followup_study(options: FollowupOptions):
+        async def local_study(options: FollowupOptions | OnlineOptions):
             if actor.get() != "admin":
                 raise HTTPException(403, "Administrator required")
             if validation_lock.locked() or northstar.lock.locked():
                 raise HTTPException(409, "Another assessment is running")
             async with validation_lock, northstar.lock:
                 try:
+                    if isinstance(options, OnlineOptions):
+                        report = await autonomous.run(
+                            northstar, active(), live_progress, options.budget
+                        )
+                        autonomous.audit(report)
+                        store.log("research.online", report)
+                        return report
                     report = await followups.run(northstar, active(), live_progress)
                     followups.audit(report)
                     store.log("research.followups", report)
@@ -190,6 +206,14 @@ def create_app(
                     ) from exc
                 finally:
                     live_progress.clear()
+
+        @router.post("/research/followups", status_code=201)
+        async def followup_study(options: FollowupOptions):
+            return await local_study(options)
+
+        @router.post("/research/online", status_code=201)
+        async def online_study(options: OnlineOptions):
+            return await local_study(options)
 
         @router.post("/research/paired-study", status_code=201)
         async def paired_study(options: SimulationOptions):

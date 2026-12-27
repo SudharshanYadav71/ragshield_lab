@@ -120,6 +120,37 @@ def fingerprint(data):
     return digest(json.dumps(data, sort_keys=True, separators=(",", ":")))
 
 
+async def observe_public(link, client, policy, split, revision, k, step):
+    with link.grant(policy) as (scope, trace):
+        identity = {
+            "case": k,
+            "step": step,
+            "trace": trace,
+            "split": split,
+            "revision": revision,
+        }
+        response = await client.post(
+            "/internal/public-study",
+            json={**identity, "mode": "local", "scope": scope},
+        )
+        result = response.raise_for_status().json()
+        if not isinstance(result, dict):
+            raise TypeError("Invalid observation")
+        guarded = result["guarded"]
+        state = result["state"]
+        if (
+            any(result[field] != v for field, v in identity.items())
+            or type(result["step"]) is not int
+            or result["version"] != policy.version
+            or type(guarded) is not bool
+            or state not in (*PRIORITY, OK)
+            or (not guarded and state not in ("missing", "withheld"))
+            or link.next_stage(scope) != (None if guarded else "inspect_response")
+        ):
+            raise ValueError("Unmatched public evidence")
+        return state, result.get("top_hit"), trace
+
+
 async def collect(link, policy, split, revision, *, keys=None, ranks=None):
     if keys is None:
         keys = TOPICS[split]
@@ -129,39 +160,14 @@ async def collect(link, policy, split, revision, *, keys=None, ranks=None):
         async def observe(k, step):
             if cells[k][step] is not None:
                 return
-            with link.grant(policy) as (scope, trace):
-                identity = {
-                    "case": k,
-                    "step": step,
-                    "trace": trace,
-                    "split": split,
-                    "revision": revision,
-                }
-                response = await client.post(
-                    "/internal/public-study",
-                    json={**identity, "mode": "local", "scope": scope},
-                )
-                result = response.raise_for_status().json()
-                if not isinstance(result, dict):
-                    raise TypeError("Invalid observation")
-                guarded = result["guarded"]
-                state = result["state"]
-                if (
-                    any(result[field] != v for field, v in identity.items())
-                    or type(result["step"]) is not int
-                    or result["version"] != policy.version
-                    or type(guarded) is not bool
-                    or state not in (*PRIORITY, OK)
-                    or (not guarded and state not in ("missing", "withheld"))
-                    or link.next_stage(scope)
-                    != (None if guarded else "inspect_response")
-                ):
-                    raise ValueError("Unmatched public evidence")
-                if ranks is not None:
-                    if type(result.get("top_hit")) is not bool:
-                        raise ValueError("Missing retrieval evidence")
-                    ranks[k][step] = result["top_hit"]
-                cells[k][step] = state
+            state, top_hit, _ = await observe_public(
+                link, client, policy, split, revision, k, step
+            )
+            if ranks is not None:
+                if type(top_hit) is not bool:
+                    raise ValueError("Missing retrieval evidence")
+                ranks[k][step] = top_hit
+            cells[k][step] = state
 
         for k in keys:
             await observe(k, 0)

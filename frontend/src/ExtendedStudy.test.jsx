@@ -9,6 +9,69 @@ const followups = JSON.parse(
   readFileSync("../docs/evidence-defence/public-schedules-v1.json", "utf8"),
 );
 
+const online = JSON.parse(
+  readFileSync(
+    "../docs/evidence-defence/online-handbook-v1-repeat.json",
+    "utf8",
+  ),
+);
+const containment = JSON.parse(
+  readFileSync("../docs/evidence-defence/containment-v1-repeat.json", "utf8"),
+);
+
+test("Automatic checks display grades, stop reason and the explicit live action", async () => {
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(
+    <ExtendedStudy data={{ online, containment }} admin act={act} />,
+  );
+  expect(view.getByText(/34\/48 verified initially/)).toBeTruthy();
+  expect(view.getByText(/Every topic is verified/)).toBeTruthy();
+  fireEvent.click(view.getByText("Why each topic needed attention"));
+  expect(view.getAllByRole("listitem")).toHaveLength(14);
+  expect(view.getByText(/Both answers matched/)).toBeTruthy();
+  expect(act).not.toHaveBeenCalled();
+  fireEvent.change(view.getByLabelText("Follow-up limit"), {
+    target: { value: "8" },
+  });
+  fireEvent.click(view.getByText("Run automatic follow-ups"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/online", { budget: 8 }),
+  );
+  await waitFor(() =>
+    expect(view.getByText("Check protected OpenRouter request").disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.click(view.getByText("Check protected OpenRouter request"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/live-study", {
+      study: "containment",
+      provider: "openrouter-free",
+    }),
+  );
+  view.unmount();
+});
+
+test("No live success for a partial protected request", () => {
+  const view = render(
+    <ExtendedStudy
+      data={{
+        containment: {
+          ...containment,
+          rows: containment.rows.slice(0, 1),
+          status: "incomplete",
+          error: "rate_limit",
+        },
+      }}
+    />,
+  );
+  expect(view.getByRole("alert").textContent).toContain(
+    "No live pass recorded",
+  );
+  expect(view.queryByText(/Both answers matched/)).toBeNull();
+  view.unmount();
+});
+
 test("Shows evidence, including the tie and complete schedule distribution", () => {
   const view = render(<ExtendedStudy data={{ followups }} admin={false} />);
   expect(view.queryByRole("button")).toBeNull();

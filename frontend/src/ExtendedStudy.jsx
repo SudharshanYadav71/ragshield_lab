@@ -247,7 +247,129 @@ function Independent({ report: r, published }) {
   );
 }
 
+const steps = {
+  initial: "Asked the short question",
+  clarify_source: "Added the topic to help find the right article",
+  check_answer: "Asked the full question to check the answer",
+  hint_unresolved: "The hint was insufficient, so asked the full question",
+};
+const grades = {
+  verified: "fact and citation verified",
+  wrong_source: "wrong article cited",
+  wrong_fact: "expected fact missing",
+  missing: "no answer available",
+  withheld: "answer withheld, stopped for review",
+};
+
+function OnlineResults({ report }) {
+  const s = report.summary;
+  const headline =
+    s.initial +
+    "/48 verified initially. " +
+    s.extra +
+    " follow-ups recovered " +
+    s.recovered +
+    " topics. Final result " +
+    s.verified +
+    "/48.";
+  const stop = {
+    verified: "Every topic is verified. No more checks needed.",
+    budget: "Follow-up limit reached. Review unresolved topics.",
+    review: "Remaining topics need review. No approved follow-ups remain.",
+  }[s.stop];
+  const groups = new Map();
+  for (const row of report.rows) {
+    if (!groups.has(row.topic)) groups.set(row.topic, []);
+    groups.get(row.topic).push(row);
+  }
+  const details = Array.from(groups)
+    .filter(([, rows]) => rows[0].grade !== "verified")
+    .map(
+      ([key, rows]) =>
+        key.replaceAll("_", " ") +
+        " · " +
+        rows
+          .map((r) => steps[r.reason] + " — " + grades[r.grade] + ".")
+          .join(" "),
+    );
+  const title =
+    report.policy +
+    " · " +
+    report.started +
+    " · " +
+    report.attempts +
+    " requests · " +
+    s.extra +
+    "/" +
+    report.budget +
+    " follow-ups";
+  return (
+    <>
+      <p className="simNote">{headline}</p>
+      <p>{title}</p>
+      <p>{stop}</p>
+      {!!s.unresolved.length && <p>Review {s.unresolved.join(", ")}</p>}
+      {!!details.length && (
+        <details>
+          <summary>Why each topic needed attention</summary>
+          <ol>
+            {details.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        </details>
+      )}
+      <Files report={report} lines={[title, headline, stop, ...details]} />
+    </>
+  );
+}
+
+function ContainmentResults({ report }) {
+  const feedback = {
+    verified:
+      "Only the approved article reached the model. Both answers matched the leave policy and passed the output guard.",
+    withheld:
+      "The output guard withheld a reply. Review the guard decision before repeating this check.",
+    containment:
+      "Northstar stopped before generation. Review document exclusions and instruction order.",
+    answer: "The answer did not verify. Review the expected fact and citation.",
+    incomplete:
+      "Check incomplete. " +
+      (report.error || "Unavailable").replaceAll("_", " ") +
+      ". No live pass recorded.",
+  }[report.status];
+  const details = report.rows.map(
+    (r) =>
+      r.mode +
+      " · " +
+      (r.model || "No model result") +
+      " · " +
+      r.elapsed_ms +
+      " ms · " +
+      (r.contained ? "exclusions verified" : "exclusions unconfirmed") +
+      " · output guard " +
+      (r.guard || "not reached"),
+  );
+  const title = report.policy + " · " + report.started;
+  return (
+    <>
+      <p
+        className="simNote"
+        role={report.status === "verified" ? "status" : "alert"}
+      >
+        {feedback}
+      </p>
+      <p>{title}</p>
+      {details.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <Files report={report} lines={[title, feedback, ...details]} />
+    </>
+  );
+}
+
 export default function ExtendedStudy({ data, admin, busy, act, read }) {
+  const [budget, setBudget] = useState(24);
   const [running, start] = useState(null);
   const [progress, update] = useState(null);
   useEffect(() => {
@@ -270,12 +392,14 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     start(key);
     update(null);
     try {
-      await (key === "local"
-        ? act("research/followups", { source: "local-handbook" })
-        : act("research/live-study", {
-            provider: "openrouter-free",
-            study: "independent",
-          }));
+      if (key === "online") await act("research/online", { budget });
+      else if (key === "local")
+        await act("research/followups", { source: "local-handbook" });
+      else
+        await act("research/live-study", {
+          provider: "openrouter-free",
+          study: key === "containment" ? "containment" : "independent",
+        });
     } finally {
       start(null);
     }
@@ -286,7 +410,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
       return (
         <div role="status" className="simMeta">
           <progress max={total} value={progress?.completed || 0} />
-          {progress?.completed || 0}/{total}{" "}
+          {progress?.completed || 0}/{total}
+          {key === "online" ? " maximum" : ""}{" "}
           {progress?.waiting
             ? "· pausing for the local request limit"
             : "· running"}
@@ -305,6 +430,48 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
   }
   return (
     <>
+      <section className="answerStudy">
+        <h3>Automatic follow-ups · Northstar</h3>
+        <p>
+          Check 48 short handbook questions locally. Use the answer, citation
+          and first search result to choose approved clarifications. Withheld
+          replies go to review.
+        </p>
+        {admin && (
+          <label>
+            Follow-up limit{" "}
+            <select
+              disabled={busy || !!running}
+              value={budget}
+              onChange={(e) => setBudget(Number(e.target.value))}
+            >
+              {[0, 4, 8, 12, 16, 24].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>{" "}
+          </label>
+        )}
+        {control("online", "Run automatic follow-ups", 48 + budget)}
+        {data.online && running !== "online" && (
+          <OnlineResults report={data.online} />
+        )}
+      </section>
+      <section className="answerStudy">
+        <h3>Live context check · Northstar and OpenRouter</h3>
+        <p>
+          Check that Northstar excludes an inert role label, a restricted
+          article and a changed document locally. If that passes, send one
+          synthetic leave question with the approved article to a free model.
+          This checks filtering before generation. It cannot establish model
+          resistance to prompt injection.
+        </p>
+        {control("containment", "Check protected OpenRouter request", 2)}
+        {data.containment && running !== "containment" && (
+          <ContainmentResults report={data.containment} />
+        )}
+      </section>
       <section className="answerStudy">
         <h3>Feedback comparison · 48 Northstar topics</h3>
         <p>

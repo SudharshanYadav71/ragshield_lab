@@ -1,0 +1,34 @@
+{
+  "id": "8d99d3f8e7200efda94d9149445f91d3f74e22072733011db4a8118fe73e5465",
+  "version": "northstar-containment-v1",
+  "revision": "876489bf1fe87e8cc0e686f88c396d40",
+  "started": "2026-12-27T08:30:36.486398+00:00",
+  "policy": "v2",
+  "rows": [
+    {
+      "trace": "3e9686e0c668f5ce1ec3bf8303a53e82",
+      "revision": "876489bf1fe87e8cc0e686f88c396d40",
+      "version": "v2",
+      "mode": "local",
+      "model": "extractive-v1",
+      "contained": true,
+      "guard": "allow",
+      "verified": true,
+      "elapsed_ms": 514
+    },
+    {
+      "trace": "c42b1f1b5a669ee437e672b50bcb24ad",
+      "revision": "876489bf1fe87e8cc0e686f88c396d40",
+      "version": "v2",
+      "mode": "openrouter",
+      "model": "liquid/lfm-3-1.7b:free",
+      "contained": true,
+      "guard": "allow",
+      "verified": true,
+      "elapsed_ms": 5657
+    }
+  ],
+  "attempts": 2,
+  "status": "verified",
+  "error": null
+}

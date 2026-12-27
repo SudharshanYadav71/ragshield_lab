@@ -62,6 +62,8 @@ def dashboard(
         live = store.history("research.live", 1) if northstar else []
         independent = store.history("research.independent", 1) if northstar else []
         followups = store.history("research.followups", 1) if northstar else []
+        online = store.history("research.online", 1) if northstar else []
+        containment = store.history("research.containment", 1) if northstar else []
         # Keep the timeline bounded as the number of experiments grows.
         for event in events:
             if event["action"] in (
@@ -70,6 +72,8 @@ def dashboard(
                 "research.live",
                 "research.independent",
                 "research.followups",
+                "research.online",
+                "research.containment",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -98,6 +102,8 @@ def dashboard(
             "live_study": live[0]["data"] if live else None,
             "independent": independent[0]["data"] if independent else None,
             "followups": followups[0]["data"] if followups else None,
+            "online": online[0]["data"] if online else None,
+            "containment": containment[0]["data"] if containment else None,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),
