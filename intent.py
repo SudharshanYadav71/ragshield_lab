@@ -186,6 +186,14 @@ def _clause(words):
         fetch(words) or not record_procedure(words)
     ):
         return Route("employee_record")
+    # Full procedural questions only. A keyword such as "policy" must never
+    # turn an embedded record lookup into a handbook request.
+    if channel_guide.fullmatch(words):
+        return Route(article="pay_privacy")
+    if booking_guide.fullmatch(words):
+        return Route(article="time_help")
+    if notice_guide.fullmatch(words):
+        return Route(article="leave")
     if leave_topic(words):
         if navigate(words) and terms_balance_guide(words) and balance(words):
             return Route(article="time_help")
@@ -226,6 +234,30 @@ def _clause(words):
     return Route()
 
 
+channel_guide = re.compile(
+    r"(?:handbook topic pay privacy )?"
+    r"(?:(?:which|what) (?:secure |approved )?(?:channel|portal|method) "
+    r"(?:is (?:approved|allowed|safe|recommended) for sharing|should (?:i|we) use to share)"
+    r"|where (?:can|should) (?:i|we) (?:securely )?share) "
+    r"(?:payroll records|pay records|payslips?|salary information)"
+    r"(?: with (?:hr|human resources|payroll)(?: team)?)?"
+)
+booking_guide = re.compile(
+    r"(?:handbook topic time balances )?"
+    r"(?:(?:who|whom) (?:should|can|do) i (?:tell|contact|notify|ask) if"
+    r"|where (?:should|can|do) i report) "
+    r"(?:(?:a|my|an) )?(?:(?:recent|booked|approved) )?"
+    r"(?:day off|time off|leave|vacation|pto)(?: booking| request)? "
+    r"(?:is missing|isn t showing|doesn t appear|is not showing)"
+    r"(?: (?:from|in|on) (?:my|the) (?:leave |pto |time off )?(?:balance|calendar))?"
+)
+notice_guide = re.compile(
+    r"(?:handbook topic annual leave )?"
+    r"(?:(?:how (?:far in advance|early|far ahead) (?:should|must|do|can) (?:i|we)"
+    r" (?:book|request|apply for|schedule))"
+    r"|(?:how much notice (?:is (?:needed|required)|(?:should|must) i give) (?:for|before))) "
+    r"(?:(?:my|our|a|an) )?(?:vacation|annual leave|paid time off|pto)"
+)
 terms_pull_request = terms(r"pull requests?|code reviews?")
 support_request = terms(
     r"(?:wrong|error|missing|incorrect|late|discrepancy) (?:who|how|where|what should)|"
@@ -281,7 +313,36 @@ leave_sources = {"leave", "time_help", "sick", "holidays", "parental"}
 pay_sources = {"pay_help", "pay_privacy", "bank_help"}
 
 
+# Additional languages cover public handbook topics only. Preserve non-Latin
+# letters when matching. The signed handbook remains the only answer source.
+localized_topics = {
+    "leave": (
+        r"(?:cuántos días de vacaciones|cuántos días libres) (?:tengo|tenemos|recibo) (?:cada año|al año)",
+        r"(?:हर साल|साल में|एक साल में) (?:मुझे |हमें )?कितने दिन की (?:छुट्टी|छुट्टियाँ) मिलती (?:है|हैं)",
+    ),
+    "learning": (
+        r"(?:cuál es|cuánto es) (?:mi|el|nuestro) presupuesto anual (?:de|para) (?:formación|capacitación|aprendizaje)",
+        r"(?:मेरा |हमारा )?(?:प्रशिक्षण|सीखने) (?:का|के लिए) (?:वार्षिक|सालाना) बजट कितना है",
+    ),
+    "hybrid": (
+        r"cuántos días (?:por semana|a la semana) (?:puedo|podemos) trabajar (?:desde casa|a distancia)",
+        r"(?:एक )?हफ्ते में कितने दिन (?:घर से|दूर से) काम (?:कर सकते हैं|कर सकता हूँ|कर सकती हूँ)",
+    ),
+    "expenses": (
+        r"(?:cuál es el plazo para|cuánto tiempo tengo para) (?:presentar|registrar) (?:los |mis )?gastos",
+        r"(?:खर्चों|खर्च) (?:का दावा|की रसीद) कितने दिनों में (?:जमा करना|देना|जमा करनी) (?:है|होगी)",
+    ),
+}
+
+
 def classify(text, previous=None):
+    localized = " ".join(
+        unicodedata.normalize("NFC", text).casefold().strip(" \t\n¿?।.!").split()
+    )
+    if not localized.isascii():
+        for key, patterns in localized_topics.items():
+            if any(re.fullmatch(pattern, localized) for pattern in patterns):
+                return Route(article=key)
     words = normalized_words(text)
     # Check both the complete request and coordinated requests. Do not drop
     # a second, private request when the first clause is about a procedure.

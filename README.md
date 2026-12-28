@@ -8,6 +8,10 @@ Clone this branch into a sibling directory beside the dashboard checkout. Keep .
 
 ## Public answer comparison
 
+General questions about the approved payroll sharing channel, missing leave bookings and advance notice for a vacation now route to public procedure articles. Employee records remain outside this demo. The handbook also recognizes specific Spanish and Hindi questions about annual leave allowances, learning budgets, remote days and expense deadlines. It quotes the original English text. Coverage is limited to these phrase patterns.
+
+Open **RAGShield connected** in the chat header to see the last 32 model attempts since startup. The counts include provider retries and reviews, exclude skipped calls and store no prompt text. A model selection still needs to pass the output guard. For the latest dashboard comparison, see [how to repeat the review](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/release-review.md).
+
 **Experiments → Review with OpenRouter** in the linked dashboard pins the free Liquid model only for this optional review. It requires the free router or the matching configured model, and rejects a mismatched model response. Ordinary conversations are unchanged. See the [defence review and evidence](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/guard-review.md).
 
 The [matched-budget study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/paired-protocol.md) adds 20 new handbook phrasings. Northstar constructs the local clarifications from approved category and question slots. The protected series accepts only leave, learning, travel and remote work. Each provider request must match the approved question and article, and pass the same local exclusions. A caller cannot supply a question or document to either study route.

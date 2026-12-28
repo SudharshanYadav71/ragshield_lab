@@ -200,6 +200,19 @@ $("#health").onclick = async () => {
     }
   }
   add(body, "p", note);
+  const sample = info.provider_observations;
+  if (sample?.attempts) {
+    add(
+      body,
+      "p",
+      "Recent model attempts on this server (" + sample.attempts + ") · " +
+        sample.selected + " excerpts selected, " + sample.abstained +
+        " abstentions, " + sample.paused + " provider pauses, " +
+        sample.unavailable + " other failures. Includes retries and reviews. " +
+        "Local answers are excluded. The output guard still checks each selection.",
+    );
+  }
+  add(body, "p", "You can ask about annual leave, learning budgets, remote work and expense deadlines in Spanish or Hindi. Cited handbook text is in English.");
 };
 $("#browse").onclick = () => $("#library").click();
 $("#library").onclick = () => {

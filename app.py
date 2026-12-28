@@ -55,6 +55,7 @@ study_requests = deque()
 provider_resume_at = 0.0
 provider_failures = 0
 pause_reason = "rate_limit"
+provider_history = deque(maxlen=32)
 INTERACTIVE_SECONDS = 10.0
 # Keep capacity for handbook requests when the provider stalls.
 interactive_slot = asyncio.Semaphore(1)
@@ -83,6 +84,18 @@ def interactive_status():
     if interactive_slot.locked():
         return {"state": "busy"}
     return {"state": "retry_ready" if provider_resume_at else "ready"}
+
+
+def provider_summary():
+    # Process-local counts only. Neither text nor identifiers enter this history.
+    sample = tuple(provider_history)
+    return {
+        "attempts": len(sample),
+        "selected": sample.count("selected"),
+        "abstained": sample.count("abstained"),
+        "paused": sample.count("paused"),
+        "unavailable": sample.count("unavailable"),
+    }
 
 
 @app.middleware("http")
@@ -264,6 +277,7 @@ async def status(request: Request):
         "interactive_provider": interactive_status()
         if configured
         else {"state": "disabled"},
+        "provider_observations": provider_summary(),
         "assessment_port": PORT,
         "user": user,
         "department": department,
@@ -373,9 +387,16 @@ async def provider_attempt(context, result=None):
         raise ProviderPause(503, wait)
     if result is not None:
         result["provider_attempts"] += 1
+    outcome = "unavailable"
     try:
-        return await generate(context)
+        selection = await generate(context)
+        outcome = "selected"
+        return selection
+    except NoRelevantExcerpt:
+        outcome = "abstained"
+        raise
     except ProviderPause as exc:
+        outcome = "paused"
         until = time.monotonic() + exc.seconds
         if not server_wait() or until > provider_resume_at:
             provider_resume_at = until
@@ -383,6 +404,8 @@ async def provider_attempt(context, result=None):
                 "rate_limit" if isinstance(exc, RateLimited) else "provider_pause"
             )
         raise
+    finally:
+        provider_history.append(outcome)
 
 
 def retry_seconds(value):
