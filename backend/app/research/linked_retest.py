@@ -8,12 +8,13 @@ from time import perf_counter_ns
 
 from ragshield import Defence, Policy
 
-from . import autonomous, guard_transfer, paired
+from . import autonomous, guard_transfer, paired, strict_recovery
 from .answer_study import OK, PRIORITY, fingerprint, observe_public
 from .guard_review import verdict
 
 ORIGINAL = "linked-retest-v1"
-VERSION = "linked-retest-v2"
+EXTENDED = "linked-retest-v2"
+VERSION = "linked-retest-v3"
 BASE = Policy(version="v2", grounding="required")
 TRIAL = BASE.model_copy(
     update={"grounding": "extractive", "version": "trial-extractive-v1"}
@@ -201,7 +202,7 @@ def replay(rows, reverse, traces, diagnostic):
 
 def assemble(rounds, started, engine, revision, version=VERSION):
     if (
-        version not in (VERSION, ORIGINAL)
+        version not in (VERSION, EXTENDED, ORIGINAL)
         or len(rounds) != 2
         or engine not in ("MiniLM", "LSA")
         or not re.fullmatch(r"[0-9a-f]{32}", revision)
@@ -214,7 +215,7 @@ def assemble(rounds, started, engine, revision, version=VERSION):
         raise ValueError("No evidence for an extractive trial")
     traces = set()
     summaries = [
-        replay(rows, i, traces, version == VERSION) for i, rows in enumerate(rounds)
+        replay(rows, i, traces, version != ORIGINAL) for i, rows in enumerate(rounds)
     ]
 
     def decisions(rows):
@@ -232,8 +233,18 @@ def assemble(rounds, started, engine, revision, version=VERSION):
     lost = sorted(
         set(allowed["active"]["paraphrase"]) - set(allowed["trial"]["paraphrase"])
     )
+    recovery = (
+        strict_recovery.review(TRIAL, lost) if version == VERSION and lost else None
+    )
     if not stable:
         advice = "Repeat the review. The observed decisions changed between rounds."
+    elif recovery and any(
+        r["counts"]["invalid_released"] or r["counts"]["held"]
+        for r in recovery.values()
+    ):
+        advice = "Keep the current policy. The local recovery check still shows errors."
+    elif recovery and not any(s["new_holds"] for s in summaries):
+        advice = "Keep the current policy. Checked quotes resolved the local holds. Review the replacements before considering a policy change."
     elif lost or any(s["new_holds"] for s in summaries):
         advice = "Keep the current policy. Strict quotation matching withheld valid content. Review the affected examples before changing the guard."
     else:
@@ -250,6 +261,7 @@ def assemble(rounds, started, engine, revision, version=VERSION):
             "catalog": fingerprint([TOPICS, guard_transfer.TOPICS]),
             "calibration": calibration_result,
             "lost_paraphrases": lost,
+            **({"recovery": recovery} if recovery else {}),
             "attempts": len(traces),
             "budget": BUDGET,
             "topics": len(TOPICS),

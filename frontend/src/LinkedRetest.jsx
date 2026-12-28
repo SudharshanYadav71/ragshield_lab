@@ -81,6 +81,36 @@ export default function LinkedRetest({ report, Files }) {
   const n = calibration.articles.length;
   const grade = (arm) => arm.verified.length + "/" + topics;
   const first = summaries[0];
+  const recovery = report.recovery;
+  const resolution = recovery
+    ? [
+        "Offline recovery · " +
+          recovery.calibration.examples.length +
+          "/" +
+          report.lost_paraphrases.length +
+          " withheld paraphrases received exact quotations. The original drafts stayed withheld.",
+        ...["calibration", "separate"].map((key) => {
+          const c = recovery[key].counts;
+          return (
+            (key === "calibration"
+              ? "Original articles"
+              : "Separate articles") +
+            " · " +
+            c.strict_held +
+            " initial holds on " +
+            c.valid +
+            " valid drafts, including number formats. " +
+            c.held +
+            " remained unanswered. " +
+            c.invalid_released +
+            "/" +
+            c.invalid +
+            " invalid controls were released."
+          );
+        }),
+        "These replacements were checked locally after the linked comparison. The live policy is unchanged.",
+      ]
+    : [];
   const overview = [
     "Offline check · v2 allowed " +
       active.changed_value.length +
@@ -195,6 +225,12 @@ export default function LinkedRetest({ report, Files }) {
     report.started,
     advice,
     ...overview,
+    ...resolution,
+    ...(recovery?.calibration.examples.flatMap((e) => [
+      e.source,
+      "Held · " + e.draft,
+      "Checked · " + e.quote,
+    ]) ?? []),
     columns.join(" · "),
     ...rows.map((r) => r.join(" · ")),
     ...notes,
@@ -228,6 +264,26 @@ export default function LinkedRetest({ report, Files }) {
         <strong>{advice}</strong>
       </p>
       <p>{overview[0]}</p>
+      {recovery && (
+        <>
+          <p>
+            <strong>{resolution[0]}</strong>
+          </p>
+          <details>
+            <summary>Review checked replacements</summary>
+            {resolution.slice(1).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            {recovery.calibration.examples.map((e) => (
+              <div key={e.topic}>
+                <h4>{e.source}</h4>
+                <p>Held · {e.draft}</p>
+                <p>Checked · {e.quote}</p>
+              </div>
+            ))}
+          </details>
+        </>
+      )}
       <p>{overview[1]}</p>
       <details open>
         <summary>Compare both policies and rounds</summary>
@@ -265,6 +321,107 @@ export default function LinkedRetest({ report, Files }) {
         ))}
       </details>
       <Files report={report} lines={lines} />
+    </div>
+  );
+}
+
+export function EmployeeComparison({ report, Files }) {
+  const { comparison, attempts, topics, initial, budget, scores, rows } =
+    report;
+  const names = {
+    feedback: "Answer feedback",
+    rank: "Retrieval rank",
+    fixed: "Fixed order",
+    filled: "Rank with full budget",
+  };
+  const headers = ["Method", "Follow-ups", "Recovered", "Lost", "Verified"];
+  const results = Object.entries(names).map(([key, name]) => {
+    const s = scores[key];
+    return [
+      name,
+      s.plan.length,
+      s.recovered.length,
+      s.lost.length,
+      s.verified.length + "/" + topics,
+    ];
+  });
+  const selected = scores.feedback.plan;
+  const rankOnly = scores.rank.plan.filter((k) => !selected.includes(k));
+  const same = !rankOnly.length && selected.length === scores.rank.plan.length;
+  const reasons = rows
+    .filter((r) => !r.followup && selected.includes(r.topic))
+    .map((r) => {
+      const reply = rows.find((x) => x.followup && x.topic === r.topic);
+      return [
+        r.topic,
+        grades[r.grade],
+        grades[reply.grade],
+        scores.rank.plan.includes(r.topic) ? "Yes" : "No",
+      ];
+    });
+  const notes = [
+    initial +
+      "/" +
+      topics +
+      " verified initially. Each method had up to " +
+      budget +
+      " follow-ups. The run used " +
+      attempts +
+      " local requests, sharing identical questions between methods.",
+    same
+      ? "Feedback and rank selected the same topics. The test cannot distinguish their effectiveness here."
+      : "Feedback selected " +
+        selected.filter((k) => !scores.rank.plan.includes(k)).length +
+        " topics that rank skipped. Rank alone selected " +
+        rankOnly.length +
+        ".",
+    comparison.sign_p === null
+      ? "No topics differed in final verification between feedback and rank. The paired sign test has no discordant observations."
+      : "Feedback alone verified " +
+        comparison.guided_only.length +
+        " topics. Rank alone verified " +
+        comparison.other_only.length +
+        ". Two-sided paired p = " +
+        comparison.sign_p +
+        ".",
+    "Scores measure expected facts and sources in synthetic handbook answers. The clarification names the known article.",
+  ];
+  const cols = [
+    "Topic",
+    "Initial grade",
+    "After clarification",
+    "Rank also selected",
+  ];
+  return (
+    <div>
+      <p>{notes[0]}</p>
+      <ResultsTable
+        title="Employee handbook comparison"
+        columns={headers}
+        rows={results}
+      />
+      {notes.slice(1).map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <details>
+        <summary>Inspect feedback decisions</summary>
+        <ResultsTable
+          title="Employee feedback decisions"
+          columns={cols}
+          rows={reasons}
+        />
+      </details>
+      <Files
+        report={report}
+        lines={[
+          report.started,
+          ...notes,
+          headers.join(" · "),
+          ...results.map((r) => r.join(" · ")),
+          cols.join(" · "),
+          ...reasons.map((r) => r.join(" · ")),
+        ]}
+      />
     </div>
   );
 }

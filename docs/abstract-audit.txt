@@ -6,6 +6,15 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The 51-topic study in handbook-comparison.md tested ordinary Northstar demo
+chat. Feedback and rank selected the same eleven follow-ups and each verified
+48/51 topics. Fixed order verified 43/51. There were no discordant topics
+between feedback and rank. The independent OpenRouter recheck verified four
+benign questions with four matched provider replies. The third paired trial
+also rechecked local quote replacements for seven held paraphrases and twelve
+on separate articles. No invalid control was released in 114 local checks.
+This does not establish live injection resistance or general superiority.
+
 The linked re-test in linked-retest.md used separate local requests for v2
 and a scoped extractive trial. The first collection made 128 requests and
 the second made 140. With eight follow-ups, feedback and rank verified 17/20
@@ -231,6 +240,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.employee_study
 uv run --locked python -m validation.linked_retest
 uv run --locked python -m validation.quote_recovery
 uv run --locked python -m validation.guard_transfer

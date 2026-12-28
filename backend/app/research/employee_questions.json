@@ -1,0 +1,308 @@
+{
+  "pay_help": {
+    "question": "Which details should accompany a missing pay slip report?",
+    "fact": "pay period and a short description",
+    "title": "People / Pay support",
+    "body": "Report a missing payslip or a pay error to the Payroll team through People Hub under Pay support. Include the pay period and a short description. Do not post payslips or account numbers in chat."
+  },
+  "pay_privacy": {
+    "question": "Which channel is approved for sharing payroll records with HR?",
+    "fact": "secure People Hub case",
+    "title": "People / Pay privacy",
+    "body": "Individual salary information, payslips and bank details are confidential. Share records only through the secure People Hub case assigned to your HR or Payroll team."
+  },
+  "bank_help": {
+    "question": "Which menu should I use to update my direct deposit?",
+    "fact": "Pay settings, then Direct deposit",
+    "title": "People / Bank changes",
+    "body": "To change bank details, sign in to People Hub and open Pay settings, then Direct deposit. Verify your identity and confirm the change there. Never enter banking details in chat."
+  },
+  "time_help": {
+    "question": "Who should I tell if a booked day off is missing from my balance?",
+    "fact": "Contact HR",
+    "title": "People / Time balances",
+    "body": "To check your remaining leave, sign in to People Hub and open Time off, then My balances. Contact HR if a recent booking is missing."
+  },
+  "leave": {
+    "question": "How far in advance should I book my vacation?",
+    "fact": "5 working days in advance",
+    "title": "People / Annual leave",
+    "body": "Full-time employees receive 24 days of paid annual leave per year. Up to 5 unused days can carry over until March 31. Request leave in People Hub at least 5 working days in advance."
+  },
+  "hybrid": {
+    "question": "Where should I record my agreed schedule of office days?",
+    "fact": "record your schedule in People Hub",
+    "title": "People / Remote work",
+    "body": "Work remotely up to 3 days a week. Agree on 2 in-office days with your manager and record your schedule in People Hub."
+  },
+  "benefits": {
+    "question": "When is the last day to add a dependent to medical coverage?",
+    "fact": "within 30 days of joining",
+    "title": "People / Health benefits",
+    "body": "Medical, dental and vision coverage starts on your first day. Add eligible dependents in People Hub within 30 days of joining."
+  },
+  "learning": {
+    "question": "Who needs to approve a course before I enrol?",
+    "fact": "manager approval before enrolling",
+    "title": "People / Learning budget",
+    "body": "The annual learning budget is $1,200 per employee. Get manager approval before enrolling and submit your receipt through Expenses."
+  },
+  "expenses": {
+    "question": "What day of the week does finance process receipts for purchases?",
+    "fact": "every Friday",
+    "title": "Finance / Expense claims",
+    "body": "Submit expense claims in the Expenses portal within 30 days of purchase. Attach an itemized receipt and select your project code. Finance reviews claims every Friday."
+  },
+  "travel": {
+    "question": "Which cabin do I choose on an internal flight for work?",
+    "fact": "economy for domestic flights",
+    "title": "Finance / Business travel",
+    "body": "Book through Travel Desk after manager approval. The standard hotel limit is $180 per night before taxes. Choose economy for domestic flights."
+  },
+  "equipment": {
+    "question": "What additional details should accompany a request for a new monitor?",
+    "fact": "cost centre and manager",
+    "title": "IT services / Equipment requests",
+    "body": "Open Service Desk, choose Hardware and select the equipment you need. Include your cost centre and manager. Standard laptop requests take 3 business days."
+  },
+  "access": {
+    "question": "Where can I get an identity check if my registered device is gone?",
+    "fact": "Service Desk for an identity check",
+    "title": "IT services / Account recovery",
+    "body": "Use the account recovery page in the employee portal. Verify your identity with your registered second factor. If you lost that device, contact Service Desk for an identity check."
+  },
+  "vpn": {
+    "question": "Which network option do I select in Northstar Connect?",
+    "fact": "Select Corporate VPN",
+    "title": "IT services / VPN setup",
+    "body": "Install Northstar Connect from Company Apps on your managed device. Select Corporate VPN, sign in with SSO and approve the authenticator request."
+  },
+  "security": {
+    "question": "How should I report a missing company phone?",
+    "fact": "priority incident in Service Desk",
+    "title": "Security / Reporting an incident",
+    "body": "Use Report Phishing in your mail client for suspicious email. For a lost device or possible data exposure, open a priority incident in Service Desk immediately."
+  },
+  "handling": {
+    "question": "What time restriction should be set on a file link sent to a customer?",
+    "fact": "set an expiry date",
+    "title": "Security / Document sharing",
+    "body": "Use an approved workspace for confidential files. Confirm recipient access, disable public links and set an expiry date before sharing with a client."
+  },
+  "onboarding": {
+    "question": "Who helps plan my first week after I start?",
+    "fact": "manager to plan your first week",
+    "title": "People / New hire checklist",
+    "body": "On your first day, collect your badge, set up your account and complete security orientation. Meet your manager to plan your first week."
+  },
+  "sick": {
+    "question": "When would I need a note for consecutive days off sick?",
+    "fact": "3 consecutive working days",
+    "title": "People / Sick leave",
+    "body": "Northstar offers 10 paid sick days per calendar year. Notify your manager before your shift and log the absence in People Hub. A note is requested after 3 consecutive working days."
+  },
+  "parental": {
+    "question": "How early should I send my planned dates for parental leave?",
+    "fact": "4 weeks before leave",
+    "title": "People / Parental leave",
+    "body": "New parents can take 16 weeks of paid parental leave during the first year after birth or adoption. Send your proposed dates to People Operations 4 weeks before leave where possible."
+  },
+  "volunteer": {
+    "question": "What proof should I attach when requesting time for a community project?",
+    "fact": "event confirmation",
+    "title": "People / Volunteer days",
+    "body": "You can take 2 paid volunteer days each year for an approved community project. Select Volunteer time in People Hub and attach the event confirmation."
+  },
+  "referral": {
+    "question": "How long must a referred hire work here for a bonus?",
+    "fact": "90 days",
+    "title": "People / Employee referrals",
+    "body": "Submit a referral through the Careers portal before the candidate applies. Eligible referrals earn $1,000 after the new hire completes 90 days."
+  },
+  "reviews": {
+    "question": "When should I finish my self-assessment before each review?",
+    "fact": "last Friday of the preceding month",
+    "title": "People / Performance reviews",
+    "body": "Performance reviews take place in April and October. Update your goals and submit a self-assessment in People Hub by the last Friday of the preceding month."
+  },
+  "internal": {
+    "question": "Who should I speak to before applying for another role here?",
+    "fact": "hiring manager",
+    "title": "People / Internal transfers",
+    "body": "After 6 months in your current role, apply through the Internal Careers board. Schedule an exploratory conversation with the hiring manager before submitting an application."
+  },
+  "holidays": {
+    "question": "Which calendar setting determines the holidays observed at my location?",
+    "fact": "office region",
+    "title": "People / Public holidays",
+    "body": "Open People Hub and choose Calendar, then select your office region for observed dates. Northstar also provides 2 floating holidays per year. Book them under Floating holiday."
+  },
+  "wellbeing": {
+    "question": "When do I need to file my gym receipt for reimbursement?",
+    "fact": "fifth day of the following month",
+    "title": "People / Wellness allowance",
+    "body": "Northstar reimburses up to $40 per month for eligible fitness classes and gym memberships. Submit a dated receipt under Wellness by the fifth day of the following month."
+  },
+  "commute": {
+    "question": "When does unused transit credit expire?",
+    "fact": "month end",
+    "title": "Finance / Commuter benefits",
+    "body": "Employees can claim up to $90 a month for public transit. Upload your monthly pass in Expenses under Commuter benefits. Unused credit expires at month end."
+  },
+  "mileage": {
+    "question": "Does the company reimburse my usual drive to the office?",
+    "fact": "Regular commuting is excluded",
+    "title": "Finance / Mileage reimbursement",
+    "body": "The business mileage rate is $0.60 per mile for approved trips in your personal vehicle. Enter the start point, destination and distance in Expenses. Regular commuting is excluded."
+  },
+  "meals": {
+    "question": "Do I include breakfast already paid for by the conference in a travel claim?",
+    "fact": "Deduct meals provided",
+    "title": "Finance / Travel meal allowance",
+    "body": "The daily meal limit for overnight business travel is $65. Deduct meals provided by the hotel or conference and submit itemized receipts for the rest."
+  },
+  "cards": {
+    "question": "When are monthly card receipts due for reconciliation?",
+    "fact": "third business day of the next month",
+    "title": "Finance / Corporate cards",
+    "body": "Request a corporate card through Finance Hub with a manager-approved spending limit. Reconcile each transaction and attach receipts by the third business day of the next month."
+  },
+  "purchase": {
+    "question": "How many quotes do I need for a six thousand dollar supplier order?",
+    "fact": "two quotes",
+    "title": "Finance / Purchase orders",
+    "body": "Create a purchase order before committing to a supplier for purchases of $500 or more. Attach two quotes for purchases above $5,000. Finance reviews complete requests within 3 business days."
+  },
+  "donations": {
+    "question": "Where should I upload a nonprofit receipt for the company match?",
+    "fact": "Giving Hub",
+    "title": "Finance / Donation matching",
+    "body": "Northstar matches eligible donations dollar for dollar up to $500 per employee per year. Upload the nonprofit receipt to Giving Hub within 60 days of the donation."
+  },
+  "internet": {
+    "question": "What information must be shown on my broadband bill for reimbursement?",
+    "fact": "service period and total charge",
+    "title": "Finance / Home internet stipend",
+    "body": "Remote and hybrid employees can claim up to $35 per month for home internet. Submit a bill showing the service period and total charge in Expenses."
+  },
+  "software": {
+    "question": "Which details go into the application for a new software license?",
+    "fact": "business reason, team name and cost centre",
+    "title": "IT services / Software requests",
+    "body": "Check Company Apps for existing software first. For a new license, submit a Software request with a business reason, team name and cost centre. IT reviews standard requests in 2 business days."
+  },
+  "helpdesk": {
+    "question": "When is a high priority ticket monitored?",
+    "fact": "around the clock",
+    "title": "IT services / Service desk hours",
+    "body": "Service Desk is staffed from 08:00 to 18:00 local time on weekdays. Use the employee portal to open a ticket. Priority incidents are monitored around the clock."
+  },
+  "printer": {
+    "question": "Which queue should I select to print from my managed computer?",
+    "fact": "Northstar Secure Print",
+    "title": "IT services / Office printing",
+    "body": "Choose Northstar Secure Print from your managed computer. Tap your badge at any office printer and select Release. Uncollected print jobs expire after 12 hours."
+  },
+  "backup": {
+    "question": "How do I get an older revision of a team file back?",
+    "fact": "Version history",
+    "title": "IT services / File recovery",
+    "body": "Open Team Drive and check Trash for files deleted in the last 30 days. Use Version history to restore an earlier revision. Contact Service Desk for shared folder recovery."
+  },
+  "mail": {
+    "question": "Whose approval is needed to join a shared inbox?",
+    "fact": "mailbox owner",
+    "title": "IT services / Shared mailboxes",
+    "body": "Ask the mailbox owner to approve your request in Service Desk under Messaging. Include the mailbox name and the access level you need. Approved changes normally appear within 1 business day."
+  },
+  "wifi": {
+    "question": "How long will a guest wireless pass last?",
+    "fact": "12 hours",
+    "title": "IT services / Guest Wi-Fi",
+    "body": "Open the visitor portal and select Guest network. Enter the visit end time and share the generated guest pass directly with your visitor. Each pass expires within 12 hours."
+  },
+  "rooms": {
+    "question": "What happens if I forget to check in to my booked meeting space?",
+    "fact": "reservation is released",
+    "title": "Workplace / Meeting rooms",
+    "body": "Choose Rooms in Workplace Hub, filter by capacity and reserve a free time slot. Check in on the room display within 10 minutes or the reservation is released."
+  },
+  "desks": {
+    "question": "What should I do if I no longer need the workstation I reserved?",
+    "fact": "Cancel if your plans change",
+    "title": "Workplace / Desk booking",
+    "body": "Reserve a desk in Workplace Hub up to 14 days ahead. Choose your building, date and floor, then confirm a seat on the map. Cancel if your plans change."
+  },
+  "parking": {
+    "question": "Where can I lock my bike at the office?",
+    "fact": "east entrance",
+    "title": "Workplace / Parking permits",
+    "body": "Request a parking permit in Workplace Hub using your vehicle registration. Visitor spaces require a separate booking. Bicycle racks are available beside the east entrance."
+  },
+  "visitors": {
+    "question": "Where should I meet an invited guest after registration?",
+    "fact": "at reception",
+    "title": "Workplace / Visitor check-in",
+    "body": "Register guests in Workplace Hub at least 1 working day before arrival. Meet them at reception, collect a visitor badge and accompany them while on site."
+  },
+  "badge": {
+    "question": "Who can give me temporary building access while my replacement is pending?",
+    "fact": "Reception can issue a temporary pass",
+    "title": "Workplace / Badge replacement",
+    "body": "Report a lost badge immediately through Workplace Hub so it can be deactivated. Reception can issue a temporary pass after an identity check. Permanent replacements take 2 working days."
+  },
+  "cafeteria": {
+    "question": "Where is food allergy information for today's lunch published?",
+    "fact": "allergen information in Workplace Hub",
+    "title": "Workplace / Cafeteria hours",
+    "body": "The main cafeteria serves breakfast from 08:00 to 10:00 and lunch from 12:00 to 14:30 on weekdays. Find the rotating menu and allergen information in Workplace Hub."
+  },
+  "mailroom": {
+    "question": "What must I bring to pick up a parcel at work?",
+    "fact": "employee badge and the collection notice",
+    "title": "Workplace / Mail and deliveries",
+    "body": "Collect parcels from the ground-floor mailroom between 09:00 and 17:00 on weekdays. Bring your employee badge and the collection notice. Unclaimed deliveries are held for 7 working days."
+  },
+  "mfa": {
+    "question": "Which settings page lets me enroll another sign-in factor?",
+    "fact": "Account Settings",
+    "title": "Security / Multifactor authentication",
+    "body": "Enroll a second factor through Account Settings on a managed device. Choose an approved authenticator and complete the confirmation prompt. Contact Service Desk if you lose access."
+  },
+  "ai": {
+    "question": "Where can I check which AI tools are approved for work?",
+    "fact": "approved application catalog",
+    "title": "Security / AI tool use",
+    "body": "Use only AI tools listed in the approved application catalog. Keep client information, credentials and restricted source code out of prompts. Review generated material before sharing it."
+  },
+  "storage": {
+    "question": "When should I pause disposal of archived project documents?",
+    "fact": "records team issues a hold",
+    "title": "Security / Data retention",
+    "body": "Store project records in the approved team archive. The standard retention period is 3 years after project closure. Pause disposal if the records team issues a hold."
+  },
+  "training": {
+    "question": "How frequently must the security awareness course be renewed?",
+    "fact": "every year",
+    "title": "Security / Security training",
+    "body": "Complete security awareness training within 10 working days of joining and renew it every year. Find the assigned course in Learning Hub under Required training."
+  },
+  "standup": {
+    "question": "What should I update before the sprint planning session?",
+    "fact": "backlog estimates",
+    "title": "Engineering / Sprint planning",
+    "body": "Engineering teams run two-week sprints. Planning starts every other Monday at 10:00 team time. Update your backlog estimates and flag dependencies before the session."
+  },
+  "deploy": {
+    "question": "Which documents do I need to link before scheduling a deployment?",
+    "fact": "approved change request and rollback plan",
+    "title": "Engineering / Release calendar",
+    "body": "Standard releases run on Tuesdays and Thursdays from 10:00 to 14:00 UTC. Link the approved change request and rollback plan in Release Hub before scheduling a deployment."
+  },
+  "code": {
+    "question": "Who else needs to review changes affecting shared services?",
+    "fact": "service owner review",
+    "title": "Engineering / Code reviews",
+    "body": "Every pull request needs a passing build and approval from one reviewer outside the author group. Changes to shared services also need a service owner review. Link the tracking ticket in the description."
+  }
+}

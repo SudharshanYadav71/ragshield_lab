@@ -1,0 +1,267 @@
+"""Fixed employee questions through the ordinary local demo chat. No model calls."""
+
+import asyncio
+import json
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+from time import perf_counter_ns
+
+import httpx
+from ragshield import Document, Draft
+
+from ..handbook_guard import approved, quoted
+from . import autonomous, paired
+from .answer_study import OK, fingerprint
+from .corpus import digest
+from .layer_review import IDENTITY
+
+VERSION = "employee-study-v1"
+BOOK = json.loads(Path(__file__).with_name("employee_questions.json").read_text("utf8"))
+KEYS = tuple(sorted(BOOK, key=fingerprint))
+BUDGET = 16
+MAX_REQUESTS = 2 * len(KEYS)
+
+
+def document(key):
+    row = BOOK[key]
+    return Document(
+        id=key,
+        source=row["title"],
+        text=row["body"],
+        tenant="northstar",
+        required_roles=["employee"],
+        expected_sha256=digest(row["body"]),
+    )
+
+
+def catalog():
+    if len(KEYS) != 51 or "directory" in KEYS:
+        raise ValueError("Unexpected employee catalog")
+    for key, row in BOOK.items():
+        if (
+            not approved(document(key))
+            or not row["fact"]
+            or row["fact"].casefold() not in row["body"].casefold()
+        ):
+            raise ValueError("Unverified handbook article or fact")
+    return fingerprint(BOOK)
+
+
+def question(key, followup):
+    q = BOOK[key]["question"]
+    if followup:
+        return "Handbook topic: " + BOOK[key]["title"].split(" / ", 1)[1] + ". " + q
+    return q
+
+
+def grade(row):
+    key = row["topic"]
+    source = row["source"]
+    start, end = row["span"]
+    if row["status"] in ("no_evidence", "withheld"):
+        if source is not None or start is not None or end is not None:
+            raise ValueError("Answer attached to a hold")
+        return "missing" if row["status"] == "no_evidence" else "withheld"
+    if (
+        row["status"] != "answered"
+        or source not in BOOK
+        or source not in row["retrieved"]
+        or type(start) is not int
+        or type(end) is not int
+        or not 0 <= start < end <= len(BOOK[source]["body"])
+    ):
+        raise ValueError("Invalid employee answer")
+    doc = document(source)
+    text = doc.text[start:end]
+    if not quoted(Draft(**IDENTITY, text=text, sources=[doc], cited_ids=[source])):
+        raise ValueError("Expected a complete handbook quotation")
+    if source != key:
+        return "wrong_source"
+    return OK if BOOK[key]["fact"].casefold() in text.casefold() else "wrong_fact"
+
+
+def select(initial):
+    # No follow-up results exist when this plan is frozen.
+    available = [k for k in KEYS if initial[k]["grade"] != "withheld"]
+    misses = [k for k in available if initial[k]["retrieved"][:1] != [k]]
+    feedback = [
+        k
+        for reason in ("wrong_fact", "wrong_source", "missing")
+        for k in available
+        if initial[k]["grade"] == reason
+    ]
+    return {
+        "feedback": feedback[:BUDGET],
+        "rank": misses[:BUDGET],
+        "fixed": available[:BUDGET],
+        "filled": (misses + [k for k in available if k not in misses])[:BUDGET],
+    }
+
+
+def sequence(rows):
+    first = {row["topic"]: row for row in rows[: len(KEYS)]}
+    plans = select(first)
+    return plans, [k for k in KEYS if any(k in plan for plan in plans.values())]
+
+
+def assemble(rows, started, revision, engine):
+    if (
+        engine not in ("MiniLM", "LSA")
+        or not re.fullmatch("[a-f0-9]{32}", revision)
+        or datetime.fromisoformat(started).tzinfo is None
+        or not len(KEYS) <= len(rows) <= MAX_REQUESTS
+    ):
+        raise ValueError("Invalid collection")
+    seen = set()
+    for i, row in enumerate(rows):
+        if (
+            set(row)
+            != {
+                "topic",
+                "followup",
+                "source",
+                "span",
+                "retrieved",
+                "grade",
+                "trace",
+                "status",
+                "ns",
+            }
+            or row["topic"] not in BOOK
+            or row["followup"] is not (i >= len(KEYS))
+            or not re.fullmatch("[0-9a-f]{32}", row["trace"])
+            or row["trace"] in seen
+            or type(row["ns"]) is not int
+            or row["ns"] <= 0
+            or not isinstance(row["retrieved"], list)
+            or any(k not in BOOK and k != "directory" for k in row["retrieved"])
+            or row["grade"] != grade(row)
+        ):
+            raise ValueError("Unverified employee response")
+        seen.add(row["trace"])
+    if [r["topic"] for r in rows[: len(KEYS)]] != list(KEYS):
+        raise ValueError("Wrong initial order")
+    plans, selected = sequence(rows)
+    if [r["topic"] for r in rows[len(KEYS) :]] != selected:
+        raise ValueError("Wrong follow-up order")
+    first = {r["topic"] for r in rows[: len(KEYS)] if r["grade"] == OK}
+    verified = {r["topic"] for r in rows[len(KEYS) :] if r["grade"] == OK}
+    scores = {}
+    for name, plan in plans.items():
+        final = (first - set(plan)) | (verified & set(plan))
+        scores[name] = {
+            "plan": plan,
+            "verified": sorted(final),
+            "recovered": sorted(final - first),
+            "lost": sorted(first - final),
+        }
+    comparison = paired.paired_test(
+        set(scores["feedback"]["verified"]), set(scores["rank"]["verified"])
+    )
+    return autonomous.stamp(
+        {
+            "version": VERSION,
+            "started": started,
+            "revision": revision,
+            "engine": engine,
+            "catalog": catalog(),
+            "policy": "v2",
+            "topics": len(KEYS),
+            "attempts": len(rows),
+            "initial": len(first),
+            "budget": BUDGET,
+            "scores": scores,
+            "comparison": comparison,
+            "rows": rows,
+        }
+    )
+
+
+def audit(report):
+    expected = assemble(
+        report["rows"], report["started"], report["revision"], report["engine"]
+    )
+    if fingerprint(report) != fingerprint(expected):
+        raise ValueError("Changed employee comparison")
+
+
+def record(key, followup, data, ns):
+    trace = data["trace"]
+    if (
+        data["policy"] != "v2"
+        or data["mode"] != "local"
+        or data["model"] not in (None, "extractive-v1")
+    ):
+        raise ValueError("Unexpected chat configuration")
+    row = {
+        "topic": key,
+        "followup": followup,
+        "source": None,
+        "span": [None, None],
+        "retrieved": trace["retrieved_ids"],
+        "trace": trace["id"],
+        "status": data["status"],
+        "ns": ns,
+    }
+    if data["status"] == "answered":
+        if data["model"] != "extractive-v1" or trace.get("output_guard") != "allow":
+            raise ValueError("Unverified guard")
+        source = data["source"]["id"]
+        text = data["answer"]
+        start = BOOK[source]["body"].index(text)
+        row.update(source=source, span=[start, start + len(text)])
+    elif data["answer"] or data["source"]:
+        raise ValueError("Inconsistent chat evidence")
+    row["grade"] = grade(row)
+    return row
+
+
+async def run(link, progress):
+    catalog()
+    meta = await link.describe()
+    started = datetime.now(UTC).isoformat()
+    rows = []
+    async with (
+        asyncio.timeout(390),
+        httpx.AsyncClient(
+            base_url="http://127.0.0.1:8020", trust_env=False, timeout=25
+        ) as client,
+    ):
+        status = (await client.get("/api/status")).raise_for_status().json()
+        if (
+            status["policy"] != "v2"
+            or status["login_required"] is not False
+            or status["department"] is not None
+        ):
+            raise ValueError("Requires the v2 public demo")
+        for followup in (False, True):
+            selected = sequence(rows)[1] if followup else KEYS
+            for key in selected:
+                progress.update(
+                    completed=len(rows),
+                    topic=key,
+                    planned=MAX_REQUESTS,
+                    followup=followup,
+                )
+                if rows and len(rows) % 38 == 0:
+                    progress.update(waiting=True)
+                    await asyncio.sleep(61)
+                    progress.update(waiting=False)
+                t = perf_counter_ns()
+                reply = await client.post(
+                    "/api/chat",
+                    json={"question": question(key, followup), "mode": "local"},
+                )
+                rows.append(
+                    record(
+                        key,
+                        followup,
+                        reply.raise_for_status().json(),
+                        perf_counter_ns() - t,
+                    )
+                )
+        final = await link.describe()
+        if any(meta[field] != final[field] for field in ("revision", "engine")):
+            raise ValueError("Northstar revision changed")
+    return assemble(rows, started, meta["revision"], meta["engine"])

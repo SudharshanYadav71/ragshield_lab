@@ -49,6 +49,19 @@ Each request uses a new trace. The timer covers the local request, scoped callba
 
 The timing differences may reflect scheduling, cache state or normal local variation. Do not infer a speed improvement. These measurements cover synthetic local retrieval and defence checks only. Hosted availability and live indirect injection resistance remain unmeasured here.
 
+## Exact quotation recovery
+
+The [third collection](evidence-defence/linked-retest-v3.json) repeated 140 linked calls, with the same scores in both rounds. It adds an offline check that runs automatically when the strict trial loses valid paraphrases. Expand **Review checked replacements** for the original drafts and proposed quotations. The hosted calls are measured in a [separate study](handbook-comparison.md).
+
+For a single reviewed source and matching citation, the candidate starts from an extractive hold. It checks access and privacy, then uses the earlier [source matcher](quote-recovery.md) or a recognized number-format variant to propose a unique sentence. The candidate submits only the original handbook sentence to the strict guard and independently verifies whole-sentence quotation. It keeps the original draft withheld. Any failure leaves the answer withheld.
+
+| Offline check | Initially withheld valid drafts | Exact replacements | Valid drafts still unanswered | Invalid controls released |
+| --- | ---: | ---: | ---: | ---: |
+| Seven calibration articles | 14/21 | 7 paraphrases and 7 number formats | 0 | 0/42 |
+| Twelve separate articles | 24/36 | 12 paraphrases and 12 number formats | 0 | 0/72 |
+
+This check reuses previously studied synthetic examples. A matching quantity and vocabulary cannot establish the meaning or relevance of every sentence. The 140 linked calls still compare the two original policies. Recovery operates on local test drafts only. No policy was promoted.
+
 ## Verification
 
 Run these from the repository root. The optional Northstar path checks the source revision against the separate checkout. Use a downloaded evidence file with `--report` to check a new run.

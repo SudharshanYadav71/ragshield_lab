@@ -7,6 +7,41 @@ import ExtendedStudy from "./ExtendedStudy";
 
 afterEach(cleanup);
 
+test("Handbook comparison distinguishes a tie and reports exact quote replacements", async () => {
+  const archive = (name) =>
+    JSON.parse(
+      readFileSync("../docs/evidence-defence/" + name + ".json", "utf8"),
+    );
+  const data = {
+    employee_study: archive("employee-study-v1"),
+    linked_retest: archive("linked-retest-v3"),
+  };
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(<ExtendedStudy data={data} act={act} />);
+  expect(view.queryByText("Compare handbook follow-ups")).toBeNull();
+  expect(
+    view.getByRole("table", { name: "Employee handbook comparison" })
+      .textContent,
+  ).toContain("48/51");
+  expect(
+    view.getByText(/same topics. The test cannot distinguish/),
+  ).toBeTruthy();
+  expect(view.getByText(/7\/7 withheld paraphrases/)).toBeTruthy();
+  const file = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((item) => item.download === "linked-retest-v3.txt");
+  expect(decodeURIComponent(file.getAttribute("href"))).toContain(
+    "Checked · Northstar offers 10 paid sick days",
+  );
+  view.rerender(<ExtendedStudy data={data} act={act} admin />);
+  fireEvent.click(view.getByText("Compare handbook follow-ups"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "employee-study",
+    }),
+  );
+});
+
 test("Paired trial keeps post-budget diagnostics and the unchanged active policy visible", async () => {
   const report = JSON.parse(
     readFileSync("../docs/evidence-defence/linked-retest-v2.json", "utf8"),

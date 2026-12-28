@@ -56,6 +56,7 @@ class FollowupOptions(Record):
         "guard-fixtures",
         "quote-recovery",
         "linked-retest",
+        "employee-study",
     ]
 
 
@@ -142,6 +143,7 @@ def create_app(
         from .paired_feedback import run as paired_feedback
         from .research import (
             autonomous,
+            employee_study,
             followups,
             guard_review,
             independent,
@@ -241,6 +243,20 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "employee-study":
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409,
+                                "The handbook comparison requires the original v2 demo.",
+                            )
+                        report = await employee_study.run(northstar, live_progress)
+                        employee_study.audit(report)
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409, "The active policy changed during the comparison."
+                            )
+                        store.log("research.employee_study", report)
                         return report
                     if options.source == "linked-retest":
                         if active() != linked_retest.BASE:

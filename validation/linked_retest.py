@@ -20,6 +20,9 @@ def verify(path=ARCHIVE, northstar=None):
         "attempts": report["attempts"],
         "repeatable": report["repeatable"],
         "offline_losses": report["lost_paraphrases"],
+        "offline_recovery": {
+            key: result["counts"] for key, result in report.get("recovery", {}).items()
+        },
         "rounds": [
             {
                 "verified": {

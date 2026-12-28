@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import LinkedRetest from "./LinkedRetest";
+import LinkedRetest, { EmployeeComparison } from "./LinkedRetest";
 import { Play, Download } from "lucide-react";
 import archived from "../../docs/evidence-defence/dated-facts-v1.json";
 
@@ -1155,6 +1155,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     update(null);
     try {
       if (key === "online") await act("research/online", { budget });
+      else if (key === "employee")
+        await act("research/followups", { source: "employee-study" });
       else if (key === "retest")
         await act("research/followups", { source: "linked-retest" });
       else if (key === "quotes")
@@ -1192,7 +1194,9 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         <div role="status" className="simMeta">
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
-          {key === "online" || key === "retest" ? " maximum" : ""}{" "}
+          {["online", "retest", "employee"].includes(key)
+            ? " maximum"
+            : ""}{" "}
           {key === "retest" && progress?.round
             ? "· round " + progress.round + " · " + progress.topic + " "
             : ""}
@@ -1220,6 +1224,16 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     <>
       <section className="answerStudy">
         <h3>Feedback-guided defence review</h3>
+        <h4>Feedback versus retrieval rank</h4>
+        <p>
+          Compare follow-up decisions across 51 synthetic employee questions.
+          This uses the ordinary Northstar demo chat locally, logs chat events
+          and pauses between batches. No model credits are used.
+        </p>
+        {control("employee", "Compare handbook follow-ups", 102)}
+        {data.employee_study && running !== "employee" && (
+          <EmployeeComparison report={data.employee_study} Files={Files} />
+        )}
         <h4>Paired Northstar re-test</h4>
         <p>
           Compare v2 with a stricter quote requirement on 20 synthetic handbook

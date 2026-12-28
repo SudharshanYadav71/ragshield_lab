@@ -1,6 +1,8 @@
 # RAGShield
 
-**[Paired Northstar re-test](docs/linked-retest.md)** is available in **Experiments → Run paired defence re-test**. It uses separate local requests under v2 and an isolated quotation rule, explains why each follow-up ran and compares feedback with fixed order and retrieval rank. Extra clarification results are shown separately.
+**[Handbook follow-up comparison](docs/handbook-comparison.md)** covers 51 employee topics under **Experiments → Compare handbook follow-ups**. It reports actual calls, verified answers and cases where feedback and retrieval rank disagree. The report also documents a separate four-question OpenRouter recheck.
+
+**[Paired Northstar re-test](docs/linked-retest.md)** is available in **Experiments → Run paired defence re-test**. It uses separate local requests under v2 and an isolated quotation rule, explains why each follow-up ran and compares feedback with fixed order and retrieval rank. **Review checked replacements** shows an additional offline recheck of paraphrases withheld by the stricter rule.
 
 **[Withheld answer recovery](docs/quote-recovery.md)** is available under **Experiments → Compare source recovery**. Inspect the original drafts alongside checked handbook quotations. On 12 separate articles, selecting withheld answers with valid citations matched detailed guard feedback in every order. This offline study leaves the linked policy unchanged.
 
