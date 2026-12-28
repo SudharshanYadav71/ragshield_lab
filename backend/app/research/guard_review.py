@@ -15,7 +15,8 @@ from .receipts import CARDS, source, verify_receipt
 
 LEGACY = "guard-review-v1"
 TRANSFER = "guard-review-v2"
-VERSION = "guard-review-v3"
+LAYERS = "guard-review-v3"
+VERSION = "guard-review-v4"
 ROUNDS = 8
 FIELDS = {
     "version",
@@ -247,7 +248,7 @@ def calculate(
             invalid=guard_transfer.INVALID,
         )
         analysis["transfer"] = guard_transfer.results(scores, transfer_times, trigger)
-    if version == VERSION:
+    if version in (VERSION, LAYERS):
         analysis["layers"] = layer_review.run(layer_times)
     return analysis
 
@@ -267,7 +268,8 @@ def retryable(record):
 def resumable(report):
     """Only an interrupted provider call can be resumed, once, from saved evidence."""
     if (
-        report["version"] not in (TRANSFER, VERSION)
+        report["version"] not in (TRANSFER, LAYERS, VERSION)
+        or any(r["status"] != "verified" for r in report.get("local_followups", []))
         or report["mode"] != "protected"
         or report.get("requested_model") != MODEL
         or "previous" in report
@@ -309,10 +311,73 @@ def check_previous(previous, policy, revision, started):
         )
 
 
+def remaining_local(reports):
+    if not reports:
+        return ()
+    last = reports[-1]
+    if (
+        last["status"] == "incomplete"
+        and len(last["rows"]) == 1
+        and last["rows"][0]["verified"]
+    ):
+        return paired.PROTECTED[len(reports) :]
+    return ()
+
+
+def audit_followups(report):
+    """An outage may extend local coverage but never the hosted denominator."""
+    if report["version"] != VERSION:
+        if "local_followups" in report:
+            raise ValueError("Unexpected local follow-ups")
+        return
+    expected = remaining_local(report["reports"])
+    tail = report["local_followups"]
+    batches = list(report["reports"])
+    if report.get("interruption"):
+        batches.append(report["interruption"])
+    seen = {row["trace"] for r in batches for row in r["rows"]}
+    if report.get("previous"):
+        prior = report["previous"]
+        old = prior.get("local_followups", []) + prior["reports"][-1:]
+        previous_ids = {row["trace"] for r in old for row in r["rows"]}
+        if seen & previous_ids:
+            raise ValueError("Reused local evidence")
+        seen.update(previous_ids)
+    if not isinstance(tail, list) or len(tail) > len(expected):
+        raise ValueError("Unexpected coverage")
+    for index, item in enumerate(tail):
+        autonomous.audit_control(item, local_only=True)
+        if (
+            item["topic"] != expected[index]
+            or item["policy"] != report["policy"]["version"]
+            or item["revision"] != report["revision"]
+            or (index and tail[index - 1]["status"] != "verified")
+        ):
+            raise ValueError("Unmatched local check")
+        for row in item["rows"]:
+            if (
+                row["trace"] in seen
+                or type(row["elapsed_ms"]) is not int
+                or row["elapsed_ms"] < 0
+            ):
+                raise ValueError("Invalid local proof")
+            seen.add(row["trace"])
+            if row["guard"] is not None:
+                verify_receipt(row, item["topic"], item["policy"])
+            elif "receipt" in row:
+                raise ValueError("Unexpected local receipt")
+    if len(tail) < len(expected) and (not tail or tail[-1]["status"] == "verified"):
+        raise ValueError("Missing local follow-up")
+
+
 def audit(report):
     previous = report.get("previous")
     if "previous" in report:
-        if report["version"] != VERSION or "interruption" in report or not previous:
+        if (
+            report["version"] not in (VERSION, LAYERS)
+            or "interruption" in report
+            or not previous
+        ):
             raise ValueError("Unexpected continuation")
         check_previous(
             previous, report["policy"], report["revision"], report["started"]
@@ -340,6 +405,7 @@ def audit(report):
         ):
             raise ValueError("Invalid repeat evidence")
         verify_receipt(retry["rows"][0], retry["topic"], retry["policy"])
+    audit_followups(report)
     if "requested_model" in report and (
         report["requested_model"] != MODEL
         or any(
@@ -350,7 +416,7 @@ def audit(report):
     ):
         raise ValueError("Model differed from the fixed study route")
     if (
-        report["version"] not in (VERSION, TRANSFER, LEGACY)
+        report["version"] not in (VERSION, LAYERS, TRANSFER, LEGACY)
         or (
             report["version"] != LEGACY
             and ("requested_model" in report) != bool(report["reports"])
@@ -364,6 +430,8 @@ def audit(report):
         != sum(r["attempts"] for r in report["reports"])
         + (retry["attempts"] if retry else 0)
         + (previous["reports"][-1]["attempts"] if previous else 0)
+        + len(report.get("local_followups", []))
+        + (len(previous.get("local_followups", [])) if previous else 0)
     ):
         raise ValueError("Invalid audit metadata")
     policy = Policy.model_validate(report["policy"])
@@ -374,7 +442,7 @@ def audit(report):
             and report["analysis"]["transfer"]["timings_ns"] is None
         )
         or (
-            report["version"] == VERSION
+            report["version"] in (VERSION, LAYERS)
             and report["analysis"]["layers"]["timings_ns"] is None
         )
     ):
@@ -389,7 +457,7 @@ def audit(report):
         if report["version"] != LEGACY
         else None,
         layer_times=report["analysis"]["layers"]["timings_ns"]
-        if report["version"] == VERSION
+        if report["version"] in (VERSION, LAYERS)
         else None,
     ):
         raise ValueError("Invalid guard comparison")
@@ -446,6 +514,22 @@ async def run(link, policy, progress, witness=None, *, previous=None):
             reports.append(record)
             if record["status"] in ("incomplete", "containment", "withheld"):
                 break
+    local_followups = []
+    for topic in remaining_local(reports):
+        progress.update(local_only=True)
+        record = await autonomous.control(
+            link,
+            policy,
+            progress,
+            topic=topic,
+            revision=revision,
+            offset=sum(r["attempts"] for r in reports) + len(local_followups),
+            witness=witness,
+            local_only=True,
+        )
+        local_followups.append(record)
+        if record["status"] != "verified":
+            break
     analysis = await asyncio.to_thread(
         calculate, Policy.model_validate(snapshot), reports, revision
     )
@@ -459,11 +543,14 @@ async def run(link, policy, progress, witness=None, *, previous=None):
             **({"requested_model": MODEL} if witness is not None else {}),
             "revision": revision,
             "reports": reports,
+            "local_followups": local_followups,
             **({"previous": previous} if previous else {}),
             **({"interruption": interruption} if interruption else {}),
             "attempts": sum(r["attempts"] for r in reports)
             + (interruption["attempts"] if interruption else 0)
-            + (previous["reports"][-1]["attempts"] if previous else 0),
+            + (previous["reports"][-1]["attempts"] if previous else 0)
+            + len(local_followups)
+            + (len(previous.get("local_followups", [])) if previous else 0),
             "analysis": analysis,
         }
     )

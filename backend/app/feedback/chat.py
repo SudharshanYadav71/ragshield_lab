@@ -13,7 +13,11 @@ def explain_chat(signal, method, audit, result):
         return None
     action = audit["action"]
     status = "Prevented"
-    if method == "build_context":
+    if action == "BLOCK" and result.get("reason") == "unapproved_handbook":
+        title, layer = "Unverified handbook source", "Source integrity"
+        reason = "The article, its access requirements or its checksum did not match the reviewed handbook. RAGShield withheld the request."
+        advice = "Compare the article and permissions with the approved handbook. Have an administrator review any intended update before refreshing the source list."
+    elif method == "build_context":
         if action == "BLOCK":
             title, layer = "Question blocked", "Context policy"
             reason = "RAGShield stopped this request before sending evidence to the answer engine."

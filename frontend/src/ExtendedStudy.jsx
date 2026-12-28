@@ -653,6 +653,7 @@ function canResume(report) {
     report.requested_model === "liquid/lfm-3-1.7b:free" &&
     !report.previous &&
     !report.interruption &&
+    !report.local_followups?.some((r) => r.status !== "verified") &&
     age >= 0 &&
     age <= 86400000 &&
     !last?.pause_s &&
@@ -697,6 +698,14 @@ function layerRows(study) {
 }
 
 function GuardReport({ report }) {
+  const localTail = report.local_followups || [];
+  const coverage = localTail.length
+    ? "OpenRouter stopped. Northstar continued locally · " +
+      localTail.filter((r) => r.status === "verified").length +
+      "/" +
+      localTail.length +
+      " additional local checks verified. These do not count as model answers."
+    : "";
   const { matrix, decision, path, live, transfer } = report.analysis;
   const layerChecks = layerRows(report.analysis.layers);
   const resumed = report.previous
@@ -817,6 +826,12 @@ function GuardReport({ report }) {
       </p>
       {retry && <p>{retry}</p>}
       {resumed && <p>{resumed}</p>}
+      {coverage && <p>{coverage}</p>}
+      {localTail.map((r) => (
+        <p key={r.topic}>
+          Local only · {r.topic} · {r.error || r.status}
+        </p>
+      ))}
       {table(live ? "Protected guard replay" : "Local guard replay", rows)}
       <p>{nextStep[decision]}</p>
       {transfer && (
@@ -879,6 +894,10 @@ function GuardReport({ report }) {
           notice,
           retry,
           resumed,
+          coverage,
+          ...localTail.map(
+            (r) => "Local only · " + r.topic + " · " + (r.error || r.status),
+          ),
           headers.join(" · "),
           ...rows.map((row) => row.join(" · ")),
           nextStep[decision],
@@ -960,11 +979,13 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
           {key === "online" ? " maximum" : ""}{" "}
-          {progress?.provider_wait
-            ? "· provider pause of " + progress.provider_wait + " seconds"
-            : progress?.waiting
-              ? "· pausing for the local request limit"
-              : "· running"}
+          {progress?.local_only
+            ? "· finishing local checks only"
+            : progress?.provider_wait
+              ? "· provider pause of " + progress.provider_wait + " seconds"
+              : progress?.waiting
+                ? "· pausing for the local request limit"
+                : "· running"}
         </div>
       );
     return (
@@ -997,7 +1018,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
           liquid/lfm-3-1.7b:free. Match each reply to the source and guard
           decisions, then replay the verified excerpts locally. Synthetic
           control documents stay on this computer. One retry is allowed after an
-          explicit provider pause of at most 90 seconds.
+          explicit provider pause of at most 90 seconds. If a provider request
+          fails after a verified local check, remaining topics run locally.
         </p>
         {control("review", "Review with OpenRouter", 8)}
         {admin && canResume(data.guard_review) && (

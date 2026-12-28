@@ -16,6 +16,7 @@ from ragshield import Context, Defence, Draft, Retrieval
 from ragshield.models import ToolRequest
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import handbook_guard
 from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
@@ -393,6 +394,9 @@ def create_app(
             instance.policy = active()
         sdk_start = perf_counter_ns()
         result = getattr(instance, method)(request, trace_id)
+        linked_chat = bool(northstar and not scope and actor.get() == "sdk" and chat)
+        if linked_chat:
+            result = handbook_guard.enforce(method, request, result)
         if scope and northstar:
             try:
                 witness.check(
@@ -411,13 +415,7 @@ def create_app(
                 Counter(d["action"] for d in result["decisions"])
             )
         feedback = None
-        if (
-            northstar
-            and not scope
-            and actor.get() == "sdk"
-            and request.tenant == "northstar"
-            and chat
-        ):
+        if linked_chat and request.tenant == "northstar":
             feedback = explain_chat(chat, method, audit, result)
         with store.engine.begin() as conn:
             store.log("defence." + method, audit, conn)

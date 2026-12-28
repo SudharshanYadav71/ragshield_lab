@@ -26,7 +26,7 @@ def verify_hosted(folder, revision, scores):
     for filename, version in (
         ("guard-transfer-hosted-v2", review.TRANSFER),
         ("guard-transfer-hosted-v2-repeat", review.TRANSFER),
-        ("guard-layers-hosted-v3", review.VERSION),
+        ("guard-layers-hosted-v3", review.LAYERS),
     ):
         report = load(filename)
         review.audit(report)
@@ -70,7 +70,7 @@ def verify_layers(collection=None):
         review.audit(report)
         if (
             report["mode"] != "offline"
-            or report["version"] != review.VERSION
+            or report["version"] != (review.VERSION if collection else review.LAYERS)
             or Policy.model_validate(report["policy"]) != POLICY
         ):
             raise ValueError("Unexpected layer review conditions")

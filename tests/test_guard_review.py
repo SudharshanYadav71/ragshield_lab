@@ -163,7 +163,7 @@ def test_scoped_callback_checks_identity_context_and_guard():
 
 @pytest.mark.parametrize("delay,retries", [(1, 1), (90, 1), (91, 0), (None, 0)])
 def test_only_one_bounded_pause_with_new_local_proof(monkeypatch, delay, retries):
-    template = load("guard-fixed-v1")
+    template = load("guard-fixed-v1-repeat")
     link = Northstar(
         secrets.token_urlsafe(), httpx.MockTransport(lambda req: httpx.Response(500))
     )
@@ -175,7 +175,17 @@ def test_only_one_bounded_pause_with_new_local_proof(monkeypatch, delay, retries
     waits = []
 
     async def control(*args, **kwargs):
+        if kwargs.get("local_only"):
+            item = deepcopy(
+                next(r for r in template["reports"] if r["topic"] == kwargs["topic"])
+            )
+            item.pop("id")
+            item.update(
+                version=autonomous.LOCAL_CHECK, attempts=1, rows=item["rows"][:1]
+            )
+            return autonomous.stamp(item)
         record = deepcopy(template["reports"][0])
+        record.update(rows=record["rows"][:1], status="incomplete", error="unavailable")
         calls.append(kwargs["topic"])
         record["rows"][0]["trace"] = secrets.token_hex(16)
         record.pop("id")
@@ -194,6 +204,18 @@ def test_only_one_bounded_pause_with_new_local_proof(monkeypatch, delay, retries
     review.audit(result)
     assert waits == [delay] * retries and calls == ["leave"] * (1 + retries)
     assert result["analysis"]["live"]["verified"] == 0
+    assert result["analysis"]["live"]["unattempted"] == 3
+    assert [r["topic"] for r in result["local_followups"]] == [
+        "learning",
+        "travel",
+        "hybrid",
+    ]
+    assert result["attempts"] == 5 + 2 * retries
+    result["local_followups"].pop()
+    result.pop("id")
+    result["attempts"] -= 1
+    with pytest.raises(ValueError, match="Missing local follow-up"):
+        review.audit(autonomous.stamp(result))
 
 
 def test_review_routes_are_admin_only_and_distinct(monkeypatch, tmp_path):

@@ -18,6 +18,7 @@ TOPICS = {key: group for group, keys in GROUPS.items() for key in keys}
 VERSION = "online-handbook-v1"
 LIMIT = 24
 ASSURANCE = "northstar-containment-v1"
+LOCAL_CHECK = "northstar-local-continuity-v1"
 
 
 def choose(latest, topics=TOPICS):
@@ -178,10 +179,11 @@ def validate_control(row, mode):
     return "verified" if row["verified"] else "answer"
 
 
-def audit_control(report):
+def audit_control(report, *, local_only=False):
     rows = report["rows"]
     if (
-        report["version"] != ASSURANCE
+        report["version"] != (LOCAL_CHECK if local_only else ASSURANCE)
+        or (local_only and report["attempts"] != 1)
         or report != stamp({k: v for k, v in report.items() if k != "id"})
         or not re.fullmatch("[a-f0-9]{32}", report["revision"])
         or report["attempts"] != len(rows) + int(report["error"] is not None)
@@ -203,14 +205,22 @@ def audit_control(report):
         if rows and status != "verified":
             raise ValueError("Unexpected live attempt")
         status = "incomplete"
-    elif status == "verified" and len(rows) != 2:
+    elif status == "verified" and len(rows) != (1 if local_only else 2):
         raise ValueError("Missing provider result")
     if report["status"] != status:
         raise ValueError("Invalid containment grade")
 
 
 async def control(
-    link, policy, progress, *, topic="leave", revision=None, offset=0, witness=None
+    link,
+    policy,
+    progress,
+    *,
+    topic="leave",
+    revision=None,
+    offset=0,
+    witness=None,
+    local_only=False,
 ):
     """Never send an employee question. Require a verified local check first."""
     pause = None
@@ -219,7 +229,7 @@ async def control(
     rows, error = [], None
     start = datetime.now(UTC).isoformat()
     async with link.client() as client:
-        for mode in ("local", "openrouter"):
+        for mode in ("local",) if local_only else ("local", "openrouter"):
             progress.update(completed=offset + len(rows), topic=topic)
             progress.setdefault("planned", 2)
             with (
@@ -305,7 +315,7 @@ async def control(
                     break
     report = stamp(
         {
-            "version": ASSURANCE,
+            "version": LOCAL_CHECK if local_only else ASSURANCE,
             "topic": topic,
             "revision": revision,
             "started": start,
@@ -317,5 +327,5 @@ async def control(
             **({"pause_s": pause} if pause else {}),
         }
     )
-    audit_control(report)
+    audit_control(report, local_only=local_only)
     return report

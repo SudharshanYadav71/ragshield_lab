@@ -4,6 +4,8 @@
 
 Expand **Compare eight defence configurations** for a local check of context filtering, instruction placement and citation enforcement on 24 articles. If a protected review stops after a successful local check, **Resume incomplete review** appears for eligible provider interruptions.
 
+**[Linked chat safeguards and provider outages](docs/handbook-guard.md)** explains how RAGShield checks the 59 synthetic handbook entries against a separate record and completes remaining local checks when a protected model call fails.
+
 **[Equal-budget comparison and protected series](docs/paired-protocol.md)** compares three methods and an exact random baseline for 20 new handbook phrasings. In **Experiments**, choose **Compare equal budgets** for 60 local checks or **Run protected series** for up to four free OpenRouter requests. The report includes both the incomplete live series and its repeat.
 
 **[Automatic follow-ups and protected OpenRouter requests](docs/online-defence.md)** are available in **Experiments** in the linked workspace. Use **Run automatic follow-ups** to check 48 synthetic topics locally and inspect why each clarification was selected. **Check protected OpenRouter request** separately verifies local filtering before one approved free-model request. Both runs preserve the active policy.

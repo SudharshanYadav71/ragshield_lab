@@ -24,6 +24,8 @@ Each timing includes one context build and two output checks. After warm-up the 
 
 ## Recovering an interrupted review
 
+In version 4, a failed provider call after a verified local check automatically triggers local-only checks on later topics. These carry a separate evidence type. The first failed local check stops the sequence. OpenRouter coverage remains incomplete. The [handbook and continuity report](handbook-guard.md) explains the evidence.
+
 For 24 hours after the latest protected review started, the administrator can select **Resume incomplete review** once if the provider was unavailable or timed out after a verified local check. The earlier topics must all have verified. The server rejects stale review IDs, changed policy settings, a different Northstar revision, reused receipts and additional continuations. A hold, failed containment, a rate limit or an explicit provider pause does not qualify. The bounded automatic pause handling remains separate.
 
 The dashboard sends only the saved review ID and the fixed study options. The server rechecks the archived evidence before issuing fresh grants, starting with a new local check of the interrupted topic. It preserves the original report under `previous`. The attempts count includes the interruption, while completed topics appear once in the combined results. Download the evidence to distinguish the sessions. Completed topics need no repeat provider request. If the provider stays unavailable, the review remains incomplete.

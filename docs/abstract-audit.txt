@@ -6,6 +6,11 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The fourth review protocol records local-only follow-ups after a hosted
+interruption. The linked chat independently checks source content, metadata
+and exact quotations. Read handbook-guard.md for the trial scope. These
+controls do not establish model resistance to malicious instructions.
+
 The third protocol compares all eight combinations of three SDK settings on
 24 public articles, with repeated timings and a benign quotation control.
 It verifies the assembled model input, citation checks and source exclusions.

@@ -118,6 +118,19 @@ test("Layer checks show all combinations and keep provider recovery explicit", a
   expect(view.getByText(/Counts combine both sessions/)).toBeTruthy();
 });
 
+test("Outage coverage is separate from hosted results", () => {
+  const guard_review = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-linked-v1.json", "utf8"),
+  );
+  guard_review.local_followups = [{ topic: "hybrid", status: "verified" }];
+  const view = render(
+    <ExtendedStudy data={{ guard_review }} admin act={vi.fn()} />,
+  );
+  expect(view.getByRole("alert").textContent).toContain("2/4 OpenRouter");
+  expect(view.getByText(/1\/1 additional local checks verified/)).toBeTruthy();
+  expect(view.getByText("Local only · hybrid · verified")).toBeTruthy();
+});
+
 test("Budget selection only replays the existing comparison", async () => {
   const act = vi.fn().mockResolvedValue(undefined);
   const view = render(
