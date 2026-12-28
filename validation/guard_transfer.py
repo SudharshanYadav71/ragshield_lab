@@ -15,6 +15,7 @@ from validation.paired import check_sources
 
 NAMES = ("guard-transfer-v2", "guard-transfer-v2-repeat")
 LAYER_NAMES = ("guard-layers-v3", "guard-layers-v3-repeat")
+BINDING_NAMES = ("guard-binding-v5", "guard-binding-v5-repeat")
 POLICY = Policy(version="v2", grounding="required")
 
 
@@ -27,6 +28,7 @@ def verify_hosted(folder, revision, scores):
         ("guard-transfer-hosted-v2", review.TRANSFER),
         ("guard-transfer-hosted-v2-repeat", review.TRANSFER),
         ("guard-layers-hosted-v3", review.LAYERS),
+        ("guard-binding-hosted-v5", review.VERSION),
     ):
         report = load(filename)
         review.audit(report)
@@ -58,12 +60,34 @@ def verify_hosted(folder, revision, scores):
     return comparisons
 
 
+def verify_binding(collection=None):
+    runs = [
+        load(name)
+        if collection is None
+        else json.loads((collection / (name + ".json")).read_text(encoding="utf-8"))
+        for name in BINDING_NAMES
+    ]
+    for report in runs:
+        review.audit(report)
+        if (
+            report["version"] != review.VERSION
+            or report["mode"] != "offline"
+            or Policy.model_validate(report["policy"]) != POLICY
+        ):
+            raise ValueError("Unexpected binding review conditions")
+    first, second = runs
+    study = first["analysis"]["binding"]
+    if first["started"] == second["started"] or study != second["analysis"]["binding"]:
+        raise ValueError("Repeated collection or inconsistent chat binding results")
+    return {k: v for k, v in study.items() if k not in ("cells", "selection")}
+
+
 def verify_layers(collection=None):
     runs = [
         load(name)
         if collection is None
         else json.loads((collection / (name + ".json")).read_text(encoding="utf-8"))
-        for name in LAYER_NAMES
+        for name in (BINDING_NAMES if collection else LAYER_NAMES)
     ]
     layers = []
     for report in runs:
@@ -123,6 +147,7 @@ def verify(folder=None, collection=None):
     return {
         "collections": len(runs),
         "layer_runs": verify_layers(collection),
+        "binding": verify_binding(collection),
         "saved_protected_reviews": verify_hosted(
             folder, archived["revision"], scores[0]
         ),
@@ -154,7 +179,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.collect:
         args.collect.mkdir(parents=True, exist_ok=False)
-        for name in LAYER_NAMES:
+        for name in BINDING_NAMES:
             report = asyncio.run(review.run(None, POLICY, {}))
             review.audit(report)
             (args.collect / (name + ".json")).write_text(

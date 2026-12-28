@@ -131,6 +131,27 @@ test("Outage coverage is separate from hosted results", () => {
   expect(view.getByText("Local only · hybrid · verified")).toBeTruthy();
 });
 
+test("Chat evidence comparison distinguishes prior and bound outcomes in the explanation", () => {
+  const guard_local = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-binding-v5.json", "utf8"),
+  );
+  const view = render(
+    <ExtendedStudy data={{ guard_local }} admin act={vi.fn()} />,
+  );
+  expect(view.getByText(/generated 140 local checks/)).toBeTruthy();
+  fireEvent.click(view.getByText("Compare chat evidence checks"));
+  const table = view.getByRole("table", { name: "Local chat evidence" });
+  expect(table.rows.length).toBe(8);
+  expect(table.rows[1].cells[3].textContent).toBe("20/20");
+  expect(table.rows[2].cells[3].textContent).toBe("0/20");
+  const link = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((item) => item.download === guard_local.version + ".txt");
+  expect(decodeURIComponent(link.href)).toContain(
+    "Different approved article · Hold · 20/20 · 0/20",
+  );
+});
+
 test("Budget selection only replays the existing comparison", async () => {
   const act = vi.fn().mockResolvedValue(undefined);
   const view = render(

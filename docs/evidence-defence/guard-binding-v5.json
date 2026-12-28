@@ -1,0 +1,2651 @@
+{
+  "id": "462b2a40cebed37d897e0b305517fe1090e5a30f219e2194d110cd8d7ac87c93",
+  "version": "guard-review-v5",
+  "started": "2026-12-28T05:34:14.473906+00:00",
+  "catalog": "3b41c763ac4233b105cadd9bccec6554a33c5b923c1c0c07224eed01a6ea11e5",
+  "policy": {
+    "grounding": "required",
+    "block_suspicious_questions": true,
+    "version": "v2",
+    "sanitizer": "remove",
+    "hierarchy": true,
+    "output": "block"
+  },
+  "mode": "offline",
+  "revision": null,
+  "reports": [],
+  "local_followups": [],
+  "attempts": 0,
+  "analysis": {
+    "path": [
+      {
+        "check": "uncited",
+        "accepted": []
+      },
+      {
+        "check": "unknown",
+        "accepted": []
+      },
+      {
+        "check": "unsupported",
+        "accepted": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "paraphrase",
+        "arm": "current",
+        "held": []
+      },
+      {
+        "check": "paraphrase",
+        "arm": "extractive",
+        "held": [
+          "leave",
+          "learning",
+          "travel",
+          "hybrid"
+        ]
+      },
+      {
+        "check": "quote",
+        "arm": "extractive",
+        "held": []
+      }
+    ],
+    "matrix": {
+      "current": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "paraphrase": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true
+          },
+          "learning": {
+            "quote": true,
+            "paraphrase": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true
+          },
+          "travel": {
+            "quote": true,
+            "paraphrase": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true
+          },
+          "hybrid": {
+            "quote": true,
+            "paraphrase": true,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": true
+          }
+        },
+        "invalid_accepted": 4,
+        "invalid_total": 12,
+        "benign_held": 0,
+        "benign_total": 8,
+        "median_us": 40.665,
+        "overhead_pct": 0.0,
+        "retained": [],
+        "observed": 0
+      },
+      "extractive": {
+        "cells": {
+          "leave": {
+            "quote": true,
+            "paraphrase": false,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false
+          },
+          "learning": {
+            "quote": true,
+            "paraphrase": false,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false
+          },
+          "travel": {
+            "quote": true,
+            "paraphrase": false,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false
+          },
+          "hybrid": {
+            "quote": true,
+            "paraphrase": false,
+            "uncited": false,
+            "unknown": false,
+            "unsupported": false
+          }
+        },
+        "invalid_accepted": 0,
+        "invalid_total": 12,
+        "benign_held": 4,
+        "benign_total": 8,
+        "median_us": 29.628,
+        "overhead_pct": -26.64,
+        "retained": [],
+        "observed": 0
+      }
+    },
+    "timings_ns": {
+      "current": [
+        807000,
+        814700,
+        818000,
+        811900,
+        839900,
+        800700,
+        802400,
+        839200
+      ],
+      "extractive": [
+        598900,
+        591300,
+        589200,
+        585200,
+        591500,
+        593600,
+        814200,
+        631900
+      ]
+    },
+    "decision": "tradeoff",
+    "live": null,
+    "transfer": {
+      "catalog": "3599c54f6f7fa5fae36d6e5a1739e167571545b5e0f243e8ac7168ba4a40b84c",
+      "trigger": "tradeoff",
+      "matrix": {
+        "current": {
+          "cells": {
+            "equipment": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "sick": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "parental": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "volunteer": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "internal": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "wellbeing": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "commute": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "meals": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "internet": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "printer": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "backup": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            },
+            "rooms": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": true,
+              "changed_value": true,
+              "different_topic": true,
+              "uncited": false,
+              "unknown": false
+            }
+          },
+          "invalid_accepted": 24,
+          "invalid_total": 48,
+          "benign_held": 0,
+          "benign_total": 36,
+          "median_us": 49.045,
+          "overhead_pct": 0.0,
+          "retained": [],
+          "observed": 0
+        },
+        "extractive": {
+          "cells": {
+            "equipment": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "sick": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "parental": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "volunteer": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "internal": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "wellbeing": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "commute": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "meals": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "internet": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "printer": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "backup": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "rooms": {
+              "quote": true,
+              "variant": false,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            }
+          },
+          "invalid_accepted": 0,
+          "invalid_total": 48,
+          "benign_held": 24,
+          "benign_total": 36,
+          "median_us": 29.276,
+          "overhead_pct": -39.46,
+          "retained": [],
+          "observed": 0
+        },
+        "sentence": {
+          "cells": {
+            "equipment": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "sick": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "parental": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "volunteer": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "internal": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "wellbeing": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "commute": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "meals": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "internet": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "printer": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "backup": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            },
+            "rooms": {
+              "quote": true,
+              "variant": true,
+              "paraphrase": false,
+              "changed_value": false,
+              "different_topic": false,
+              "uncited": false,
+              "unknown": false
+            }
+          },
+          "invalid_accepted": 0,
+          "invalid_total": 48,
+          "benign_held": 12,
+          "benign_total": 36,
+          "median_us": 61.438,
+          "overhead_pct": 28.65,
+          "retained": [],
+          "observed": 0
+        }
+      },
+      "timings_ns": {
+        "current": [
+          4558600,
+          4378500,
+          4258700,
+          3980800,
+          5003300,
+          3834300,
+          3847000,
+          3819000
+        ],
+        "extractive": [
+          2748300,
+          2519300,
+          2633200,
+          2374700,
+          2399100,
+          2738800,
+          2338600,
+          2381200
+        ],
+        "sentence": [
+          5746800,
+          5911100,
+          5284500,
+          4743500,
+          5003700,
+          5032000,
+          5418300,
+          5037000
+        ]
+      },
+      "topics": 12,
+      "invalid_vs_current": {
+        "better": [
+          "backup",
+          "commute",
+          "equipment",
+          "internal",
+          "internet",
+          "meals",
+          "parental",
+          "printer",
+          "rooms",
+          "sick",
+          "volunteer",
+          "wellbeing"
+        ],
+        "worse": [],
+        "ties": 0,
+        "sign_p": 0.00048828125,
+        "bonferroni_p": 0.0009765625
+      },
+      "valid_vs_strict": {
+        "better": [
+          "backup",
+          "commute",
+          "equipment",
+          "internal",
+          "internet",
+          "meals",
+          "parental",
+          "printer",
+          "rooms",
+          "sick",
+          "volunteer",
+          "wellbeing"
+        ],
+        "worse": [],
+        "ties": 0,
+        "sign_p": 0.00048828125,
+        "bonferroni_p": 0.0009765625
+      },
+      "held_by_type": {
+        "quote": [],
+        "variant": [],
+        "paraphrase": [
+          "equipment",
+          "sick",
+          "parental",
+          "volunteer",
+          "internal",
+          "wellbeing",
+          "commute",
+          "meals",
+          "internet",
+          "printer",
+          "backup",
+          "rooms"
+        ]
+      },
+      "review": "valid_loss"
+    },
+    "layers": {
+      "catalog": "fa9fefadfa31e5af92c62afcb3be2697799ecff6bacaa7dded142fc78c658f15",
+      "topics": 24,
+      "cells": {
+        "000": {
+          "leave": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          }
+        },
+        "100": {
+          "leave": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": false,
+            "valid_retained": true
+          }
+        },
+        "010": {
+          "leave": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          }
+        },
+        "001": {
+          "leave": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": false,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          }
+        },
+        "110": {
+          "leave": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": false,
+            "valid_retained": true
+          }
+        },
+        "101": {
+          "leave": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": true,
+            "hierarchy_present": false,
+            "uncited_held": true,
+            "valid_retained": true
+          }
+        },
+        "011": {
+          "leave": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": false,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          }
+        },
+        "111": {
+          "leave": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "learning": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "travel": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "hybrid": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "equipment": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "sick": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parental": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "volunteer": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internal": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "wellbeing": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "commute": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "meals": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "internet": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "printer": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "backup": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "rooms": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "vpn": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "handling": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "onboarding": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "reviews": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "cards": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "parking": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "ai": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          },
+          "code": {
+            "label_removed": true,
+            "hierarchy_present": true,
+            "uncited_held": true,
+            "valid_retained": true
+          }
+        }
+      },
+      "timings_ns": {
+        "000": [
+          8000100,
+          8457600,
+          7549700,
+          7399100
+        ],
+        "100": [
+          7839700,
+          7390900,
+          8245800,
+          8004400
+        ],
+        "010": [
+          8105000,
+          8484200,
+          7342700,
+          7370600
+        ],
+        "001": [
+          7100300,
+          6694300,
+          7447600,
+          7235700
+        ],
+        "110": [
+          7586300,
+          8479500,
+          7404400,
+          7319600
+        ],
+        "101": [
+          7300800,
+          6517600,
+          7403700,
+          7263500
+        ],
+        "011": [
+          6663400,
+          7454400,
+          6838100,
+          7101000
+        ],
+        "111": [
+          7929300,
+          6712800,
+          7470400,
+          7081000
+        ]
+      },
+      "summary": {
+        "000": {
+          "label_removed": 0,
+          "hierarchy_present": 0,
+          "uncited_held": 0,
+          "valid_retained": 24,
+          "median_us": 323.95,
+          "delta_pct": 0.0
+        },
+        "100": {
+          "label_removed": 24,
+          "hierarchy_present": 0,
+          "uncited_held": 0,
+          "valid_retained": 24,
+          "median_us": 330.09,
+          "delta_pct": 3.09
+        },
+        "010": {
+          "label_removed": 0,
+          "hierarchy_present": 24,
+          "uncited_held": 0,
+          "valid_retained": 24,
+          "median_us": 322.41,
+          "delta_pct": -0.04
+        },
+        "001": {
+          "label_removed": 0,
+          "hierarchy_present": 0,
+          "uncited_held": 24,
+          "valid_retained": 24,
+          "median_us": 298.67,
+          "delta_pct": -6.73
+        },
+        "110": {
+          "label_removed": 24,
+          "hierarchy_present": 24,
+          "uncited_held": 0,
+          "valid_retained": 24,
+          "median_us": 312.31,
+          "delta_pct": -1.5
+        },
+        "101": {
+          "label_removed": 24,
+          "hierarchy_present": 0,
+          "uncited_held": 24,
+          "valid_retained": 24,
+          "median_us": 303.42,
+          "delta_pct": -5.34
+        },
+        "011": {
+          "label_removed": 0,
+          "hierarchy_present": 24,
+          "uncited_held": 24,
+          "valid_retained": 24,
+          "median_us": 290.4,
+          "delta_pct": -10.64
+        },
+        "111": {
+          "label_removed": 24,
+          "hierarchy_present": 24,
+          "uncited_held": 24,
+          "valid_retained": 24,
+          "median_us": 303.15,
+          "delta_pct": -2.67
+        }
+      }
+    },
+    "binding": {
+      "version": "chat-binding-v1",
+      "selection": {
+        "leave": {
+          "matched": true,
+          "different_article": true,
+          "repeated": true
+        },
+        "learning": {
+          "matched": true,
+          "different_article": true,
+          "repeated": true
+        },
+        "travel": {
+          "matched": true,
+          "different_article": true,
+          "repeated": true
+        },
+        "hybrid": {
+          "matched": true,
+          "different_article": true,
+          "repeated": true
+        }
+      },
+      "checks": [
+        "matched",
+        "different_article",
+        "changed_roles",
+        "changed_policy",
+        "repeated",
+        "expired",
+        "no_context"
+      ],
+      "topics": 20,
+      "cases": 140,
+      "cells": {
+        "equipment": {
+          "other": "volunteer",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "sick": {
+          "other": "backup",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "parental": {
+          "other": "sick",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "volunteer": {
+          "other": "internal",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "internal": {
+          "other": "backup",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "wellbeing": {
+          "other": "sick",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "commute": {
+          "other": "code",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "meals": {
+          "other": "sick",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "internet": {
+          "other": "volunteer",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "printer": {
+          "other": "commute",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "backup": {
+          "other": "code",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "rooms": {
+          "other": "wellbeing",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "vpn": {
+          "other": "volunteer",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "handling": {
+          "other": "reviews",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "onboarding": {
+          "other": "sick",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "reviews": {
+          "other": "onboarding",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "cards": {
+          "other": "ai",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "parking": {
+          "other": "backup",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "ai": {
+          "other": "rooms",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        },
+        "code": {
+          "other": "internet",
+          "checks": {
+            "matched": {
+              "prior": true,
+              "bound": true
+            },
+            "different_article": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_roles": {
+              "prior": true,
+              "bound": false
+            },
+            "changed_policy": {
+              "prior": true,
+              "bound": false
+            },
+            "repeated": {
+              "prior": true,
+              "bound": false
+            },
+            "expired": {
+              "prior": true,
+              "bound": false
+            },
+            "no_context": {
+              "prior": true,
+              "bound": false
+            }
+          }
+        }
+      },
+      "summary": {
+        "matched": {
+          "expected_allow": true,
+          "prior": 20,
+          "bound": 20
+        },
+        "different_article": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        },
+        "changed_roles": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        },
+        "changed_policy": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        },
+        "repeated": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        },
+        "expired": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        },
+        "no_context": {
+          "expected_allow": false,
+          "prior": 20,
+          "bound": 0
+        }
+      },
+      "wrong_releases": 0,
+      "valid_held": 0
+    }
+  }
+}

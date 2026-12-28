@@ -4,6 +4,8 @@ import json
 import re
 from hashlib import sha256
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 
 from ragshield import Document
 
@@ -55,6 +57,10 @@ def enforce(method, request, result):
         reason = "unsupported_excerpt"
     else:
         return result
+    return withhold(result, reason, context)
+
+
+def withhold(result, reason, context):
     blocked = {
         "trace_id": result["trace_id"],
         "policy_version": result["policy_version"],
@@ -71,3 +77,62 @@ def enforce(method, request, result):
     else:
         blocked["text"] = None
     return blocked
+
+
+class ChatEvidence:
+    """One-use context receipts for the single-process linked demo."""
+
+    def __init__(self, clock=monotonic, capacity=512):
+        self.clock = clock
+        self.capacity = capacity
+        self.lock = Lock()
+        self.entries = {}
+
+    def check(self, method, request, result, policy, signal, revision):
+        checked = enforce(method, request, result)
+        context = method == "build_context"
+        allowed = checked["action"] in ("ALLOW", "ALLOW_WITH_REDACTION")
+        trace = result["trace_id"]
+        # Only store an opaque binding. Never retain the question, draft or documents.
+        if allowed:
+            sources = (
+                [doc["id"] for doc in checked["documents"]]
+                if context
+                else [doc.id for doc in request.sources]
+            )
+            settings = policy.model_dump(mode="json")
+            settings["allowed_tools"] = sorted(policy.allowed_tools)
+            fields = [
+                request.tenant,
+                sorted(request.roles),
+                signal,
+                revision,
+                settings,
+                sources,
+            ]
+            binding = sha256(json.dumps(fields, sort_keys=True).encode()).digest()
+        with self.lock:
+            now = self.clock()
+            while self.entries:
+                first = next(iter(self.entries))
+                if self.entries[first][0] > now:
+                    break
+                del self.entries[first]
+            existing = self.entries.get(trace)
+            if existing:
+                # Even a refused reply consumes the original receipt. Keep its
+                # trace reserved until expiry so duplicate contexts cannot reopen it.
+                self.entries[trace] = (existing[0], None)
+            if not allowed:
+                return checked
+            if context:
+                if existing:
+                    return withhold(checked, "duplicate_context", True)
+                if not sources:
+                    return checked
+                if len(self.entries) >= self.capacity:
+                    return withhold(checked, "context_capacity", True)
+                self.entries[trace] = (now + 90, binding)
+            elif not existing or existing[1] != binding:
+                return withhold(checked, "context_mismatch", False)
+        return checked

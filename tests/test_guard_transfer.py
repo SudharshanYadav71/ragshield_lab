@@ -24,10 +24,11 @@ def test_repeated_topic_comparison_and_archived_retention():
     assert result["scores"]["sentence"]["invalid_accepted"] == 0
     assert result["scores"]["sentence"]["valid_withheld"] == 12
     assert result["scores"]["sentence"]["archived_kept"] == 4
-    first, second, latest = result["saved_protected_reviews"]
+    first, second, latest, binding = result["saved_protected_reviews"]
     assert (first["verified"], first["unavailable"]) == (3, 1)
     assert second["verified"] == len(second["kept_by_candidate"]) == 4
     assert latest["verified"] == len(latest["kept_by_candidate"]) == 4
+    assert binding["verified"] == len(binding["kept_by_candidate"]) == 4
     assert len(result["valid_vs_strict"]["better"]) == 12
     assert result["invalid_vs_current"]["bonferroni_p"] == 4 / 4096
 

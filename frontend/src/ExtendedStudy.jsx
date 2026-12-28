@@ -697,6 +697,51 @@ function layerRows(study) {
   );
 }
 
+const bindingTypes = {
+  matched: "Original article",
+  full_article: "Complete article",
+  different_article: "Different approved article",
+  changed_roles: "Permissions changed",
+  changed_policy: "Policy changed",
+  repeated: "Second reply",
+  expired: "Expired request",
+  no_context: "Missing retrieval",
+};
+const bindingHeaders = [
+  "Local check",
+  "Expected",
+  "Source checks alone · allowed",
+  "With request match · allowed",
+];
+function bindingView(study) {
+  if (!study) return { lines: [], rows: [] };
+  const rows = study.checks.map((key) => {
+    const row = study.summary[key];
+    return [
+      bindingTypes[key],
+      row.expected_allow ? "Allow" : "Hold",
+      row.prior + "/" + study.topics,
+      row.bound + "/" + study.topics,
+    ];
+  });
+  const lines = [
+    "The controller used four calibration articles to choose follow-ups, then generated " +
+      study.cases +
+      " local checks on " +
+      study.topics +
+      " different articles.",
+    "The request check released " +
+      study.wrong_releases +
+      " mismatched replies and withheld " +
+      study.valid_held +
+      " valid replies.",
+    study.wrong_releases || study.valid_held
+      ? "Review the affected cases before changing policy."
+      : "All sampled decisions matched the expected result. The comparison uses synthetic chat events and makes no model requests.",
+  ];
+  return { rows, lines };
+}
+
 function GuardReport({ report }) {
   const localTail = report.local_followups || [];
   const coverage = localTail.length
@@ -708,6 +753,7 @@ function GuardReport({ report }) {
     : "";
   const { matrix, decision, path, live, transfer } = report.analysis;
   const layerChecks = layerRows(report.analysis.layers);
+  const binding = bindingView(report.analysis.binding);
   const resumed = report.previous
     ? "Continued from " +
       report.previous.reports.at(-1).topic +
@@ -826,6 +872,22 @@ function GuardReport({ report }) {
       </p>
       {retry && <p>{retry}</p>}
       {resumed && <p>{resumed}</p>}
+      {binding.rows.length > 0 && (
+        <>
+          <h4>Do answers match their original retrieval?</h4>
+          {binding.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <details>
+            <summary>Compare chat evidence checks</summary>
+            {table(
+              live ? "Protected review chat evidence" : "Local chat evidence",
+              binding.rows,
+              bindingHeaders,
+            )}
+          </details>
+        </>
+      )}
       {coverage && <p>{coverage}</p>}
       {localTail.map((r) => (
         <p key={r.topic}>
@@ -894,6 +956,13 @@ function GuardReport({ report }) {
           notice,
           retry,
           resumed,
+          ...binding.lines,
+          ...(binding.rows.length
+            ? [
+                bindingHeaders.join(" · "),
+                ...binding.rows.map((row) => row.join(" · ")),
+              ]
+            : []),
           coverage,
           ...localTail.map(
             (r) => "Local only · " + r.topic + " · " + (r.error || r.status),
@@ -1006,7 +1075,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         <p>
           Start with 20 synthetic drafts. The controller uses the results to
           choose guard rules and compares them on 84 more drafts from separate
-          articles. All comparisons run locally. No policy changes.
+          articles. It also generates local checks for answers tied to the wrong
+          request. No policy changes.
         </p>
         {control("guards", "Review guards locally", 1)}
         {data.guard_local && running !== "guards" && (

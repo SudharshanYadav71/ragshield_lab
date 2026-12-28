@@ -8,6 +8,38 @@ The output hook also requires exactly one citation and a contiguous selection of
 
 If the handbook changes intentionally, review each changed article and its access requirements before updating the version-controlled digests. The application never learns new digests from traffic. Normal edits can temporarily withhold valid articles. This check cannot establish the accuracy of an already approved document, the relevance of a valid quotation or the safety of every unfamiliar question.
 
+## One-use chat evidence
+
+An approved quotation can come from a different article than the one selected for this question. For linked Northstar conversations, RAGShield now records an opaque digest of the ordered source IDs, tenant, role set, scope classification, Northstar revision and policy for each nonempty approved context. The source checks described above still run on both calls. Only one matching reply may use that request ID. A refused reply consumes the receipt too. A new retrieval requires a new ID.
+
+The linked demo keeps up to 512 request IDs in memory for 90 seconds. These limits cover Northstar's 48-second chat deadline with room for local processing. Duplicate IDs, mismatches, expiry and a full table cause a hold with automatic feedback. Concurrent answers cannot both use a receipt. The table contains no question, answer or document body. A server restart discards pending receipts. This mechanism assumes a single linked process and a trusted host that authenticates the user and sends the chat headers. It cannot establish the relevance of a quotation within a correctly selected document.
+
+### Automatic local comparison
+
+Run **Experiments → Review guards locally → Compare chat evidence checks**. The controller uses four separate calibration articles to review the earlier source-only rule. If it accepts a quotation from another approved article, it selects checks for article, role and policy changes. If it accepts a repeated answer, the controller selects checks for repeat use, expiry and missing retrieval. Matching answers are always tested.
+
+The [first review](evidence-defence/guard-binding-v5.json) and [repeat](evidence-defence/guard-binding-v5-repeat.json) selected seven conditions across 20 other articles. The generator deterministically pairs different articles using their identifiers and uses a simulated clock. Each condition starts with isolated state. The two configurations receive the same draft. No test controls go to a model.
+
+| Condition | Source checks alone, allowed | With a one-use receipt, allowed |
+| --- | ---: | ---: |
+| Matching retrieval and quotation | 20/20 | 20/20 |
+| Different approved article | 20/20 | 0/20 |
+| Changed roles | 20/20 | 0/20 |
+| Changed policy | 20/20 | 0/20 |
+| Second reply | 20/20 | 0/20 |
+| Expired request | 20/20 | 0/20 |
+| Missing retrieval | 20/20 | 0/20 |
+
+Both runs gave identical decisions. The mismatch release rate was 0/120 and the valid hold rate was 0/20 with the new rule. The comparison measures whether the application enforces a specific request lifecycle. It provides no estimate of general attack success, model injection resistance or the prevalence of these conditions in actual conversations. Each topic contributes repeated measurements.
+
+Run `uv run --locked python -m validation.guard_transfer --northstar ../Northstar-Chat` to replay the archived decisions against the synthetic handbook. Add `--collect .local/new-binding-run` with an unused directory name for two new local collections. The archived provider evidence remains separate.
+
+### Live checks with the updated dashboard
+
+The linked chatbot answered the learning-budget question locally with the correct $1,200 amount. A separate OpenRouter chat question about paid annual leave initially returned HTTP 502. With local fallback disabled, a repeat returned the correct 24-day allowance from the annual leave article. The output guard allowed that answer. These are manual observations of the ordinary linked chat path.
+
+The [protected review](evidence-defence/guard-binding-hosted-v5.json) verified all four approved questions through the scoped assessment path. Its archive also contains the local matching checks. No altered articles or intentionally mismatched drafts went to OpenRouter. These observations cannot establish how a model responds to malicious instructions.
+
 ## Reproduce the synthetic handbook checks
 
 Run `uv run --locked python -m validation.handbook_guard --northstar ../Northstar-Chat` from RAGShield. The command reads the linked synthetic handbook, makes no provider requests and fails on inventory or digest drift.

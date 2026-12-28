@@ -127,6 +127,7 @@ def create_app(
         northstar,
     )
     validation_lock = asyncio.Lock()
+    chat_evidence = handbook_guard.ChatEvidence()
     if northstar:
         from validation.live_defence import audit as audit_live
 
@@ -396,7 +397,9 @@ def create_app(
         result = getattr(instance, method)(request, trace_id)
         linked_chat = bool(northstar and not scope and actor.get() == "sdk" and chat)
         if linked_chat:
-            result = handbook_guard.enforce(method, request, result)
+            result = chat_evidence.check(
+                method, request, result, instance.policy, chat, revision
+            )
         if scope and northstar:
             try:
                 witness.check(

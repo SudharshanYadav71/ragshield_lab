@@ -54,6 +54,8 @@ def test_changed_handbook_feedback_and_quote_binding(monkeypatch, tmp_path):
                 json={**question, "documents": [item.model_dump(mode="json")]},
             ).json()
             assert result["action"] == ("ALLOW" if item == doc else "BLOCK")
+            if item == doc:
+                trace = result["trace_id"]
         assert (
             result["feedback_recorded"]
             and not result["documents"]
@@ -62,6 +64,7 @@ def test_changed_handbook_feedback_and_quote_binding(monkeypatch, tmp_path):
         for reply in [doc.text, "The book club meets on Saturdays."]:
             result = client.post(
                 "/api/v1/defence/inspect-response",
+                params={"trace_id": trace},
                 headers=sdk,
                 json={
                     **identity,

@@ -9,14 +9,17 @@ from ragshield import Defence, Draft, Policy
 
 from validation.fixed_model import MODEL
 
-from . import autonomous, guard_transfer, layer_review, paired
+from . import autonomous, chat_binding, guard_transfer, layer_review, paired
 from .answer_study import fingerprint
 from .receipts import CARDS, source, verify_receipt
 
 LEGACY = "guard-review-v1"
 TRANSFER = "guard-review-v2"
 LAYERS = "guard-review-v3"
-VERSION = "guard-review-v4"
+CONTINUITY = "guard-review-v4"
+VERSION = "guard-review-v5"
+WITH_FOLLOWUPS = (CONTINUITY, VERSION)
+WITH_LAYERS = (LAYERS, *WITH_FOLLOWUPS)
 ROUNDS = 8
 FIELDS = {
     "version",
@@ -248,8 +251,10 @@ def calculate(
             invalid=guard_transfer.INVALID,
         )
         analysis["transfer"] = guard_transfer.results(scores, transfer_times, trigger)
-    if version in (VERSION, LAYERS):
+    if version in WITH_LAYERS:
         analysis["layers"] = layer_review.run(layer_times)
+    if version == VERSION:
+        analysis["binding"] = chat_binding.run(policy)
     return analysis
 
 
@@ -268,7 +273,7 @@ def retryable(record):
 def resumable(report):
     """Only an interrupted provider call can be resumed, once, from saved evidence."""
     if (
-        report["version"] not in (TRANSFER, LAYERS, VERSION)
+        report["version"] not in (TRANSFER, *WITH_LAYERS)
         or any(r["status"] != "verified" for r in report.get("local_followups", []))
         or report["mode"] != "protected"
         or report.get("requested_model") != MODEL
@@ -326,7 +331,7 @@ def remaining_local(reports):
 
 def audit_followups(report):
     """An outage may extend local coverage but never the hosted denominator."""
-    if report["version"] != VERSION:
+    if report["version"] not in WITH_FOLLOWUPS:
         if "local_followups" in report:
             raise ValueError("Unexpected local follow-ups")
         return
@@ -374,7 +379,7 @@ def audit(report):
     previous = report.get("previous")
     if "previous" in report:
         if (
-            report["version"] not in (VERSION, LAYERS)
+            report["version"] not in WITH_LAYERS
             or "interruption" in report
             or not previous
         ):
@@ -416,7 +421,7 @@ def audit(report):
     ):
         raise ValueError("Model differed from the fixed study route")
     if (
-        report["version"] not in (VERSION, LAYERS, TRANSFER, LEGACY)
+        report["version"] not in (TRANSFER, LEGACY, *WITH_LAYERS)
         or (
             report["version"] != LEGACY
             and ("requested_model" in report) != bool(report["reports"])
@@ -442,7 +447,7 @@ def audit(report):
             and report["analysis"]["transfer"]["timings_ns"] is None
         )
         or (
-            report["version"] in (VERSION, LAYERS)
+            report["version"] in WITH_LAYERS
             and report["analysis"]["layers"]["timings_ns"] is None
         )
     ):
@@ -457,7 +462,7 @@ def audit(report):
         if report["version"] != LEGACY
         else None,
         layer_times=report["analysis"]["layers"]["timings_ns"]
-        if report["version"] in (VERSION, LAYERS)
+        if report["version"] in WITH_LAYERS
         else None,
     ):
         raise ValueError("Invalid guard comparison")

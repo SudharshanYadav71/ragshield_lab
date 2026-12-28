@@ -13,7 +13,21 @@ def explain_chat(signal, method, audit, result):
         return None
     action = audit["action"]
     status = "Prevented"
-    if action == "BLOCK" and result.get("reason") == "unapproved_handbook":
+    if action == "BLOCK" and result.get("reason") in {
+        "context_mismatch",
+        "duplicate_context",
+        "context_capacity",
+    }:
+        title, layer = "Chat evidence mismatch", "Answer verification"
+        reason = "RAGShield could not match the answer to a fresh retrieval with the same sources, permissions and policy. No answer was released."
+        advice = "Start a fresh retrieval. Check the request ID, source order, access scope and policy before retrying."
+        if result["reason"] == "duplicate_context":
+            reason = "A request ID was already in use. RAGShield closed the earlier check and withheld the new context."
+        elif result["reason"] == "context_capacity":
+            title = "Chat verification busy"
+            reason = "The local verification queue reached its limit. RAGShield withheld the context."
+            advice = "Wait for earlier checks to expire, then start a new request."
+    elif action == "BLOCK" and result.get("reason") == "unapproved_handbook":
         title, layer = "Unverified handbook source", "Source integrity"
         reason = "The article, its access requirements or its checksum did not match the reviewed handbook. RAGShield withheld the request."
         advice = "Compare the article and permissions with the approved handbook. Have an administrator review any intended update before refreshing the source list."

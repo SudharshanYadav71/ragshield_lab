@@ -6,6 +6,12 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The fifth review protocol selects defensive workflow checks from four
+calibration articles and generates matched cases on 20 separate topics.
+One-use evidence verification held 120/120 synthetic mismatches and kept
+20/20 valid quotations. These are local lifecycle checks. They do not
+measure the model's response to malicious instructions in documents.
+
 The fourth review protocol records local-only follow-ups after a hosted
 interruption. The linked chat independently checks source content, metadata
 and exact quotations. Read handbook-guard.md for the trial scope. These
