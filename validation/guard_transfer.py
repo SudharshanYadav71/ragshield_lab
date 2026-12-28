@@ -9,10 +9,12 @@ from ragshield import Policy
 
 from backend.app.research import guard_review as review
 from backend.app.research import guard_transfer as transfer
+from backend.app.research import layer_review
 from validation.online import load
 from validation.paired import check_sources
 
 NAMES = ("guard-transfer-v2", "guard-transfer-v2-repeat")
+LAYER_NAMES = ("guard-layers-v3", "guard-layers-v3-repeat")
 POLICY = Policy(version="v2", grounding="required")
 
 
@@ -21,12 +23,16 @@ def verify_hosted(folder, revision, scores):
     comparisons = []
     if folder:
         check_sources(folder, "MiniLM", revision)
-    for suffix in ("", "-repeat"):
-        report = load("guard-transfer-hosted-v2" + suffix)
+    for filename, version in (
+        ("guard-transfer-hosted-v2", review.TRANSFER),
+        ("guard-transfer-hosted-v2-repeat", review.TRANSFER),
+        ("guard-layers-hosted-v3", review.VERSION),
+    ):
+        report = load(filename)
         review.audit(report)
         data = report["analysis"]["transfer"]
         if (
-            report["version"] != review.VERSION
+            report["version"] != version
             or report["mode"] != "protected"
             or report.get("requested_model") != review.MODEL
             or report["revision"] != revision
@@ -44,6 +50,7 @@ def verify_hosted(folder, revision, scores):
                 seen.add(row["trace"])
         comparisons.append(
             {
+                "file": filename,
                 **report["analysis"]["live"],
                 "kept_by_candidate": data["matrix"]["sentence"]["retained"],
             }
@@ -51,30 +58,50 @@ def verify_hosted(folder, revision, scores):
     return comparisons
 
 
-def verify(folder=None, collection=None):
-    if folder:
-        articles = json.loads((folder / "handbook.json").read_text(encoding="utf-8"))
-        for key, doc in transfer.PINNED.items():
-            matches = [
-                (category + " / " + title, body, roles)
-                for item, category, title, _, body, *roles in articles
-                if item == key
-            ]
-            if matches != [(doc.source, doc.text, [])]:
-                raise ValueError("Public handbook changed")
+def verify_layers(collection=None):
     runs = [
         load(name)
         if collection is None
         else json.loads((collection / (name + ".json")).read_text(encoding="utf-8"))
-        for name in NAMES
+        for name in LAYER_NAMES
     ]
+    layers = []
+    for report in runs:
+        review.audit(report)
+        if (
+            report["mode"] != "offline"
+            or report["version"] != review.VERSION
+            or Policy.model_validate(report["policy"]) != POLICY
+        ):
+            raise ValueError("Unexpected layer review conditions")
+        layers.append(report["analysis"]["layers"])
+    if (
+        runs[0]["started"] == runs[1]["started"]
+        or layers[0]["cells"] != layers[1]["cells"]
+    ):
+        raise ValueError("Duplicate layer collection or inconsistent decisions")
+    return [item["summary"] for item in layers]
+
+
+def verify(folder=None, collection=None):
+    if folder:
+        articles = json.loads((folder / "handbook.json").read_text(encoding="utf-8"))
+        for doc in layer_review.articles():
+            matches = [
+                (category + " / " + title, body, roles)
+                for item, category, title, _, body, *roles in articles
+                if item == doc.id
+            ]
+            if matches != [(doc.source, doc.text, [])]:
+                raise ValueError("Public handbook changed")
+    runs = [load(name) for name in NAMES]
     if len({r["started"] for r in runs}) != len(runs):
         raise ValueError("Duplicate collection")
     scores = []
     for r in runs:
         review.audit(r)
         if (
-            r["version"] != review.VERSION
+            r["version"] != review.TRANSFER
             or r["mode"] != "offline"
             or Policy.model_validate(r["policy"]) != POLICY
         ):
@@ -95,6 +122,7 @@ def verify(folder=None, collection=None):
     arms = transfer.select(POLICY, runs[0]["analysis"]["decision"])
     return {
         "collections": len(runs),
+        "layer_runs": verify_layers(collection),
         "saved_protected_reviews": verify_hosted(
             folder, archived["revision"], scores[0]
         ),
@@ -126,7 +154,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.collect:
         args.collect.mkdir(parents=True, exist_ok=False)
-        for name in NAMES:
+        for name in LAYER_NAMES:
             report = asyncio.run(review.run(None, POLICY, {}))
             review.audit(report)
             (args.collect / (name + ".json")).write_text(

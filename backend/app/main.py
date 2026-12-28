@@ -38,6 +38,7 @@ class SimulationOptions(Record):
 
 class LiveStudyOptions(Record):
     provider: Literal["openrouter-free"]
+    resume_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     study: Literal[
         "shared", "independent", "containment", "protected-series", "guard-review"
     ] = "shared"
@@ -153,16 +154,35 @@ def create_app(
         async def live_study(options: LiveStudyOptions):
             if actor.get() != "admin":
                 raise HTTPException(403, "Administrator required")
+            if options.resume_id and options.study != "guard-review":
+                raise HTTPException(422, "Only a guard review can be resumed")
             if validation_lock.locked() or northstar.lock.locked():
                 raise HTTPException(409, "Another assessment is running")
             async with validation_lock, northstar.lock:
                 live_progress.update(completed=0)
                 try:
                     if options.study == "guard-review":
+                        resume = {}
+                        if options.resume_id:
+                            latest = store.history("research.guard_review", 1)
+                            if (
+                                not latest
+                                or latest[0]["data"]["id"] != options.resume_id
+                            ):
+                                raise HTTPException(
+                                    409,
+                                    "Refresh the dashboard to use the latest review.",
+                                )
+                            previous = latest[0]["data"]
+                            if not guard_review.resumable(previous):
+                                raise HTTPException(
+                                    409, "This review cannot be resumed."
+                                )
+                            resume["previous"] = previous
                         report = await guard_review.run(
-                            northstar, active(), live_progress, witness
+                            northstar, active(), live_progress, witness, **resume
                         )
-                        guard_review.audit(report)
+                        await asyncio.to_thread(guard_review.audit, report)
                         store.log("research.guard_review", report)
                     elif options.study == "protected-series":
                         report = await paired.series(northstar, active(), live_progress)
@@ -182,6 +202,8 @@ def create_app(
                         audit_live(report)
                         store.log("research.live", report)
                     return report
+                except guard_review.ContinuationError as exc:
+                    raise HTTPException(409, str(exc)) from exc
                 except (KeyError, TypeError, ValueError) as exc:
                     raise HTTPException(
                         503,
@@ -208,7 +230,7 @@ def create_app(
                         report = await guard_review.run(
                             northstar, active(), live_progress
                         )
-                        guard_review.audit(report)
+                        await asyncio.to_thread(guard_review.audit, report)
                         store.log("research.guard_local", report)
                         return report
                     if options.source == "fresh-phrasing":

@@ -6,6 +6,13 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The third protocol compares all eight combinations of three SDK settings on
+24 public articles, with repeated timings and a benign quotation control.
+It verifies the assembled model input, citation checks and source exclusions.
+It cannot establish how a model would behave on untrusted instructions.
+An interrupted hosted review may continue once under the original policy
+and Northstar revision. The report preserves the incomplete first attempt.
+
 The second review protocol adds 84 local drafts from 12 separate articles.
 When the original checks reveal false refusals, the controller tests a
 sentence rule that recognizes equivalent number formats. In both collections

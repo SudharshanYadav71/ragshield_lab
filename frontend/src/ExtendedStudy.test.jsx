@@ -78,6 +78,46 @@ test("Feedback follow-up explains held paraphrases and exports the separate resu
   view.unmount();
 });
 
+test("Layer checks show all combinations and keep provider recovery explicit", async () => {
+  const guard_local = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-layers-v3.json", "utf8"),
+  );
+  const guard_review = JSON.parse(
+    readFileSync(
+      "../docs/evidence-defence/guard-transfer-hosted-v2.json",
+      "utf8",
+    ),
+  );
+  guard_review.started = new Date().toISOString();
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(
+    <ExtendedStudy data={{ guard_local, guard_review }} admin act={act} />,
+  );
+  fireEvent.click(view.getByText(/Compare eight defence configurations/));
+  const table = view.getByRole("table", { name: "Local layer checks" });
+  expect(table.rows.length).toBe(9);
+  expect(table.rows[8].cells[1].textContent).toBe("24/24");
+  expect(table.rows[1].cells[3].textContent).toBe("0/24");
+  expect(act).not.toHaveBeenCalled();
+  fireEvent.click(view.getByText("Resume incomplete review"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/live-study", {
+      study: "guard-review",
+      provider: "openrouter-free",
+      resume_id: guard_review.id,
+    }),
+  );
+  view.rerender(
+    <ExtendedStudy
+      data={{ guard_review: { ...guard_review, previous: guard_review } }}
+      admin
+      act={act}
+    />,
+  );
+  expect(view.queryByText("Resume incomplete review")).toBeNull();
+  expect(view.getByText(/Counts combine both sessions/)).toBeTruthy();
+});
+
 test("Budget selection only replays the existing comparison", async () => {
   const act = vi.fn().mockResolvedValue(undefined);
   const view = render(

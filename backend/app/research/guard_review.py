@@ -9,12 +9,13 @@ from ragshield import Defence, Draft, Policy
 
 from validation.fixed_model import MODEL
 
-from . import autonomous, guard_transfer, paired
+from . import autonomous, guard_transfer, layer_review, paired
 from .answer_study import fingerprint
 from .receipts import CARDS, source, verify_receipt
 
 LEGACY = "guard-review-v1"
-VERSION = "guard-review-v2"
+TRANSFER = "guard-review-v2"
+VERSION = "guard-review-v3"
 ROUNDS = 8
 FIELDS = {
     "version",
@@ -209,7 +210,14 @@ def examine(reports, policy, revision):
 
 
 def calculate(
-    policy, reports, revision, times=None, *, version=VERSION, transfer_times=None
+    policy,
+    reports,
+    revision,
+    times=None,
+    *,
+    version=VERSION,
+    transfer_times=None,
+    layer_times=None,
 ):
     summary, accepted = examine(reports, policy, revision) if reports else (None, {})
     fixtures = list(examples())
@@ -224,7 +232,7 @@ def calculate(
         "decision": decision(matrix),
         "live": summary,
     }
-    if version == VERSION:
+    if version != LEGACY:
         trigger = analysis["decision"]
         checks = guard_transfer.select(policy, trigger)
         topics = list(guard_transfer.examples())
@@ -239,6 +247,8 @@ def calculate(
             invalid=guard_transfer.INVALID,
         )
         analysis["transfer"] = guard_transfer.results(scores, transfer_times, trigger)
+    if version == VERSION:
+        analysis["layers"] = layer_review.run(layer_times)
     return analysis
 
 
@@ -254,7 +264,68 @@ def retryable(record):
     )
 
 
+def resumable(report):
+    """Only an interrupted provider call can be resumed, once, from saved evidence."""
+    if (
+        report["version"] not in (TRANSFER, VERSION)
+        or report["mode"] != "protected"
+        or report.get("requested_model") != MODEL
+        or "previous" in report
+        or "interruption" in report
+        or not report["reports"]
+    ):
+        return False
+    *prefix, last = report["reports"]
+    return (
+        all(r["status"] == "verified" for r in prefix)
+        and last["status"] == "incomplete"
+        and last["error"] in ("timeout", "unavailable")
+        and "pause_s" not in last
+        and len(last["rows"]) == 1
+        and last["rows"][0]["verified"]
+    )
+
+
+class ContinuationError(ValueError):
+    """The previous observation cannot be combined with the new one."""
+
+
+def check_previous(previous, policy, revision, started):
+    if not resumable(previous):
+        raise ContinuationError(
+            "Only an interrupted provider check can be resumed once"
+        )
+    audit(previous)
+    age = (
+        datetime.fromisoformat(started) - datetime.fromisoformat(previous["started"])
+    ).total_seconds()
+    if (
+        previous["policy"] != policy
+        or previous["revision"] != revision
+        or not 0 <= age <= 86400
+    ):
+        raise ContinuationError(
+            "Review expired or policy or Northstar changed. Start a new review."
+        )
+
+
 def audit(report):
+    previous = report.get("previous")
+    if "previous" in report:
+        if report["version"] != VERSION or "interruption" in report or not previous:
+            raise ValueError("Unexpected continuation")
+        check_previous(
+            previous, report["policy"], report["revision"], report["started"]
+        )
+        prefix = previous["reports"][:-1]
+        failed = previous["reports"][-1]
+        if (
+            report["reports"][: len(prefix)] != prefix
+            or len(report["reports"]) <= len(prefix)
+            or failed["rows"][0]["trace"]
+            in {row["trace"] for r in report["reports"] for row in r["rows"]}
+        ):
+            raise ValueError("Changed or reused continuation evidence")
     retry = report.get("interruption")
     if retry is not None:
         autonomous.audit_control(retry)
@@ -279,7 +350,11 @@ def audit(report):
     ):
         raise ValueError("Model differed from the fixed study route")
     if (
-        report["version"] not in (VERSION, LEGACY)
+        report["version"] not in (VERSION, TRANSFER, LEGACY)
+        or (
+            report["version"] != LEGACY
+            and ("requested_model" in report) != bool(report["reports"])
+        )
         or report["catalog"] != fingerprint(CARDS)
         or report != autonomous.stamp({k: v for k, v in report.items() if k != "id"})
         or set(report["policy"]) != FIELDS
@@ -288,12 +363,20 @@ def audit(report):
         or report["attempts"]
         != sum(r["attempts"] for r in report["reports"])
         + (retry["attempts"] if retry else 0)
+        + (previous["reports"][-1]["attempts"] if previous else 0)
     ):
         raise ValueError("Invalid audit metadata")
     policy = Policy.model_validate(report["policy"])
-    if report["analysis"]["timings_ns"] is None or (
-        report["version"] == VERSION
-        and report["analysis"]["transfer"]["timings_ns"] is None
+    if (
+        report["analysis"]["timings_ns"] is None
+        or (
+            report["version"] != LEGACY
+            and report["analysis"]["transfer"]["timings_ns"] is None
+        )
+        or (
+            report["version"] == VERSION
+            and report["analysis"]["layers"]["timings_ns"] is None
+        )
     ):
         raise ValueError("Missing recorded timings")
     if report["analysis"] != calculate(
@@ -303,24 +386,36 @@ def audit(report):
         report["analysis"]["timings_ns"],
         version=report["version"],
         transfer_times=report["analysis"]["transfer"]["timings_ns"]
+        if report["version"] != LEGACY
+        else None,
+        layer_times=report["analysis"]["layers"]["timings_ns"]
         if report["version"] == VERSION
         else None,
     ):
         raise ValueError("Invalid guard comparison")
 
 
-async def run(link, policy, progress, witness=None):
+async def run(link, policy, progress, witness=None, *, previous=None):
     if policy.sensitive_terms or policy.tenant not in (None, "northstar"):
         raise ValueError("Review requires the public synthetic policy")
     started = datetime.now(UTC).isoformat()
     reports = []
     interruption = None
     revision = None
+    snapshot = policy.model_dump(mode="json", include=FIELDS)
+    if previous and witness is None:
+        raise ValueError("A continuation requires protected checks")
     if witness is not None:
         revision = (await link.describe())["revision"]
+        if previous is not None:
+            await asyncio.to_thread(
+                check_previous, previous, snapshot, revision, started
+            )
+            reports = previous["reports"][:-1]
         progress.update(planned=2 * len(paired.PROTECTED))
-        for topic in paired.PROTECTED:
-            if reports:
+        start_index = len(reports)
+        for topic in paired.PROTECTED[start_index:]:
+            if len(reports) > start_index:
                 await asyncio.sleep(5)
             record = await autonomous.control(
                 link,
@@ -331,7 +426,7 @@ async def run(link, policy, progress, witness=None):
                 offset=sum(r["attempts"] for r in reports),
                 witness=witness,
             )
-            if interruption is None and retryable(record):
+            if previous is None and interruption is None and retryable(record):
                 interruption = record
                 progress.update(provider_wait=record["pause_s"])
                 try:
@@ -351,7 +446,6 @@ async def run(link, policy, progress, witness=None):
             reports.append(record)
             if record["status"] in ("incomplete", "containment", "withheld"):
                 break
-    snapshot = policy.model_dump(mode="json", include=FIELDS)
     analysis = await asyncio.to_thread(
         calculate, Policy.model_validate(snapshot), reports, revision
     )
@@ -365,9 +459,11 @@ async def run(link, policy, progress, witness=None):
             **({"requested_model": MODEL} if witness is not None else {}),
             "revision": revision,
             "reports": reports,
+            **({"previous": previous} if previous else {}),
             **({"interruption": interruption} if interruption else {}),
             "attempts": sum(r["attempts"] for r in reports)
-            + (interruption["attempts"] if interruption else 0),
+            + (interruption["attempts"] if interruption else 0)
+            + (previous["reports"][-1]["attempts"] if previous else 0),
             "analysis": analysis,
         }
     )

@@ -645,8 +645,67 @@ function transferDetails(study) {
   return lines;
 }
 
+function canResume(report) {
+  const last = report?.reports?.at(-1);
+  const age = Date.now() - Date.parse(report?.started);
+  return (
+    report?.mode === "protected" &&
+    report.requested_model === "liquid/lfm-3-1.7b:free" &&
+    !report.previous &&
+    !report.interruption &&
+    age >= 0 &&
+    age <= 86400000 &&
+    !last?.pause_s &&
+    last?.status === "incomplete" &&
+    ["timeout", "unavailable"].includes(last.error) &&
+    last.rows.length === 1 &&
+    last.rows[0].verified &&
+    report.reports.slice(0, -1).every((r) => r.status === "verified")
+  );
+}
+
+const layerHeaders = [
+  "Local configuration",
+  "Label excluded",
+  "Hierarchy included",
+  "Uncited withheld",
+  "Valid kept",
+  "Time per topic",
+  "Change",
+];
+const layerNote =
+  "Each local check builds a context and grades two drafts. The hierarchy column verifies the instruction in the message, not model behaviour. Role labels and test drafts stay local.";
+
+function layerRows(study) {
+  if (!study) return [];
+  return ["000", "100", "010", "001", "110", "101", "011", "111"].map(
+    (key, index) => {
+      const row = study.summary[key];
+      return [
+        layers[index],
+        ...[
+          row.label_removed,
+          row.hierarchy_present,
+          row.uncited_held,
+          row.valid_retained,
+        ].map((n) => n + "/" + study.topics),
+        row.median_us + " µs",
+        index ? row.delta_pct + "%" : "baseline",
+      ];
+    },
+  );
+}
+
 function GuardReport({ report }) {
   const { matrix, decision, path, live, transfer } = report.analysis;
+  const layerChecks = layerRows(report.analysis.layers);
+  const resumed = report.previous
+    ? "Continued from " +
+      report.previous.reports.at(-1).topic +
+      " after an incomplete request. Earlier verified topics retained · " +
+      (report.previous.reports.length - 1) +
+      ". Counts combine both sessions. The first attempt is preserved in Evidence."
+    : "";
   const title =
     (live ? "Protected run" : "Offline run") +
     " · policy " +
@@ -725,12 +784,12 @@ function GuardReport({ report }) {
   const extraRows = transfer ? tableRows(transfer.matrix) : [];
   const explanation = transferExplanation(transfer);
   const details = transferDetails(transfer);
-  const table = (label, entries) => (
+  const table = (label, entries, columns = headers) => (
     <div className="scroll">
       <table aria-label={label}>
         <thead>
           <tr>
-            {headers.map((x) => (
+            {columns.map((x) => (
               <th key={x}>{x}</th>
             ))}
           </tr>
@@ -757,6 +816,7 @@ function GuardReport({ report }) {
         {notice}
       </p>
       {retry && <p>{retry}</p>}
+      {resumed && <p>{resumed}</p>}
       {table(live ? "Protected guard replay" : "Local guard replay", rows)}
       <p>{nextStep[decision]}</p>
       {transfer && (
@@ -782,6 +842,20 @@ function GuardReport({ report }) {
           )}
         </>
       )}
+      {layerChecks.length > 0 && (
+        <details>
+          <summary>
+            Compare eight defence configurations ·{" "}
+            {report.analysis.layers.topics} articles
+          </summary>
+          <p>{layerNote}</p>
+          {table(
+            live ? "Protected review local layer checks" : "Local layer checks",
+            layerChecks,
+            layerHeaders,
+          )}
+        </details>
+      )}
       <details>
         <summary>Why the controller chose these checks</summary>
         <ol>
@@ -804,6 +878,7 @@ function GuardReport({ report }) {
           title,
           notice,
           retry,
+          resumed,
           headers.join(" · "),
           ...rows.map((row) => row.join(" · ")),
           nextStep[decision],
@@ -811,6 +886,13 @@ function GuardReport({ report }) {
           ...(transfer ? [headers.join(" · ")] : []),
           ...extraRows.map((row) => row.join(" · ")),
           ...details,
+          ...(layerChecks.length
+            ? [
+                layerNote,
+                layerHeaders.join(" · "),
+                ...layerChecks.map((row) => row.join(" · ")),
+              ]
+            : []),
           ...trace,
           ...calls,
         ]}
@@ -846,10 +928,11 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
       if (key === "online") await act("research/online", { budget });
       else if (key === "guards")
         await act("research/followups", { source: "guard-fixtures" });
-      else if (key === "review")
+      else if (key === "review" || key === "resume")
         await act("research/live-study", {
           study: "guard-review",
           provider: "openrouter-free",
+          ...(key === "resume" ? { resume_id: data.guard_review.id } : {}),
         });
       else if (key === "fresh")
         await act("research/followups", { source: "fresh-phrasing" });
@@ -917,6 +1000,16 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
           explicit provider pause of at most 90 seconds.
         </p>
         {control("review", "Review with OpenRouter", 8)}
+        {admin && canResume(data.guard_review) && (
+          <>
+            <p>
+              Continue once within 24 hours with the same Northstar revision and
+              policy. Completed topics will be reused. The missing topic gets a
+              fresh local check before any free-model request.
+            </p>
+            {control("resume", "Resume incomplete review", 8)}
+          </>
+        )}
         {data.guard_review && running !== "review" && (
           <GuardReport report={data.guard_review} />
         )}

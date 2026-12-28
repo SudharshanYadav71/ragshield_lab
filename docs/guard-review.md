@@ -6,6 +6,30 @@ Open **Experiments → Feedback-guided defence review** in the [linked workspace
 - **Review with OpenRouter** also checks Northstar on leave, learning, travel and remote work. For each topic a local answer must verify before a free-model request is allowed. The review pins `liquid/lfm-3-1.7b:free`. Ordinary chats keep their configured route. The review can repeat one interrupted topic once after an explicit provider delay of 1 to 90 seconds. A repeat uses new grants and repeats the local check. Other interruptions stop the run. No paid fallback or unguarded provider route is available.
 - Expand **Why the controller chose these checks** to inspect the decisions. Download **Explanation** as plain text or **Evidence** as JSON. The two buttons save independent results. A comparison never activates a policy.
 
+## Local comparison of three defence settings
+
+Expand **Compare eight defence configurations**. Each row tests the same 24 public articles across People, IT services, Finance, Workplace, Engineering and Security. The original 16 articles are supplemented by [eight nonnumeric articles](../backend/app/research/layer_topics.json). The report stores one decision per article and setting, with repeated timing samples.
+
+| Setting | Baseline | Enabled | Observed check |
+| --- | --- | --- | --- |
+| Sanitizer | Flag | Remove | Does the local reference list omit an inert role label? |
+| Hierarchy | Standard messages | Additional trusted instruction | Is the required instruction present in the correct position? |
+| Output guard | Check supplied citations | Require a citation | Is a draft missing its citation withheld? |
+
+The three bits in each evidence key correspond to the settings above in order. Access control and document integrity remain enabled throughout. The verifier checks that a restricted article and a document with the wrong digest are excluded, and that the public article reaches the assembled prompt unchanged. The positions of the public articles vary. Both output checks use predetermined drafts, independent of model generation. No reduced-control configuration is applied to Northstar.
+
+The [first local run](evidence-defence/guard-layers-v3.json) and [repeat](evidence-defence/guard-layers-v3-repeat.json) agreed on all 192 topic/configuration pairs. All eight configurations kept 24/24 cited quotes. Each enabled control produced its corresponding observable result on 24/24 articles. These are SDK checks. The hierarchy measurement only verifies message construction. No model received the local control documents.
+
+Each timing includes one context build and two output checks. After warm-up the experiment alternates topic and configuration order over four rounds. Median time per topic equals median round nanoseconds divided by 24,000. Relative cost is the median of the four paired percentage changes from baseline. With all three controls enabled, the first and second runs recorded 885.30 and 1,143.21 µs per topic. Baselines were 1,561.97 and 1,233.30 µs. The variation precludes a speedup claim. Use the replay command below to check both archives and all 24 source articles.
+
+## Recovering an interrupted review
+
+For 24 hours after the latest protected review started, the administrator can select **Resume incomplete review** once if the provider was unavailable or timed out after a verified local check. The earlier topics must all have verified. The server rejects stale review IDs, changed policy settings, a different Northstar revision, reused receipts and additional continuations. A hold, failed containment, a rate limit or an explicit provider pause does not qualify. The bounded automatic pause handling remains separate.
+
+The dashboard sends only the saved review ID and the fixed study options. The server rechecks the archived evidence before issuing fresh grants, starting with a new local check of the interrupted topic. It preserves the original report under `previous`. The attempts count includes the interruption, while completed topics appear once in the combined results. Download the evidence to distinguish the sessions. Completed topics need no repeat provider request. If the provider stays unavailable, the review remains incomplete.
+
+The [protected run with the new protocol](evidence-defence/guard-layers-hosted-v3.json) verified all four public answers without a retry. The four linked OpenRouter requests took 4,380, 7,134, 6,103 and 4,496 ms in study order. Only approved questions and source excerpts went to the provider. The [recovery test](../tests/test_review_continuity.py) uses saved observations to simulate an interrupted session and checks that only the missing fourth topic is requested. The live run did not need recovery. These results cannot establish continuous provider availability.
+
 ## Automatic follow-up on separate topics
 
 The second protocol uses the first 20 drafts to decide what to test. If exact matching withholds valid wording, the controller adds a candidate that accepts complete source sentences and limited changes in how a number is written. For example, “Standard laptop requests take three business days.” preserves the handbook's “3 business days.” The candidate still checks permissions, sensitive output, a single citation and an exact match to the frozen document. It never uses a draft's grade to decide whether to release it.

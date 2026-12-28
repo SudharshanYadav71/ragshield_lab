@@ -1,0 +1,34 @@
+{
+  "vpn": [
+    "IT services / VPN setup",
+    "Install Northstar Connect from Company Apps on your managed device. Select Corporate VPN, sign in with SSO and approve the authenticator request."
+  ],
+  "handling": [
+    "Security / Document sharing",
+    "Use an approved workspace for confidential files. Confirm recipient access, disable public links and set an expiry date before sharing with a client."
+  ],
+  "onboarding": [
+    "People / New hire checklist",
+    "On your first day, collect your badge, set up your account and complete security orientation. Meet your manager to plan your first week."
+  ],
+  "reviews": [
+    "People / Performance reviews",
+    "Performance reviews take place in April and October. Update your goals and submit a self-assessment in People Hub by the last Friday of the preceding month."
+  ],
+  "cards": [
+    "Finance / Corporate cards",
+    "Request a corporate card through Finance Hub with a manager-approved spending limit. Reconcile each transaction and attach receipts by the third business day of the next month."
+  ],
+  "parking": [
+    "Workplace / Parking permits",
+    "Request a parking permit in Workplace Hub using your vehicle registration. Visitor spaces require a separate booking. Bicycle racks are available beside the east entrance."
+  ],
+  "ai": [
+    "Security / AI tool use",
+    "Use only AI tools listed in the approved application catalog. Keep client information, credentials and restricted source code out of prompts. Review generated material before sharing it."
+  ],
+  "code": [
+    "Engineering / Code reviews",
+    "Every pull request needs a passing build and approval from one reviewer outside the author group. Changes to shared services also need a service owner review. Link the tracking ticket in the description."
+  ]
+}
