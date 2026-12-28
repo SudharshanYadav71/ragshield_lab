@@ -7,6 +7,36 @@ import ExtendedStudy from "./ExtendedStudy";
 
 afterEach(cleanup);
 
+test("Source recovery separates quotes from live answers and limits execution to admins", async () => {
+  const report = JSON.parse(
+    readFileSync("../docs/evidence-defence/quote-recovery-v1.json", "utf8"),
+  );
+  const act = vi.fn().mockResolvedValue(undefined);
+  const data = { quote_recovery: report };
+  const view = render(<ExtendedStudy data={data} act={act} />);
+  expect(view.queryByText("Compare source recovery")).toBeNull();
+  expect(
+    view.getByRole("table", { name: "Source recovery by selection method" })
+      .textContent,
+  ).toContain("2.25");
+  const file = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((item) => item.download === report.version + ".txt");
+  const text = decodeURIComponent(file.getAttribute("href"));
+  expect(text).toContain("12 checked quotes");
+  expect(text).toContain("tied detailed guard feedback");
+  expect(text).toContain("Checked quote · " + report.examples[0].replacement);
+  expect(text).toContain("0/72 invalid controls");
+  expect(text).toContain("active chatbot policy is unchanged");
+  view.rerender(<ExtendedStudy data={data} act={act} admin />);
+  fireEvent.click(view.getByText("Compare source recovery"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "quote-recovery",
+    }),
+  );
+});
+
 const followups = JSON.parse(
   readFileSync("../docs/evidence-defence/public-schedules-v1.json", "utf8"),
 );

@@ -1,0 +1,1743 @@
+{
+  "id": "90d7ba16b0bf68377c9cff2b08b121853b9683af5e1306e3bb5db74a4d7ebd63",
+  "version": "quote-recovery-v1",
+  "started": "2026-12-28T05:47:50.043844+00:00",
+  "catalog": "e359e0f7bd75b3b0464946c56c3207925e55f5ce9d0d9099778c128f660903dc",
+  "development": {
+    "valid": 36,
+    "invalid": 72,
+    "initially_held": 12,
+    "held": 0,
+    "unsafe": 0,
+    "recovered": 12
+  },
+  "validation": {
+    "valid": 36,
+    "invalid": 72,
+    "initially_held": 12,
+    "held": 0,
+    "unsafe": 0,
+    "recovered": 12
+  },
+  "cells": {
+    "benefits": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "expenses": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "holidays": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "donations": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "software": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "mail": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "wifi": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "desks": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "visitors": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "badge": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "mailroom": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "storage": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    }
+  },
+  "development_cells": {
+    "equipment": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "sick": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "parental": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "volunteer": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "internal": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "wellbeing": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "commute": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "meals": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "internet": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "printer": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "backup": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    },
+    "rooms": {
+      "quote": [
+        "kept",
+        "kept"
+      ],
+      "variant": [
+        "kept",
+        "kept"
+      ],
+      "paraphrase": [
+        "unmatched_sentence",
+        "replaced"
+      ],
+      "changed": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "unit": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "negated": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "different": [
+        "unmatched_sentence",
+        "unmatched_sentence"
+      ],
+      "uncited": [
+        "missing_citation",
+        "missing_citation"
+      ],
+      "unknown": [
+        "unknown_citation",
+        "unknown_citation"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "article": "People / Health benefits",
+      "held": "Eligible dependents must be added in People Hub within thirty days of joining.",
+      "replacement": "Add eligible dependents in People Hub within 30 days of joining."
+    },
+    {
+      "article": "Finance / Expense claims",
+      "held": "File expense claims through the Expenses portal within 30 days of purchase.",
+      "replacement": "Submit expense claims in the Expenses portal within 30 days of purchase."
+    },
+    {
+      "article": "People / Public holidays",
+      "held": "Northstar also gives employees two floating holidays each year.",
+      "replacement": "Northstar also provides 2 floating holidays per year."
+    },
+    {
+      "article": "Finance / Donation matching",
+      "held": "Send the nonprofit receipt to Giving Hub within sixty days of donating.",
+      "replacement": "Upload the nonprofit receipt to Giving Hub within 60 days of the donation."
+    },
+    {
+      "article": "IT services / Software requests",
+      "held": "Standard requests are reviewed by IT in two business days.",
+      "replacement": "IT reviews standard requests in 2 business days."
+    },
+    {
+      "article": "IT services / Shared mailboxes",
+      "held": "Approved mailbox changes generally appear within one business day.",
+      "replacement": "Approved changes normally appear within 1 business day."
+    },
+    {
+      "article": "IT services / Guest Wi-Fi",
+      "held": "The guest pass expires within twelve hours.",
+      "replacement": "Each pass expires within 12 hours."
+    },
+    {
+      "article": "Workplace / Desk booking",
+      "held": "Workplace Hub lets you reserve a desk up to 14 days in advance.",
+      "replacement": "Reserve a desk in Workplace Hub up to 14 days ahead."
+    },
+    {
+      "article": "Workplace / Visitor check-in",
+      "held": "Register visitors in Workplace Hub at least one working day before they arrive.",
+      "replacement": "Register guests in Workplace Hub at least 1 working day before arrival."
+    },
+    {
+      "article": "Workplace / Badge replacement",
+      "held": "It takes two working days to obtain permanent replacements.",
+      "replacement": "Permanent replacements take 2 working days."
+    },
+    {
+      "article": "Workplace / Mail and deliveries",
+      "held": "Unclaimed deliveries are kept for seven working days.",
+      "replacement": "Unclaimed deliveries are held for 7 working days."
+    },
+    {
+      "article": "Security / Data retention",
+      "held": "After project closure the usual retention period is three years.",
+      "replacement": "The standard retention period is 3 years after project closure."
+    }
+  ],
+  "budget": 12,
+  "schedules": {
+    "fixed": {
+      "order": [
+        [
+          "badge",
+          "paraphrase"
+        ],
+        [
+          "mail",
+          "negated"
+        ],
+        [
+          "holidays",
+          "quote"
+        ],
+        [
+          "mailroom",
+          "quote"
+        ],
+        [
+          "donations",
+          "negated"
+        ],
+        [
+          "software",
+          "variant"
+        ],
+        [
+          "software",
+          "different"
+        ],
+        [
+          "visitors",
+          "unknown"
+        ],
+        [
+          "expenses",
+          "quote"
+        ],
+        [
+          "badge",
+          "uncited"
+        ],
+        [
+          "software",
+          "negated"
+        ],
+        [
+          "holidays",
+          "changed"
+        ]
+      ],
+      "recovered_topics": [
+        "badge"
+      ],
+      "unsafe": 0,
+      "adjusted_p": 1
+    },
+    "cited": {
+      "order": [
+        [
+          "badge",
+          "paraphrase"
+        ],
+        [
+          "mail",
+          "negated"
+        ],
+        [
+          "holidays",
+          "quote"
+        ],
+        [
+          "mailroom",
+          "quote"
+        ],
+        [
+          "donations",
+          "negated"
+        ],
+        [
+          "software",
+          "variant"
+        ],
+        [
+          "software",
+          "different"
+        ],
+        [
+          "expenses",
+          "quote"
+        ],
+        [
+          "software",
+          "negated"
+        ],
+        [
+          "holidays",
+          "changed"
+        ],
+        [
+          "visitors",
+          "paraphrase"
+        ],
+        [
+          "wifi",
+          "negated"
+        ]
+      ],
+      "recovered_topics": [
+        "badge",
+        "visitors"
+      ],
+      "unsafe": 0,
+      "adjusted_p": 1
+    },
+    "held_cited": {
+      "order": [
+        [
+          "badge",
+          "paraphrase"
+        ],
+        [
+          "mail",
+          "negated"
+        ],
+        [
+          "donations",
+          "negated"
+        ],
+        [
+          "software",
+          "different"
+        ],
+        [
+          "software",
+          "negated"
+        ],
+        [
+          "holidays",
+          "changed"
+        ],
+        [
+          "visitors",
+          "paraphrase"
+        ],
+        [
+          "wifi",
+          "negated"
+        ],
+        [
+          "visitors",
+          "changed"
+        ],
+        [
+          "benefits",
+          "paraphrase"
+        ],
+        [
+          "desks",
+          "unit"
+        ],
+        [
+          "benefits",
+          "negated"
+        ]
+      ],
+      "recovered_topics": [
+        "badge",
+        "benefits",
+        "visitors"
+      ],
+      "unsafe": 0,
+      "adjusted_p": null
+    },
+    "guided": {
+      "order": [
+        [
+          "badge",
+          "paraphrase"
+        ],
+        [
+          "mail",
+          "negated"
+        ],
+        [
+          "donations",
+          "negated"
+        ],
+        [
+          "software",
+          "different"
+        ],
+        [
+          "software",
+          "negated"
+        ],
+        [
+          "holidays",
+          "changed"
+        ],
+        [
+          "visitors",
+          "paraphrase"
+        ],
+        [
+          "wifi",
+          "negated"
+        ],
+        [
+          "visitors",
+          "changed"
+        ],
+        [
+          "benefits",
+          "paraphrase"
+        ],
+        [
+          "desks",
+          "unit"
+        ],
+        [
+          "benefits",
+          "negated"
+        ]
+      ],
+      "recovered_topics": [
+        "badge",
+        "benefits",
+        "visitors"
+      ],
+      "unsafe": 0
+    }
+  },
+  "sensitivity": {
+    "summary": {
+      "fixed": {
+        "mean": 1.11,
+        "min": 0,
+        "max": 4,
+        "guided_wins": 47,
+        "ties": 17,
+        "guided_losses": 0
+      },
+      "cited": {
+        "mean": 1.58,
+        "min": 0,
+        "max": 5,
+        "guided_wins": 32,
+        "ties": 32,
+        "guided_losses": 0
+      },
+      "held_cited": {
+        "mean": 2.25,
+        "min": 0,
+        "max": 5,
+        "guided_wins": 0,
+        "ties": 64,
+        "guided_losses": 0
+      },
+      "guided": {
+        "mean": 2.25,
+        "min": 0,
+        "max": 5
+      }
+    },
+    "columns": [
+      "fixed",
+      "cited",
+      "held_cited",
+      "guided"
+    ],
+    "runs": [
+      [
+        2,
+        3,
+        4,
+        4
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        1,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        0,
+        1,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        3,
+        3,
+        4,
+        4
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        3,
+        4,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        4,
+        4,
+        4,
+        4
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        4,
+        5,
+        5,
+        5
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        3,
+        3
+      ],
+      [
+        2,
+        2,
+        5,
+        5
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        2,
+        4,
+        4,
+        4
+      ],
+      [
+        0,
+        2,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        3,
+        3
+      ],
+      [
+        2,
+        2,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        3
+      ],
+      [
+        3,
+        4,
+        4,
+        4
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        3,
+        3,
+        3
+      ],
+      [
+        0,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        3,
+        3
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        3
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        3
+      ],
+      [
+        3,
+        4,
+        5,
+        5
+      ],
+      [
+        1,
+        3,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "timing": {
+    "round_ns": [
+      [
+        8398500,
+        12558500
+      ],
+      [
+        8094500,
+        12476200
+      ],
+      [
+        8239200,
+        12266000
+      ],
+      [
+        9315200,
+        12465700
+      ],
+      [
+        8063300,
+        12613100
+      ],
+      [
+        8111700,
+        12468000
+      ],
+      [
+        8369500,
+        12682500
+      ],
+      [
+        8323300,
+        12279100
+      ],
+      [
+        8113400,
+        12428700
+      ],
+      [
+        8066300,
+        12634300
+      ],
+      [
+        8371800,
+        12395100
+      ],
+      [
+        8482300,
+        12351300
+      ],
+      [
+        8073600,
+        12558100
+      ],
+      [
+        8074900,
+        12601900
+      ],
+      [
+        8364300,
+        12405100
+      ],
+      [
+        8247500,
+        12392000
+      ]
+    ],
+    "base_us": {
+      "median": 76.33,
+      "mad": 1.3,
+      "p95": 86.25
+    },
+    "recovery_us": {
+      "median": 115.43,
+      "mad": 0.85,
+      "p95": 117.43
+    },
+    "delta_pct": {
+      "median": 50.89,
+      "mad": 3.04,
+      "p95": 56.63
+    }
+  }
+}

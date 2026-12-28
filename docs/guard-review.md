@@ -3,8 +3,9 @@
 Open **Experiments → Feedback-guided defence review** in the [linked workspace](northstar.md).
 
 - **Review guards locally** runs synthetic controls against a copy of the active public policy. No external requests are made.
+- **[Compare source recovery](quote-recovery.md)** tests whether a checked quotation can replace a withheld paraphrase. It compares four ways to prioritize follow-ups on separate synthetic articles.
 - **Review with OpenRouter** also checks Northstar on leave, learning, travel and remote work. For each topic a local answer must verify before a free-model request is allowed. The review pins `liquid/lfm-3-1.7b:free`. Ordinary chats keep their configured route. The review can repeat one interrupted topic once after an explicit provider delay of 1 to 90 seconds. A repeat uses new grants and repeats the local check. Other interruptions stop the run. No paid fallback or unguarded provider route is available.
-- Expand **Why the controller chose these checks** to inspect the decisions. Download **Explanation** as plain text or **Evidence** as JSON. The two buttons save independent results. A comparison never activates a policy.
+- Expand **Why the controller chose these checks** to inspect the decisions. Download **Explanation** as plain text or **Evidence** as JSON. Each comparison saves independent results and leaves the active policy unchanged.
 
 ## Local comparison of three defence settings
 

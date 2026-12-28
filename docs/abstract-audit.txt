@@ -6,6 +6,13 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The offline source recovery study replaced 12 withheld valid paraphrases
+with checked quotations on 12 separate articles and released none of 72
+invalid controls. Full guard feedback tied a simpler withheld-and-cited
+rule in all 65 orders. Two processes reproduced the decisions. Local guard
+cost increased by about 40 microseconds per draft. See quote-recovery.md
+for the budget, evidence and limits. The linked policy remains unchanged.
+
 The fifth review protocol selects defensive workflow checks from four
 calibration articles and generates matched cases on 20 separate topics.
 One-use evidence verification held 120/120 synthetic mismatches and kept
@@ -215,6 +222,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.quote_recovery
 uv run --locked python -m validation.guard_transfer
 uv run --locked python -m validation.guard_review
 uv run --locked python -m validation.paired

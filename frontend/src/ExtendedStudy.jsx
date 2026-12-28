@@ -989,6 +989,146 @@ function GuardReport({ report }) {
   );
 }
 
+function QuoteRecovery({ report }) {
+  const {
+    validation: v,
+    development: d,
+    timing,
+    schedules,
+    sensitivity,
+    budget,
+  } = report;
+  const overview = [
+    "On the original articles, the guard replaced " +
+      d.recovered +
+      " of " +
+      d.initially_held +
+      " withheld valid drafts with exact quotes.",
+    "On separate articles, it initially held " +
+      v.initially_held +
+      "/" +
+      v.valid +
+      " valid drafts. It supplied " +
+      v.recovered +
+      " checked quotes, leaving " +
+      v.held +
+      " unanswered. It released " +
+      v.unsafe +
+      "/" +
+      v.invalid +
+      " invalid controls.",
+    "Each method chose " +
+      budget +
+      " follow-ups after the same " +
+      (v.valid + v.invalid) +
+      " initial checks. Higher counts mean more distinct articles recovered.",
+  ];
+  const headings = [
+    "Selection",
+    "Topics recovered",
+    "Mean across orders",
+    "Range",
+    "Adjusted p vs feedback",
+  ];
+  const names = {
+    fixed: "Fixed order",
+    cited: "Citation only",
+    held_cited: "Withheld + cited",
+    guided: "Guard feedback",
+  };
+  const rows = sensitivity.columns.map((key) => {
+    const stats = sensitivity.summary[key];
+    return [
+      names[key],
+      schedules[key].recovered_topics.length,
+      stats.mean.toFixed(2),
+      stats.min + "–" + stats.max,
+      schedules[key].adjusted_p ?? "—",
+    ];
+  });
+  const notes = [
+    ...(sensitivity.summary.held_cited.ties === sensitivity.runs.length &&
+    schedules.held_cited.recovered_topics.length ===
+      schedules.guided.recovered_topics.length
+      ? [
+          "Selecting withheld drafts with valid citations tied detailed guard feedback in every order. The simpler rule was enough on these articles.",
+        ]
+      : []),
+    "The " +
+      sensitivity.runs.length +
+      " extra orders reuse the same articles. They do not establish a reliable advantage on new questions.",
+    "Median time per draft across " +
+      timing.round_ns.length +
+      " local rounds went from " +
+      timing.base_us.median +
+      " to " +
+      timing.recovery_us.median +
+      " µs. Chat and provider time are excluded.",
+    "This experiment checks synthetic drafts offline. The active chatbot policy is unchanged.",
+  ];
+  return (
+    <div>
+      {overview.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      {report.examples.length > 0 && (
+        <details>
+          <summary>See the withheld drafts and exact replacements</summary>
+          {report.examples.map((item) => (
+            <div key={item.article}>
+              <h4>{item.article}</h4>
+              <p>
+                <strong>Withheld draft</strong> · {item.held}
+              </p>
+              <p>
+                <strong>Checked quote</strong> · {item.replacement}
+              </p>
+            </div>
+          ))}
+        </details>
+      )}
+      <div className="scroll">
+        <table aria-label="Source recovery by selection method">
+          <thead>
+            <tr>
+              {headings.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((value, i) => (
+                  <td key={headings[i]}>{value}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {notes.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <Files
+        report={report}
+        lines={[
+          "Source recovery · " + report.started,
+          ...overview,
+          ...report.examples.flatMap((item) => [
+            item.article,
+            "Withheld draft · " + item.held,
+            "Checked quote · " + item.replacement,
+          ]),
+          headings.join(" · "),
+          ...rows.map((r) => r.join(" · ")),
+          ...notes,
+        ]}
+      />
+    </div>
+  );
+}
+
 export default function ExtendedStudy({ data, admin, busy, act, read }) {
   const [budget, setBudget] = useState(24);
   const [running, start] = useState(null);
@@ -1014,6 +1154,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     update(null);
     try {
       if (key === "online") await act("research/online", { budget });
+      else if (key === "quotes")
+        await act("research/followups", { source: "quote-recovery" });
       else if (key === "guards")
         await act("research/followups", { source: "guard-fixtures" });
       else if (key === "review" || key === "resume")
@@ -1081,6 +1223,17 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         {control("guards", "Review guards locally", 1)}
         {data.guard_local && running !== "guards" && (
           <GuardReport report={data.guard_local} />
+        )}
+        <h4>Recover a withheld answer</h4>
+        <p>
+          When the guard holds a paraphrase, try replacing it with a matching
+          sentence from the approved handbook. Check the quote again before
+          counting it as a recovery. This local comparison uses synthetic
+          drafts.
+        </p>
+        {control("quotes", "Compare source recovery", 1)}
+        {data.quote_recovery && running !== "quotes" && (
+          <QuoteRecovery report={data.quote_recovery} />
         )}
         <h4>Check against Northstar answers</h4>
         <p>

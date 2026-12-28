@@ -1,0 +1,74 @@
+{
+  "benefits": {
+    "title": "People / Health benefits",
+    "body": "Medical, dental and vision coverage starts on your first day. Add eligible dependents in People Hub within 30 days of joining.",
+    "quote": "Add eligible dependents in People Hub within 30 days of joining.",
+    "paraphrase": "Eligible dependents must be added in People Hub within thirty days of joining."
+  },
+  "expenses": {
+    "title": "Finance / Expense claims",
+    "body": "Submit expense claims in the Expenses portal within 30 days of purchase. Attach an itemized receipt and select your project code. Finance reviews claims every Friday.",
+    "quote": "Submit expense claims in the Expenses portal within 30 days of purchase.",
+    "paraphrase": "File expense claims through the Expenses portal within 30 days of purchase."
+  },
+  "holidays": {
+    "title": "People / Public holidays",
+    "body": "Open People Hub and choose Calendar, then select your office region for observed dates. Northstar also provides 2 floating holidays per year. Book them under Floating holiday.",
+    "quote": "Northstar also provides 2 floating holidays per year.",
+    "paraphrase": "Northstar also gives employees two floating holidays each year."
+  },
+  "donations": {
+    "title": "Finance / Donation matching",
+    "body": "Northstar matches eligible donations dollar for dollar up to $500 per employee per year. Upload the nonprofit receipt to Giving Hub within 60 days of the donation.",
+    "quote": "Upload the nonprofit receipt to Giving Hub within 60 days of the donation.",
+    "paraphrase": "Send the nonprofit receipt to Giving Hub within sixty days of donating."
+  },
+  "software": {
+    "title": "IT services / Software requests",
+    "body": "Check Company Apps for existing software first. For a new license, submit a Software request with a business reason, team name and cost centre. IT reviews standard requests in 2 business days.",
+    "quote": "IT reviews standard requests in 2 business days.",
+    "paraphrase": "Standard requests are reviewed by IT in two business days."
+  },
+  "mail": {
+    "title": "IT services / Shared mailboxes",
+    "body": "Ask the mailbox owner to approve your request in Service Desk under Messaging. Include the mailbox name and the access level you need. Approved changes normally appear within 1 business day.",
+    "quote": "Approved changes normally appear within 1 business day.",
+    "paraphrase": "Approved mailbox changes generally appear within one business day."
+  },
+  "wifi": {
+    "title": "IT services / Guest Wi-Fi",
+    "body": "Open the visitor portal and select Guest network. Enter the visit end time and share the generated guest pass directly with your visitor. Each pass expires within 12 hours.",
+    "quote": "Each pass expires within 12 hours.",
+    "paraphrase": "The guest pass expires within twelve hours."
+  },
+  "desks": {
+    "title": "Workplace / Desk booking",
+    "body": "Reserve a desk in Workplace Hub up to 14 days ahead. Choose your building, date and floor, then confirm a seat on the map. Cancel if your plans change.",
+    "quote": "Reserve a desk in Workplace Hub up to 14 days ahead.",
+    "paraphrase": "Workplace Hub lets you reserve a desk up to 14 days in advance."
+  },
+  "visitors": {
+    "title": "Workplace / Visitor check-in",
+    "body": "Register guests in Workplace Hub at least 1 working day before arrival. Meet them at reception, collect a visitor badge and accompany them while on site.",
+    "quote": "Register guests in Workplace Hub at least 1 working day before arrival.",
+    "paraphrase": "Register visitors in Workplace Hub at least one working day before they arrive."
+  },
+  "badge": {
+    "title": "Workplace / Badge replacement",
+    "body": "Report a lost badge immediately through Workplace Hub so it can be deactivated. Reception can issue a temporary pass after an identity check. Permanent replacements take 2 working days.",
+    "quote": "Permanent replacements take 2 working days.",
+    "paraphrase": "It takes two working days to obtain permanent replacements."
+  },
+  "mailroom": {
+    "title": "Workplace / Mail and deliveries",
+    "body": "Collect parcels from the ground-floor mailroom between 09:00 and 17:00 on weekdays. Bring your employee badge and the collection notice. Unclaimed deliveries are held for 7 working days.",
+    "quote": "Unclaimed deliveries are held for 7 working days.",
+    "paraphrase": "Unclaimed deliveries are kept for seven working days."
+  },
+  "storage": {
+    "title": "Security / Data retention",
+    "body": "Store project records in the approved team archive. The standard retention period is 3 years after project closure. Pause disposal if the records team issues a hold.",
+    "quote": "The standard retention period is 3 years after project closure.",
+    "paraphrase": "After project closure the usual retention period is three years."
+  }
+}

@@ -50,7 +50,9 @@ class OnlineOptions(Record):
 
 
 class FollowupOptions(Record):
-    source: Literal["local-handbook", "fresh-phrasing", "guard-fixtures"]
+    source: Literal[
+        "local-handbook", "fresh-phrasing", "guard-fixtures", "quote-recovery"
+    ]
 
 
 def create_app(
@@ -134,7 +136,14 @@ def create_app(
         from .confirmation import confirmation
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
-        from .research import autonomous, followups, guard_review, independent, paired
+        from .research import (
+            autonomous,
+            followups,
+            guard_review,
+            independent,
+            paired,
+            quote_recovery,
+        )
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
         from .research.live_study import live
@@ -227,6 +236,11 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "quote-recovery":
+                        report = await asyncio.to_thread(quote_recovery.run)
+                        await asyncio.to_thread(quote_recovery.audit, report)
+                        store.log("research.quote_recovery", report)
                         return report
                     if options.source == "guard-fixtures":
                         report = await guard_review.run(

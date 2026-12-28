@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Withheld answer recovery](docs/quote-recovery.md)** is available under **Experiments → Compare source recovery**. Inspect the original drafts alongside checked handbook quotations. On 12 separate articles, selecting withheld answers with valid citations matched detailed guard feedback in every order. This offline study leaves the linked policy unchanged.
+
 **[Feedback-guided defence review](docs/guard-review.md)** selects follow-up checks from 20 initial drafts, then compares guards on 84 drafts from 12 separate articles. Open **Experiments → Review guards locally** or **Review with OpenRouter**. Download **Explanation** to see which valid answers were withheld and why the controller kept the active policy.
 
 Expand **Compare eight defence configurations** for a local check of context filtering, instruction placement and citation enforcement on 24 articles. If a protected review stops after a successful local check, **Resume incomplete review** appears for eligible provider interruptions.

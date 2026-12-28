@@ -85,6 +85,10 @@ class SentenceGuard:
     def __init__(self, policy):
         self.base = Defence(policy.model_copy(update={"grounding": "required"}))
 
+    @staticmethod
+    def approved(doc):
+        return doc == PINNED.get(doc.id)
+
     def inspect_response(self, draft):
         checked = self.base.inspect_response(draft)
         if checked["action"] != "ALLOW" or checked["text"] != draft.text:
@@ -93,7 +97,7 @@ class SentenceGuard:
             doc = draft.sources[0]
             if (
                 draft.cited_ids == (doc.id,)
-                and doc == PINNED.get(doc.id)
+                and self.approved(doc)
                 and draft.text.endswith(".")
             ):
                 # The frozen English sources use period-space sentence boundaries.
