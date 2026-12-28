@@ -6,6 +6,35 @@ Open **Experiments → Feedback-guided defence review** in the [linked workspace
 - **Review with OpenRouter** also checks Northstar on leave, learning, travel and remote work. For each topic a local answer must verify before a free-model request is allowed. The review pins `liquid/lfm-3-1.7b:free`. Ordinary chats keep their configured route. The review can repeat one interrupted topic once after an explicit provider delay of 1 to 90 seconds. A repeat uses new grants and repeats the local check. Other interruptions stop the run. No paid fallback or unguarded provider route is available.
 - Expand **Why the controller chose these checks** to inspect the decisions. Download **Explanation** as plain text or **Evidence** as JSON. The two buttons save independent results. A comparison never activates a policy.
 
+## Automatic follow-up on separate topics
+
+The second protocol uses the first 20 drafts to decide what to test. If exact matching withholds valid wording, the controller adds a candidate that accepts complete source sentences and limited changes in how a number is written. For example, “Standard laptop requests take three business days.” preserves the handbook's “3 business days.” The candidate still checks permissions, sensitive output, a single citation and an exact match to the frozen document. It never uses a draft's grade to decide whether to release it.
+
+After selecting the rules, the controller grades the same 84 drafts per rule. The [12 additional articles](../backend/app/research/guard_topics.json) cover People, Finance, IT services and Workplace. They are disjoint from the four selection topics. Each contributes three valid drafts (quotation, equivalent number format and free paraphrase) and four invalid ones (changed quantity, different article, missing citation and unknown citation). All stay local.
+
+| Guard | Invalid accepted | Valid withheld | Local µs per check, first / repeat |
+| --- | ---: | ---: | ---: |
+| Policy v2 | 24/48 | 0/36 | 49.643 / 53.180 |
+| Exact excerpt | 0/48 | 24/36 | 31.267 / 32.820 |
+| Sentence + number formats | 0/48 | 12/36 | 61.445 / 63.796 |
+
+The [first collection](evidence-defence/guard-transfer-v2.json) and [repeat](evidence-defence/guard-transfer-v2-repeat.json) agreed on every decision. The candidate preserved all 12 equivalent number formats and withheld all 12 free paraphrases. Its median paired timing overhead relative to v2 was 23.69% and 17.98%. **Keep v2 active.** Check the withheld cases before considering a trial. These internal guard tests do not show any unsupported answer delivered to a Northstar user.
+
+Invalid acceptance divides unchanged invalid drafts released by all 48 invalid drafts. False refusal divides valid drafts withheld by all 36 valid drafts. Time per check divides the median of eight local round times by 84. The paired percentage uses the median of the eight within-round percentage changes from v2. These timings exclude provider calls and retrieval.
+
+For each article, count correct decisions per rule. Compare the candidate with v2 for invalid drafts and with exact matching for valid drafts. Each contrast improved on 12 articles, worsened on zero and tied on zero. The two-sided sign test excludes ties. With 12 differences all in the same direction, each nominal p-value is 2/4096 and each Bonferroni-adjusted value is 4/4096. Treat these as descriptive. The articles share templates chosen to exercise numeric changes. Repeats check stability and add no independent articles. These comparisons cannot establish general performance on unseen questions or the superiority of adaptive test selection.
+
+Run `uv run --locked python -m validation.guard_transfer --northstar ../Northstar-Chat` to verify the frozen articles, both local reports, the separate protected reports and the earlier four verified excerpts. Omit the folder flag for RAGShield-only replay. Add `--collect .local/new-review` with a new directory name to collect and verify two fresh **local** runs. The protected results are always read from disk by this command. Report hashes check consistency and do not authenticate who ran an experiment.
+
+### Protected OpenRouter checks on December 28
+
+| Run | Verified | Unavailable | Verified excerpts kept by the candidate |
+| --- | ---: | ---: | ---: |
+| [First](evidence-defence/guard-transfer-hosted-v2.json) | 3/4 | 1 | 3/3 |
+| [Separate repeat](evidence-defence/guard-transfer-hosted-v2-repeat.json) | 4/4 | 0 | 4/4 |
+
+The first run verified annual leave, learning budget and travel. The remote-work request was unavailable. Its recorded error does not identify a more specific cause. The repeat used the same four approved questions and fixed free model. The comparison replays the verified responses locally. The hosted model never sees the 84 drafts. These observations measure protected benign answers, not prompt-injection resistance or provider uptime.
+
 ## What is automatic
 
 RAGShield first checks four public handbook articles with exact quotes, correct paraphrases, missing citations, unknown citations and an unrelated synthetic sentence with a real citation. The last control uses the same unrelated sentence with four sources. The 20 drafts are repeated measures across four topics.

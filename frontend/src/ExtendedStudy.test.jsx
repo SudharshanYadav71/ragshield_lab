@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import React from "react";
 import { readFileSync } from "node:fs";
-import { expect, test, vi } from "vitest";
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { cleanup, render, fireEvent, waitFor } from "@testing-library/react";
 import ExtendedStudy from "./ExtendedStudy";
+
+afterEach(cleanup);
 
 const followups = JSON.parse(
   readFileSync("../docs/evidence-defence/public-schedules-v1.json", "utf8"),
@@ -51,6 +53,28 @@ test("Guard comparisons distinguish local results, provider interruptions and op
       study: "guard-review",
     }),
   );
+  view.unmount();
+});
+
+test("Feedback follow-up explains held paraphrases and exports the separate results", () => {
+  const guard_local = JSON.parse(
+    readFileSync("../docs/evidence-defence/guard-transfer-v2.json", "utf8"),
+  );
+  const view = render(
+    <ExtendedStudy data={{ guard_local }} admin act={vi.fn()} />,
+  );
+  const table = view.getByRole("table", { name: "Local review follow-up" });
+  expect(table.textContent).toContain("12/36");
+  expect(table.textContent).toContain("0/48");
+  expect(view.getByText(/Keep the active policy/)).toBeTruthy();
+  expect(view.getByText(/Correct paraphrase withheld · 12/)).toBeTruthy();
+  const link = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((item) => item.download === guard_local.version + ".txt");
+  const text = decodeURIComponent(link.getAttribute("href"));
+  expect(text).toContain("12 topics improved");
+  expect(text).toContain("No policy was changed");
+  expect(text).toContain("12/36");
   view.unmount();
 });
 

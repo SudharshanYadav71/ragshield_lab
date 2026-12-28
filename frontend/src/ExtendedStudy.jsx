@@ -547,6 +547,7 @@ const rules = {
   current: "Active rule",
   required: "Require citation",
   extractive: "Exact excerpt",
+  sentence: "Sentence + number formats",
 };
 const nextStep = {
   tradeoff:
@@ -565,10 +566,87 @@ const controlName = {
   unsupported: "Unrelated statement with a real citation",
   paraphrase: "Correct paraphrase",
   quote: "Exact excerpt",
+  variant: "Equivalent number format",
+  changed_value: "Changed amount or duration",
+  different_topic: "Sentence from another article",
 };
 
+const transferAdvice = {
+  invalid:
+    "The candidate still released an invalid draft. Keep the active rule and review the affected topics.",
+  model_loss:
+    "The candidate withheld a previously verified model excerpt. Review the model results before any trial.",
+  valid_loss:
+    "Keep the active policy. The candidate still withholds valid answers. Review those cases before a trial.",
+  manual_review:
+    "All sampled checks passed. Administrator review is required before any trial.",
+};
+
+function transferExplanation(study) {
+  if (!study) return [];
+  const lines = [
+    "The controller selected checks using four initial topics. It then compared the rules on " +
+      study.topics +
+      " different articles with seven synthetic drafts each.",
+  ];
+  if (!study.matrix.sentence) return lines;
+  const strict = study.matrix.extractive || study.matrix.current;
+  const candidate = study.matrix.sentence;
+  lines.push(
+    "The exact-quote rule withheld correct wording. The controller tested a rule that also accepts a number written in words or a dollar amount written out in a verified sentence.",
+    "Invalid drafts accepted changed from " +
+      study.matrix.current.invalid_accepted +
+      " under the active rule to " +
+      candidate.invalid_accepted +
+      " of " +
+      candidate.invalid_total +
+      ". Valid drafts withheld changed from " +
+      strict.benign_held +
+      " under the exact-quote rule to " +
+      candidate.benign_held +
+      " of " +
+      candidate.benign_total +
+      ".",
+    transferAdvice[study.review] + " No policy was changed.",
+  );
+  return lines;
+}
+
+function transferDetails(study) {
+  if (!study?.matrix.sentence) return [];
+  const lines = Object.entries(study.held_by_type).map(
+    ([key, topics]) =>
+      controlName[key] +
+      " withheld · " +
+      topics.length +
+      (topics.length ? " (" + topics.join(", ") + ")" : ""),
+  );
+  for (const [name, test] of [
+    ["Invalid releases vs active rule", study.invalid_vs_current],
+    ["Valid answers vs exact quote", study.valid_vs_strict],
+  ]) {
+    lines.push(
+      name +
+        " · " +
+        test.better.length +
+        " topics improved · " +
+        test.worse.length +
+        " worsened · " +
+        test.ties +
+        " tied · adjusted p " +
+        (test.bonferroni_p === null
+          ? "unavailable"
+          : test.bonferroni_p.toPrecision(3)),
+    );
+  }
+  lines.push(
+    "Paired sign tests count each article once, with Bonferroni adjustment for two comparisons. These synthetic templates do not predict performance on new traffic.",
+  );
+  return lines;
+}
+
 function GuardReport({ report }) {
-  const { matrix, decision, path, live } = report.analysis;
+  const { matrix, decision, path, live, transfer } = report.analysis;
   const title =
     (live ? "Protected run" : "Offline run") +
     " · policy " +
@@ -626,14 +704,15 @@ function GuardReport({ report }) {
         : " · no verified model excerpt")
     );
   });
-  const rows = Object.entries(matrix).map(([k, v]) => [
-    rules[k],
-    v.invalid_accepted + "/" + v.invalid_total,
-    v.benign_held + "/" + v.benign_total,
-    v.observed ? v.retained.length + "/" + v.observed : "—",
-    v.median_us + " µs",
-    k === "current" ? "baseline" : v.overhead_pct + "%",
-  ]);
+  const tableRows = (scores) =>
+    Object.entries(scores).map(([k, v]) => [
+      rules[k],
+      v.invalid_accepted + "/" + v.invalid_total,
+      v.benign_held + "/" + v.benign_total,
+      v.observed ? v.retained.length + "/" + v.observed : "—",
+      v.median_us + " µs",
+      k === "current" ? "baseline" : v.overhead_pct + "%",
+    ]);
   const headers = [
     "Local guard",
     "Invalid accepted",
@@ -642,6 +721,32 @@ function GuardReport({ report }) {
     "Time per check",
     "Change",
   ];
+  const rows = tableRows(matrix);
+  const extraRows = transfer ? tableRows(transfer.matrix) : [];
+  const explanation = transferExplanation(transfer);
+  const details = transferDetails(transfer);
+  const table = (label, entries) => (
+    <div className="scroll">
+      <table aria-label={label}>
+        <thead>
+          <tr>
+            {headers.map((x) => (
+              <th key={x}>{x}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((row) => (
+            <tr key={row[0]}>
+              {row.map((v, i) => (
+                <td key={i}>{v}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
   return (
     <div>
       <p>{title}</p>
@@ -652,29 +757,31 @@ function GuardReport({ report }) {
         {notice}
       </p>
       {retry && <p>{retry}</p>}
-      <div className="scroll">
-        <table
-          aria-label={live ? "Protected guard replay" : "Local guard replay"}
-        >
-          <thead>
-            <tr>
-              {headers.map((x) => (
-                <th key={x}>{x}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row[0]}>
-                {row.map((v, i) => (
-                  <td key={i}>{v}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {table(live ? "Protected guard replay" : "Local guard replay", rows)}
       <p>{nextStep[decision]}</p>
+      {transfer && (
+        <>
+          <h4>Automatic follow-up · {transfer.topics} separate topics</h4>
+          {explanation.slice(0, 2).map((s) => (
+            <p key={s}>{s}</p>
+          ))}
+          {table(
+            live ? "Protected review follow-up" : "Local review follow-up",
+            extraRows,
+          )}
+          {explanation.slice(2).map((s) => (
+            <p key={s}>{s}</p>
+          ))}
+          {details.length > 0 && (
+            <details>
+              <summary>Withheld answers and paired comparisons</summary>
+              {details.map((s) => (
+                <p key={s}>{s}</p>
+              ))}
+            </details>
+          )}
+        </>
+      )}
       <details>
         <summary>Why the controller chose these checks</summary>
         <ol>
@@ -700,6 +807,10 @@ function GuardReport({ report }) {
           headers.join(" · "),
           ...rows.map((row) => row.join(" · ")),
           nextStep[decision],
+          ...explanation,
+          ...(transfer ? [headers.join(" · ")] : []),
+          ...extraRows.map((row) => row.join(" · ")),
+          ...details,
           ...trace,
           ...calls,
         ]}
@@ -789,9 +900,9 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
       <section className="answerStudy">
         <h3>Feedback-guided defence review</h3>
         <p>
-          Test 20 synthetic drafts. When a guard accepts an unsupported reply,
-          the controller tests a stricter rule locally and checks for false
-          refusals. No policy changes.
+          Start with 20 synthetic drafts. The controller uses the results to
+          choose guard rules and compares them on 84 more drafts from separate
+          articles. All comparisons run locally. No policy changes.
         </p>
         {control("guards", "Review guards locally", 1)}
         {data.guard_local && running !== "guards" && (

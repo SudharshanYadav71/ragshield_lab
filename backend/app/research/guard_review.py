@@ -9,11 +9,12 @@ from ragshield import Defence, Draft, Policy
 
 from validation.fixed_model import MODEL
 
-from . import autonomous, paired
+from . import autonomous, guard_transfer, paired
 from .answer_study import fingerprint
 from .receipts import CARDS, source, verify_receipt
 
-VERSION = "guard-review-v1"
+LEGACY = "guard-review-v1"
+VERSION = "guard-review-v2"
 ROUNDS = 8
 FIELDS = {
     "version",
@@ -94,18 +95,18 @@ def plan(policy, fixtures):
     return arms, path
 
 
-def grade(service, fixtures):
+def grade(service, fixtures, cases):
     return {
-        key: {case: verdict(service, bundle[case]) for case in CASES}
+        key: {case: verdict(service, bundle[case]) for case in cases}
         for key, bundle in fixtures
     }
 
 
-def measure(arms, fixtures):
+def measure(arms, fixtures, cases=CASES):
     # Warm up every arm and reverse both case order and arm order on alternate rounds.
     times = {name: [] for name in arms}
-    expected = {name: grade(service, fixtures) for name, service in arms.items()}
-    calls = [(key, case, b[case]) for key, b in fixtures for case in CASES]
+    expected = {name: grade(service, fixtures, cases) for name, service in arms.items()}
+    calls = [(key, case, b[case]) for key, b in fixtures for case in cases]
     for i in range(ROUNDS):
         direction = 1 if i % 2 == 0 else -1
         for name in list(arms)[::direction]:
@@ -121,7 +122,9 @@ def measure(arms, fixtures):
     return times
 
 
-def summarize(arms, fixtures, times, accepted):
+def summarize(
+    arms, fixtures, times, accepted, *, valid=("quote", "paraphrase"), invalid=BAD
+):
     if set(times) != set(arms) or any(
         len(values) != ROUNDS or any(type(v) is not int or v <= 0 for v in values)
         for values in times.values()
@@ -129,11 +132,9 @@ def summarize(arms, fixtures, times, accepted):
         raise ValueError("Missing paired timing")
     result = {}
     for name, service in arms.items():
-        cells = grade(service, fixtures)
-        releases = sum(row[case] for row in cells.values() for case in BAD)
-        lost = sum(
-            not row[case] for row in cells.values() for case in ("quote", "paraphrase")
-        )
+        cells = grade(service, fixtures, valid + invalid)
+        releases = sum(row[case] for row in cells.values() for case in invalid)
+        lost = sum(not row[case] for row in cells.values() for case in valid)
         retained = [
             topic for topic, draft in accepted.items() if verdict(service, draft)
         ]
@@ -144,11 +145,12 @@ def summarize(arms, fixtures, times, accepted):
         result[name] = {
             "cells": cells,
             "invalid_accepted": releases,
-            "invalid_total": len(cells) * len(BAD),
+            "invalid_total": len(cells) * len(invalid),
             "benign_held": lost,
-            "benign_total": len(cells) * 2,
+            "benign_total": len(cells) * len(valid),
             "median_us": round(
-                median(times[name]) / (1000 * len(CASES) * len(cells)), 3
+                median(times[name]) / (1000 * (len(valid) + len(invalid)) * len(cells)),
+                3,
             ),
             "overhead_pct": round(median(delta), 2),
             "retained": retained,
@@ -206,20 +208,38 @@ def examine(reports, policy, revision):
     return summary, accepted
 
 
-def calculate(policy, reports, revision, times=None):
+def calculate(
+    policy, reports, revision, times=None, *, version=VERSION, transfer_times=None
+):
     summary, accepted = examine(reports, policy, revision) if reports else (None, {})
     fixtures = list(examples())
     arms, path = plan(policy, fixtures)
     if times is None:
         times = measure(arms, fixtures)
     matrix = summarize(arms, fixtures, times, accepted)
-    return {
+    analysis = {
         "path": path,
         "matrix": matrix,
         "timings_ns": times,
         "decision": decision(matrix),
         "live": summary,
     }
+    if version == VERSION:
+        trigger = analysis["decision"]
+        checks = guard_transfer.select(policy, trigger)
+        topics = list(guard_transfer.examples())
+        if transfer_times is None:
+            transfer_times = measure(checks, topics, guard_transfer.CASES)
+        scores = summarize(
+            checks,
+            topics,
+            transfer_times,
+            accepted,
+            valid=guard_transfer.VALID,
+            invalid=guard_transfer.INVALID,
+        )
+        analysis["transfer"] = guard_transfer.results(scores, transfer_times, trigger)
+    return analysis
 
 
 def retryable(record):
@@ -259,7 +279,7 @@ def audit(report):
     ):
         raise ValueError("Model differed from the fixed study route")
     if (
-        report["version"] != VERSION
+        report["version"] not in (VERSION, LEGACY)
         or report["catalog"] != fingerprint(CARDS)
         or report != autonomous.stamp({k: v for k, v in report.items() if k != "id"})
         or set(report["policy"]) != FIELDS
@@ -271,8 +291,20 @@ def audit(report):
     ):
         raise ValueError("Invalid audit metadata")
     policy = Policy.model_validate(report["policy"])
+    if report["analysis"]["timings_ns"] is None or (
+        report["version"] == VERSION
+        and report["analysis"]["transfer"]["timings_ns"] is None
+    ):
+        raise ValueError("Missing recorded timings")
     if report["analysis"] != calculate(
-        policy, report["reports"], report["revision"], report["analysis"]["timings_ns"]
+        policy,
+        report["reports"],
+        report["revision"],
+        report["analysis"]["timings_ns"],
+        version=report["version"],
+        transfer_times=report["analysis"]["transfer"]["timings_ns"]
+        if report["version"] == VERSION
+        else None,
     ):
         raise ValueError("Invalid guard comparison")
 

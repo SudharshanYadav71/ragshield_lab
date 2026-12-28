@@ -6,6 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The second review protocol adds 84 local drafts from 12 separate articles.
+When the original checks reveal false refusals, the controller tests a
+sentence rule that recognizes equivalent number formats. In both collections
+it withheld 12 of 36 valid drafts, compared with 24 for exact matching and
+zero for v2. The candidate and exact matching accepted zero of 48 invalid
+drafts. The active rule accepted 24. These are isolated guard decisions.
+No policy was activated. See guard-review.md for the separate live results.
+
 The defence review in guard-review.md adds trace-matched source and guard
 checks and automatic local comparisons selected by observed guard outcomes.
 All four fixed-model excerpts verified in the final run after three earlier
@@ -189,6 +197,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.guard_transfer
 uv run --locked python -m validation.guard_review
 uv run --locked python -m validation.paired
 uv run --locked python -m validation.online
