@@ -69,6 +69,7 @@ def dashboard(
         guard_review = store.history("research.guard_review", 1) if northstar else []
         guard_local = store.history("research.guard_local", 1) if northstar else []
         recovery = store.history("research.quote_recovery", 1) if northstar else []
+        retest = store.history("research.linked_retest", 1) if northstar else []
         # Keep the timeline bounded as the number of experiments grows.
         for event in events:
             if event["action"] in (
@@ -84,6 +85,7 @@ def dashboard(
                 "research.guard_review",
                 "research.guard_local",
                 "research.quote_recovery",
+                "research.linked_retest",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -119,6 +121,7 @@ def dashboard(
             "guard_review": guard_review[0]["data"] if guard_review else None,
             "guard_local": guard_local[0]["data"] if guard_local else None,
             "quote_recovery": recovery[0]["data"] if recovery else None,
+            "linked_retest": retest[0]["data"] if retest else None,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),

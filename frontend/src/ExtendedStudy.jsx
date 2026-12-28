@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import LinkedRetest from "./LinkedRetest";
 import { Play, Download } from "lucide-react";
 import archived from "../../docs/evidence-defence/dated-facts-v1.json";
 
@@ -1154,6 +1155,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     update(null);
     try {
       if (key === "online") await act("research/online", { budget });
+      else if (key === "retest")
+        await act("research/followups", { source: "linked-retest" });
       else if (key === "quotes")
         await act("research/followups", { source: "quote-recovery" });
       else if (key === "guards")
@@ -1189,7 +1192,10 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         <div role="status" className="simMeta">
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
-          {key === "online" ? " maximum" : ""}{" "}
+          {key === "online" || key === "retest" ? " maximum" : ""}{" "}
+          {key === "retest" && progress?.round
+            ? "· round " + progress.round + " · " + progress.topic + " "
+            : ""}
           {progress?.local_only
             ? "· finishing local checks only"
             : progress?.provider_wait
@@ -1214,6 +1220,17 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     <>
       <section className="answerStudy">
         <h3>Feedback-guided defence review</h3>
+        <h4>Paired Northstar re-test</h4>
+        <p>
+          Compare v2 with a stricter quote requirement on 20 synthetic handbook
+          topics. This uses local Northstar only and pauses for a minute between
+          rounds. Your active policy stays in place.
+        </p>
+        {control("retest", "Run paired defence re-test", 180)}
+        {data.linked_retest && running !== "retest" && (
+          <LinkedRetest report={data.linked_retest} Files={Files} />
+        )}
+        <h4>Local guard review</h4>
         <p>
           Start with 20 synthetic drafts. The controller uses the results to
           choose guard rules and compares them on 84 more drafts from separate

@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Paired Northstar re-test](docs/linked-retest.md)** is available in **Experiments → Run paired defence re-test**. It uses separate local requests under v2 and an isolated quotation rule, explains why each follow-up ran and compares feedback with fixed order and retrieval rank. Extra clarification results are shown separately.
+
 **[Withheld answer recovery](docs/quote-recovery.md)** is available under **Experiments → Compare source recovery**. Inspect the original drafts alongside checked handbook quotations. On 12 separate articles, selecting withheld answers with valid citations matched detailed guard feedback in every order. This offline study leaves the linked policy unchanged.
 
 **[Feedback-guided defence review](docs/guard-review.md)** selects follow-up checks from 20 initial drafts, then compares guards on 84 drafts from 12 separate articles. Open **Experiments → Review guards locally** or **Review with OpenRouter**. Download **Explanation** to see which valid answers were withheld and why the controller kept the active policy.

@@ -51,7 +51,11 @@ class OnlineOptions(Record):
 
 class FollowupOptions(Record):
     source: Literal[
-        "local-handbook", "fresh-phrasing", "guard-fixtures", "quote-recovery"
+        "local-handbook",
+        "fresh-phrasing",
+        "guard-fixtures",
+        "quote-recovery",
+        "linked-retest",
     ]
 
 
@@ -141,6 +145,7 @@ def create_app(
             followups,
             guard_review,
             independent,
+            linked_retest,
             paired,
             quote_recovery,
         )
@@ -236,6 +241,22 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "linked-retest":
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409,
+                                "The linked re-test requires the original synthetic v2 policy.",
+                            )
+                        report = await linked_retest.run(
+                            northstar, active(), live_progress
+                        )
+                        linked_retest.audit(report)
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409, "The active policy changed during the re-test."
+                            )
+                        store.log("research.linked_retest", report)
                         return report
                     if options.source == "quote-recovery":
                         report = await asyncio.to_thread(quote_recovery.run)

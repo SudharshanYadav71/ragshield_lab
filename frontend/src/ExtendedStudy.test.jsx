@@ -7,6 +7,37 @@ import ExtendedStudy from "./ExtendedStudy";
 
 afterEach(cleanup);
 
+test("Paired trial keeps post-budget diagnostics and the unchanged active policy visible", async () => {
+  const report = JSON.parse(
+    readFileSync("../docs/evidence-defence/linked-retest-v2.json", "utf8"),
+  );
+  const data = { linked_retest: report };
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(<ExtendedStudy data={data} act={act} />);
+  expect(view.queryByText("Run paired defence re-test")).toBeNull();
+  expect(
+    view.getByRole("table", { name: "Linked policy comparison" }).textContent,
+  ).toContain("17/20");
+  expect(view.getByText("Outside the comparison budget")).toBeTruthy();
+  expect(view.getByText(/feedback alone verified expenses/)).toBeTruthy();
+  expect(view.getByText(/Keep the current policy/)).toBeTruthy();
+  const file = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((item) => item.download === report.version + ".txt");
+  const text = decodeURIComponent(file.getAttribute("href"));
+  expect(text).toContain("Why follow up?");
+  expect(text).toContain("No policy was activated");
+  expect(text).toContain("additional requests across both policies");
+  expect(text).toContain("Source missing or misplaced");
+  view.rerender(<ExtendedStudy data={data} act={act} admin />);
+  fireEvent.click(view.getByText("Run paired defence re-test"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "linked-retest",
+    }),
+  );
+});
+
 test("Source recovery separates quotes from live answers and limits execution to admins", async () => {
   const report = JSON.parse(
     readFileSync("../docs/evidence-defence/quote-recovery-v1.json", "utf8"),

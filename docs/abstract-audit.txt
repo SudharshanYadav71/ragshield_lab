@@ -6,6 +6,15 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+The linked re-test in linked-retest.md used separate local requests for v2
+and a scoped extractive trial. The first collection made 128 requests and
+the second made 140. With eight follow-ups, feedback and rank verified 17/20
+topics, compared with 15/20 in fixed order. Three additional full questions
+resolved the rest in the extended run. The comparison showed no statistically
+reliable advantage. The separate seven-article calibration found a cost in
+valid paraphrases. No policy changed. These synthetic tests measure handbook
+answer quality and repeatability. Live injection resistance remains open.
+
 The offline source recovery study replaced 12 withheld valid paraphrases
 with checked quotations on 12 separate articles and released none of 72
 invalid controls. Full guard feedback tied a simpler withheld-and-cited
@@ -222,6 +231,7 @@ Evidence in the project
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.linked_retest
 uv run --locked python -m validation.quote_recovery
 uv run --locked python -m validation.guard_transfer
 uv run --locked python -m validation.guard_review

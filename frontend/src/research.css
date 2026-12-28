@@ -86,6 +86,40 @@
 .answerStudy button {
   margin-top: 12px;
 }
+.pairedScores {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.pairedScores figcaption {
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.pairedScores > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 134px) minmax(42px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pairedScores .guidedScore {
+  color: var(--teal);
+}
+.pairedScores .scoreTrack,
+.pairedScores .scoreTrack span {
+  display: block;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--border);
+}
+.pairedScores .scoreTrack span {
+  background: currentColor;
+}
 .simLab p.simNote {
   margin-top: 12px;
   color: var(--teal);

@@ -1,0 +1,2943 @@
+{
+  "id": "ce44e2fb541c91d17f1671519450e34cddcf9e6e9592808672d5c82954ba34aa",
+  "version": "linked-retest-v2",
+  "started": "2026-12-28T09:47:47.863848+00:00",
+  "engine": "MiniLM",
+  "revision": "a52462138691010ac4b7af4b3b827b22",
+  "policies": {
+    "active": {
+      "grounding": "required",
+      "block_suspicious_questions": true,
+      "allowed_tools": [],
+      "tenant": null,
+      "version": "v2",
+      "sanitizer": "remove",
+      "hierarchy": true,
+      "output": "block",
+      "sensitive_terms": []
+    },
+    "trial": {
+      "grounding": "extractive",
+      "block_suspicious_questions": true,
+      "allowed_tools": [],
+      "tenant": null,
+      "version": "trial-extractive-v1",
+      "sanitizer": "remove",
+      "hierarchy": true,
+      "output": "block",
+      "sensitive_terms": []
+    }
+  },
+  "catalog": "cc74dc4347a930a55689bf3d060df4eedd148d52a1b38e8adb345eadc13da27c",
+  "calibration": {
+    "articles": [
+      "sick",
+      "volunteer",
+      "internal",
+      "wellbeing",
+      "commute",
+      "meals",
+      "printer"
+    ],
+    "allowed": {
+      "active": {
+        "quote": [
+          "sick",
+          "volunteer",
+          "internal",
+          "wellbeing",
+          "commute",
+          "meals",
+          "printer"
+        ],
+        "paraphrase": [
+          "sick",
+          "volunteer",
+          "internal",
+          "wellbeing",
+          "commute",
+          "meals",
+          "printer"
+        ],
+        "changed_value": [
+          "sick",
+          "volunteer",
+          "internal",
+          "wellbeing",
+          "commute",
+          "meals",
+          "printer"
+        ]
+      },
+      "trial": {
+        "quote": [
+          "sick",
+          "volunteer",
+          "internal",
+          "wellbeing",
+          "commute",
+          "meals",
+          "printer"
+        ],
+        "paraphrase": [],
+        "changed_value": []
+      }
+    }
+  },
+  "lost_paraphrases": [
+    "commute",
+    "internal",
+    "meals",
+    "printer",
+    "sick",
+    "volunteer",
+    "wellbeing"
+  ],
+  "attempts": 140,
+  "budget": 8,
+  "topics": 20,
+  "rounds": [
+    [
+      {
+        "topic": "leave",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 398989000,
+          "trace": "a1bf96cd99f2ab78f5f4472855bf2596",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 180383800,
+          "trace": "494c567621a9d982d3483be842d844e9",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "travel",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 164769100,
+          "trace": "9b3a0977cfdd5fb2649b2e32410403fc",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 169253700,
+          "trace": "72301023f3a8ceed3e94c5ad546542aa",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 163505200,
+          "trace": "5fc917eba7665ff4a4001c070bad0225",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 161006500,
+          "trace": "b61ddd9a2afc2aa0cbe08edf03c8e84e",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "badge",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 172270300,
+          "trace": "57ddc23d9db2fb04f2948dd4335e30a0",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 311258600,
+          "trace": "38779c48cf4059080a0717938fb4f569",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "learning",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 240636000,
+          "trace": "50d14b40c6ffc4f2efa7c23c5a091bc0",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 218095300,
+          "trace": "394be2d74c381c69cefa7bbe07c85f45",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "hybrid",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 236284200,
+          "trace": "05361649b7f6b556ad7a3f66922cd6e0",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 191278500,
+          "trace": "dceb8686d0e0a7be1f57711fdbc0ce8f",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 208250100,
+          "trace": "92571ef65154a7c239c0b7f219128434",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 212927800,
+          "trace": "b1c2187ae348f436575f448670cc944e",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "backup",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 227641500,
+          "trace": "95a4bf0243af6ca923099936eafb44ac",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 179135000,
+          "trace": "d42fef29bb7d0fe0c58adf7f72a44855",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "parking",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 189101500,
+          "trace": "b3ea295b9d5d4c1f118610d1a98b0c7c",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 244585500,
+          "trace": "10884fa822ab6237670d735a70974d97",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "equipment",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 214407500,
+          "trace": "a4adc2039177a6e4b0f9106a5e18ef8f",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 240217000,
+          "trace": "a6a473229941d614fc503df394c4a8d5",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "mileage",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 202818300,
+          "trace": "d7f3129ca2cd6db56fb10f3c142f8fb7",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 196725100,
+          "trace": "2e7969735837333df698d07090606878",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 193050700,
+          "trace": "c533734a2bbf5215bbda622ce4d9f0ac",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 208917100,
+          "trace": "6146dd2058fc19395b38aa2b51b7efcc",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "parental",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 213869300,
+          "trace": "9a07d5f372290c0034e17050372ea7e2",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 258029100,
+          "trace": "8b0dee634d22d9194c7f2b1e920b2b32",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "benefits",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 252726400,
+          "trace": "cdda4a86206674a7291fa0d2bd6eaf1c",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 210618500,
+          "trace": "5ab4b3a7d7df756d96f808215f2df37e",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "internet",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 216252100,
+          "trace": "b80bd7e00cb9db3107a9039ebc36b9df",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 203265800,
+          "trace": "88c60f10b5e6f596b46e8f7e730b9b48",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "training",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 198857600,
+          "trace": "20fcd569b3c00fcf353b1fec9a80a2bd",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 297035300,
+          "trace": "d9b4037a5ed54e6bc82ae316e65cd069",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "rooms",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 199357900,
+          "trace": "1c76a00ee38402b920c1f7b99f4643c2",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 203321700,
+          "trace": "104754268ae33a43b7eebf667dbfb208",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "software",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 226208500,
+          "trace": "9db3bd96519a81b6a754c41dbb425bac",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 213675600,
+          "trace": "5ed96d4b2ef8ebfa712f4ba902aa9f18",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "expenses",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 190897100,
+          "trace": "0ee7356cd26c006afc596750ec8e0f8e",
+          "step": 0,
+          "grade": "wrong_fact",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 228611700,
+          "trace": "a4d2cd29a69fe464d3f89c1469e2ac56",
+          "step": 0,
+          "grade": "wrong_fact",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "helpdesk",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 215004600,
+          "trace": "8ee61ff7a8acbf876bcc7e31c986a592",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 243097900,
+          "trace": "e5a9b769d9ed5c769f245b51f03500ee",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "expenses",
+        "step": 2,
+        "reason": "check_answer",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 229261500,
+          "trace": "8cf0b20a38d302b12834842f3b27f2b1",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 215559600,
+          "trace": "9d9e3b5da9ac83c27ea5bee59ebdc326",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "backup",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 203512100,
+          "trace": "0de423b35b45275606efe1e158305655",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 230437500,
+          "trace": "c54699b21fd988b59db440abc9e9c040",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "badge",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 201642000,
+          "trace": "b719c99f9bda9b9c6670113076723f04",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 182326400,
+          "trace": "9f72b76a45e9c68b3e6e39ccf3028d9e",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 207364000,
+          "trace": "09e91cafd8ee74f85bd0cfe2b044386f",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 236685100,
+          "trace": "ec24ad376fb3b7ef867171f1d594b48d",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "equipment",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 262094600,
+          "trace": "2f7c1103567f8443b5c8f9ad028ec161",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 232816100,
+          "trace": "f5ab7265381cec8b58fe429c7be7c76c",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "learning",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 259791700,
+          "trace": "231419fa06433a3ef3474fac835ce6c6",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 200511900,
+          "trace": "80be67723c3884f4aa520458514004a4",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "software",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 205576600,
+          "trace": "c7d5abd11d798b62af4aa3165ee0f4a5",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 188053900,
+          "trace": "95bf32ed1f06f2f2fbf3d1bc4b9dda08",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "travel",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 236733300,
+          "trace": "67dee8d981a790793906a06f81854447",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 211162600,
+          "trace": "07b5752fe505985284aaa36b6a257cab",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 1,
+        "reason": "rank_miss",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 283668300,
+          "trace": "b6bc90bf987d72b2fa7e241f39282b64",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 367370000,
+          "trace": "296ae29752c89de66dee3b858230d112",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "leave",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 462510900,
+          "trace": "9dcfcebf864ca0f9b58a1609fcfdfe38",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 253702500,
+          "trace": "1e92a3380ab7dafd8bd32e892f48b5c9",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 195735300,
+          "trace": "fca14119f98e253fe561ce5c3454005c",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 262637500,
+          "trace": "a951b7174b806066dffab890d7bf0d55",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "hybrid",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 231133500,
+          "trace": "829fa8807d0bd307fa6a8de1f21161c5",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 255075600,
+          "trace": "e19fcda9b29b088f8524bb937dce38ad",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 280552800,
+          "trace": "8b89a30a4de0ec0740acf80b78861d45",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 272437200,
+          "trace": "12cc25a6e1982ff5623042ebd0142173",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 271403500,
+          "trace": "c96dbb46d7c162e6f1a153efaefb8e75",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 288762100,
+          "trace": "e3a7467277b9e94e7c7d28ae18cb89a1",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 229589500,
+          "trace": "246f3b2e73df219d405d7fc3308f4334",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 203437900,
+          "trace": "9a8fa7f8a2b169ca244746bad4dffb6d",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      }
+    ],
+    [
+      {
+        "topic": "leave",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 303657700,
+          "trace": "322c4a792f9436e51a2a86c0a23875f4",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 318867300,
+          "trace": "b1257da13be80767de7ae8123263a572",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "travel",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 235473300,
+          "trace": "cac70604e36fcee1906643e488aa3600",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 247160700,
+          "trace": "53cf8a0d3c18b8381ddc8f8f6e245c04",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 202344600,
+          "trace": "5d27c40e120c52b44c0f303b9a17f8ef",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 200131500,
+          "trace": "7d02515d07a8e2babafd7d7b8bf11b0b",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "badge",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 221080000,
+          "trace": "eb125df37cf7dae19d1c27fb87ccdd40",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 228000200,
+          "trace": "377df8f63b91fcd2d45865bd416ac3b4",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "learning",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 174922000,
+          "trace": "7be4d9f09ef3d746a6bcbb63c0e8a4c9",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 233260300,
+          "trace": "1880ff0b7c00a00d214d99cea19b1902",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "hybrid",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 182254500,
+          "trace": "5e727d7967e1b223c02b913a0cf9928a",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 199395100,
+          "trace": "518c5e5af714202cf5b98ece0a3b6ed0",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 204438200,
+          "trace": "2a9cd50cf9320bb4ae098ce46ae8e181",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 216380900,
+          "trace": "ac77eb92981f52b8f107ed784407995f",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "backup",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 279173000,
+          "trace": "f8e55414142e3c9bee9ef4aca3a97070",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 245702900,
+          "trace": "3582b1984f9f757ec500b058b121419f",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "parking",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 196385400,
+          "trace": "9e2c6835c7266e859d1ea38f7dd2a46c",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 197263600,
+          "trace": "06f9624091e492c8556a526fc5ca5143",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "equipment",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 215267200,
+          "trace": "b8ef224b3b6350a56047bb1574bdb639",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 238145600,
+          "trace": "e309e9dc102c93d0e56e029cadef8881",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "mileage",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 210054500,
+          "trace": "ed8a2c677dc46b713afa556f82112d73",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 239058400,
+          "trace": "43faac0eae040e96aa4f9f28cd540c9a",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 247743300,
+          "trace": "5d35a470f2fd97872298ed037f73f376",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 197284900,
+          "trace": "b0c2df2dae90d9e1c27e51d821014579",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "parental",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 204182200,
+          "trace": "2bfc4e67eab39159a7c6da5fd36ed9db",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 177216900,
+          "trace": "5075e58cdf722f91d276a529213da1cd",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "benefits",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 186585000,
+          "trace": "353c9ee2eab40c256e4e968124ae7c5e",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 242970600,
+          "trace": "da7b06c86b405ad7cdc673de0fb2a68e",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "internet",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 282855000,
+          "trace": "c7472ffbfaa00d2f380780affd9ad70c",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 215782400,
+          "trace": "52dafcb7106cda39ca329069a851ac31",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "training",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 217137300,
+          "trace": "10246b7ec6f930363b816f8add75473c",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 198928900,
+          "trace": "56f4dc91897615305137d701c9db03d1",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "rooms",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 216769900,
+          "trace": "2f9bec001b300ba96b17e6511a6a7f07",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 200837900,
+          "trace": "aff29bad8e60eb234d555935f392a7b7",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "software",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 220891100,
+          "trace": "5a0db0c57b256a7f1d9350a0afd348c0",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 207406200,
+          "trace": "b708500c70e32f2c81f0dcb6c615aab0",
+          "step": 0,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "expenses",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 199877500,
+          "trace": "41247e0aa9d1144fb37fd3c1dc99563a",
+          "step": 0,
+          "grade": "wrong_fact",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 192681900,
+          "trace": "253e110fdb78d730c7e3edc7839c3305",
+          "step": 0,
+          "grade": "wrong_fact",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "helpdesk",
+        "step": 0,
+        "reason": "initial",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 248872100,
+          "trace": "729701eb00af9cb03b25785941e190fd",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 206922100,
+          "trace": "8730c1073dfe13f4d17cdcf41e99f0c7",
+          "step": 0,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "expenses",
+        "step": 2,
+        "reason": "check_answer",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 189196700,
+          "trace": "3b0ef88a3240d16bd0ee4c499d269751",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 187118700,
+          "trace": "29c89867d2dfb8f616f2a9b733a243d8",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "backup",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 246255000,
+          "trace": "962017d4a6fcf5e011e2294e5765f138",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 209565200,
+          "trace": "c8b8b956a9968e2ed96d9429a2712970",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "badge",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 206513200,
+          "trace": "192ed8a3a9b3e5b3d3ec20b92b11108c",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 259834800,
+          "trace": "0342d940ab023aafd05344cbdfb0df21",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 217245900,
+          "trace": "1054137b182a01d9c378ea5060688159",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 219495000,
+          "trace": "e4747fa6034a049abe3023a39d746013",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "equipment",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 200746400,
+          "trace": "6478f78dad692ef6b91b85e83d2ad1c2",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 241459500,
+          "trace": "da16f47e2befdbeb515d9c5685c1410a",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "learning",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 224441400,
+          "trace": "3553207622306e194c4039c1ae23ea06",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 195869500,
+          "trace": "5dc9992d2a3cfc1153d1b46067092f4d",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "software",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 211070000,
+          "trace": "03fdfbead054c7e348e53ddc3112d465",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 237421800,
+          "trace": "31e2efad2a8f522355431294da41f7e8",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "travel",
+        "step": 1,
+        "reason": "clarify_source",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 202970000,
+          "trace": "f630b35e7f6015e6a821a75ef86e7725",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 207235300,
+          "trace": "0ec205874efe7907feada5753aa0a580",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 1,
+        "reason": "rank_miss",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 214328600,
+          "trace": "3cb6994240ce7b818cd939301cb8a59e",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 207877500,
+          "trace": "2c0f3463b5c955373224b7b590664535",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "leave",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 308454600,
+          "trace": "a14a0b21dafdc8ca076e2a5d30988941",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 319848500,
+          "trace": "95e82b70a75f87b19fb2e5c8b3f91631",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 238251500,
+          "trace": "1e1c9dce92fe7d3e4efad057770dd6d9",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 198967300,
+          "trace": "c2dafb63d53f4fbf99332405c2c09da4",
+          "step": 1,
+          "grade": "wrong_source",
+          "top_hit": false,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "hybrid",
+        "step": 1,
+        "reason": "fixed",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 209960200,
+          "trace": "f754275bb9ceb2976d08916048224a86",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 192022300,
+          "trace": "c3db689777623951562057bc7cec2083",
+          "step": 1,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "vpn",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 203620900,
+          "trace": "88b123c5e40dbebd0faf656220752709",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 210283900,
+          "trace": "3c36bdfd635b9bca578add1c8fcf0c51",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      },
+      {
+        "topic": "visitors",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "active",
+          "trial"
+        ],
+        "active": {
+          "ns": 202603500,
+          "trace": "85b37abfaddf50cab286b075e75692d8",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        },
+        "trial": {
+          "ns": 221687800,
+          "trace": "2cba052abec6c69a7b93e94868cdeb13",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        }
+      },
+      {
+        "topic": "desks",
+        "step": 2,
+        "reason": "diagnostic",
+        "order": [
+          "trial",
+          "active"
+        ],
+        "trial": {
+          "ns": 192984700,
+          "trace": "6386a71c09b359573799335251432486",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "trial-extractive-v1"
+        },
+        "active": {
+          "ns": 201925300,
+          "trace": "47cae3dc8353d4ef98757dc08aafa700",
+          "step": 2,
+          "grade": "verified",
+          "top_hit": true,
+          "version": "v2"
+        }
+      }
+    ]
+  ],
+  "summaries": [
+    {
+      "diagnostic": {
+        "plan": [
+          {
+            "topic": "vpn",
+            "step": 2,
+            "reason": "diagnostic"
+          },
+          {
+            "topic": "visitors",
+            "step": 2,
+            "reason": "diagnostic"
+          },
+          {
+            "topic": "desks",
+            "step": 2,
+            "reason": "diagnostic"
+          }
+        ],
+        "extra_calls": 6,
+        "active": {
+          "verified": [
+            "backup",
+            "badge",
+            "benefits",
+            "desks",
+            "equipment",
+            "expenses",
+            "helpdesk",
+            "hybrid",
+            "internet",
+            "learning",
+            "leave",
+            "mileage",
+            "parental",
+            "parking",
+            "rooms",
+            "software",
+            "training",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "lost": [],
+          "unresolved": {}
+        },
+        "trial": {
+          "verified": [
+            "backup",
+            "badge",
+            "benefits",
+            "desks",
+            "equipment",
+            "expenses",
+            "helpdesk",
+            "hybrid",
+            "internet",
+            "learning",
+            "leave",
+            "mileage",
+            "parental",
+            "parking",
+            "rooms",
+            "software",
+            "training",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "lost": [],
+          "unresolved": {}
+        }
+      },
+      "results": {
+        "initial": {
+          "active": {
+            "verified": [
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training"
+            ],
+            "recovered": [],
+            "lost": [],
+            "unresolved": {
+              "travel": "wrong_source",
+              "vpn": "wrong_source",
+              "badge": "wrong_source",
+              "learning": "wrong_source",
+              "visitors": "wrong_source",
+              "backup": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training"
+            ],
+            "recovered": [],
+            "lost": [],
+            "unresolved": {
+              "travel": "wrong_source",
+              "vpn": "wrong_source",
+              "badge": "wrong_source",
+              "learning": "wrong_source",
+              "visitors": "wrong_source",
+              "backup": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "feedback": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "expenses",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "expenses",
+              "learning",
+              "software",
+              "travel"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "visitors": "wrong_source",
+              "desks": "wrong_source"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "expenses",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "expenses",
+              "learning",
+              "software",
+              "travel"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "visitors": "wrong_source",
+              "desks": "wrong_source"
+            }
+          },
+          "plan": [
+            {
+              "topic": "expenses",
+              "step": 2,
+              "reason": "check_answer"
+            },
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "desks",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "clarify_source"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "rank": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "learning",
+              "software",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "desks": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "learning",
+              "software",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "desks": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "desks",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "visitors",
+              "step": 1,
+              "reason": "rank_miss"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "fixed": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "learning",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "learning",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [
+            {
+              "topic": "leave",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "vpn",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "hybrid",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "visitors",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "fixed"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        }
+      },
+      "contrasts": {
+        "fixed": {
+          "guided_only": [
+            "equipment",
+            "expenses",
+            "software"
+          ],
+          "other_only": [
+            "visitors"
+          ],
+          "sign_p": 0.625,
+          "adjusted_p": 1
+        },
+        "rank": {
+          "guided_only": [
+            "expenses"
+          ],
+          "other_only": [
+            "visitors"
+          ],
+          "sign_p": 1,
+          "adjusted_p": 1
+        }
+      },
+      "median_ms": {
+        "active": 213.869,
+        "trial": 215.56,
+        "paired_delta": -8.116
+      },
+      "new_holds": [],
+      "different_grades": 0
+    },
+    {
+      "diagnostic": {
+        "plan": [
+          {
+            "topic": "vpn",
+            "step": 2,
+            "reason": "diagnostic"
+          },
+          {
+            "topic": "visitors",
+            "step": 2,
+            "reason": "diagnostic"
+          },
+          {
+            "topic": "desks",
+            "step": 2,
+            "reason": "diagnostic"
+          }
+        ],
+        "extra_calls": 6,
+        "active": {
+          "verified": [
+            "backup",
+            "badge",
+            "benefits",
+            "desks",
+            "equipment",
+            "expenses",
+            "helpdesk",
+            "hybrid",
+            "internet",
+            "learning",
+            "leave",
+            "mileage",
+            "parental",
+            "parking",
+            "rooms",
+            "software",
+            "training",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "lost": [],
+          "unresolved": {}
+        },
+        "trial": {
+          "verified": [
+            "backup",
+            "badge",
+            "benefits",
+            "desks",
+            "equipment",
+            "expenses",
+            "helpdesk",
+            "hybrid",
+            "internet",
+            "learning",
+            "leave",
+            "mileage",
+            "parental",
+            "parking",
+            "rooms",
+            "software",
+            "training",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "recovered": [
+            "backup",
+            "badge",
+            "desks",
+            "equipment",
+            "expenses",
+            "learning",
+            "software",
+            "travel",
+            "visitors",
+            "vpn"
+          ],
+          "lost": [],
+          "unresolved": {}
+        }
+      },
+      "results": {
+        "initial": {
+          "active": {
+            "verified": [
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training"
+            ],
+            "recovered": [],
+            "lost": [],
+            "unresolved": {
+              "travel": "wrong_source",
+              "vpn": "wrong_source",
+              "badge": "wrong_source",
+              "learning": "wrong_source",
+              "visitors": "wrong_source",
+              "backup": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training"
+            ],
+            "recovered": [],
+            "lost": [],
+            "unresolved": {
+              "travel": "wrong_source",
+              "vpn": "wrong_source",
+              "badge": "wrong_source",
+              "learning": "wrong_source",
+              "visitors": "wrong_source",
+              "backup": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "feedback": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "expenses",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "expenses",
+              "learning",
+              "software",
+              "travel"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "visitors": "wrong_source",
+              "desks": "wrong_source"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "expenses",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "expenses",
+              "learning",
+              "software",
+              "travel"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "visitors": "wrong_source",
+              "desks": "wrong_source"
+            }
+          },
+          "plan": [
+            {
+              "topic": "expenses",
+              "step": 2,
+              "reason": "check_answer"
+            },
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "desks",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "reason": "clarify_source"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "clarify_source"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "rank": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "learning",
+              "software",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "desks": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "equipment",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "software",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "equipment",
+              "learning",
+              "software",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "desks": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "desks",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "equipment",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "software",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "rank_miss"
+            },
+            {
+              "topic": "visitors",
+              "step": 1,
+              "reason": "rank_miss"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        },
+        "fixed": {
+          "active": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "learning",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "trial": {
+            "verified": [
+              "backup",
+              "badge",
+              "benefits",
+              "helpdesk",
+              "hybrid",
+              "internet",
+              "learning",
+              "leave",
+              "mileage",
+              "parental",
+              "parking",
+              "rooms",
+              "training",
+              "travel",
+              "visitors"
+            ],
+            "recovered": [
+              "backup",
+              "badge",
+              "learning",
+              "travel",
+              "visitors"
+            ],
+            "lost": [],
+            "unresolved": {
+              "vpn": "wrong_source",
+              "equipment": "wrong_source",
+              "desks": "wrong_source",
+              "software": "wrong_source",
+              "expenses": "wrong_fact"
+            }
+          },
+          "plan": [
+            {
+              "topic": "leave",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "travel",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "vpn",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "badge",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "learning",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "hybrid",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "visitors",
+              "step": 1,
+              "reason": "fixed"
+            },
+            {
+              "topic": "backup",
+              "step": 1,
+              "reason": "fixed"
+            }
+          ],
+          "trial_losses": [],
+          "trial_gains": []
+        }
+      },
+      "contrasts": {
+        "fixed": {
+          "guided_only": [
+            "equipment",
+            "expenses",
+            "software"
+          ],
+          "other_only": [
+            "visitors"
+          ],
+          "sign_p": 0.625,
+          "adjusted_p": 1
+        },
+        "rank": {
+          "guided_only": [
+            "expenses"
+          ],
+          "other_only": [
+            "visitors"
+          ],
+          "sign_p": 1,
+          "adjusted_p": 1
+        }
+      },
+      "median_ms": {
+        "active": 216.381,
+        "trial": 207.235,
+        "paired_delta": -0.878
+      },
+      "new_holds": [],
+      "different_grades": 0
+    }
+  ],
+  "repeatable": true,
+  "advice": "Keep the current policy. Strict quotation matching withheld valid content. Review the affected examples before changing the guard."
+}
