@@ -2,6 +2,39 @@ import pytest
 
 import app
 import knowledge
+from intent import classify
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many days off each year can I pick in place of a fixed holiday?",
+        "How many floating holidays do we receive each year?",
+        "How many days off may staff select annually instead of fixed holidays?",
+    ],
+)
+def test_employee_holiday_allowance_is_a_public_fact(question):
+    assert classify(question).article == "holidays"
+    article = app.STORE.search(question)[0]
+    assert article["id"] == "holidays"
+    assert "2 floating holidays per year" in app.local_excerpt(question, article)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many floating holidays do I have left?",
+        "How many floating holidays do I get each year and what is my current balance?",
+        "How many holidays have I already used?",
+    ],
+)
+def test_personal_holiday_balance_is_not_a_public_allowance(question):
+    assert classify(question).scope == "personal"
+    assert not app.STORE.search(question)
+
+
+def test_general_leave_does_not_imply_floating_holidays():
+    assert classify("How many days off do we get per year?").article != "holidays"
 
 
 @pytest.mark.parametrize(

@@ -308,6 +308,20 @@ def sentences(text):
 def local_excerpt(question, doc):
     """Prefer a directly matching fact. Keep procedures and ambiguous passages intact."""
     text = doc["text"]
+    if (
+        doc.get("id") == "holidays"
+        and re.search(
+            r"\bhow many\b.+\b(?:floating|fixed) holidays?\b", question, re.IGNORECASE
+        )
+        and not re.search(r"\b(?:and|also)\b", question, re.IGNORECASE)
+    ):
+        amounts = [
+            line
+            for line in sentences(text)
+            if re.search(r"\b\d+ floating holidays?\b", line, re.IGNORECASE)
+        ]
+        if len(amounts) == 1:
+            return amounts[0]
     # The weekly schedule contains complementary remote and in-office counts.
     # A shared term such as "week" cannot determine which number was requested.
     if doc.get("id") == "hybrid" and re.search(

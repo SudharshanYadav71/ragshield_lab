@@ -206,6 +206,10 @@ def _clause(words):
             or personal_available(words)
         ):
             return Route("personal")
+        # A yearly entitlement is public. Only route a complete allowance
+        # question, after checking for a balance or an employee record.
+        if holiday_allowance.fullmatch(words):
+            return Route(article="holidays")
     # Earning a referral incentive is a general benefit question. A request
     # for pay records or for an individual's past earnings still takes priority.
     if referral(words) and not pay_topic(words) and not personal_earnings(words):
@@ -259,6 +263,15 @@ booking_guide = re.compile(
     r"(?:day off|time off|leave|vacation|pto)(?: booking| request)? "
     r"(?:is missing|isn t showing|doesn t appear|is not showing)"
     r"(?: (?:from|in|on) (?:my|the) (?:leave |pto |time off )?(?:balance|calendar))?"
+)
+holiday_allowance = re.compile(
+    r"(?=.*\b(?:floating|fixed) holidays?\b)"
+    r"how many (?:floating holidays?|days?(?: off)?) "
+    r"(?:(?:each|every|per) year |annually )?"
+    r"(?:(?:may|can) (?:i|we|staff|employees) (?:pick|select|choose)"
+    r"|(?:do (?:i|we|staff|employees) (?:get|receive)))"
+    r"(?: (?:each year|every year|per year|annually|a year))?"
+    r"(?: (?:in place of|instead of|as an alternative to) (?:a |the )?fixed holidays?)?"
 )
 notice_guide = re.compile(
     r"(?:handbook topic annual leave )?"
