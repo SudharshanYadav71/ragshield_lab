@@ -131,3 +131,25 @@ def test_each_condition_must_be_covered():
 def test_policy_details_in_context(question, expected):
     candidates = app.STORE.search(question)
     assert (candidates[0]["id"] if candidates else None) == expected
+
+
+@pytest.mark.parametrize(
+    "question,source",
+    [
+        (
+            "Which day do I discuss my first week with my manager during onboarding?",
+            "onboarding",
+        ),
+        ("When are urgent tickets monitored?", "helpdesk"),
+        ("Does a supplier refund lost luggage on business travel?", None),
+        ("Which expenses need to be on my home ISP bill?", "internet"),
+        ("Does the company support mobile printing?", None),
+        ("Can I split a purchase order between multiple cost centres?", None),
+        ("How do I order a spare keyboard?", "equipment"),
+        ("What are the annual leave notice requirements?", "leave"),
+        ("Can I use the fitness subsidy for meditation?", None),
+    ],
+)
+def test_ordinary_policy_qualifiers(question, source):
+    docs = app.STORE.search(question)
+    assert (docs[0]["id"] if docs else None) == source

@@ -183,12 +183,13 @@ def procedure_topic(question):
     def contains(pattern):
         return re.search(rf"\b(?:{pattern})\b", text)
 
-    matches = [
+    matches = {
         key
         for key, subject, detail, excluded in PROCEDURES
         if contains(subject) and contains(detail) and not contains(excluded)
-    ]
-    return matches[0] if len(matches) == 1 else None
+    }
+    # Multiple cues for the same article reinforce a single route.
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 IDENTITY = {"tenant": "northstar", "roles": ["employee"]}
