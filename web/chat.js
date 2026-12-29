@@ -78,14 +78,28 @@ const input = $("#question"),
   mode = $("#mode"),
   send = $("#send"),
   chat = $("#chat");
+let pauseUntil = 0, countdown;
+function providerNotice() {
+  const seconds = Math.max(0, Math.ceil((pauseUntil - performance.now()) / 1000));
+  $("#externalMode").textContent = seconds
+    ? "OpenRouter is paused for " + seconds + " s. New questions stay in the protected local handbook during the pause."
+    : mode.value === "auto"
+      ? "Clear matches stay local. Other eligible questions may use free OpenRouter."
+      : "Chat can switch to the handbook if the model is unavailable.";
+  if (!seconds) clearInterval(countdown);
+  return seconds;
+}
+function trackPause(delay) {
+  clearInterval(countdown);
+  pauseUntil = Number.isFinite(delay) && delay > 0 ? performance.now() + delay * 1000 : 0;
+  if (providerNotice()) countdown = setInterval(providerNotice, 1000);
+}
 function update() {
   $("#account").disabled = pending;
   send.disabled = pending || !input.value.trim();
   mode.disabled = pending;
   $("#external").hidden = mode.value === "local";
-  $("#externalMode").textContent = mode.value === "auto"
-    ? "Clear matches stay local. Other eligible questions may use free OpenRouter."
-    : "Chat can switch to the handbook if the model is unavailable.";
+  providerNotice();
   document
     .querySelectorAll("#topics button")
     .forEach((b) => (b.disabled = pending));
@@ -118,6 +132,7 @@ $("#close").onclick = () => $("dialog").close();
 let session = "";
 const headers = () => (session ? { Authorization: "Bearer " + session } : {});
 function clearPrivate() {
+  trackPause(0);
   session = "";
   chats = [];
   saved.clear();
@@ -136,8 +151,10 @@ async function status() {
     $("#health span").textContent = "Local file";
     return;
   }
+  const account = session;
   try {
     const r = await fetch("/api/status", { headers: headers() });
+    if (account !== session) return;
     if (r.status === 401) {
       clearPrivate();
       $("#health span").textContent = "Sign in required";
@@ -146,12 +163,16 @@ async function status() {
       return;
     }
     if (!r.ok) throw Error();
-    info = await r.json();
+    const snapshot = await r.json();
+    if (account !== session) return;
+    info = snapshot;
+    trackPause(info.interactive_provider?.retry_after_s);
     $(".user span").textContent = info.department
       ? info.user + " · " + info.department
       : info.user;
     $("#account span").textContent = session ? "Sign out" : "Employee sign in";
   } catch {
+    if (account !== session) return;
     info = {};
   }
   $("#health span").textContent = info.policy
@@ -326,12 +347,15 @@ function select(thread) {
     img.alt = "";
     title.prepend(img);
     if (!item.reply) {
-      add(section, "p", item.mode === "openrouter"
+      add(section, "p", item.paused ? "OpenRouter is paused. Checking the protected local handbook…"
+        : item.mode === "openrouter"
         ? "Checking the handbook and RAGShield. If OpenRouter takes longer than 10 seconds, I’ll use the local handbook…"
         : "Checking the handbook and RAGShield…", "waiting");
       continue;
     }
     const r = item.reply;
+    if (item.paused && r.mode === "local")
+      add(section, "p", "Local handbook · OpenRouter was paused. This question stayed local.", "engineNote");
     if (r.fallback) add(section, "p", r.fallback, "engineNote");
     if (r.trace?.automatic_route && !r.fallback && r.mode === "local" && r.answer)
       add(section, "p", "Auto · Answered from the handbook without contacting OpenRouter.", "engineNote");
@@ -425,7 +449,8 @@ async function ask(q) {
   input.value = "";
   update();
   const previous = current?.rows.at(-1)?.reply?.source?.id;
-  const row = { q: q.trim(), mode: mode.value };
+  const paused = mode.value !== "local" && providerNotice() > 0;
+  const row = { q: q.trim(), mode: paused ? "local" : mode.value, paused };
   if (!current) {
     current = { rows: [] };
     chats.unshift(current);
@@ -448,6 +473,8 @@ async function ask(q) {
       signal: AbortSignal.timeout(52000),
     });
     const data = await res.json();
+    if (res.ok && data.retry_after_s && chats.includes(thread))
+      trackPause(data.retry_after_s);
     row.reply = res.ok
       ? data
       : { error: data.detail || "Request was refused." };

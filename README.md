@@ -12,6 +12,8 @@ General questions about the approved payroll sharing channel, missing leave book
 
 Open **RAGShield connected** in the chat header to see the last 32 model attempts since startup. The counts include provider retries and reviews, exclude skipped calls and store no prompt text. A model selection still needs to pass the output guard. For the latest dashboard comparison, see [how to repeat the review](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/release-review.md).
 
+If the server reports a model pause, the composer shows the time left. Both Auto and OpenRouter chat send new questions to the guarded local handbook during this pause. Afterward the original mode applies to the next question. No question is automatically resent. The separate research review always counts local and hosted replies separately.
+
 **Experiments → Review with OpenRouter** in the linked dashboard pins the free Liquid model only for this optional review. It requires the free router or the matching configured model, and rejects a mismatched model response. Ordinary conversations are unchanged. See the [defence review and evidence](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/guard-review.md).
 
 The [matched-budget study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/paired-protocol.md) adds 20 new handbook phrasings. Northstar constructs the local clarifications from approved category and question slots. The protected series accepts only leave, learning, travel and remote work. Each provider request must match the approved question and article, and pass the same local exclusions. A caller cannot supply a question or document to either study route.
