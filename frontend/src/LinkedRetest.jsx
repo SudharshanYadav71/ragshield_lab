@@ -509,6 +509,40 @@ export function EmployeeComparison({ report, change, guidance, Files }) {
     "Expected fact",
     "Result after rephrasing",
   ];
+  const previewCols = [
+    "Initial display",
+    "Budget",
+    "Initial correct",
+    "Feedback",
+    "Rank",
+    "Rank filled",
+    "Sources first",
+  ];
+  const previewNotes = [
+    "Offline simulation using the same questions. Short previews show the opening sentences of the approved reply. Follow-ups use the complete second reply.",
+    "Each method shows correct answers and actual follow-ups used. Rank filled spends the remaining budget even after all retrieval misses are checked.",
+    "Sources first checks wrong or missing articles before missing facts. We designed this schedule after seeing the results. It needs an independent evaluation.",
+  ];
+  const previewRows = Object.entries(
+    guidance?.previews?.conditions || {},
+  ).flatMap(([name, result]) =>
+    ["matched_spend", "common_cap"].map((key) => {
+      const trial = result[key];
+      return [
+        {
+          full: "Full",
+          one_sentence: "One sentence",
+          two_sentences: "Two sentences",
+        }[name],
+        (key === "matched_spend" ? "Matched · " : "Up to ") + trial.limit,
+        result.initial,
+        ...["feedback", "rank", "filled", "combined"].map(
+          (k) =>
+            trial.methods[k].correct + " correct in " + trial.methods[k].used,
+        ),
+      ];
+    }),
+  );
   const details =
     guidance?.details.map((row) => [
       row.question,
@@ -554,6 +588,19 @@ export function EmployeeComparison({ report, change, guidance, Files }) {
           ))}
         </details>
       )}
+      {previewRows.length > 0 && (
+        <details>
+          <summary>Simulate shorter answers</summary>
+          {previewNotes.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <ResultsTable
+            title="Short answer simulation"
+            columns={previewCols}
+            rows={previewRows}
+          />
+        </details>
+      )}
       {plain && (
         <details>
           <summary>Compare follow-up budgets</summary>
@@ -581,6 +628,13 @@ export function EmployeeComparison({ report, change, guidance, Files }) {
           report.started,
           ...notes,
           ...advice,
+          ...(previewRows.length
+            ? [
+                ...previewNotes,
+                previewCols.join(" · "),
+                ...previewRows.map((row) => row.join(" · ")),
+              ]
+            : []),
           ...(guidance
             ? [detailCols.join(" · "), ...details.map((r) => r.join(" · "))]
             : []),

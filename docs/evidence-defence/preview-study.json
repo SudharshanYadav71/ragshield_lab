@@ -1,0 +1,435 @@
+{
+  "evidence": "a50dfe3e4440bedc26afb79b978979daa562622530e4f73e778686a813754f88",
+  "scope": "Exploratory, offline preview simulation. A follow-up shows the complete second reply. Conditions reuse the same 51 topics.",
+  "conditions": {
+    "full": {
+      "initial": 44,
+      "shortened": 0,
+      "matched_spend": {
+        "limit": 7,
+        "methods": {
+          "feedback": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 7,
+            "correct": 44,
+            "gained": 2,
+            "lost": 2
+          },
+          "filled": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          },
+          "status": {
+            "used": 2,
+            "correct": 46,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 0,
+            "correct": 44,
+            "gained": 0,
+            "lost": 0
+          },
+          "combined": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [],
+          "other_only": [],
+          "sign_p": null
+        },
+        "combined_vs_filled": {
+          "guided_only": [],
+          "other_only": [],
+          "sign_p": null
+        }
+      },
+      "common_cap": {
+        "limit": 16,
+        "methods": {
+          "feedback": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 16,
+            "correct": 43,
+            "gained": 2,
+            "lost": 3
+          },
+          "filled": {
+            "used": 16,
+            "correct": 48,
+            "gained": 7,
+            "lost": 3
+          },
+          "status": {
+            "used": 2,
+            "correct": 46,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 0,
+            "correct": 44,
+            "gained": 0,
+            "lost": 0
+          },
+          "combined": {
+            "used": 7,
+            "correct": 51,
+            "gained": 7,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [],
+          "other_only": [],
+          "sign_p": null
+        },
+        "combined_vs_filled": {
+          "guided_only": [
+            "access",
+            "travel",
+            "wellbeing"
+          ],
+          "other_only": [],
+          "sign_p": 0.25
+        }
+      }
+    },
+    "two_sentences": {
+      "initial": 33,
+      "shortened": 24,
+      "matched_spend": {
+        "limit": 7,
+        "methods": {
+          "feedback": {
+            "used": 7,
+            "correct": 38,
+            "gained": 5,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 40,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 7,
+            "correct": 35,
+            "gained": 3,
+            "lost": 1
+          },
+          "filled": {
+            "used": 7,
+            "correct": 40,
+            "gained": 7,
+            "lost": 0
+          },
+          "status": {
+            "used": 2,
+            "correct": 35,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 7,
+            "correct": 35,
+            "gained": 2,
+            "lost": 0
+          },
+          "combined": {
+            "used": 7,
+            "correct": 40,
+            "gained": 7,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [
+            "commute",
+            "expenses",
+            "parking",
+            "standup",
+            "storage"
+          ],
+          "other_only": [
+            "equipment",
+            "learning",
+            "mileage",
+            "onboarding",
+            "pay_help",
+            "pay_privacy",
+            "volunteer"
+          ],
+          "sign_p": 0.7744140625
+        },
+        "combined_vs_filled": {
+          "guided_only": [],
+          "other_only": [],
+          "sign_p": null
+        }
+      },
+      "common_cap": {
+        "limit": 16,
+        "methods": {
+          "feedback": {
+            "used": 16,
+            "correct": 46,
+            "gained": 13,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 40,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 16,
+            "correct": 35,
+            "gained": 3,
+            "lost": 1
+          },
+          "filled": {
+            "used": 16,
+            "correct": 40,
+            "gained": 8,
+            "lost": 1
+          },
+          "status": {
+            "used": 2,
+            "correct": 35,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 16,
+            "correct": 40,
+            "gained": 7,
+            "lost": 0
+          },
+          "combined": {
+            "used": 16,
+            "correct": 46,
+            "gained": 13,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [
+            "commute",
+            "expenses",
+            "helpdesk",
+            "leave",
+            "parking",
+            "standup",
+            "storage",
+            "wifi"
+          ],
+          "other_only": [
+            "pay_help",
+            "pay_privacy"
+          ],
+          "sign_p": 0.109375
+        },
+        "combined_vs_filled": {
+          "guided_only": [
+            "commute",
+            "expenses",
+            "helpdesk",
+            "standup",
+            "storage",
+            "wellbeing"
+          ],
+          "other_only": [],
+          "sign_p": 0.03125
+        }
+      }
+    },
+    "one_sentence": {
+      "initial": 14,
+      "shortened": 42,
+      "matched_spend": {
+        "limit": 7,
+        "methods": {
+          "feedback": {
+            "used": 7,
+            "correct": 18,
+            "gained": 4,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 21,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 7,
+            "correct": 19,
+            "gained": 5,
+            "lost": 0
+          },
+          "filled": {
+            "used": 7,
+            "correct": 21,
+            "gained": 7,
+            "lost": 0
+          },
+          "status": {
+            "used": 2,
+            "correct": 16,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 7,
+            "correct": 18,
+            "gained": 4,
+            "lost": 0
+          },
+          "combined": {
+            "used": 7,
+            "correct": 21,
+            "gained": 7,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [
+            "mailroom",
+            "meals",
+            "parking",
+            "purchase"
+          ],
+          "other_only": [
+            "equipment",
+            "learning",
+            "mileage",
+            "onboarding",
+            "pay_help",
+            "pay_privacy",
+            "volunteer"
+          ],
+          "sign_p": 0.548828125
+        },
+        "combined_vs_filled": {
+          "guided_only": [],
+          "other_only": [],
+          "sign_p": null
+        }
+      },
+      "common_cap": {
+        "limit": 16,
+        "methods": {
+          "feedback": {
+            "used": 16,
+            "correct": 27,
+            "gained": 13,
+            "lost": 0
+          },
+          "rank": {
+            "used": 7,
+            "correct": 21,
+            "gained": 7,
+            "lost": 0
+          },
+          "fixed": {
+            "used": 16,
+            "correct": 23,
+            "gained": 9,
+            "lost": 0
+          },
+          "filled": {
+            "used": 16,
+            "correct": 25,
+            "gained": 11,
+            "lost": 0
+          },
+          "status": {
+            "used": 2,
+            "correct": 16,
+            "gained": 2,
+            "lost": 0
+          },
+          "shortened_only": {
+            "used": 16,
+            "correct": 23,
+            "gained": 9,
+            "lost": 0
+          },
+          "combined": {
+            "used": 16,
+            "correct": 27,
+            "gained": 13,
+            "lost": 0
+          }
+        },
+        "paired": {
+          "guided_only": [
+            "expenses",
+            "hybrid",
+            "internet",
+            "mailroom",
+            "meals",
+            "parking",
+            "purchase",
+            "rooms",
+            "security",
+            "standup",
+            "time_help",
+            "visitors",
+            "vpn"
+          ],
+          "other_only": [
+            "equipment",
+            "learning",
+            "mileage",
+            "onboarding",
+            "pay_help",
+            "pay_privacy",
+            "volunteer"
+          ],
+          "sign_p": 0.26317596435546875
+        },
+        "combined_vs_filled": {
+          "guided_only": [
+            "time_help",
+            "vpn"
+          ],
+          "other_only": [],
+          "sign_p": 0.5
+        }
+      }
+    }
+  }
+}

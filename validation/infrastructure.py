@@ -18,6 +18,7 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from backend.app.main import create_app
+from validation.https_check import check as check_https
 
 
 def port():
@@ -92,7 +93,7 @@ def sandbox(root, pg, rdb):
         subprocess.run([*ctl, "-m", "fast", "stop"], check=True, timeout=70)
 
 
-def verify(conn):
+def verify(conn, folder):
     token = secrets.token_hex(32)
     os.environ.update(
         RAGSHIELD_TENANT="sandbox",
@@ -159,9 +160,11 @@ def verify(conn):
                 assert unavailable.get("reports/" + scan["id"]).status_code == 503
         finally:
             os.environ["RAGSHIELD_REDIS_URL"] = original
+    tls = check_https(folder, port(), scan, token)
     return {
         "observed": datetime.now(UTC).isoformat(),
-        "scope": "Isolated loopback PostgreSQL and Redis with in-process ASGI clients",
+        "scope": "Isolated loopback PostgreSQL and Redis, application clients and HTTPS service restarts",
+        "transport": tls,
         "concurrency": {
             "apps": len(workers),
             "requests": len(codes),
@@ -204,7 +207,7 @@ if __name__ == "__main__":
         tempfile.TemporaryDirectory() as folder,
         sandbox(Path(folder), pg, rdb) as conn,
     ):
-        report = verify(conn)
+        report = verify(conn, Path(folder))
     print(json.dumps(report, indent=2))
     Path("reports").mkdir(exist_ok=True)
     Path("reports/infrastructure.json").write_text(json.dumps(report, indent=2))

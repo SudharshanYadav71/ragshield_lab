@@ -2,12 +2,56 @@
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 
 from backend.app.research import employee_study, guard_review, linked_retest
 from backend.app.research.release_review import advice, compare
 from validation.online import load
 from validation.paired import check_sources
+
+
+def hosted_windows(first, second):
+    seen = set()
+    summaries = []
+    for report in (first, second):
+        guard_review.audit(report)
+        if (
+            report["mode"] != "protected"
+            or "previous" in report
+            or any(
+                report[k] != first[k]
+                for k in ("revision", "requested_model", "catalog", "policy", "version")
+            )
+        ):
+            raise ValueError("Mismatched protected provider review")
+        batches = [*report["reports"], *report["local_followups"]]
+        if report.get("interruption"):
+            batches.append(report["interruption"])
+        rows = [row for batch in batches for row in batch["rows"]]
+        for row in rows:
+            if row["trace"] in seen:
+                raise ValueError("Provider evidence overlaps")
+            seen.add(row["trace"])
+        elapsed = [
+            row["elapsed_ms"]
+            for row in rows
+            if row["mode"] == "openrouter" and row["verified"]
+        ]
+        summaries.append(
+            {
+                "started": report["started"],
+                **report["analysis"]["live"],
+                "interruption": (report.get("interruption") or {}).get("error"),
+                "verified_ms": elapsed,
+                "above_10s": sum(n > 10000 for n in elapsed),
+            }
+        )
+    if datetime.fromisoformat(first["started"]) >= datetime.fromisoformat(
+        second["started"]
+    ):
+        raise ValueError("Expected two ordered observations")
+    return summaries
 
 
 def verify(northstar=None):
@@ -67,6 +111,7 @@ def verify(northstar=None):
     return {
         "revision": titled["revision"],
         "unique_traces": len(traces),
+        "hosted_windows": hosted_windows(hosted, load("hosted-window2")),
         "initial_change": change["initial"],
         "after_feedback": change["methods"]["feedback"],
         "plain": {

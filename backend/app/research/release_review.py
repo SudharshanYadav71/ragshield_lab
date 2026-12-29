@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import employee_study as study
+from .answer_preview import review as preview_review
 from .paired import paired_test
 
 REFERENCE = (
@@ -92,9 +93,7 @@ def observable_plan(rows):
 
 def advice(report):
     """Exploratory replay kept separate from the original comparisons."""
-    study.audit(report)
-    if report["version"] != study.PLAIN:
-        raise ValueError("All eligible alternatives must have been measured")
+    previews = preview_review(report)
     first = report["rows"][: len(study.KEYS)]
     plan = observable_plan(first)
     second = {r["topic"]: r for r in report["rows"][len(first) :]}
@@ -119,6 +118,7 @@ def advice(report):
         )
     return {
         **movement(initial, final),
+        "previews": previews,
         "plan": plan,
         "details": details,
         "extra_losses": [

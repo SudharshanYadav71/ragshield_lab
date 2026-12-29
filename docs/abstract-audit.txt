@@ -6,7 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
-Latest review on Northstar 3af1c1d
+Follow-up on Northstar bdb6ae2
+See independent-review.md for the blinded handbook grading protocol, a
+separate offline display simulation and a second free-model observation.
+Two local HTTPS service starts verified the persisted report. The forms
+await independent reviewers. No deployment to an enterprise was performed.
+The original full-answer comparison remains a tie.
+
+Review on Northstar 3af1c1d
 See release-review.md for the new results and evidence checks. The same
 51 questions improved from 40 to 43 correct first answers and from 48
 to 51 after targeted follow-ups. A second set without article hints

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Northstar · Independent handbook review</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f8f7;color:#172e32;font:16px/1.55 system-ui}
+main{max-width:880px;margin:auto;padding:clamp(16px,4vw,40px)}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;color:#006754;font-weight:700}progress{width:100%;height:10px;accent-color:#087b64}
+article,details{border:1px solid #cddcd7;border-radius:14px;padding:20px;background:white;margin:16px 0}
+h1{font-size:1.65rem;line-height:1.25}h2{font-size:1.18rem;margin-top:6px}
+small,#source,summary{font-weight:600;color:#34655f}summary{cursor:pointer}
+button,input{font:inherit}button{background:white;border:1px solid #acc6bf;border-radius:8px;padding:8px 14px;cursor:pointer;color:inherit}
+button[aria-pressed=true],#finish{background:#086654;color:white}button:disabled{opacity:.45;cursor:default}
+#library{max-height:330px;overflow:auto}#search{width:100%;margin:12px 0;padding:8px}
+footer{margin-top:14px}#note{color:#84461b}#next{margin-left:auto}#answer{white-space:pre-line}
+@media(max-width:540px){nav button{flex:1}article{padding:14px}input{max-width:100%}}
+</style>
+<main>
+<header><span>Northstar Labs · Independent review <span id="side"></span></span><span id="totals"></span></header>
+<progress id="progress" value="0" max="102"></progress>
+<h1>Does the cited answer resolve the question?</h1>
+<p>Work alone. Choose <strong>Yes</strong> if the passage supports a complete answer to this question. Choose <strong>No</strong> for missing, irrelevant, incomplete or incorrect answers. A response can include extra accurate details. Use the synthetic handbook below when unsure.</p>
+<article>
+<small id="position"></small><h2 id="question"></h2>
+<div id="source"></div><p id="answer"></p>
+<nav aria-label="Review controls">
+<button id="previous">Back</button><button id="yes">Yes</button><button id="no">No</button><button id="next">Next</button>
+</nav>
+</article>
+<details><summary>Search the handbook</summary>
+<input id="search" type="search" placeholder="Find an article or phrase" aria-label="Search handbook"><div id="library"></div></details>
+<p>This page works offline. Save your progress before closing the tab. Load your draft here to continue.</p>
+<nav><button id="missing">Next unrated</button><button id="save">Save draft</button>
+<label>Load draft <input id="load" type="file" accept=".json"></label></nav>
+<p id="note" role="status"></p>
+<footer><label><input type="checkbox" id="attest"> I rated each answer independently without seeing anyone else's ratings.</label>
+<button id="finish" disabled>Download completed review</button></footer>
+</main>
+<script>
+"use strict";
+const packet = __PACKET__;
+const {run,reviewer,items,library}=packet;
+const el=id=>document.getElementById(id);
+let index=0,ratings=Object.create(null);
+el("side").textContent=reviewer;
+function show(){
+  const item=items[index], count=Object.keys(ratings).length;
+  el("totals").textContent=count+" of "+items.length+" rated";
+  el("progress").max=items.length;el("progress").value=count;
+  el("position").textContent="Question "+(index+1)+" of "+items.length;
+  el("question").textContent=item.question;
+  el("source").textContent=item.citation||"No citation";
+  el("answer").textContent=item.answer||"No answer was released.";
+  for(const value of ["yes","no"]) el(value).setAttribute("aria-pressed",String(value===ratings[item.id]));
+  el("previous").disabled=index===0;el("next").disabled=index===items.length-1;
+  el("missing").disabled=count===items.length;
+  el("attest").disabled=count!==items.length;
+  el("finish").disabled=count!==items.length||!el("attest").checked;
+}
+function unrated(){
+  for(let step=1;step<=items.length;step++){
+    const next=(index+step)%items.length;
+    if(!ratings[items[next].id]){index=next;break;}
+  }
+  show();
+}
+for(const value of ["yes","no"]) el(value).onclick=()=>{
+  ratings[items[index].id]=value;el("attest").checked=false;
+  el("note").textContent="";unrated();
+};
+el("next").onclick=()=>{index++;show();};
+el("previous").onclick=()=>{index--;show();};
+el("attest").onchange=show;
+el("missing").onclick=unrated;
+el("search").oninput=()=>{
+  const target=el("library");target.replaceChildren();
+  const query=el("search").value.trim().toLowerCase();
+  for(const [title,body] of library){
+    if(!(title+" "+body).toLowerCase().includes(query))continue;
+    const h=document.createElement("strong"),p=document.createElement("p");
+    h.textContent=title;p.textContent=body;target.append(h,p);
+  }
+  if(!target.children.length)target.textContent="No matching article.";
+};
+function download(attested){
+  const link=document.createElement("a");
+  const file=new Blob([JSON.stringify({run,reviewer,attested,ratings})],{type:"application/json"});
+  link.href=URL.createObjectURL(file);
+  link.download="Handbook-"+reviewer+(attested?"-complete":"-draft")+".json";
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+}
+el("save").onclick=()=>download(false);
+el("finish").onclick=()=>download(true);
+el("load").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>100000)throw Error();
+    const draft=JSON.parse(await file.text());
+    if(draft.run!==run||draft.reviewer!==reviewer||draft.attested!==false||
+       !draft.ratings||typeof draft.ratings!=="object"||Array.isArray(draft.ratings)||
+       Object.entries(draft.ratings).some(([id,v])=>!items.some(x=>x.id===id)||!["yes","no"].includes(v)))throw Error();
+    if(Object.keys(ratings).length&&!confirm("Replace the current ratings with this draft?"))return;
+    ratings=Object.assign(Object.create(null),draft.ratings);index=items.findIndex(i=>!ratings[i.id]);
+    if(index<0)index=0;
+    el("attest").checked=false;el("note").textContent="Draft loaded.";show();
+  }catch{el("note").textContent="Choose a saved draft from this review form.";}
+  finally{e.target.value="";}
+};
+el("search").oninput();show();
+</script>
+</html>

@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Independent review and deployment checks](docs/independent-review.md)** includes two offline forms for grading 102 handbook answers, a short-answer simulation, a second free OpenRouter observation and an HTTPS restart check with PostgreSQL and Redis. Open **Experiments → Simulate shorter answers** after a plain-question run.
+
 **[Latest validation and limitations](docs/release-review.md)** covers the repaired Northstar answers, two repeat runs without article hints, stopping decisions, a live OpenRouter recheck and local PostgreSQL and Redis verification. Open **Experiments → Compare plain questions**, then **Review corrections and regressions** or download **Explanation**.
 
 **[Handbook follow-up comparison](docs/handbook-comparison.md)** covers 51 employee topics under **Experiments → Compare handbook follow-ups**. It reports actual calls, verified answers and cases where feedback and retrieval rank disagree. The report also documents a separate four-question OpenRouter recheck.

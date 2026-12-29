@@ -31,6 +31,7 @@ test("Shows stopping costs, actual budgets and feedback advice in the explanatio
     },
     plain_study: archive("plain-study-v1"),
     plain_guidance: {
+      previews: archive("preview-study"),
       after: 50,
       gained: Array(7),
       lost: ["access"],
@@ -46,6 +47,13 @@ test("Shows stopping costs, actual budgets and feedback advice in the explanatio
     view.getByText(/Newly verified after feedback · Annual leave/),
   ).toBeTruthy();
   expect(view.getByText(/7 answers improved and 1 regressed/)).toBeTruthy();
+  fireEvent.click(view.getByText("Simulate shorter answers"));
+  const cases = view
+    .getByRole("table", { name: "Short answer simulation" })
+    .querySelectorAll("tbody tr");
+  expect(cases).toHaveLength(6);
+  expect(cases[2].textContent).toContain("38 correct in 7");
+  expect(cases[2].textContent).toContain("40 correct in 7");
   fireEvent.click(view.getByText("Compare follow-up budgets"));
   expect(
     view.getByRole("table", { name: "Results by follow-up budget" })

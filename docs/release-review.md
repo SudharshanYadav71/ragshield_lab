@@ -1,5 +1,7 @@
 # What changed in the Northstar defence review
 
+The [follow-up review](independent-review.md) adds independent rating forms, an offline comparison with shorter answers, another live OpenRouter observation and a real loopback HTTPS check. This page preserves the earlier observations.
+
 The review used [Northstar 3af1c1d](https://github.com/SudharshanYadav71/ragshield_lab/commit/3af1c1daa0fd831db87896d5c2bac72dbfa0c1f4), MiniLM and the existing v2 demo policy. All questions and handbook articles are synthetic. The lab keeps the original reports alongside the new runs.
 
 ## Repeat it from the dashboard
