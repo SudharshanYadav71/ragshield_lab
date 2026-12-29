@@ -15,15 +15,87 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "hybrid",
+        r"split|mix|hybrid|remote",
+        r"rota|timetable|weekly plan|schedule",
+        r"release|project",
+    ),
+    (
+        "equipment",
+        r"monitors?|keyboards?|headsets?|peripherals?",
+        r"order\w*|request\w*|requisition\w*|spare",
+        r"health|medical",
+    ),
+    (
+        "software",
+        r"design app|software|licen[cs]\w*",
+        r"seats?|justif\w*|business case",
+        r"room|flight",
+    ),
+    (
+        "internet",
+        r"connection|isp|home network",
+        r"bills?|invoice\w*|reimburs\w*",
+        r"mobile|phone",
+    ),
+    (
+        "reviews",
+        r"appraisals?|self assessment|performance cycle",
+        r"due|deadlines?|write up|submit\w*",
+        r"scores?|status|results?",
+    ),
+    (
+        "parental",
+        r"expecting a (?:baby|child)|new parents?|adopting|parental",
+        r"dates?|notice|how early|how far",
+        r"health|claims?",
+    ),
+    (
+        "cards",
+        r"company card|corporate card|business card",
+        r"reconcil\w*|month end",
+        r"identity|badge",
+    ),
+    (
+        "badge",
+        r"building pass|access badge|entry pass",
+        r"missing|lost|short term|temporary",
+        r"visitors?|guests?",
+    ),
+    (
+        "onboarding",
+        r"day one|first day|new starter",
+        r"plan\w*|sort out|first week|next few days",
+        r"benefits?|coverage|insurance",
+    ),
+    (
+        "leave",
+        r"time away|annual leave|vacation",
+        r"how early|notice|in advance|how many days .{0,30}advance",
+        r"illness|sick|parental",
+    ),
+    (
+        "volunteer",
+        r"community work|clean up|community projects?|volunteering",
+        r"proof|attachment|documentation|paid time",
+        r"fundraising|donations?",
+    ),
+    (
+        "learning",
+        r"boot ?camps?|skills training|education",
+        r"approve\w*|approval|sign off|registr\w*",
+        r"security|mandatory",
+    ),
+    (
         "helpdesk",
-        r"help ?desk|service desk|it support|(?:talk|speak) to it|contact it",
-        r"weekday\w*|opening|closes?|closing|hours?|until|staffed",
+        r"help ?desk|service desk|it support|(?:talk|speak) to it|contact it|urgent tickets?",
+        r"weekday\w*|opening|closes?|closing|hours?|until|staffed|watch\w*|monitor\w*|clocks? out",
         r"password|recovery|vpn|account",
     ),
     (
         "storage",
         r"projects?|archives?",
-        r"retention|retain\w*|how long|hang on to|keep|after closure",
+        r"retention|retain\w*|how long|hang on to|keep|after closure|cleanup|disposal",
         r"delet\w*|recover\w*|backup|version\w*",
     ),
     (
@@ -322,7 +394,7 @@ DETAIL_EVIDENCE = tuple(
         r"gigabytes?|terabytes?|megabytes?|[gmt]b|storage quotas?|storage capacity",
         r"overtime|time and a half|compensatory time|comp time",
         r"twins?|triplets?|multiple births?|multiple adoptions?",
-        r"emergenc(?:y|ies)|urgent|hotfix(?:es)?",
+        r"emergenc(?:y|ies)|urgent|hotfix(?:es)?|priority incidents?",
         r"weekends?|saturdays?|sundays?",
         r"charg(?:e|ing) (?:my |an? |the )?(?:electric |hybrid )?(?:cars?|vehicles?|evs?)|ev charg\w*|charging stations?",
         r"pay (?:for [a-z ]{1,45} )?(?:myself|personally|out of pocket)|at my (?:own )?expense|out of pocket",
@@ -335,6 +407,22 @@ DETAIL_EVIDENCE = tuple(
 QUALIFIERS = tuple(
     (re.compile(rf"\b(?:{topic})\b"), re.compile(rf"\b(?:{detail})\b"))
     for topic, detail in (
+        (r"travel|airline\w*|trips?|flights?", r"bags?|luggage|baggage"),
+        (r"gym|wellness|fitness", r"meditation|subscriptions?"),
+        (r"sick\w*|doctors? notes?", r"telehealth|digital|electronic|virtual"),
+        (r"delivery|deliveries|parcels?|mailroom", r"refus\w*|reject\w*"),
+        (
+            r"holidays?|office calendars?",
+            r"midyear|mid year|halfway|switch\w*|transfer\w*",
+        ),
+        (
+            r"drives?|recovery|files?",
+            r"teammate leaves|departed|former (?:staff|employee)|offboard\w*",
+        ),
+        (r"purchase orders?|purchasing", r"split\w*|share the cost|multiple cost"),
+        (r"releases?|deployments?", r"freezes?|blackout\w*"),
+        (r"print\w*", r"phones?|mobile|tablets?"),
+        (r"charit\w*|donat\w*", r"international|abroad|overseas"),
         (
             r"floating holidays?|fixed holidays?",
             r"carr(?:y|ied)|roll ?over|roll(?:ed)? into",
