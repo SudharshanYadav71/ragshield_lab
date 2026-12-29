@@ -1,0 +1,7 @@
+# Follow-up and abstention study
+
+Evaluate these 12 paired topics on the linked public MiniLM demo under policy v2. Each entry contains the expected excerpt fragment, a supported question and alternate, and an undocumented condition and alternate. Add a question mark to each alternate. The handbook and earlier evidence were available when writing the cases. Freeze this file before collecting. Keep the first complete run even if the results disappoint.
+
+Start with all 24 questions. Use the existing full-quote and abstention grades. Failures on undocumented conditions count against the method. Count a topic only if both questions are correct. Give priority to unsupported answers, then to wrong sources or wrong facts, then to missed public facts. Use catalog order to break ties. Do not retry a withheld answer. Cap at four follow-ups. Compare to retrieval mismatches first and to fixed catalog order, with exactly the same budget for each. Use the reference labels in the research harness only. Freeze all three plans before asking any alternate, and call only their union. Reuse replies for overlapping selections. A second answer replaces the first even if worse.
+
+Report the original and final scores, gains, losses, unique calls and two-sided exact paired sign test across fully correct topics. The primary comparison is feedback against rank. Showing original responses and follow-up decisions allows review. Repeats are regression checks. These synthetic cases cannot establish accuracy on enterprise traffic.

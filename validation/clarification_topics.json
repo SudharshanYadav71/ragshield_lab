@@ -1,0 +1,14 @@
+{
+  "holidays": ["2 floating holidays", "How many days can employees choose each year instead of fixed holidays?", "annual allowance for floating holidays", "Can a floating holiday be carried into the next financial year?", "floating holiday rollover policy"],
+  "learning": ["$1,200", "I want to upskill. What is the yearly training allowance per person?", "annual learning budget", "Does the annual training budget pay for train tickets to the course?", "course travel reimbursement under the learning budget"],
+  "mileage": ["$0.60", "Drove my own vehicle to a customer. What is the per-mile reimbursement?", "business mileage rate", "Is there a minimum mileage before I can submit a claim?", "minimum distance for mileage reimbursement"],
+  "meals": ["$65", "Away overnight for a client visit. What can I spend on food each day?", "daily meal limit overnight business travel", "Do tips count against the daily limit on meals during business travel?", "gratuity policy for business travel meals"],
+  "wellbeing": ["fifth day", "When is the cutoff to file last month's gym receipt?", "deadline for wellness gym reimbursement receipts", "Can I use the gym benefit for home exercise equipment?", "gym reimbursement for a treadmill"],
+  "desks": ["14 days", "I'm planning ahead for office days. How soon can I reserve a workstation?", "how many days ahead can I reserve a desk", "Can I reserve a desk for another team member?", "making desk reservations on behalf of a colleague"],
+  "visitors": ["reception", "Where should I meet a visiting customer when they arrive?", "where to meet guests coming on site", "Can one employee sign in twenty guests at the same time?", "maximum group size for visitors"],
+  "helpdesk": ["18:00", "Until what time can I talk to IT on a weekday?", "weekday service desk hours", "Does IT guarantee a reply within an hour on normal tickets?", "standard ticket response time guarantee"],
+  "storage": ["3 years", "For how long should we hang on to files after a project ends?", "project record retention period after closure", "Which archive file formats are mandatory for project records?", "required file extensions for the project archive"],
+  "code": ["one reviewer", "How many people outside my group must approve a pull request?", "pull request reviewer approval requirements", "Do documentation-only pull requests skip the build check?", "exemption for documentation changes from build checks"],
+  "mailroom": ["7 working days", "I'm travelling when my package arrives. How long is it held for pickup?", "mailroom unclaimed parcel holding period", "Will the mailroom forward an unclaimed parcel to my home?", "home forwarding service for parcels"],
+  "internet": ["$35", "I split time between home and the office. What is the maximum monthly broadband refund?", "hybrid employee home internet allowance", "Can I expense installation of a new broadband line?", "home internet installation fee coverage"]
+}
