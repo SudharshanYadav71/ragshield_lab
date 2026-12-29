@@ -423,7 +423,18 @@ QUALIFIERS = tuple(
         (r"purchase orders?|purchasing", r"split\w*|share the cost|multiple cost"),
         (r"releases?|deployments?", r"freezes?|blackout\w*"),
         (r"print\w*", r"phones?|mobile|tablets?"),
-        (r"charit\w*|donat\w*", r"international|abroad|overseas"),
+        (
+            r"charit\w*|donat\w*|non ?profits?|matching gifts?",
+            r"international|abroad|overseas|foreign",
+        ),
+        (
+            r"parking|permits?|building pass",
+            r"lend\w*|loan\w*|borrow\w*|transfer\w*|share|sharing",
+        ),
+        (
+            r"orientation|induction|onboarding",
+            r"famil\w*|relatives?|guests?|spouses?|partners?|children",
+        ),
         (
             r"floating holidays?|fixed holidays?",
             r"carr(?:y|ied)|roll ?over|roll(?:ed)? into",

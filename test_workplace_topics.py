@@ -153,3 +153,16 @@ def test_policy_details_in_context(question, expected):
 def test_ordinary_policy_qualifiers(question, source):
     docs = app.STORE.search(question)
     assert (docs[0]["id"] if docs else None) == source
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Do we match gifts to foreign non-profits?",
+        "Can someone borrow a parking permit?",
+        "Are guests allowed at new starter induction?",
+    ],
+)
+def test_special_conditions_must_be_documented(question):
+    assert not app.STORE.search(question)
+    assert not knowledge.covers_details(question, "See the general policy.")

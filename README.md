@@ -161,6 +161,8 @@ This sends one synthetic annual leave question to the free route. A successful r
 
 ## Checking policy details
 
+The [new phrasing study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/field-results.md) tested indirect wording such as asking where to file a remote-work rota. The assistant checks matching phrases together and treats multiple cues for the same article as one route. It also looks for explicit evidence for special conditions such as permission to lend a parking pass. These rules are specific to the synthetic handbook.
+
 “How many days off each year can I pick in place of a fixed holiday?” now returns the documented allowance of two floating holidays a year. The handbook does not describe a fixed-date exchange procedure. The question “How many floating holidays do I have left?” remains a personal balance request. The chatbot directs the employee to People Hub.
 
 For questions about a special condition, the selected article must contain relevant evidence. For example, the handbook documents the home internet allowance but leaves installation charges unspecified. The chatbot checks the condition in context to distinguish an installation fee from the normal monthly allowance. See the [condition study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/clarification-results.md).
