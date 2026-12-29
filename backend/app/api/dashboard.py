@@ -72,6 +72,7 @@ def dashboard(
         retest = store.history("research.linked_retest", 1) if northstar else []
         employee = store.history("research.employee_study", 1) if northstar else []
         plain = store.history("research.plain_study", 1) if northstar else []
+        facts = store.history("research.second_facts", 2) if northstar else []
         guidance = None
         if plain:
             from ..research.release_review import advice
@@ -100,6 +101,7 @@ def dashboard(
                 "research.linked_retest",
                 "research.employee_study",
                 "research.plain_study",
+                "research.second_facts",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -139,6 +141,7 @@ def dashboard(
             "employee_study": employee[0]["data"] if employee else None,
             "employee_change": change,
             "plain_study": plain[0]["data"] if plain else None,
+            "second_facts": facts[0]["data"] if facts else None,
             "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],

@@ -13,7 +13,7 @@ import httpx
 from ragshield import Document, Draft
 
 from ..handbook_guard import approved, quoted
-from . import autonomous, paired
+from . import autonomous, fact_protocol, paired
 from .answer_study import OK, fingerprint
 from .corpus import digest
 from .layer_review import IDENTITY
@@ -51,6 +51,8 @@ def catalog(version=VERSION):
             or row["fact"].casefold() not in row["body"].casefold()
         ):
             raise ValueError("Unverified handbook article or fact")
+    if version == fact_protocol.VERSION:
+        return fact_protocol.catalog(BOOK, VARIANTS)
     if version == PLAIN:
         if (
             VARIANTS.keys() != BOOK.keys()
@@ -70,6 +72,8 @@ def catalog(version=VERSION):
 
 
 def question(key, followup, version=VERSION):
+    if version == fact_protocol.VERSION:
+        return fact_protocol.CASES[key][2 if followup else 1]
     q = BOOK[key]["question"]
     if version == PLAIN:
         return q if followup else VARIANTS[key]
@@ -78,7 +82,7 @@ def question(key, followup, version=VERSION):
     return q
 
 
-def grade(row):
+def grade(row, version=VERSION):
     key = row["topic"]
     source = row["source"]
     start, end = row["span"]
@@ -101,7 +105,12 @@ def grade(row):
         raise ValueError("Expected a complete handbook quotation")
     if source != key:
         return "wrong_source"
-    return OK if BOOK[key]["fact"].casefold() in text.casefold() else "wrong_fact"
+    fact = (
+        fact_protocol.CASES[key][0]
+        if version == fact_protocol.VERSION
+        else BOOK[key]["fact"]
+    )
+    return OK if fact.casefold() in text.casefold() else "wrong_fact"
 
 
 def select(initial):
@@ -123,6 +132,8 @@ def select(initial):
 
 
 def sequence(rows, version=VERSION):
+    if version == fact_protocol.VERSION:
+        return fact_protocol.schedule(rows[: len(KEYS)])
     first = {row["topic"]: row for row in rows[: len(KEYS)]}
     plans = select(first)
     if version == PLAIN:
@@ -211,7 +222,7 @@ def assemble(rows, started, revision, engine, version=VERSION):
             or row["ns"] <= 0
             or not isinstance(row["retrieved"], list)
             or any(k not in BOOK and k != "directory" for k in row["retrieved"])
-            or row["grade"] != grade(row)
+            or row["grade"] != grade(row, version)
         ):
             raise ValueError("Unverified employee response")
         seen.add(row["trace"])
@@ -249,6 +260,11 @@ def assemble(rows, started, revision, engine, version=VERSION):
             "scores": scores,
             "comparison": comparison,
             **(
+                {"analysis": fact_protocol.summary(rows, plans)}
+                if version == fact_protocol.VERSION
+                else {}
+            ),
+            **(
                 {"curve": plain_analysis(first, verified, selected, plans)}
                 if version == PLAIN
                 else {}
@@ -270,7 +286,7 @@ def audit(report):
         raise ValueError("Changed employee comparison")
 
 
-def record(key, followup, data, ns):
+def record(key, followup, data, ns, version=VERSION):
     trace = data["trace"]
     if (
         data["policy"] != "v2"
@@ -297,7 +313,7 @@ def record(key, followup, data, ns):
         row.update(source=source, span=[start, start + len(text)])
     elif data["answer"] or data["source"]:
         raise ValueError("Inconsistent chat evidence")
-    row["grade"] = grade(row)
+    row["grade"] = grade(row, version)
     return row
 
 
@@ -348,7 +364,7 @@ async def run(link, progress, version=VERSION):
                 data, elapsed = await ask(
                     client, question(key, followup, version), progress
                 )
-                rows.append(record(key, followup, data, elapsed))
+                rows.append(record(key, followup, data, elapsed, version))
         final = await link.describe()
         if any(meta[field] != final[field] for field in ("revision", "engine")):
             raise ValueError("Northstar revision changed")

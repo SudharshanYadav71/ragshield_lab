@@ -58,6 +58,7 @@ class FollowupOptions(Record):
         "linked-retest",
         "employee-study",
         "plain-study",
+        "second-facts",
     ]
 
 
@@ -145,6 +146,7 @@ def create_app(
         from .research import (
             autonomous,
             employee_study,
+            fact_protocol,
             followups,
             guard_review,
             independent,
@@ -245,35 +247,37 @@ def create_app(
                         autonomous.audit(report)
                         store.log("research.online", report)
                         return report
-                    if options.source in ("employee-study", "plain-study"):
+                    employee_runs = {
+                        "employee-study": (
+                            employee_study.VERSION,
+                            "research.employee_study",
+                        ),
+                        "plain-study": (employee_study.PLAIN, "research.plain_study"),
+                        "second-facts": (
+                            fact_protocol.VERSION,
+                            "research.second_facts",
+                        ),
+                    }
+                    if options.source in employee_runs:
                         if active() != linked_retest.BASE:
                             raise HTTPException(
                                 409,
                                 "The handbook comparison requires the original v2 demo.",
                             )
-                        plain = options.source == "plain-study"
+                        version, event = employee_runs[options.source]
                         report = (
-                            await employee_study.run(
-                                northstar, live_progress, employee_study.PLAIN
-                            )
-                            if plain
+                            await employee_study.run(northstar, live_progress, version)
+                            if version != employee_study.VERSION
                             else await employee_study.run(northstar, live_progress)
                         )
                         employee_study.audit(report)
-                        if report["version"] != (
-                            employee_study.PLAIN if plain else employee_study.VERSION
-                        ):
+                        if report["version"] != version:
                             raise ValueError("Wrong comparison protocol")
                         if active() != linked_retest.BASE:
                             raise HTTPException(
                                 409, "The active policy changed during the comparison."
                             )
-                        store.log(
-                            "research.plain_study"
-                            if plain
-                            else "research.employee_study",
-                            report,
-                        )
+                        store.log(event, report)
                         return report
                     if options.source == "linked-retest":
                         if active() != linked_retest.BASE:
