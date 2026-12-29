@@ -58,10 +58,10 @@ For a budget of b, let W count topics that improve, L count those that regress a
 
 ## Offline verification
 
-From RAGShield, run the following commands. Omit the Northstar argument if only the archived reports are available. To reproduce the scope measurements, run `python validate_scope.py` in the Northstar environment. That command writes only to its local workspace.
+From RAGShield, run the following commands against the archives. Add `--northstar PATH` to the release verifier only for a matching checkout such as `bdb6ae2`. For the current build use the [second-fact verifier](second-facts.md). To reproduce the scope measurements, run `python validate_scope.py` in the Northstar environment. That command writes only to its local workspace.
 
 ```powershell
-uv run --locked python -m validation.release_review --northstar ../Northstar-Chat
+uv run --locked python -m validation.release_review
 uv run --locked python -m validation.employee_study --report docs/evidence-defence/plain-study-v1.json
 uv run --locked python -m pytest -q tests/test_release_review.py tests/test_employee_study.py tests/test_linked_retest.py
 ```

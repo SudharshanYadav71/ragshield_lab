@@ -69,7 +69,7 @@ Run these from the repository root. The optional Northstar path checks the sourc
 ```powershell
 uv run --locked python -m validation.linked_retest
 uv run --locked python -m validation.linked_retest --report docs/evidence-defence/linked-retest-v1.json
-uv run --locked python -m validation.linked_retest --northstar ../Northstar-Chat --report docs/evidence-defence/linked-retest-after.json
+uv run --locked python -m validation.linked_retest --report docs/evidence-defence/linked-retest-after.json
 uv run --locked python -m pytest -q tests/test_linked_retest.py
 ```
 

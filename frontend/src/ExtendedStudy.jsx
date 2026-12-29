@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import LinkedRetest, { EmployeeComparison } from "./LinkedRetest";
+import { FactComparison } from "./FactReview";
 import { Play, Download } from "lucide-react";
 import archived from "../../docs/evidence-defence/dated-facts-v1.json";
 
@@ -1159,6 +1160,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         await act("research/followups", { source: "employee-study" });
       else if (key === "plain")
         await act("research/followups", { source: "plain-study" });
+      else if (key === "facts")
+        await act("research/followups", { source: "second-facts" });
       else if (key === "retest")
         await act("research/followups", { source: "linked-retest" });
       else if (key === "quotes")
@@ -1196,12 +1199,17 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         <div role="status" className="simMeta">
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
-          {["online", "retest", "employee", "plain"].includes(key)
+          {["online", "retest", "employee", "plain", "facts"].includes(key)
             ? " maximum"
             : ""}{" "}
           {key === "retest" && progress?.round
             ? "· round " + progress.round + " · " + progress.topic + " "
             : ""}
+          {key === "facts" &&
+            progress &&
+            (progress.followup
+              ? "· checking follow-ups "
+              : "· collecting first answers ")}
           {progress?.local_only
             ? "· finishing local checks only"
             : progress?.provider_wait
@@ -1226,6 +1234,15 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
     <>
       <section className="answerStudy">
         <h3>Feedback-guided defence review</h3>
+        <h4>Fresh handbook facts</h4>
+        <p>
+          Compare feedback with retrieval ranking at equal cost on 51 new
+          employee questions. Test whether a change of citation should prompt
+          human review. Up to 102 local requests are recorded in the demo. The
+          run pauses between batches and leaves policy v2 unchanged.
+        </p>
+        {control("facts", "Check new handbook facts", 102)}
+        {running !== "facts" && <FactComparison data={data} Files={Files} />}
         <h4>Feedback versus retrieval rank</h4>
         <p>
           Compare follow-up decisions across 51 synthetic employee questions.

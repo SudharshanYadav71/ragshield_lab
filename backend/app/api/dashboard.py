@@ -73,6 +73,14 @@ def dashboard(
         employee = store.history("research.employee_study", 1) if northstar else []
         plain = store.history("research.plain_study", 1) if northstar else []
         facts = store.history("research.second_facts", 2) if northstar else []
+        fact_review = None
+        fact_reference = None
+        if northstar:
+            from ..research.fact_review import dashboard as summarize_facts
+            from ..research.fact_review import published
+
+            fact_review = summarize_facts(facts)
+            fact_reference = published()
         guidance = None
         if plain:
             from ..research.release_review import advice
@@ -142,6 +150,8 @@ def dashboard(
             "employee_change": change,
             "plain_study": plain[0]["data"] if plain else None,
             "second_facts": facts[0]["data"] if facts else None,
+            "fact_review": fact_review,
+            "fact_reference": fact_reference,
             "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],

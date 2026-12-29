@@ -6,6 +6,16 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Feedback on new handbook facts and Northstar cefb901
+See second-facts.md for a comparison specified before data collection.
+On 51 new facts, five feedback follow-ups raised verified answers from
+46 to 50. Retrieval rank reached 49 with the same budget. One topic
+differed (exact paired p = 1.0). Neither method proved superior.
+The repaired build passed 102 known wordings. Two separate free-model
+checks each verified three of four topics. The fourth stayed unavailable.
+These checks concern ordinary employee answers. They provide no measure
+of live malicious prompt resistance. Human ratings remain pending.
+
 Follow-up on Northstar bdb6ae2
 See independent-review.md for the blinded handbook grading protocol, a
 separate offline display simulation and a second free-model observation.

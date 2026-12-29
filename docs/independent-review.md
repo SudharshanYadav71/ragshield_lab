@@ -64,7 +64,7 @@ Provision certificates for the intended hostname, the service identity, protecte
 
 ```powershell
 uv run --locked python -m validation.preview_study
-uv run --locked python -m validation.release_review --northstar ../Northstar-Chat
+uv run --locked python -m validation.release_review
 uv run --locked python -m pytest -q tests/test_managed_review.py
 node ../Northstar-Chat/test_provider_ui.cjs ./frontend
 ```

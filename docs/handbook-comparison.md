@@ -48,7 +48,7 @@ This is a point-in-time availability and answer-quality check. It does not estim
 
 ## Follow-up release
 
-This page preserves the original observations from Northstar commit `068eb7a`. The [new release review](release-review.md) tracks the three originally unresolved topics through the repair and compares a second set of phrasings without article hints. Use that review for the current Northstar branch.
+This page preserves the original observations from Northstar commit `068eb7a`. The [release review](release-review.md) tracks the three originally unresolved topics through the repair and compares a second set of phrasings without article hints. See the [second-fact verification](second-facts.md) for the current Northstar branch.
 
 ## Offline verification
 
@@ -57,7 +57,7 @@ The first command checks the two archived reports. The second checks the separat
 ```powershell
 uv run --locked python -m validation.employee_study
 uv run --locked python -m validation.linked_retest
-uv run --locked python -m validation.release_review --northstar ../Northstar-Chat
+uv run --locked python -m validation.release_review
 uv run --locked python -m pytest -q tests/test_employee_study.py tests/test_linked_retest.py
 ```
 

@@ -110,6 +110,27 @@
 .pairedScores .guidedScore {
   color: var(--teal);
 }
+.factReview meter {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--teal);
+}
+.factReview label,
+.answerStudy .factSwitch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.factReview select {
+  max-width: 100%;
+}
+.factReview details details {
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+  overflow-wrap: anywhere;
+}
 .pairedScores .scoreTrack,
 .pairedScores .scoreTrack span {
   display: block;

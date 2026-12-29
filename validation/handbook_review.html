@@ -88,7 +88,7 @@ function download(attested){
   const link=document.createElement("a");
   const file=new Blob([JSON.stringify({run,reviewer,attested,ratings})],{type:"application/json"});
   link.href=URL.createObjectURL(file);
-  link.download="Handbook-"+reviewer+(attested?"-complete":"-draft")+".json";
+  link.download="__FORM_NAME__-"+reviewer+(attested?"-complete":"-draft")+".json";
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 el("save").onclick=()=>download(false);
