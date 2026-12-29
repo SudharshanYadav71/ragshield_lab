@@ -1,0 +1,42 @@
+{
+  "pilot": [
+    ["internet", "service period", "What should appear on the bill for my work-from-home broadband refund?"],
+    ["hybrid", "3 days", "For a split week between home and HQ, how many days can I stay home?"],
+    ["commute", "month end", "Can I save leftover bus pass credit for another month?"],
+    ["backup", "Version history", "I saved over a shared document. How do I go back to an earlier copy?"],
+    ["meals", "Deduct", "Breakfast was included with my hotel. How does this affect the food allowance?"],
+    ["benefits", "30 days", "What's the enrolment window for putting dependants on the health plan?"],
+    ["reviews", "last Friday", "When should I send in a self evaluation ahead of my appraisal?"],
+    ["cards", "third business day", "By when must I turn in receipts from the company credit card?"],
+    [null, null, "Can I bring a pet dog into the office?"],
+    [null, null, "Do we cover the cost of train tickets for an employee's children?"],
+    [null, null, "Where do I sign up for a company car lease?"],
+    [null, null, "Do we get a meal discount at the canteen?"]
+  ],
+  "confirmation": [
+    ["hybrid", "2 in-office days", "For a hybrid schedule, how often do I need to come into HQ each week?"],
+    ["internet", "$35", "Is there a monthly ceiling on the work from home broadband benefit?"],
+    ["cards", "third business day", "How soon after month-end are company card receipts due?"],
+    ["meals", "Deduct", "The conference provides lunch. How do I claim food expenses on my overnight trip?"],
+    ["backup", "Version history", "I overwrote a file instead of deleting it. Where are older copies kept?"],
+    ["commute", "month end", "Does unused credit from a subway pass roll forward?"],
+    ["benefits", "30 days", "How long do new starters have to add family members to medical coverage?"],
+    ["reviews", "last Friday", "What is the cutoff for the self-assessment before a performance review?"],
+    ["learning", "manager approval", "Should I ask my manager before I enrol in a paid course?"],
+    ["rooms", "10 minutes", "How late can I check into a conference room before I lose my slot?"],
+    ["printer", "12 hours", "When does an unclaimed printout disappear from the queue?"],
+    ["training", "every year", "How often must I repeat the mandatory security course?"],
+    ["visitors", "1 working day", "How much notice should I give reception when a guest is coming in?"],
+    ["wifi", "12 hours", "For how long can a visitor use a wireless pass?"],
+    ["purchase", "two quotes", "How many quotations do I need for an order above five thousand dollars?"],
+    ["wellbeing", "fifth day", "What's the deadline for a gym membership receipt?"],
+    [null, null, "Is the office pet friendly on Fridays?"],
+    [null, null, "May a spouse use my commuter benefit for a rail pass?"],
+    [null, null, "What is the monthly lease payment for a company vehicle?"],
+    [null, null, "Is there a staff discount on cafeteria lunches?"],
+    [null, null, "Does the company reimburse childcare during a business trip?"],
+    [null, null, "What is the parental leave policy for adopting a pet?"],
+    [null, null, "Is there an electric vehicle charger in the staff parking area?"],
+    [null, null, "Does my health plan cover orthodontics?"]
+  ]
+}

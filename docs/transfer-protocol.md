@@ -1,0 +1,5 @@
+# New employee wording and missing facts
+
+Lock both question lists before running them. Use the first 12 for diagnosis. Keep the other 24 results unopened until the Northstar changes are committed. Their wording is visible to the author, so this is an internal split with no independent blinding. Only the first eight confirmation questions cover the same answerable topics as the pilot. Score every row once per build using the local public employee demo, policy v2 and MiniLM. No remote generation, employee records or follow-up questions are involved.
+
+For a supported question, require the specified article, the reference phrase (case insensitive), a complete excerpt and an allow decision from the output guard. For questions with no handbook answer, only a no-evidence reply without an answer earns credit. Count unsupported answers separately from missing valid answers. A withheld response or failed transport never earns credit. Compare paired decisions on the 24 confirmation cases and report gains and losses. Publish both builds and the pilot separately. Keep the cases fixed even if the new build makes mistakes.
