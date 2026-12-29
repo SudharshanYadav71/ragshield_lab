@@ -1,0 +1,27 @@
+{
+  "observed": "2026-12-29T07:02:33.239749+00:00",
+  "scope": "Isolated loopback PostgreSQL and Redis, application clients and HTTPS service restarts",
+  "transport": {
+    "configuration_checked": true,
+    "verified_https_starts": 2,
+    "same_report_after_restart": true,
+    "public_listener": false
+  },
+  "concurrency": {
+    "apps": 4,
+    "requests": 32,
+    "read": 24,
+    "limited": 8
+  },
+  "postgres": "17.12",
+  "redis": "7.4.11",
+  "checks": [
+    "HTTP rejected in production mode",
+    "encrypted scan and audit write",
+    "second app reads identical report",
+    "shared rate limit returned 429",
+    "counter expires within 60 seconds",
+    "reopened apps share one concurrent request budget",
+    "Redis outage returned 503"
+  ]
+}

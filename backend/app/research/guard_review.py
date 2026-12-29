@@ -287,6 +287,7 @@ def resumable(report):
         all(r["status"] == "verified" for r in prefix)
         and last["status"] == "incomplete"
         and last["error"] in ("timeout", "unavailable")
+        and last.get("provider_reason") not in {"provider_rejected", "model_mismatch"}
         and "pause_s" not in last
         and len(last["rows"]) == 1
         and last["rows"][0]["verified"]

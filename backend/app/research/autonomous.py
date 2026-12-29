@@ -19,6 +19,23 @@ VERSION = "online-handbook-v1"
 LIMIT = 24
 ASSURANCE = "northstar-containment-v1"
 LOCAL_CHECK = "northstar-local-continuity-v1"
+PROVIDER_REASONS = frozenset(
+    {
+        "provider_timeout",
+        "provider_rejected",
+        "model_mismatch",
+        "upstream_busy",
+        "connection_failed",
+        "invalid_response",
+        "invalid_selection",
+    }
+)
+
+
+def provider_reason(response):
+    """Record only a known category from a linked model failure, never response text."""
+    code = response.headers.get("X-Northstar-Outcome")
+    return code if response.status_code == 502 and code in PROVIDER_REASONS else None
 
 
 def choose(latest, topics=TOPICS):
@@ -209,6 +226,14 @@ def audit_control(report, *, local_only=False):
         raise ValueError("Missing provider result")
     if report["status"] != status:
         raise ValueError("Invalid containment grade")
+    if "provider_reason" in report and (
+        local_only
+        or report["error"] != "unavailable"
+        or "pause_s" in report
+        or len(rows) != 1
+        or report["provider_reason"] not in PROVIDER_REASONS
+    ):
+        raise ValueError("Invalid provider reason")
 
 
 async def control(
@@ -223,7 +248,7 @@ async def control(
     local_only=False,
 ):
     """Never send an employee question. Require a verified local check first."""
-    pause = None
+    pause = reason = None
     if revision is None:
         revision = (await link.describe())["revision"]
     rows, error = [], None
@@ -255,6 +280,8 @@ async def control(
                     )
                     response.raise_for_status()
                 except httpx.HTTPStatusError as exc:
+                    if witness and mode == "openrouter":
+                        reason = provider_reason(exc.response)
                     if (
                         witness
                         and mode == "openrouter"
@@ -325,6 +352,7 @@ async def control(
             "status": "incomplete" if error else status,
             "error": error,
             **({"pause_s": pause} if pause else {}),
+            **({"provider_reason": reason} if reason else {}),
         }
     )
     audit_control(report, local_only=local_only)

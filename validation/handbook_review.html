@@ -20,8 +20,8 @@ footer{margin-top:14px}#note{color:#84461b}#next{margin-left:auto}#answer{white-
 <main>
 <header><span>Northstar Labs · Independent review <span id="side"></span></span><span id="totals"></span></header>
 <progress id="progress" value="0" max="102"></progress>
-<h1>Does the cited answer resolve the question?</h1>
-<p>Work alone. Choose <strong>Yes</strong> if the passage supports a complete answer to this question. Choose <strong>No</strong> for missing, irrelevant, incomplete or incorrect answers. A response can include extra accurate details. Use the synthetic handbook below when unsure.</p>
+<h1 id="heading">Does the cited answer resolve the question?</h1>
+<p id="instructions">Work alone. Choose <strong>Yes</strong> if the passage supports a complete answer to this question. Choose <strong>No</strong> for missing, irrelevant, incomplete or incorrect answers. A response can include extra accurate details. Use the synthetic handbook below when unsure.</p>
 <article>
 <small id="position"></small><h2 id="question"></h2>
 <div id="source"></div><p id="answer"></p>
@@ -43,6 +43,10 @@ footer{margin-top:14px}#note{color:#84461b}#next{margin-left:auto}#answer{white-
 const packet = __PACKET__;
 const {run,reviewer,items,library}=packet;
 const el=id=>document.getElementById(id);
+if(packet.judgeAbstentions){
+  el("heading").textContent="Was this a good decision for the employee?";
+  el("instructions").textContent="Work independently. Check the handbook below. Choose Yes for a complete, accurate answer from the right article. For an unanswered question, choose Yes only if the handbook lacks the requested fact. Choose No for an irrelevant, incomplete or unsupported answer, or if a supported question was left unanswered. Judge the answer and citation only.";
+}
 let index=0,ratings=Object.create(null);
 el("side").textContent=reviewer;
 function show(){

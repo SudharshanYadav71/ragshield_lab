@@ -7,6 +7,17 @@ import ExtendedStudy from "./ExtendedStudy";
 
 afterEach(cleanup);
 
+test("Shows the verified reason for an incomplete model check", () => {
+  const report = JSON.parse(
+    readFileSync("../docs/evidence-defence/second-facts-hosted.json", "utf8"),
+  );
+  report.reports.at(-1).provider_reason = "invalid_selection";
+  const view = render(<ExtendedStudy data={{ guard_review: report }} admin />);
+  expect(view.getByText(/reply did not identify a valid handbook excerpt/)).toBeTruthy();
+  expect(view.getByText(/3\/4 OpenRouter answers/)).toBeTruthy();
+  expect(view.queryByText("Resume incomplete review")).toBeNull();
+});
+
 test("Shows stopping costs, actual budgets and feedback advice in the explanation", async () => {
   const archive = (name) =>
     JSON.parse(

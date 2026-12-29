@@ -51,13 +51,17 @@ def packet(report, reviewer):
 
 def build(dest, version=study.PLAIN):
     report = archive(version)
+    prefix = "Handbook" if version == study.PLAIN else "Second-facts"
+    return write_forms(dest, prefix, report, packet)
+
+
+def write_forms(dest, prefix, report, make_packet):
     template = (
         Path(__file__).with_name("handbook_review.html").read_text(encoding="utf8")
     )
     dest.mkdir(parents=True, exist_ok=True)
-    prefix = "Handbook" if version == study.PLAIN else "Second-facts"
     for side in ("A", "B"):
-        data = json.dumps(packet(report, side), ensure_ascii=True).replace(
+        data = json.dumps(make_packet(report, side), ensure_ascii=True).replace(
             "<", "\\u003c"
         )
         (dest / f"{prefix}-review-{side}.html").write_text(

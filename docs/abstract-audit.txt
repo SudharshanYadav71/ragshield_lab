@@ -6,6 +6,15 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Unfamiliar questions and Northstar 6db97f8
+See transfer-results.md for the new internal comparison. The chatbot made
+22 correct decisions on 24 questions, up from 15. All seven improvements
+were abstentions on missing facts. Fixing two more routes gave 24 of 24
+on the same questions. Both short OpenRouter rechecks verified four of
+four topics. Neither check measured continuous uptime or malicious prompts.
+The two independent review forms await reviewers. Managed configuration,
+storage and HTTPS were tested on isolated local services only.
+
 Feedback on new handbook facts and Northstar cefb901
 See second-facts.md for a comparison specified before data collection.
 On 51 new facts, five feedback follow-ups raised verified answers from

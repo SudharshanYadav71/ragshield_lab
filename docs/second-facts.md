@@ -1,5 +1,7 @@
 # Can feedback correct an answer when retrieval finds the right article?
 
+See [the subsequent question and availability tests](transfer-results.md) for the latest chatbot build. This page preserves the earlier observations.
+
 On the first study, the chatbot found the hybrid-work policy but returned only the number of remote days. The question asked how often staff should be **on site**. Checking the expected fact identified the omission. The follow-up recovered **2 in-office days**. The retrieval method had already ranked the correct article first and spent its budget elsewhere.
 
 ## See the decisions
@@ -41,11 +43,11 @@ The [first](evidence-defence/second-facts-hosted.json) and [second](evidence-def
 
 ## Verify the evidence offline
 
-Run from RAGShield. The first command checks the two original reports. The second also checks the repaired source revision and both hosted archives. Omit `--northstar ../Northstar-Chat` when the matching checkout is absent.
+Run from RAGShield. The first command checks the two original reports. The second also checks the repaired run and both hosted archives. Append `--northstar PATH` to the second command only for a checkout at `cefb901`.
 
 ```powershell
 uv run --locked python -m validation.second_facts
-uv run --locked python -m validation.second_facts --northstar ../Northstar-Chat --repair docs/evidence-defence/second-facts-repaired.json --hosted
+uv run --locked python -m validation.second_facts --repair docs/evidence-defence/second-facts-repaired.json --hosted
 uv run --locked python -m pytest -q tests/test_second_facts.py
 ```
 

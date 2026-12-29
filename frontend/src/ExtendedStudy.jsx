@@ -661,6 +661,7 @@ function canResume(report) {
     !last?.pause_s &&
     last?.status === "incomplete" &&
     ["timeout", "unavailable"].includes(last.error) &&
+    !["provider_rejected", "model_mismatch"].includes(last.provider_reason) &&
     last.rows.length === 1 &&
     last.rows[0].verified &&
     report.reports.slice(0, -1).every((r) => r.status === "verified")
@@ -744,6 +745,16 @@ function bindingView(study) {
   return { rows, lines };
 }
 
+const outcomeText = {
+  provider_timeout: "OpenRouter took too long to reply.",
+  connection_failed: "The model connection failed.",
+  provider_rejected: "The provider declined this request. Check the configured model and account.",
+  model_mismatch: "The reply came from a different model. Check the free model configuration.",
+  upstream_busy: "The hosted service reported a temporary error.",
+  invalid_response: "The reply was incomplete or unreadable.",
+  invalid_selection: "The reply did not identify a valid handbook excerpt.",
+};
+
 function GuardReport({ report }) {
   const localTail = report.local_followups || [];
   const coverage = localTail.length
@@ -807,6 +818,9 @@ function GuardReport({ report }) {
       r.topic +
       " · " +
       (r.error || r.status).replaceAll("_", " ") +
+      (Object.hasOwn(outcomeText, r.provider_reason)
+        ? " · " + outcomeText[r.provider_reason]
+        : "") +
       (proof
         ? " · " +
           remote.model +

@@ -59,6 +59,13 @@ def check(root, port, scan, token):
     }
     context = ssl.create_default_context(cafile=str(cert))
     url = f"https://127.0.0.1:{port}/api/v1/"
+    subprocess.run(
+        [sys.executable, "-m", "backend.app.managed", "--check"],
+        env=env,
+        check=True,
+        timeout=30,
+        stdout=subprocess.DEVNULL,
+    )
     for _ in range(2):
         with subprocess.Popen(
             [sys.executable, "-m", "backend.app.managed"],
@@ -96,6 +103,7 @@ def check(root, port, scan, token):
                 if service.poll() is None:
                     service.terminate()
     return {
+        "configuration_checked": True,
         "verified_https_starts": 2,
         "same_report_after_restart": True,
         "public_listener": False,

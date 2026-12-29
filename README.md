@@ -1,5 +1,7 @@
 # RAGShield
 
+**[New question results and deployment checks](docs/transfer-results.md)** covers when the chatbot should decline to answer, two free OpenRouter checks, independent grading in 24 questions and the managed service's offline configuration check.
+
 **[Feedback on 51 new handbook facts](docs/second-facts.md)** compares answer feedback with retrieval rank and fixed order under the same budget. Open **Experiments → Check new handbook facts** and inspect the evidence for each decision. The original test, the repeat, the repaired chatbot and two partial OpenRouter checks are reported separately.
 
 **[Independent review and deployment checks](docs/independent-review.md)** includes two offline forms for grading 102 handbook answers, a short-answer simulation, a second free OpenRouter observation and an HTTPS restart check with PostgreSQL and Redis. Open **Experiments → Simulate shorter answers** after a plain-question run.
