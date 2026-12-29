@@ -25,7 +25,7 @@ The estimate below combines the [abstract review](abstract-audit.txt) with the r
 2. Live malicious prompt resistance has no verified measurement.
 3. The free model verified eight ordinary replies over two short runs. Sustained availability has not been demonstrated.
 4. Independent human ratings are outstanding. Feedback selected one additional correct result over retrieval at equal cost on the 51-topic study, with paired p = 1.0. Superiority remains unproven.
-5. Generalization to unfamiliar real requests remains unknown. The separate synthetic comparison improved from 15/24 to 22/24. All 24 passed after the remaining two questions informed repairs.
+5. Generalization to unfamiliar real requests remains unknown. [Two additional synthetic sets](workplace-results.md) scored 18/24 and 13/20 on first exposure to successive builds. Both passed after those questions informed repairs.
 6. The linked demo uses local demo identities. Production still needs organization-managed identities, an approved environment and traffic, real service certificates, operating alerts and scheduled recovery tests.
 
 ## Operate the managed service
@@ -41,14 +41,27 @@ uv run --locked python -m backend.app.managed
 
 The first command checks local configuration, key separation and certificate files. The second opens the managed backend on loopback with HTTPS. When stored data exists, startup checks that a sample of the stored reports and audit events can be decrypted. A mismatch stops startup. Confirm the configured database, deployment identity and original key before retrying. Keep the existing records intact.
 
-Use a local monitoring agent with a trusted certificate for the configured hostname. The default port is 8443. Keep both endpoints out of public reverse proxy routes.
+## Monitor the managed service
+
+Use a local monitoring agent with a trusted certificate for the configured hostname. The default port is 8443. Keep all three endpoints out of public reverse proxy routes. The managed service binds to loopback. A local proxy also appears local.
 
 | HTTPS path | Expected | Operator action |
 | --- | --- | --- |
 | `GET /livez` | 200 while the application can respond | Investigate repeated process failures |
 | `GET /readyz` | 200 after a database read and Redis ping | On 503, pause routing and inspect storage, key availability, network and Redis before restarting |
+| `GET /metrics` | Prometheus text counters, active requests, a duration histogram and recent totals | Inspect error, rate limit and latency trends per process |
 
-Concurrent probes share a check. The readiness deadline is three seconds. Results are cached for one second. The probes return only a status and do not use the employee request budget. They do not check the external model, every database row, full write access or the Northstar chatbot.
+Concurrent probes share a check. The readiness deadline is three seconds. Results are cached for one second. The probes and metrics do not use the employee request budget. They do not check the external model, every database row, full write access or the Northstar chatbot.
+
+The admin view under **Analytics & Metrics → API activity** polls every 15 seconds while visible. It shows aggregate requests, concurrent work, server errors, rate-limited requests and a latency estimate over the current 10-second interval and 29 previous intervals. The 95th percentile is a histogram upper bound. Requests over the 60-second boundary have no finite upper bound. Counts cover API calls, including automated checks. The panel's own reads are excluded. No route names, employee identifiers, credentials or message content enter the metrics. Each process starts over at zero on restart.
+
+Run this command from a supervisor on the same machine. The certificate must cover the loopback address 127.0.0.1. Supply a trusted PEM CA file, or omit the option when the default trust store already trusts the service.
+
+```powershell
+uv run --locked python -m backend.app.service_check --ca C:\service\trust.pem --port 8443
+```
+
+The check runs once. Exit 0 indicates that liveness, readiness and metrics passed. Exit 1 warns when at least 20 recent requests include 5% or more server errors or 20% or more rate-limited requests. Tune these starting values with `--minimum`, `--error-pct` and `--limited-pct`. Exit 2 indicates a failed health probe. Exit 3 indicates unusable metrics or a failed trust configuration. Schedule the check and route alerts through the organization's monitoring service before rollout. The [local HTTPS drill](evidence-defence/pairs-operations.json) exercised two starts and the check after each one. No external alert delivery or persistent collector was configured.
 
 ## Recovery evidence
 

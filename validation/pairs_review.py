@@ -1,0 +1,202 @@
+"""Blind review and reproducible summaries of linked workplace observations."""
+
+import argparse
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from backend.app.research import employee_study as study
+from backend.app.research.review import agreement
+from validation import transfer, transfer_review
+from validation import workplace_pairs as pairs
+from validation.handbook_review import read_form, write_forms
+from validation.online import load
+
+FRESH = json.loads(Path(__file__).with_name("fresh_workplace.json").read_text("utf8"))
+
+
+HOLDOUT = json.loads(
+    Path(__file__).with_name("workplace_holdout.json").read_text("utf8")
+)
+
+
+def review_set(fresh):
+    if fresh:
+        run = load("pairs-fresh")
+        transfer.audit(run, FRESH)
+        questions = [v[2] for v in FRESH["fresh"]]
+        rows = run["splits"]["fresh"]
+        expected = "a232e0cdfb73a70168684446e91257ecf594502de1732640e2d0c116146d2a51"
+    else:
+        run = load("workplace-pairs-initial")
+        pairs.audit(run)
+        rows = run["rows"]
+        questions = [pairs.CASES[r["case"]][2 + r["turn"]] for r in rows]
+        expected = "05b88df33eca91b0d58ec13511fee22457bdd626da8070f319a95b2dc9e71971"
+    if run["id"] != expected:
+        raise ValueError("Review requires the first observations")
+    return {"id": expected, "rows": rows}, questions
+
+
+def prepare(dest, fresh):
+    report, questions = review_set(fresh)
+    return write_forms(
+        dest,
+        "Fresh" if fresh else "Workplace",
+        report,
+        lambda run, side: transfer_review.packet(run, side, questions),
+    )
+
+
+def cross_review(rows, selector, judge):
+    # Use only the selector's first-turn decisions when assigning the shared budget.
+    def scored(r, verdict):
+        good = "verified" if r["topic"] is not None else "abstained"
+        return {**r, "grade": good if verdict == "yes" else "missing"}
+
+    choices = {
+        r["case"]: scored(r, selector[i]) for i, r in enumerate(rows) if r["turn"] == 0
+    }
+    plans, _ = pairs.schedule(choices)
+    first, second = {}, {}
+    for i, r in enumerate(rows):
+        (first if r["turn"] == 0 else second)[r["case"]] = scored(r, judge[i])
+    return pairs.measure(first, second, plans)
+
+
+def score(a, b, fresh):
+    if a.samefile(b):
+        raise ValueError("Use two separate completed reviews")
+    report, questions = review_set(fresh)
+    first, second = (read_form(p, report, s) for p, s in ((a, "A"), (b, "B")))
+    rows = report["rows"]
+    auto = {i: "yes" if r["grade"] in pairs.OK else "no" for i, r in enumerate(rows)}
+    result = {
+        "run": report["id"],
+        "scope": "Self-attested independent reviews of synthetic questions",
+        "agreement": agreement(first, second),
+        "accepted": {
+            "A": list(first.values()).count("yes"),
+            "B": list(second.values()).count("yes"),
+        },
+        "automatic_agreement": {
+            "A": agreement(auto, first),
+            "B": agreement(auto, second),
+        },
+        "review_together": [
+            {"question": q, "A": first[i], "B": second[i], "automatic": auto[i]}
+            for i, q in enumerate(questions)
+            if not first[i] == second[i] == auto[i]
+        ],
+    }
+    if not fresh:
+        result["primary_A_selects_B_scores"] = cross_review(rows, first, second)
+        result["sensitivity_B_selects_A_scores"] = cross_review(rows, second, first)
+    return result
+
+
+def decision(row):
+    source = study.BOOK.get(row["source"])
+    start, end = row["span"]
+    return {
+        "grade": row["grade"],
+        "citation": source["title"] if source else None,
+        "excerpt": source["body"][start:end] if source else None,
+    }
+
+
+def examples_for(first, last, catalog):
+    split = next(iter(catalog))
+    comparison = transfer.compare(first, last, catalog)[split]
+    examples = [
+        {
+            "question": q,
+            "expected": fact,
+            "original": decision(x),
+            "repeat": decision(y),
+        }
+        for (_, fact, q), x, y in zip(
+            catalog[split],
+            first["splits"][split],
+            last["splits"][split],
+            strict=True,
+        )
+    ]
+
+    def total(which):
+        return sum(comparison[which][key] for key in pairs.OK)
+
+    return {
+        "first_correct": total("before"),
+        "repeat_correct": total("after"),
+        "examples": examples,
+    }
+
+
+@lru_cache(maxsize=1)
+def published():
+    initial, repair, second, final = (
+        load("workplace-pairs-" + label)
+        for label in ("initial", "repaired", "final", "repeat")
+    )
+    before, after, rerun = (
+        load("pairs-fresh"),
+        load("pairs-fresh-final"),
+        load("pairs-fresh-repeat"),
+    )
+    holdout, recheck = load("pairs-holdout"), load("pairs-holdout-repeat")
+    transfer.audit(after, FRESH)
+    previous = examples_for(before, rerun, FRESH)
+    latest = examples_for(holdout, recheck, HOLDOUT)
+    builds = [
+        [initial],
+        [repair, before],
+        [after, second, holdout],
+        [recheck, rerun, final],
+    ]
+    times = []
+    traces = set()
+    revisions = set()
+    for group in builds:
+        revision = group[0]["revision"]
+        if revision in revisions:
+            raise ValueError("Unexpected repeated build")
+        revisions.add(revision)
+        for r in group:
+            if r["revision"] != revision:
+                raise ValueError("Inconsistent build")
+            times.append(r["started"])
+            if "rows" in r:
+                pairs.audit(r)
+                rows = r["rows"]
+            else:
+                rows = next(iter(r["splits"].values()))
+            ids = {row["trace"] for row in rows}
+            if traces & ids:
+                raise ValueError("Repeated observation")
+            traces.update(ids)
+    if times != sorted(set(times)):
+        raise ValueError("Unexpected collection sequence")
+    return {
+        "initial": initial["summary"]["methods"],
+        "repeat": final["summary"]["methods"],
+        **previous,
+        "holdout": latest,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmd = parser.add_mutually_exclusive_group(required=True)
+    cmd.add_argument("--prepare", type=Path)
+    cmd.add_argument("--score", nargs=2, type=Path, metavar=("A", "B"))
+    parser.add_argument("--fresh", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            prepare(args.prepare, args.fresh)
+            if args.prepare
+            else score(*args.score, args.fresh),
+            indent=2,
+        )
+    )

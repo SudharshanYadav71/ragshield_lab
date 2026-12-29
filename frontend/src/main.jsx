@@ -16,6 +16,8 @@ import "./style.css";
 import { PlainEvidence } from "./PlainEvidence";
 import Intelligence from "./Intelligence";
 import Analytics from "./Analytics";
+import Operations from "./Operations";
+import WorkplaceEvidence from "./WorkplaceEvidence";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
@@ -812,6 +814,7 @@ function App() {
     () => (
       <>
         {cards()}
+        {admin && <Operations read={api} />}
         <Analytics scan={scan} scans={scans} experiments={d.experiments} />
         <Panel title="Selected scan metrics">
           <Table
@@ -823,6 +826,7 @@ function App() {
     ),
     () => (
       <>
+        {d.workplace_pairs && <WorkplaceEvidence result={d.workplace_pairs} />}
         {d.simulation_enabled && (
           <Research data={d} admin={admin} act={act} read={api} busy={busy} />
         )}

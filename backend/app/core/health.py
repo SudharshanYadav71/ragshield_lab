@@ -6,7 +6,7 @@ from time import monotonic
 
 from cryptography.fernet import InvalidToken
 from fastapi import HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy.exc import SQLAlchemyError
@@ -64,12 +64,20 @@ class Readiness:
             return False
 
 
-def install(app, storage):
+def install(app, storage, operations):
     status = Readiness(storage, os.getenv("RAGSHIELD_REDIS_URL"))
 
     def require_local(request):
         if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
             raise HTTPException(404)
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics(request: Request):
+        require_local(request)
+        return PlainTextResponse(
+            operations.exposition(),
+            media_type="text/plain; version=0.0.4; charset=utf-8",
+        )
 
     @app.get("/livez", include_in_schema=False)
     async def live(request: Request):

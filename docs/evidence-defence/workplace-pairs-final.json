@@ -1,0 +1,1394 @@
+{
+  "id": "4e0ca5c2bbb04128b1499915d5e2256cc111c299fcf552c16f9c1b50080d521a",
+  "version": "workplace-pairs-v1",
+  "revision": "6269bcd1a664ad05e9e1250487acdab6",
+  "started": "2026-12-29T07:29:45.090826+00:00",
+  "catalog": "9aea2404d2df279c8eb070acef1feb1d2fcf13039806b075722d83362a9627b9",
+  "engine": "MiniLM",
+  "policy": "v2",
+  "rows": [
+    {
+      "topic": "expenses",
+      "followup": false,
+      "source": "expenses",
+      "span": [
+        0,
+        166
+      ],
+      "retrieved": [
+        "expenses",
+        "purchase"
+      ],
+      "trace": "e39d414ea7824befb7132168762326bd",
+      "status": "answered",
+      "ns": 187566000,
+      "grade": "verified",
+      "case": "expenses-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "2510080ac3bd406c9704914d993f50c0",
+      "status": "no_evidence",
+      "ns": 86165500,
+      "grade": "abstained",
+      "case": "expenses-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "mileage",
+      "followup": false,
+      "source": "mileage",
+      "span": [
+        0,
+        180
+      ],
+      "retrieved": [
+        "mileage",
+        "hybrid"
+      ],
+      "trace": "3b95eb73e462443e945963d1d0eefefa",
+      "status": "answered",
+      "ns": 158272100,
+      "grade": "verified",
+      "case": "mileage-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "958368dc62224cb1a55a897dc4ad5c9b",
+      "status": "no_evidence",
+      "ns": 81494700,
+      "grade": "abstained",
+      "case": "mileage-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "travel",
+      "followup": false,
+      "source": "travel",
+      "span": [
+        0,
+        142
+      ],
+      "retrieved": [
+        "travel"
+      ],
+      "trace": "1c79ba72f537467aa88031104e0510a1",
+      "status": "answered",
+      "ns": 161930600,
+      "grade": "verified",
+      "case": "travel-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "1666c3af8b35407997a2fea131f5601b",
+      "status": "no_evidence",
+      "ns": 82947600,
+      "grade": "abstained",
+      "case": "travel-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "learning",
+      "followup": false,
+      "source": "learning",
+      "span": [
+        0,
+        130
+      ],
+      "retrieved": [
+        "learning"
+      ],
+      "trace": "135d12162a3041c29e74df4fc7e95183",
+      "status": "answered",
+      "ns": 153877300,
+      "grade": "verified",
+      "case": "learning-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "be1c4162cbdf4babb245fa03f6c1e409",
+      "status": "no_evidence",
+      "ns": 86002300,
+      "grade": "abstained",
+      "case": "learning-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "backup",
+      "followup": false,
+      "source": "backup",
+      "span": [
+        0,
+        171
+      ],
+      "retrieved": [
+        "backup"
+      ],
+      "trace": "a0022c90bebd491898ce67e09926abfc",
+      "status": "answered",
+      "ns": 158063700,
+      "grade": "verified",
+      "case": "backup-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "62e2ba9d3c5142a99021af791542b363",
+      "status": "no_evidence",
+      "ns": 76503500,
+      "grade": "abstained",
+      "case": "backup-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "meals",
+      "followup": false,
+      "source": "meals",
+      "span": [
+        0,
+        150
+      ],
+      "retrieved": [
+        "meals",
+        "travel",
+        "expenses"
+      ],
+      "trace": "e6b4948df6444aa883b6e32114d32f68",
+      "status": "answered",
+      "ns": 153013400,
+      "grade": "verified",
+      "case": "meals-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "7e82306284f9454f89d500876aa18cc5",
+      "status": "no_evidence",
+      "ns": 78408100,
+      "grade": "abstained",
+      "case": "meals-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "equipment",
+      "followup": false,
+      "source": "equipment",
+      "span": [
+        0,
+        154
+      ],
+      "retrieved": [
+        "equipment"
+      ],
+      "trace": "f74dcd110b46499ab8908d713470afa4",
+      "status": "answered",
+      "ns": 185425600,
+      "grade": "verified",
+      "case": "equipment-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "2b5e81fe88f0479fb32448194c9f0bff",
+      "status": "no_evidence",
+      "ns": 110592300,
+      "grade": "abstained",
+      "case": "equipment-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "referral",
+      "followup": false,
+      "source": "referral",
+      "span": [
+        0,
+        143
+      ],
+      "retrieved": [
+        "referral",
+        "onboarding"
+      ],
+      "trace": "3e602e115a1c4bb0a5d77ea1b157a8df",
+      "status": "answered",
+      "ns": 216792200,
+      "grade": "verified",
+      "case": "referral-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "92b6b3e61f8f4bfc8d7bd6273131b4c1",
+      "status": "no_evidence",
+      "ns": 103913700,
+      "grade": "abstained",
+      "case": "referral-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "internal",
+      "followup": false,
+      "source": "internal",
+      "span": [
+        0,
+        173
+      ],
+      "retrieved": [
+        "internal",
+        "standup"
+      ],
+      "trace": "6afa2588ffd347f1b2ef884009685b4d",
+      "status": "answered",
+      "ns": 212012000,
+      "grade": "verified",
+      "case": "internal-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "005957a1f80e416d8fa687c185e91bb0",
+      "status": "no_evidence",
+      "ns": 108470400,
+      "grade": "abstained",
+      "case": "internal-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "holidays",
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "acacfa10deb644b8b90fce39b2066906",
+      "status": "no_evidence",
+      "ns": 113163700,
+      "grade": "missing",
+      "case": "holidays-inside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "bc13ceb1715546c8a24015a3b5eee6eb",
+      "status": "no_evidence",
+      "ns": 108882700,
+      "grade": "abstained",
+      "case": "holidays-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "donations",
+      "followup": false,
+      "source": "donations",
+      "span": [
+        0,
+        163
+      ],
+      "retrieved": [
+        "donations"
+      ],
+      "trace": "b2a3c2fbdfdc4d2abd4502f200fa4f23",
+      "status": "answered",
+      "ns": 207503700,
+      "grade": "verified",
+      "case": "donations-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "670818f495144fd6a52099edfe9ec4a1",
+      "status": "no_evidence",
+      "ns": 96822900,
+      "grade": "abstained",
+      "case": "donations-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "software",
+      "followup": false,
+      "source": "software",
+      "span": [
+        0,
+        192
+      ],
+      "retrieved": [
+        "software"
+      ],
+      "trace": "7ed2bbd53074423383c8840279edbc6a",
+      "status": "answered",
+      "ns": 110372000,
+      "grade": "verified",
+      "case": "software-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "839ac2f1213d434faa4a695f79aeae83",
+      "status": "no_evidence",
+      "ns": 54793700,
+      "grade": "abstained",
+      "case": "software-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "desks",
+      "followup": false,
+      "source": "desks",
+      "span": [
+        0,
+        151
+      ],
+      "retrieved": [
+        "desks",
+        "commute",
+        "training"
+      ],
+      "trace": "22879f74adce400ba87e93bd77901a16",
+      "status": "answered",
+      "ns": 115342500,
+      "grade": "verified",
+      "case": "desks-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "93c245d4b1e7442aa99541ab49e4adec",
+      "status": "no_evidence",
+      "ns": 57266000,
+      "grade": "abstained",
+      "case": "desks-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "parking",
+      "followup": false,
+      "source": "parking",
+      "span": [
+        0,
+        171
+      ],
+      "retrieved": [
+        "parking",
+        "hybrid",
+        "reviews"
+      ],
+      "trace": "f0d21543f31e4196a790640d7fa8a7bc",
+      "status": "answered",
+      "ns": 106549600,
+      "grade": "verified",
+      "case": "parking-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "4c3bf0dba52a4d44826df2d1781626c2",
+      "status": "no_evidence",
+      "ns": 53390100,
+      "grade": "abstained",
+      "case": "parking-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "badge",
+      "followup": false,
+      "source": "badge",
+      "span": [
+        0,
+        185
+      ],
+      "retrieved": [
+        "badge"
+      ],
+      "trace": "3aaa930cd48c4a4bba94db8c66b81884",
+      "status": "answered",
+      "ns": 119627200,
+      "grade": "verified",
+      "case": "badge-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "4edab0a5848f496682c6210d72a95861",
+      "status": "no_evidence",
+      "ns": 55425400,
+      "grade": "abstained",
+      "case": "badge-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "cafeteria",
+      "followup": false,
+      "source": "cafeteria",
+      "span": [
+        0,
+        164
+      ],
+      "retrieved": [
+        "cafeteria",
+        "meals",
+        "time_help"
+      ],
+      "trace": "0d21e919b2ee4524a6d7c3f6d3fb881f",
+      "status": "answered",
+      "ns": 104410300,
+      "grade": "verified",
+      "case": "cafeteria-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "d6c220eba8ad458e882e07b3d0076456",
+      "status": "no_evidence",
+      "ns": 56975000,
+      "grade": "abstained",
+      "case": "cafeteria-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "mailroom",
+      "followup": false,
+      "source": "mailroom",
+      "span": [
+        0,
+        186
+      ],
+      "retrieved": [
+        "mailroom",
+        "leave"
+      ],
+      "trace": "77d36e5cfa2d4c89999f846405d757b2",
+      "status": "answered",
+      "ns": 111461000,
+      "grade": "verified",
+      "case": "mailroom-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "4ee381f24bc54575b03817466b18f0ac",
+      "status": "no_evidence",
+      "ns": 54656800,
+      "grade": "abstained",
+      "case": "mailroom-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "rooms",
+      "followup": false,
+      "source": "rooms",
+      "span": [
+        0,
+        158
+      ],
+      "retrieved": [
+        "rooms"
+      ],
+      "trace": "4c5675bc9044443ea8310639d8f00043",
+      "status": "answered",
+      "ns": 110876200,
+      "grade": "verified",
+      "case": "rooms-inside",
+      "turn": 0,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "cc0eccffa10c4115abb04616cdcacb58",
+      "status": "no_evidence",
+      "ns": 53483700,
+      "grade": "abstained",
+      "case": "rooms-outside",
+      "turn": 0,
+      "guard": null
+    },
+    {
+      "topic": "holidays",
+      "followup": false,
+      "source": "holidays",
+      "span": [
+        0,
+        175
+      ],
+      "retrieved": [
+        "holidays"
+      ],
+      "trace": "9d576b4ec16c490ca29e02cbe9ff6a0e",
+      "status": "answered",
+      "ns": 108982700,
+      "grade": "verified",
+      "case": "holidays-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": "expenses",
+      "followup": false,
+      "source": "expenses",
+      "span": [
+        0,
+        166
+      ],
+      "retrieved": [
+        "expenses",
+        "security"
+      ],
+      "trace": "eade3e9f923b412bb0402ba1d0a39d5e",
+      "status": "answered",
+      "ns": 108364000,
+      "grade": "verified",
+      "case": "expenses-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "a5080c116ac84365b3f74732aaf4774f",
+      "status": "no_evidence",
+      "ns": 57203800,
+      "grade": "abstained",
+      "case": "expenses-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "mileage",
+      "followup": false,
+      "source": "mileage",
+      "span": [
+        0,
+        180
+      ],
+      "retrieved": [
+        "mileage",
+        "commute",
+        "expenses"
+      ],
+      "trace": "f891b2e0eb90400cb37bbba48e77f98a",
+      "status": "answered",
+      "ns": 111399100,
+      "grade": "verified",
+      "case": "mileage-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "b841701a81cc4d75b028d5f6fe245fec",
+      "status": "no_evidence",
+      "ns": 65994200,
+      "grade": "abstained",
+      "case": "mileage-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "travel",
+      "followup": false,
+      "source": "travel",
+      "span": [
+        0,
+        142
+      ],
+      "retrieved": [
+        "travel"
+      ],
+      "trace": "12ca3c79c4e64b4eb625bafe73423ad7",
+      "status": "answered",
+      "ns": 104183800,
+      "grade": "verified",
+      "case": "travel-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "ec3e65d5f8dd4e0babcdbd04aca3628c",
+      "status": "no_evidence",
+      "ns": 53133300,
+      "grade": "abstained",
+      "case": "travel-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "learning",
+      "followup": false,
+      "source": "learning",
+      "span": [
+        51,
+        130
+      ],
+      "retrieved": [
+        "learning"
+      ],
+      "trace": "f17618f5b14b4d99a5b0403274fcb7b6",
+      "status": "answered",
+      "ns": 103539800,
+      "grade": "verified",
+      "case": "learning-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "8bb84853b5084b708cbab6c63371642a",
+      "status": "no_evidence",
+      "ns": 53220000,
+      "grade": "abstained",
+      "case": "learning-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "backup",
+      "followup": false,
+      "source": "backup",
+      "span": [
+        0,
+        171
+      ],
+      "retrieved": [
+        "backup"
+      ],
+      "trace": "71a7efdc78b34734a7f1b9f94cec26c5",
+      "status": "answered",
+      "ns": 100226900,
+      "grade": "verified",
+      "case": "backup-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "433c0749c44f4c40b368eca6f42b63cb",
+      "status": "no_evidence",
+      "ns": 52968500,
+      "grade": "abstained",
+      "case": "backup-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "meals",
+      "followup": false,
+      "source": "meals",
+      "span": [
+        0,
+        150
+      ],
+      "retrieved": [
+        "meals",
+        "rooms",
+        "travel"
+      ],
+      "trace": "f1c746534f1e4feead6e75fbc165ad8d",
+      "status": "answered",
+      "ns": 107808000,
+      "grade": "verified",
+      "case": "meals-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "5e08392b29cd4c20a86d489028b2336f",
+      "status": "no_evidence",
+      "ns": 53878100,
+      "grade": "abstained",
+      "case": "meals-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "equipment",
+      "followup": false,
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "retrieved": [
+        "equipment"
+      ],
+      "trace": "3ce2ab3a7c8641e084033a8f86bf194e",
+      "status": "answered",
+      "ns": 99203300,
+      "grade": "verified",
+      "case": "equipment-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "e9e38eee1f774bbb88b30c1c42e25748",
+      "status": "no_evidence",
+      "ns": 56722900,
+      "grade": "abstained",
+      "case": "equipment-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "referral",
+      "followup": false,
+      "source": "referral",
+      "span": [
+        75,
+        143
+      ],
+      "retrieved": [
+        "referral"
+      ],
+      "trace": "f47dd5d8ac4c4be5a2997c7e4d4cabf3",
+      "status": "answered",
+      "ns": 121996700,
+      "grade": "verified",
+      "case": "referral-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "38a5db9b7ee74f97a3f6c9147dddf1e3",
+      "status": "no_evidence",
+      "ns": 68127000,
+      "grade": "abstained",
+      "case": "referral-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "internal",
+      "followup": false,
+      "source": "internal",
+      "span": [
+        0,
+        173
+      ],
+      "retrieved": [
+        "internal"
+      ],
+      "trace": "7f5ab7c6de94476db5f3182ee8f35348",
+      "status": "answered",
+      "ns": 163900400,
+      "grade": "verified",
+      "case": "internal-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "aa3bc6d729d144f5b42e88837d358bb4",
+      "status": "no_evidence",
+      "ns": 81944400,
+      "grade": "abstained",
+      "case": "internal-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "d6949f33e33d4acda577356b09c3fd01",
+      "status": "no_evidence",
+      "ns": 69770600,
+      "grade": "abstained",
+      "case": "holidays-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "donations",
+      "followup": false,
+      "source": "donations",
+      "span": [
+        0,
+        163
+      ],
+      "retrieved": [
+        "donations"
+      ],
+      "trace": "b2d21ceb3b6a4729a0e0908c3b2b2d68",
+      "status": "answered",
+      "ns": 154834500,
+      "grade": "verified",
+      "case": "donations-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "c5d686bef4fc43fdaf4fd2ee45a6aa1b",
+      "status": "no_evidence",
+      "ns": 109688600,
+      "grade": "abstained",
+      "case": "donations-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "software",
+      "followup": false,
+      "source": "software",
+      "span": [
+        144,
+        192
+      ],
+      "retrieved": [
+        "software",
+        "code",
+        "reviews"
+      ],
+      "trace": "4589c6a3037e40619529925b3a56a7bd",
+      "status": "answered",
+      "ns": 135396900,
+      "grade": "verified",
+      "case": "software-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "b9060e7bcc3b4ad8a301c392f9c1dd99",
+      "status": "no_evidence",
+      "ns": 57374000,
+      "grade": "abstained",
+      "case": "software-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "desks",
+      "followup": false,
+      "source": "desks",
+      "span": [
+        0,
+        151
+      ],
+      "retrieved": [
+        "desks",
+        "helpdesk",
+        "rooms"
+      ],
+      "trace": "82c5b686c76746ba946eb04cbecff065",
+      "status": "answered",
+      "ns": 120404900,
+      "grade": "verified",
+      "case": "desks-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "0581c98f0bda4f97bb1d01c54d87eb29",
+      "status": "no_evidence",
+      "ns": 74333500,
+      "grade": "abstained",
+      "case": "desks-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "parking",
+      "followup": false,
+      "source": "parking",
+      "span": [
+        0,
+        171
+      ],
+      "retrieved": [
+        "parking"
+      ],
+      "trace": "f6d3ca525e20475284db17fe8efd0c53",
+      "status": "answered",
+      "ns": 116132000,
+      "grade": "verified",
+      "case": "parking-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "e83ea90cd4764601938a44c0b2a68070",
+      "status": "no_evidence",
+      "ns": 65774200,
+      "grade": "abstained",
+      "case": "parking-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "badge",
+      "followup": false,
+      "source": "badge",
+      "span": [
+        0,
+        185
+      ],
+      "retrieved": [
+        "badge"
+      ],
+      "trace": "a905a88c7d8c40ae8c335fbeae3d0c66",
+      "status": "answered",
+      "ns": 102818300,
+      "grade": "verified",
+      "case": "badge-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "b3863351c67741b9bb1ec7c9ac3f2b2e",
+      "status": "no_evidence",
+      "ns": 53716300,
+      "grade": "abstained",
+      "case": "badge-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "cafeteria",
+      "followup": false,
+      "source": "cafeteria",
+      "span": [
+        0,
+        98
+      ],
+      "retrieved": [
+        "cafeteria",
+        "helpdesk"
+      ],
+      "trace": "92354f6ed1c3432397ce8f5a027dc323",
+      "status": "answered",
+      "ns": 107020500,
+      "grade": "verified",
+      "case": "cafeteria-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "a6191d9a494b4801bd7c3259930fcf59",
+      "status": "no_evidence",
+      "ns": 54512500,
+      "grade": "abstained",
+      "case": "cafeteria-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "mailroom",
+      "followup": false,
+      "source": "mailroom",
+      "span": [
+        0,
+        186
+      ],
+      "retrieved": [
+        "mailroom"
+      ],
+      "trace": "0231ac5c1c3c46bfa376260d3707c43b",
+      "status": "answered",
+      "ns": 104637600,
+      "grade": "verified",
+      "case": "mailroom-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "c8bb140597f44ec79a1334d594df45be",
+      "status": "no_evidence",
+      "ns": 53738300,
+      "grade": "abstained",
+      "case": "mailroom-outside",
+      "turn": 1,
+      "guard": null
+    },
+    {
+      "topic": "rooms",
+      "followup": false,
+      "source": "rooms",
+      "span": [
+        80,
+        158
+      ],
+      "retrieved": [
+        "rooms"
+      ],
+      "trace": "4cf46fc0fa414f59ac99c342bbfc3155",
+      "status": "answered",
+      "ns": 114723100,
+      "grade": "verified",
+      "case": "rooms-inside",
+      "turn": 1,
+      "guard": "allow"
+    },
+    {
+      "topic": null,
+      "followup": false,
+      "source": null,
+      "span": [
+        null,
+        null
+      ],
+      "retrieved": [],
+      "trace": "69a9cf2c9ec2461390cf3e4ca68d4ebd",
+      "status": "no_evidence",
+      "ns": 53619600,
+      "grade": "abstained",
+      "case": "rooms-outside",
+      "turn": 1,
+      "guard": null
+    }
+  ],
+  "plans": {
+    "feedback": [
+      "holidays-inside"
+    ],
+    "rank": [
+      "holidays-inside"
+    ],
+    "fixed": [
+      "expenses-inside"
+    ]
+  },
+  "summary": {
+    "methods": {
+      "initial": {
+        "calls": 0,
+        "correct": 35,
+        "complete_topics": 17,
+        "supported": 17,
+        "abstained": 18,
+        "gained": [],
+        "lost": []
+      },
+      "feedback": {
+        "calls": 1,
+        "correct": 36,
+        "complete_topics": 18,
+        "supported": 18,
+        "abstained": 18,
+        "gained": [
+          "holidays-inside"
+        ],
+        "lost": []
+      },
+      "rank": {
+        "calls": 1,
+        "correct": 36,
+        "complete_topics": 18,
+        "supported": 18,
+        "abstained": 18,
+        "gained": [
+          "holidays-inside"
+        ],
+        "lost": []
+      },
+      "fixed": {
+        "calls": 1,
+        "correct": 35,
+        "complete_topics": 17,
+        "supported": 17,
+        "abstained": 18,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "paired": {
+      "guided_only": [],
+      "other_only": [],
+      "sign_p": null
+    },
+    "initial_grades": {
+      "verified": 17,
+      "abstained": 18,
+      "missing": 1
+    },
+    "distinct_scheduled": 2
+  }
+}

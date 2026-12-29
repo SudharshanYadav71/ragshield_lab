@@ -105,6 +105,37 @@ def check(root, port, scan, token):
                         headers={"Authorization": "Bearer " + token},
                     )
                     assert report.status_code == 200 and report.json() == scan
+                    metrics = client.get(f"https://127.0.0.1:{port}/metrics")
+                    metrics.raise_for_status()
+                    assert "no-store" in metrics.headers["cache-control"]
+                    assert "ragshield_requests_total 2" in metrics.text.splitlines()
+                    assert (
+                        "ragshield_request_duration_seconds_count 2"
+                        in metrics.text.splitlines()
+                    )
+                    assert all(
+                        value not in metrics.text
+                        for value in (token, scan["id"], "/api/")
+                    )
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            "-m",
+                            "backend.app.service_check",
+                            "--port",
+                            str(port),
+                            "--ca",
+                            str(cert),
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                        check=True,
+                    )
+                    assert (
+                        result.stdout.strip()
+                        == "Ready | 2 requests, 0 server errors, 0 rate limited"
+                    )
             finally:
                 if service.poll() is None:
                     service.terminate()
@@ -112,6 +143,8 @@ def check(root, port, scan, token):
         "configuration_checked": True,
         "verified_https_starts": 2,
         "live_and_ready_after_each_start": True,
+        "metrics_after_each_start": True,
+        "supervisor_check_after_each_start": True,
         "same_report_after_restart": True,
         "public_listener": False,
     }

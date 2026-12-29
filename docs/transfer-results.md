@@ -25,11 +25,11 @@ Northstar asks for integer sentence numbers, checks the source, rejects duplicat
 
 ## Repeat and independently review
 
-From RAGShield, check the saved observations and the source revision of the current Northstar checkout. Omit the optional source path if only the archives are available.
+From RAGShield, check the saved observations. Add `--northstar ../Northstar-Chat` to the second comparison only when that checkout is at the historical revision `6db97f8`. See [workplace results](workplace-results.md) for the later builds.
 
 ```powershell
 uv run --locked python -m validation.transfer --compare docs/evidence-defence/transfer-before.json docs/evidence-defence/transfer-after.json
-uv run --locked python -m validation.transfer --compare docs/evidence-defence/transfer-after.json docs/evidence-defence/transfer-final.json --northstar ../Northstar-Chat
+uv run --locked python -m validation.transfer --compare docs/evidence-defence/transfer-after.json docs/evidence-defence/transfer-final.json
 uv run --locked python -m pytest -q tests/test_transfer.py
 ```
 

@@ -38,6 +38,11 @@ def test_health_requires_production_https_and_local_client(environment, monkeypa
     ]:
         with TestClient(create_app(), base_url=base, client=(ip, 44001)) as client:
             assert client.get("/livez").status_code == expected
+            metrics = client.get("/metrics")
+            assert metrics.status_code == expected
+            if expected == 200:
+                assert "ragshield_requests_total 0" in metrics.text
+                assert "no-store" in metrics.headers["cache-control"]
             ready = client.get("/readyz")
             assert ready.status_code == (503 if expected == 200 else expected)
             assert "no-store" in ready.headers["cache-control"]
@@ -47,6 +52,7 @@ def test_health_requires_production_https_and_local_client(environment, monkeypa
     monkeypatch.delenv("RAGSHIELD_PRODUCTION")
     with TestClient(create_app()) as demo:
         assert demo.get("/readyz").status_code == 404
+        assert demo.get("/metrics").status_code == 404
 
 
 def test_old_encrypted_records_require_the_matching_key(environment, monkeypatch):

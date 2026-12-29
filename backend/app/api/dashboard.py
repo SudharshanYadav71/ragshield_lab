@@ -75,12 +75,20 @@ def dashboard(
         facts = store.history("research.second_facts", 2) if northstar else []
         fact_review = None
         fact_reference = None
+        workplace_pairs = None
         if northstar:
             from ..research.fact_review import dashboard as summarize_facts
             from ..research.fact_review import published
 
             fact_review = summarize_facts(facts)
             fact_reference = published()
+            try:
+                from validation.pairs_review import published as workplace_results
+
+                workplace_pairs = workplace_results()
+            except (ImportError, OSError, ValueError, KeyError, TypeError, IndexError):
+                # Optional demo archives must not block access to operational data.
+                workplace_pairs = {"unavailable": True}
         guidance = None
         if plain:
             from ..research.release_review import advice
@@ -152,6 +160,7 @@ def dashboard(
             "second_facts": facts[0]["data"] if facts else None,
             "fact_review": fact_review,
             "fact_reference": fact_reference,
+            "workplace_pairs": workplace_pairs,
             "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],

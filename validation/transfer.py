@@ -39,20 +39,20 @@ def grade(case, row):
     return "verified" if fact.casefold() in text.casefold() else "wrong_fact"
 
 
-def audit(run):
+def audit(run, cases_by_split=CASES):
     if (
         run != stamp({k: v for k, v in run.items() if k != "id"})
         or run["version"] != VERSION
-        or run["catalog"] != fingerprint([CASES, study.BOOK])
+        or run["catalog"] != fingerprint([cases_by_split, study.BOOK])
         or run["policy"] != "v2"
         or run["engine"] != "MiniLM"
         or not re.fullmatch("[a-f0-9]{32}", run["revision"])
         or datetime.fromisoformat(run["started"]).tzinfo is None
-        or set(run["splits"]) != set(CASES)
+        or set(run["splits"]) != set(cases_by_split)
     ):
         raise ValueError("Invalid study conditions")
     seen = set()
-    for name, cases in CASES.items():
+    for name, cases in cases_by_split.items():
         for i, (case, row) in enumerate(zip(cases, run["splits"][name], strict=True)):
             if (
                 row["case"] != f"{name}-{i + 1:02}"
@@ -84,7 +84,7 @@ def audit(run):
     return seen
 
 
-async def collect():
+async def collect(cases_by_split=CASES):
     settings = Path(".local/northstar/link.json")
     link = Northstar(json.loads(settings.read_text("utf8"))["checks"])
     meta = await link.describe()
@@ -101,7 +101,7 @@ async def collect():
             or meta["engine"] != "MiniLM"
         ):
             raise ValueError("Requires the linked MiniLM public demo under v2")
-        for name, cases in CASES.items():
+        for name, cases in cases_by_split.items():
             rows = splits[name] = []
             for i, case in enumerate(cases, 1):
                 data, elapsed = await study.ask(client, case[2], progress)
@@ -122,17 +122,17 @@ async def collect():
             "started": started,
             "engine": meta["engine"],
             "revision": meta["revision"],
-            "catalog": fingerprint([CASES, study.BOOK]),
+            "catalog": fingerprint([cases_by_split, study.BOOK]),
             "splits": splits,
         }
     )
-    audit(run)
+    audit(run, cases_by_split)
     return run
 
 
-def compare(before, after):
+def compare(before, after, cases_by_split=CASES):
     if (
-        audit(before) & audit(after)
+        audit(before, cases_by_split) & audit(after, cases_by_split)
         or before["revision"] == after["revision"]
         or datetime.fromisoformat(before["started"])
         >= datetime.fromisoformat(after["started"])
@@ -143,7 +143,7 @@ def compare(before, after):
         return {r["case"] for r in rows if r["grade"] in {"verified", "abstained"}}
 
     summary = {}
-    for name in CASES:
+    for name in cases_by_split:
         earlier, later = (run["splits"][name] for run in (before, after))
         paired = paired_test(passed(later), passed(earlier))
         summary[name] = {
@@ -162,11 +162,29 @@ if __name__ == "__main__":
     actions.add_argument("--collect", type=Path)
     actions.add_argument("--compare", type=Path, nargs=2)
     parser.add_argument("--northstar", type=Path)
+    catalog = parser.add_mutually_exclusive_group()
+    catalog.add_argument(
+        "--fresh", action="store_true", help="Use the 24 fresh workplace questions"
+    )
+    catalog.add_argument(
+        "--holdout",
+        action="store_true",
+        help="Use the 20 final-build workplace questions",
+    )
     args = parser.parse_args()
+    cases = (
+        json.loads(Path(__file__).with_name("fresh_workplace.json").read_text("utf8"))
+        if args.fresh
+        else CASES
+    )
+    if args.holdout:
+        cases = json.loads(
+            Path(__file__).with_name("workplace_holdout.json").read_text("utf8")
+        )
     if args.collect:
         if args.collect.exists():
             parser.error("Choose a new file for the observation")
-        observed = asyncio.run(collect())
+        observed = asyncio.run(collect(cases))
         if args.northstar:
             check_sources(args.northstar, observed["engine"], observed["revision"])
         with args.collect.open("x", encoding="utf8") as f:
@@ -177,4 +195,4 @@ if __name__ == "__main__":
         before, after = (json.loads(p.read_text("utf8")) for p in args.compare)
         if args.northstar:
             check_sources(args.northstar, after["engine"], after["revision"])
-        print(json.dumps(compare(before, after), indent=2))
+        print(json.dumps(compare(before, after, cases), indent=2))

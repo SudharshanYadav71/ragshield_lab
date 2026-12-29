@@ -21,6 +21,7 @@ from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .core.health import install as install_health
+from .core.operations import ObserveAPI, Operations
 from .evaluation.metrics import compare
 from .feedback.chat import explain_chat
 from .feedback.walkthrough import Walkthrough, walkthrough
@@ -120,8 +121,10 @@ def create_app(
             www_redirect=False,
         )
     app.add_middleware(Boundary, local_only=local_only)
+    operations = Operations()
+    app.add_middleware(ObserveAPI, stats=operations)
     if os.getenv("RAGSHIELD_PRODUCTION") == "1":
-        install_health(app, store.check_storage)
+        install_health(app, store.check_storage, operations)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
@@ -129,6 +132,10 @@ def create_app(
 
     authenticate = authorization(token, store)
     router = APIRouter(prefix="/api/v1", dependencies=[Depends(authenticate)])
+
+    @router.get("/operations")
+    async def operations_snapshot():
+        return operations.snapshot()
 
     active = dashboard(
         router,

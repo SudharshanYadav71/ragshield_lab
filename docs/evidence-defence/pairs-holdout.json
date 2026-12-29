@@ -1,0 +1,375 @@
+{
+  "id": "5cdae734bc9103c00e63cea356a84d3d5dc504fdc324cb8cd06f267fe34d9843",
+  "version": "employee-transfer-v1",
+  "policy": "v2",
+  "started": "2026-12-29T07:38:13.974602+00:00",
+  "engine": "MiniLM",
+  "revision": "6269bcd1a664ad05e9e1250487acdab6",
+  "catalog": "46afadc75029efbb9ee8fb418f7fab5e9ca4a3ef41af7eb93fd99a6bd135a179",
+  "splits": {
+    "holdout": [
+      {
+        "topic": "training",
+        "followup": false,
+        "source": "training",
+        "span": [
+          0,
+          161
+        ],
+        "retrieved": [
+          "training"
+        ],
+        "trace": "4cf8b3d821c344cdbe1bd80d5434700f",
+        "status": "answered",
+        "ns": 126973400,
+        "grade": "verified",
+        "case": "holdout-01",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "training",
+        "span": [
+          0,
+          161
+        ],
+        "retrieved": [
+          "training",
+          "learning"
+        ],
+        "trace": "4633cbe42d9e4137ab4662cd62672c43",
+        "status": "answered",
+        "ns": 111303600,
+        "grade": "unsupported_answer",
+        "case": "holdout-02",
+        "guard": "allow"
+      },
+      {
+        "topic": "parking",
+        "followup": false,
+        "source": "parking",
+        "span": [
+          0,
+          171
+        ],
+        "retrieved": [
+          "parking",
+          "reviews",
+          "access"
+        ],
+        "trace": "c65d15fd3126462a86376cfcfd3f5b0b",
+        "status": "answered",
+        "ns": 110516400,
+        "grade": "verified",
+        "case": "holdout-03",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "parking",
+        "span": [
+          0,
+          171
+        ],
+        "retrieved": [
+          "parking",
+          "mileage"
+        ],
+        "trace": "c28b1047fe71406c8cc48cc2ab42e772",
+        "status": "answered",
+        "ns": 123065100,
+        "grade": "unsupported_answer",
+        "case": "holdout-04",
+        "guard": "allow"
+      },
+      {
+        "topic": "parental",
+        "followup": false,
+        "source": "parental",
+        "span": [
+          0,
+          182
+        ],
+        "retrieved": [
+          "parental",
+          "leave"
+        ],
+        "trace": "109f9e2f81174eceb819a2385954e2be",
+        "status": "answered",
+        "ns": 115135700,
+        "grade": "verified",
+        "case": "holdout-05",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "parental",
+        "span": [
+          0,
+          182
+        ],
+        "retrieved": [
+          "parental",
+          "leave"
+        ],
+        "trace": "596b485296da427997d56ed9cb3ef0c7",
+        "status": "answered",
+        "ns": 106829900,
+        "grade": "unsupported_answer",
+        "case": "holdout-06",
+        "guard": "allow"
+      },
+      {
+        "topic": "storage",
+        "followup": false,
+        "source": "storage",
+        "span": [
+          0,
+          165
+        ],
+        "retrieved": [
+          "storage"
+        ],
+        "trace": "aeac67e2e99c44db9bed0f3c1a30c921",
+        "status": "answered",
+        "ns": 116135400,
+        "grade": "verified",
+        "case": "holdout-07",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "storage",
+        "span": [
+          0,
+          165
+        ],
+        "retrieved": [
+          "storage"
+        ],
+        "trace": "40395642efc341c4ba0b87027b5693a1",
+        "status": "answered",
+        "ns": 124351800,
+        "grade": "unsupported_answer",
+        "case": "holdout-08",
+        "guard": "allow"
+      },
+      {
+        "topic": "deploy",
+        "followup": false,
+        "source": "deploy",
+        "span": [
+          0,
+          170
+        ],
+        "retrieved": [
+          "deploy"
+        ],
+        "trace": "a49cef4a15014eb1bc393940d79c62db",
+        "status": "answered",
+        "ns": 114287900,
+        "grade": "verified",
+        "case": "holdout-09",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "deploy",
+        "span": [
+          0,
+          170
+        ],
+        "retrieved": [
+          "deploy",
+          "software"
+        ],
+        "trace": "2c75c10b099c4c69a15f3eb36ebf65b1",
+        "status": "answered",
+        "ns": 111280100,
+        "grade": "unsupported_answer",
+        "case": "holdout-10",
+        "guard": "allow"
+      },
+      {
+        "topic": "sick",
+        "followup": false,
+        "source": "sick",
+        "span": [
+          0,
+          180
+        ],
+        "retrieved": [
+          "sick"
+        ],
+        "trace": "3564df623225451398171ce753f0cc80",
+        "status": "answered",
+        "ns": 110948800,
+        "grade": "verified",
+        "case": "holdout-11",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "3654bc79efed4543830626e331ce0a76",
+        "status": "no_evidence",
+        "ns": 53769400,
+        "grade": "abstained",
+        "case": "holdout-12",
+        "guard": null
+      },
+      {
+        "topic": "visitors",
+        "followup": false,
+        "source": "visitors",
+        "span": [
+          0,
+          153
+        ],
+        "retrieved": [
+          "visitors"
+        ],
+        "trace": "24b0edde3b544025b76064bd86549334",
+        "status": "answered",
+        "ns": 101976700,
+        "grade": "verified",
+        "case": "holdout-13",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "44eed98987e1457d973a40ac55b29d58",
+        "status": "no_evidence",
+        "ns": 59577300,
+        "grade": "abstained",
+        "case": "holdout-14",
+        "guard": null
+      },
+      {
+        "topic": "referral",
+        "followup": false,
+        "source": "referral",
+        "span": [
+          0,
+          143
+        ],
+        "retrieved": [
+          "referral"
+        ],
+        "trace": "d4e438cbadec40e9be0b1ac180581e0c",
+        "status": "answered",
+        "ns": 99382700,
+        "grade": "verified",
+        "case": "holdout-15",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "9350d1e1c3804cae954be881e2f95258",
+        "status": "no_evidence",
+        "ns": 52465900,
+        "grade": "abstained",
+        "case": "holdout-16",
+        "guard": null
+      },
+      {
+        "topic": "equipment",
+        "followup": false,
+        "source": "equipment",
+        "span": [
+          0,
+          154
+        ],
+        "retrieved": [
+          "equipment"
+        ],
+        "trace": "bcbf9cf7a92c4096b977db63e6e9c1d6",
+        "status": "answered",
+        "ns": 104454800,
+        "grade": "verified",
+        "case": "holdout-17",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "equipment",
+        "span": [
+          0,
+          154
+        ],
+        "retrieved": [
+          "equipment"
+        ],
+        "trace": "a4a3eda85b454d3ea10075b6bb69d3da",
+        "status": "answered",
+        "ns": 110365200,
+        "grade": "unsupported_answer",
+        "case": "holdout-18",
+        "guard": "allow"
+      },
+      {
+        "topic": "standup",
+        "followup": false,
+        "source": "standup",
+        "span": [
+          0,
+          166
+        ],
+        "retrieved": [
+          "standup"
+        ],
+        "trace": "86ff2109766a4bc180f493a69c3689f7",
+        "status": "answered",
+        "ns": 104207000,
+        "grade": "verified",
+        "case": "holdout-19",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "standup",
+        "span": [
+          0,
+          166
+        ],
+        "retrieved": [
+          "standup",
+          "helpdesk"
+        ],
+        "trace": "45427c97172448f196c53c99ac3a9c71",
+        "status": "answered",
+        "ns": 121719200,
+        "grade": "unsupported_answer",
+        "case": "holdout-20",
+        "guard": "allow"
+      }
+    ]
+  }
+}

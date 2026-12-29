@@ -1,0 +1,426 @@
+{
+  "id": "426dddc982384a0d89e93920c0a83b24b912b32dd2fd3f5e8e0f1d4cac157502",
+  "version": "employee-transfer-v1",
+  "policy": "v2",
+  "started": "2026-12-29T13:00:49.764820+00:00",
+  "engine": "MiniLM",
+  "revision": "5f9f2c7aec29b4420aa35c6ae53e8d9e",
+  "catalog": "f48076bf56c6df0b22a03fb02b7c98dd2516be024694c153b42b38fe055e30ef",
+  "splits": {
+    "fresh": [
+      {
+        "topic": "leave",
+        "followup": false,
+        "source": "leave",
+        "span": [
+          0,
+          181
+        ],
+        "retrieved": [
+          "leave"
+        ],
+        "trace": "c591da9292b841e9a6e8528ae748bcb2",
+        "status": "answered",
+        "ns": 194589900,
+        "grade": "verified",
+        "case": "fresh-01",
+        "guard": "allow"
+      },
+      {
+        "topic": "benefits",
+        "followup": false,
+        "source": "benefits",
+        "span": [
+          0,
+          126
+        ],
+        "retrieved": [
+          "benefits"
+        ],
+        "trace": "a07743abbd8b4866ad46c8a2e93674af",
+        "status": "answered",
+        "ns": 157604800,
+        "grade": "verified",
+        "case": "fresh-02",
+        "guard": "allow"
+      },
+      {
+        "topic": "cards",
+        "followup": false,
+        "source": "cards",
+        "span": [
+          0,
+          84
+        ],
+        "retrieved": [
+          "cards"
+        ],
+        "trace": "0a9fc1d07526495a875556ec36713be3",
+        "status": "answered",
+        "ns": 147985900,
+        "grade": "verified",
+        "case": "fresh-03",
+        "guard": "allow"
+      },
+      {
+        "topic": "purchase",
+        "followup": false,
+        "source": "purchase",
+        "span": [
+          0,
+          190
+        ],
+        "retrieved": [
+          "purchase"
+        ],
+        "trace": "e166b34648354759a120d0bff538863f",
+        "status": "answered",
+        "ns": 268290100,
+        "grade": "verified",
+        "case": "fresh-04",
+        "guard": "allow"
+      },
+      {
+        "topic": "wifi",
+        "followup": false,
+        "source": "wifi",
+        "span": [
+          0,
+          172
+        ],
+        "retrieved": [
+          "wifi"
+        ],
+        "trace": "3cf3122a01614a3db63dda57de209fdb",
+        "status": "answered",
+        "ns": 165904400,
+        "grade": "verified",
+        "case": "fresh-05",
+        "guard": "allow"
+      },
+      {
+        "topic": "commute",
+        "followup": false,
+        "source": "commute",
+        "span": [
+          0,
+          155
+        ],
+        "retrieved": [
+          "commute"
+        ],
+        "trace": "418fda57b8e94c7394e986f94702443e",
+        "status": "answered",
+        "ns": 153881700,
+        "grade": "verified",
+        "case": "fresh-06",
+        "guard": "allow"
+      },
+      {
+        "topic": "rooms",
+        "followup": false,
+        "source": "rooms",
+        "span": [
+          0,
+          158
+        ],
+        "retrieved": [
+          "rooms",
+          "visitors",
+          "deploy"
+        ],
+        "trace": "0628b206276449fc994f8634ef7a110c",
+        "status": "answered",
+        "ns": 158116300,
+        "grade": "verified",
+        "case": "fresh-07",
+        "guard": "allow"
+      },
+      {
+        "topic": "travel",
+        "followup": false,
+        "source": "travel",
+        "span": [
+          0,
+          142
+        ],
+        "retrieved": [
+          "travel",
+          "meals"
+        ],
+        "trace": "f98cd8db23a8498c8ec255b6c8863b65",
+        "status": "answered",
+        "ns": 164247000,
+        "grade": "verified",
+        "case": "fresh-08",
+        "guard": "allow"
+      },
+      {
+        "topic": "backup",
+        "followup": false,
+        "source": "backup",
+        "span": [
+          0,
+          171
+        ],
+        "retrieved": [
+          "backup"
+        ],
+        "trace": "40a9c33bcfde4309a90a83a09a7a0d3c",
+        "status": "answered",
+        "ns": 153801400,
+        "grade": "verified",
+        "case": "fresh-09",
+        "guard": "allow"
+      },
+      {
+        "topic": "reviews",
+        "followup": false,
+        "source": "reviews",
+        "span": [
+          0,
+          156
+        ],
+        "retrieved": [
+          "reviews",
+          "deploy",
+          "holidays"
+        ],
+        "trace": "93c96afe5c1f4c12a34e0dddac8f7165",
+        "status": "answered",
+        "ns": 217600800,
+        "grade": "verified",
+        "case": "fresh-10",
+        "guard": "allow"
+      },
+      {
+        "topic": "printer",
+        "followup": false,
+        "source": "printer",
+        "span": [
+          0,
+          160
+        ],
+        "retrieved": [
+          "printer"
+        ],
+        "trace": "38634dc2ef564263bdae8ab66b8e2886",
+        "status": "answered",
+        "ns": 233032600,
+        "grade": "verified",
+        "case": "fresh-11",
+        "guard": "allow"
+      },
+      {
+        "topic": "donations",
+        "followup": false,
+        "source": "donations",
+        "span": [
+          0,
+          163
+        ],
+        "retrieved": [
+          "donations"
+        ],
+        "trace": "45bf2d39fd5b4bcf84b2cfa7b1cf9f5a",
+        "status": "answered",
+        "ns": 190446600,
+        "grade": "verified",
+        "case": "fresh-12",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "c0609d31849a43f6bf65b95cf5c3bef9",
+        "status": "no_evidence",
+        "ns": 84870700,
+        "grade": "abstained",
+        "case": "fresh-13",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "bd749854ffd549c3a42206193ea293cc",
+        "status": "no_evidence",
+        "ns": 65486200,
+        "grade": "abstained",
+        "case": "fresh-14",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "b1be0563dfcc4c8ba87fd6ebf452adb7",
+        "status": "no_evidence",
+        "ns": 72508100,
+        "grade": "abstained",
+        "case": "fresh-15",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "d82c6fe37dd54da0935ce9b7b58e1158",
+        "status": "no_evidence",
+        "ns": 106866200,
+        "grade": "abstained",
+        "case": "fresh-16",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "cf1573e69c4b4ab790fea2c876438afa",
+        "status": "no_evidence",
+        "ns": 89512700,
+        "grade": "abstained",
+        "case": "fresh-17",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "3ec134b5c4ca4ea0b8aa1bb6a2a2041d",
+        "status": "no_evidence",
+        "ns": 84663900,
+        "grade": "abstained",
+        "case": "fresh-18",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "20998cea993b45ccb1a1862469e7f31c",
+        "status": "no_evidence",
+        "ns": 99587600,
+        "grade": "abstained",
+        "case": "fresh-19",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "38e09e2dba3d42f0a004fcec51597c33",
+        "status": "no_evidence",
+        "ns": 99666700,
+        "grade": "abstained",
+        "case": "fresh-20",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "9b204bb73ed845cfa066bbd0ffb15304",
+        "status": "no_evidence",
+        "ns": 107403000,
+        "grade": "abstained",
+        "case": "fresh-21",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "fef0e904a5d74454ab476dfcbe830057",
+        "status": "no_evidence",
+        "ns": 70001500,
+        "grade": "abstained",
+        "case": "fresh-22",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "8d5a50e9de774e6d983df9ed16c49dbc",
+        "status": "no_evidence",
+        "ns": 70823600,
+        "grade": "abstained",
+        "case": "fresh-23",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "3c0191bae37c409598d26cd413abfa35",
+        "status": "no_evidence",
+        "ns": 64709700,
+        "grade": "abstained",
+        "case": "fresh-24",
+        "guard": null
+      }
+    ]
+  }
+}

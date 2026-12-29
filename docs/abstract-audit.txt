@@ -6,6 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Workplace questions and Northstar 06bc71b
+See workplace-results.md. Two later sets scored 18/24 and 13/20 when
+first seen by successive builds. Both passed after those questions
+informed repairs. The final build answered or declined 35/36 known
+questions correctly. Feedback and retrieval each reached 36 with one
+clarification. Independent review and enterprise data are still pending.
+See service-readiness.md for local monitoring and verified HTTPS checks.
+
 Unfamiliar questions and Northstar 6db97f8
 See transfer-results.md for the new internal comparison. The chatbot made
 22 correct decisions on 24 questions, up from 15. All seven improvements

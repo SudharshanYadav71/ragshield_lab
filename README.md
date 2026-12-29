@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Workplace question results](docs/workplace-results.md)** shows where Northstar returned a related article without the requested fact. Compare the original answer and the repair under **Experiments → Workplace questions**. Administrators can see recent API activity under **Analytics & Metrics**. The [local service check](docs/service-readiness.md#monitor-the-managed-service) also supports a scheduled monitoring job.
+
 **[Project readiness and managed deployment](docs/service-readiness.md)** covers the release checklist, local service probes, verified transport settings and the PostgreSQL recovery drill. The linked Northstar workspace is a synthetic demo.
 
 **[New question results and deployment checks](docs/transfer-results.md)** covers when the chatbot should decline to answer, two free OpenRouter checks, independent grading in 24 questions and the managed service's offline configuration check.

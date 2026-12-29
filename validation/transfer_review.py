@@ -17,7 +17,7 @@ def review_set():
     return {"id": observed["id"], "rows": observed["splits"]["confirmation"]}
 
 
-def packet(report, reviewer):
+def packet(report, reviewer, questions=None):
     items = []
     for i, row in enumerate(report["rows"]):
         source = study.BOOK.get(row["source"])
@@ -25,7 +25,9 @@ def packet(report, reviewer):
         items.append(
             {
                 "id": item_id(report, reviewer, i),
-                "question": CASES["confirmation"][i][2],
+                "question": CASES["confirmation"][i][2]
+                if questions is None
+                else questions[i],
                 "citation": source["title"] if source else "",
                 "answer": source["body"][start:end] if source else "",
             }
