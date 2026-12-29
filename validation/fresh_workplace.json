@@ -1,0 +1,28 @@
+{
+  "fresh": [
+    ["leave","March 31","I couldn't use all my vacation last year. When do the rolled-over days expire?"],
+    ["benefits","first day","Will there be a waiting period for vision coverage when I join?"],
+    ["cards","manager-approved","Who decides the spending limit on a new corporate credit card?"],
+    ["purchase","two quotes","Procurement asked about bids for a $7,500 order. How many quotes do I need?"],
+    ["wifi","12 hours","A vendor has a visitor Wi-Fi pass. When will it stop working?"],
+    ["commute","$90","How much help can I get each month with my railway season ticket?"],
+    ["rooms","10 minutes","Does our meeting space get released if the organizer forgets to check in? How soon?"],
+    ["travel","economy","Which cabin should I select for a domestic business flight?"],
+    ["backup","Service Desk","Who should our team ask for help recovering a deleted shared folder?"],
+    ["reviews","April and October","Which months should I block on my calendar for performance appraisals?"],
+    ["printer","12 hours","I left a print job in the queue overnight. How long will it wait for me?"],
+    ["donations","Giving Hub","Which portal takes the charity receipt for our matching programme?"],
+    [null,null,"If I drive to a branch office, can I claim a bridge toll on top of mileage?"],
+    [null,null,"Does corporate card spending earn personal airline points?"],
+    [null,null,"Are course textbooks paid for separately from the tuition budget?"],
+    [null,null,"Is early boarding available on a domestic business flight?"],
+    [null,null,"Are we charged a cancellation fee for a desk reservation?"],
+    [null,null,"Does the health plan pay for prescription sunglasses?"],
+    [null,null,"Do I pay a fee if my staff badge needs replacement?"],
+    [null,null,"Can I get a payroll deduction for a charity donation?"],
+    [null,null,"Can I collect a teammate's package from the mailroom on their behalf?"],
+    [null,null,"Does the cafeteria stay open for bank holiday brunch?"],
+    [null,null,"Will a transfer to a new role cover moving costs?"],
+    [null,null,"Is a guest allowed to print in colour using the office printer?"]
+  ]
+}
