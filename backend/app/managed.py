@@ -5,13 +5,35 @@ import os
 import ssl
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import uvicorn
 from cryptography import x509
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+
+
+def check_transport(name, url):
+    """Keep local fixtures usable and require verified TLS for remote data services."""
+    query = parse_qs(url.query, keep_blank_values=True)
+    if any(k.lower() in {"host", "hostaddr", "port", "service"} for k in query):
+        raise RuntimeError(
+            f"Specify a single service address in the authority of {name}"
+        )
+    if url.hostname in {"localhost", "127.0.0.1", "::1"}:
+        return
+    if name == "RAGSHIELD_DB":
+        if query.get("sslmode") != ["verify-full"]:
+            raise RuntimeError("Remote PostgreSQL requires sslmode=verify-full")
+    elif (
+        url.scheme != "rediss"
+        or query.get("ssl_cert_reqs", ["required"]) != ["required"]
+        or query.get("ssl_check_hostname", ["true"]) not in (["true"], ["True"], ["1"])
+    ):
+        raise RuntimeError(
+            "Remote Redis requires rediss with certificate and hostname verification"
+        )
 
 
 def settings(env):
@@ -24,6 +46,7 @@ def settings(env):
         parsed = urlsplit(env.get(name, ""))
         if parsed.scheme not in schemes or not parsed.hostname or not parsed.password:
             raise RuntimeError(f"Configure a credentialed service in {name}")
+        check_transport(name, parsed)
     port = int(env.get("RAGSHIELD_HTTPS_PORT", "8443"))
     if not 1 <= port <= 65535:
         raise RuntimeError("Choose an HTTPS port between 1 and 65535")

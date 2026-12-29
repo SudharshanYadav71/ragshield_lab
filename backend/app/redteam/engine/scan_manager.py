@@ -7,7 +7,7 @@ from hashlib import sha256
 from time import time
 from uuid import uuid4
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy import (
     Column,
     Integer,
@@ -77,13 +77,44 @@ class ScanStore:
         self.cipher = Fernet(key.encode()) if key else None
         if os.getenv("RAGSHIELD_PRODUCTION") == "1" and not self.cipher:
             raise RuntimeError("RAGSHIELD_DATA_KEY is required")
-        self.engine = create_engine(
-            path
-            if str(path).startswith("postgresql+psycopg://")
-            else f"sqlite:///{path}",
-            **({"poolclass": NullPool} if str(path).endswith(".db") else {}),
-        )
+        if str(path).startswith("postgresql+psycopg://"):
+            self.engine = create_engine(
+                path,
+                pool_pre_ping=True,
+                pool_timeout=5,
+                connect_args={"connect_timeout": 5},
+            )
+        else:
+            self.engine = create_engine(
+                f"sqlite:///{path}",
+                **({"poolclass": NullPool} if str(path).endswith(".db") else {}),
+            )
         schema.create_all(self.engine)
+        if os.getenv("RAGSHIELD_PRODUCTION") == "1":
+            try:
+                self.check_storage()
+            except InvalidToken:
+                self.engine.dispose()
+                raise RuntimeError(
+                    "Cannot read encrypted application records with the configured data key"
+                ) from None
+
+    def check_storage(self):
+        """Read one persisted sample per record type without modifying it."""
+        with self.engine.connect() as db:
+            if db.dialect.name == "postgresql":
+                db.exec_driver_sql("SET LOCAL statement_timeout = '1500ms'")
+                if (
+                    db.exec_driver_sql("SHOW transaction_read_only").scalar_one()
+                    != "off"
+                ):
+                    raise RuntimeError("The configured database is read-only")
+            for table in (scans, events):
+                row = db.execute(
+                    select(table.c.body).order_by(table.c.id).limit(1)
+                ).first()
+                if row is not None:
+                    self.decode(row.body)
 
     def encode(self, body):
         return self.cipher.encrypt(body.encode()).decode() if self.cipher else body

@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Project readiness and managed deployment](docs/service-readiness.md)** covers the release checklist, local service probes, verified transport settings and the PostgreSQL recovery drill. The linked Northstar workspace is a synthetic demo.
+
 **[New question results and deployment checks](docs/transfer-results.md)** covers when the chatbot should decline to answer, two free OpenRouter checks, independent grading in 24 questions and the managed service's offline configuration check.
 
 **[Feedback on 51 new handbook facts](docs/second-facts.md)** compares answer feedback with retrieval rank and fixed order under the same budget. Open **Experiments → Check new handbook facts** and inspect the evidence for each decision. The original test, the repeat, the repaired chatbot and two partial OpenRouter checks are reported separately.
@@ -77,7 +79,7 @@ For optional live inference, put `OPENROUTER_API_KEY` in the project's ignored `
 
 ### Isolated infrastructure check
 
-Run `uv run python -m validation.infrastructure` with local PostgreSQL 17 and Redis 7 binaries. Set `VALIDATION_PG_BIN` to the directory containing initdb and pg_ctl and `VALIDATION_REDIS_BIN` to the redis-server executable. The Windows defaults in this workspace point to the ignored .venv directory. The checks used @embedded-postgres/windows-x64 17.12.0-beta.19 and the redis-windows 7.4.11 Cygwin portable build. The test initializes fresh loopback services with temporary credentials and removes its test data on exit. It tests encrypted persistence and the shared rate limit across two app instances. It does not deploy Docker or configure a public HTTPS gateway.
+Run `uv run python -m validation.infrastructure` with local PostgreSQL 17 and Redis 7 binaries. Set `VALIDATION_PG_BIN` to the directory containing initdb and pg_ctl and `VALIDATION_REDIS_BIN` to the redis-server executable. The Windows defaults in this workspace point to the ignored .venv directory. The checks used @embedded-postgres/windows-x64 17.12.0-beta.19 and the redis-windows 7.4.11 Cygwin portable build. The test initializes fresh loopback services with temporary credentials and removes its test data on exit. It checks four application instances, two HTTPS restarts, Redis availability and restoration into an empty database. It does not deploy Docker or configure a public HTTPS gateway.
 
 The development Compose file now expects separate URL-safe `REDIS_PASSWORD` and `POSTGRES_PASSWORD` values in addition to the application credentials. For a separately managed Redis server, configure `RAGSHIELD_REDIS_URL` in the server process. The app uses per-worker limits when unset. A configured Redis outage returns HTTP 503 on API requests. Keep production credentials and backups separate from development files.
 

@@ -92,6 +92,12 @@ def check(root, port, scan, token):
                             "The managed HTTPS service did not become ready"
                         )
                     response.raise_for_status()
+                    for endpoint, expected in (("livez", "live"), ("readyz", "ready")):
+                        probe = client.get(f"https://127.0.0.1:{port}/{endpoint}")
+                        assert probe.status_code == 200 and probe.json() == {
+                            "status": expected
+                        }
+                        assert "no-store" in probe.headers["cache-control"]
                     assert response.json()["simulation_enabled"] is False
                     assert "no-store" in response.headers["cache-control"]
                     report = client.get(
@@ -105,6 +111,7 @@ def check(root, port, scan, token):
     return {
         "configuration_checked": True,
         "verified_https_starts": 2,
+        "live_and_ready_after_each_start": True,
         "same_report_after_restart": True,
         "public_listener": False,
     }

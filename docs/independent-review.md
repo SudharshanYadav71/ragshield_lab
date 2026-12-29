@@ -53,7 +53,7 @@ For a separately managed service, `python -m backend.app.managed` listens on 127
 | Setting | Purpose |
 |---|---|
 | `RAGSHIELD_PRODUCTION=1`, `RAGSHIELD_TENANT` | Enable production controls and identify the workspace |
-| `RAGSHIELD_DB`, `RAGSHIELD_REDIS_URL` | Authenticated PostgreSQL using the psycopg driver and a Redis URL |
+| `RAGSHIELD_DB`, `RAGSHIELD_REDIS_URL` | Authenticated PostgreSQL using the psycopg driver and a Redis URL. See the [managed service guide](service-readiness.md) for remote TLS requirements. |
 | `RAGSHIELD_TOKEN`, `RAGSHIELD_SIGNING_KEY`, `RAGSHIELD_DATA_KEY` | Separate administrator and signing credentials of at least 32 characters and a valid Fernet data key |
 | `RAGSHIELD_TLS_CERT`, `RAGSHIELD_TLS_KEY` | Paths to a provisioned certificate chain and its separate private key |
 | `RAGSHIELD_HTTPS_PORT` | Optional private listener port |

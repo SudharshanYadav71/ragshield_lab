@@ -20,6 +20,7 @@ from . import handbook_guard
 from .api.dashboard import dashboard, serve
 from .core.auth import authorization
 from .core.boundary import Boundary
+from .core.health import install as install_health
 from .evaluation.metrics import compare
 from .feedback.chat import explain_chat
 from .feedback.walkthrough import Walkthrough, walkthrough
@@ -103,6 +104,7 @@ def create_app(
                 task.cancel()
                 with suppress(asyncio.CancelledError):
                     await task
+            await asyncio.to_thread(store.engine.dispose)
 
     app = FastAPI(
         title="RAGShield",
@@ -118,6 +120,8 @@ def create_app(
             www_redirect=False,
         )
     app.add_middleware(Boundary, local_only=local_only)
+    if os.getenv("RAGSHIELD_PRODUCTION") == "1":
+        install_health(app, store.check_storage)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):

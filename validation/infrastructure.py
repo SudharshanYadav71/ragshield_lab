@@ -18,6 +18,7 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from backend.app.main import create_app
+from backend.app.redteam.engine.scan_manager import ScanStore, schema
 from validation.https_check import check as check_https
 
 
@@ -93,6 +94,69 @@ def sandbox(root, pg, rdb):
         subprocess.run([*ctl, "-m", "fast", "stop"], check=True, timeout=70)
 
 
+def recovery_drill(folder, scan):
+    """Round-trip only the disposable fixture through a second, empty database."""
+    url = os.environ["RAGSHIELD_DB"]
+    if not url.startswith("postgresql+psycopg://lab:") or "@127.0.0.1:" not in url:
+        raise RuntimeError("Expected the local validation cluster")
+    source = url.replace("+psycopg", "", 1)
+    target = url.rsplit("/", 1)[0] + "/recovery"
+    counts = {}
+    with psycopg.connect(source, autocommit=True) as db:
+        if db.info.host != "127.0.0.1" or db.info.dbname != "postgres":
+            raise RuntimeError("Expected the isolated loopback fixture")
+        db.execute("CREATE DATABASE recovery")
+        with db.transaction():
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            for name in schema.tables:
+                table = psycopg.sql.Identifier(name)
+                counts[name] = db.execute(
+                    psycopg.sql.SQL("SELECT count(*) FROM {}").format(table)
+                ).fetchone()[0]
+                statement = psycopg.sql.SQL("COPY {} TO STDOUT (FORMAT BINARY)").format(
+                    table
+                )
+                with (
+                    db.cursor().copy(statement) as stream,
+                    (folder / name).open("xb") as output,
+                ):
+                    for chunk in stream:
+                        output.write(chunk)
+
+    restored = ScanStore(target)
+    try:
+        with psycopg.connect(target.replace("+psycopg", "", 1)) as db:
+            for name, count in counts.items():
+                table = psycopg.sql.Identifier(name)
+                statement = psycopg.sql.SQL(
+                    "COPY {} FROM STDIN (FORMAT BINARY)"
+                ).format(table)
+                with (
+                    db.cursor().copy(statement) as stream,
+                    (folder / name).open("rb") as data,
+                ):
+                    while chunk := data.read(65536):
+                        stream.write(chunk)
+                assert (
+                    db.execute(
+                        psycopg.sql.SQL("SELECT count(*) FROM {}").format(table)
+                    ).fetchone()[0]
+                    == count
+                )
+            db.execute(
+                "SELECT setval(pg_get_serial_sequence('audit_logs','id'), max(id)) FROM audit_logs"
+            )
+        restored.check_storage()
+        assert restored.get(scan["id"]).model_dump(mode="json") == scan
+        prior = restored.history("scan.completed", 1)[0]
+        assert prior["data"]["scan"] == scan["id"]
+        restored.log("recovery.checked", {"restored": True})
+        assert restored.history(limit=1)[0]["id"] > prior["id"]
+    finally:
+        restored.engine.dispose()
+    return {"tables": len(counts), "same_report": True, "audit_read_and_append": True}
+
+
 def verify(conn, folder):
     token = secrets.token_hex(32)
     os.environ.update(
@@ -108,10 +172,14 @@ def verify(conn, folder):
         return TestClient(
             create_app(),
             base_url="https://testserver/api/v1/",
+            client=("127.0.0.1", 49999),
             headers={"Authorization": "Bearer " + token},
         )
 
     with client() as a, client() as b:
+        assert a.get("https://testserver/livez").json() == {"status": "live"}
+        assert a.get("https://testserver/readyz").json() == {"status": "ready"}
+        assert not list(conn.scan_iter("ragshield:rate:*"))
         assert a.get("http://testserver/api/v1/dashboard").status_code == 403
         r = a.post("redteam/regression", json={})
         r.raise_for_status()
@@ -157,14 +225,21 @@ def verify(conn, folder):
                 f"redis://127.0.0.1:{offline.getsockname()[1]}/0"
             )
             with client() as unavailable:
+                assert unavailable.get("https://testserver/livez").status_code == 200
+                probe = unavailable.get("https://testserver/readyz")
+                assert probe.status_code == 503 and probe.json() == {
+                    "status": "unavailable"
+                }
                 assert unavailable.get("reports/" + scan["id"]).status_code == 503
         finally:
             os.environ["RAGSHIELD_REDIS_URL"] = original
+    recovery = recovery_drill(folder, scan)
     tls = check_https(folder, port(), scan, token)
     return {
         "observed": datetime.now(UTC).isoformat(),
         "scope": "Isolated loopback PostgreSQL and Redis, application clients and HTTPS service restarts",
         "transport": tls,
+        "restored_fixture": recovery,
         "concurrency": {
             "apps": len(workers),
             "requests": len(codes),
@@ -181,6 +256,8 @@ def verify(conn, folder):
             "counter expires within 60 seconds",
             "reopened apps share one concurrent request budget",
             "Redis outage returned 503",
+            "Redis outage left liveness at 200 and readiness at 503",
+            "Probes did not consume request budgets",
         ],
     }
 
