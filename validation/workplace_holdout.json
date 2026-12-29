@@ -1,0 +1,24 @@
+{
+  "holdout": [
+    ["training","10 working days","Just started here. How soon do I have to finish the mandatory security awareness course?"],
+    [null,null,"If I miss security awareness training, will I have to pay for the course myself?"],
+    ["parking","east entrance","Cycling to the office tomorrow. Where can I lock my bike?"],
+    [null,null,"Can I charge my electric car for free in the staff car park?"],
+    ["parental","16 weeks","We're adopting a baby. How long is the paid leave for new parents?"],
+    [null,null,"Does adopting twins entitle me to double the parental leave allowance?"],
+    ["storage","3 years","We closed the project yesterday. How long do we keep the project records in our archive?"],
+    [null,null,"How many gigabytes of storage does each team get for archived projects?"],
+    ["deploy","Tuesdays and Thursdays","We're planning a standard software release. Which days are in our deployment window?"],
+    [null,null,"Which executive approves a weekend emergency release?"],
+    ["sick","3 consecutive working days","Been off sick all week. At what point do I need a doctor's note?"],
+    [null,null,"Can I convert my unused sick leave into cash in December?"],
+    ["visitors","1 working day","Clients coming in for a workshop next week. How far ahead should I register our visitors?"],
+    [null,null,"Can a guest bring their dog into the building for a meeting?"],
+    ["referral","90 days","Someone I referred just joined. How long do they need to stay before I earn the referral bonus?"],
+    [null,null,"Can two colleagues split a referral bonus for the same candidate?"],
+    ["equipment","3 business days","Roughly how long does it take for a standard laptop request to go through?"],
+    [null,null,"Do standard laptops come with a three-year warranty?"],
+    ["standup","every other Monday","What day of the week does engineering normally do sprint planning?"],
+    [null,null,"Do interns get overtime pay for attending sprint planning outside their normal hours?"]
+  ]
+}
