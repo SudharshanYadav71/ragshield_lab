@@ -1,0 +1,3 @@
+# Confirmation on previously unused wording
+
+Compare Northstar d57ba1a and the revised article rules on exactly sixteen synthetic questions, eight answerable and eight without a documented provision. Both implementations and the question list are written before collecting this set. No tuning between runs. This small set is intentionally relevant to the modified topics. It measures transfer to other wording within the same handbook, without independent external authorship or real employee messages. Score with validation.transfer on both versions. Count gains and losses on each question and report all misses. Do not combine these outcomes with the 36-topic method comparison.

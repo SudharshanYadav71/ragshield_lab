@@ -1,0 +1,20 @@
+{
+  "confirmation":[
+    ["equipment","cost centre and manager","Ordering a replacement headset. What should I put in the hardware requisition?"],
+    ["onboarding","manager","I'm a new hire. Who should I sit down with to plan my first week here?"],
+    ["helpdesk","around the clock","I submitted an urgent ticket late at night. When is the queue monitored?"],
+    ["leave","5 working days","How early do we normally need to apply for vacation?"],
+    ["learning","manager approval","Before I sign up for a skills training course, whose approval is required?"],
+    ["internet","service period and total charge","Which details have to show on the ISP invoice I upload?"],
+    ["mail","mailbox owner","Can anyone approve my access to the shared inbox or does the request need someone specific?"],
+    ["hybrid","People Hub","Where do we file the weekly rota for a mix of office days and remote days?"],
+    [null,null,"Is there a separate policy for printing via a tablet?"],
+    [null,null,"Is a gift to an overseas nonprofit eligible for matching?"],
+    [null,null,"Can we split a purchase order across two budgets?"],
+    [null,null,"Does my employer cover damaged baggage on a business trip?"],
+    [null,null,"Is there a daily late fee for leaving a box at the mailroom?"],
+    [null,null,"Can I lend my parking permit to a colleague while I'm away?"],
+    [null,null,"Are restaurant vouchers included with an overnight stay?"],
+    [null,null,"Can I bring a family member to employee orientation?"]
+  ]
+}
