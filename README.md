@@ -12,6 +12,12 @@ The assistant checks access before matching specific public procedures. It disti
 
 Run `uv run --locked python -m pytest -q test_procedure_topics.py` to check these decisions. See the [matched study and repair check](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/second-facts.md) for the observed results.
 
+## Questions outside handbook coverage
+
+Northstar checks whether an explicitly requested item is mentioned in the employee's accessible handbook. It also distinguishes earlier file versions from sharing settings, home broadband reimbursements from work schedules and fitness receipts from general expenses. The coverage check uses vocabulary and rules. Unfamiliar synonyms can still lead to a missed answer.
+
+OpenRouter selections must identify a complete excerpt. The protected review reports a short failure category when available. It does not forward upstream errors or release text from an invalid citation. See the [new employee questions and free-model observations](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/transfer-results.md).
+
 ## Public answer comparison
 
 General questions about the approved payroll sharing channel, missing leave bookings and advance notice for a vacation now route to public procedure articles. Employee records remain outside this demo. The handbook also recognizes specific Spanish and Hindi questions about annual leave allowances, learning budgets, remote days and expense deadlines. It quotes the original English text. Coverage is limited to these phrase patterns.

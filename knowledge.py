@@ -15,6 +15,18 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "internet",
+        r"internet|broadband|connectivity|wi fi|wifi",
+        r"stipend|reimburse\w*|refund|bills?|claim|allowance|subsidy|benefit|monthly",
+        r"visitors?|guests?|hotels?|conference|travel",
+    ),
+    (
+        "wellbeing",
+        r"gyms?|wellness|fitness|yoga|wellbeing",
+        r"receipts?|claims?|refunds?|allowance|fees?|membership|reimburse\w*|costs?",
+        r"equipment|hotel|training|conference",
+    ),
+    (
         "backup",
         r"files?|documents?|folders?|team drive|spreadsheets?|workbooks?",
         (
@@ -266,6 +278,10 @@ def requested_item(question):
             "maximum",
             "minimum",
             "cap",
+            "ceiling",
+            "threshold",
+            "monthly",
+            "weekly",
             "allowance",
             "window",
             "charge",

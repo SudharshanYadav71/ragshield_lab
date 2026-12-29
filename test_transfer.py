@@ -26,6 +26,9 @@ def test_unsupported_detail_has_no_source(question):
         ("Is there a limit on hotel bookings?", "travel"),
         ("Does the benefits plan cover dental?", "benefits"),
         ("Is there a gym allowance?", "wellbeing"),
+        ("When is a fitness class reimbursement receipt due?", "wellbeing"),
+        ("Is there a ceiling on the home internet subsidy?", "internet"),
+        ("How much can I claim back for remote work broadband?", "internet"),
     ],
 )
 def test_supported_detail_has_a_source(question, source):
