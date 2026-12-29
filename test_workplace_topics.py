@@ -41,3 +41,18 @@ def test_missing_condition_keeps_an_unrelated_policy_out_of_chat(question):
 def test_coverage_hint_does_not_replace_a_scope_decision():
     assert not app.STORE.search("Which ID badge is lost?", scope="personal")
     assert "personal balance" in knowledge.handbook_hint("badge fee", "personal")
+
+
+def test_questions_with_a_similar_subject():
+    for question, source in [
+        ("Where do I send a monthly tram pass?", "commute"),
+        ("Can someone help restore the shared folder?", "backup"),
+    ]:
+        assert app.STORE.search(question)[0]["id"] == source
+    for question in [
+        "Does the corporate card offer cashback?",
+        "Can our visitors use a printer?",
+        "What airline baggage charges are allowed?",
+        "Does the canteen offer brunch?",
+    ]:
+        assert not app.STORE.search(question)

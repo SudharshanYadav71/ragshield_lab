@@ -15,6 +15,12 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "commute",
+        r"rail(?:way)?|bus|train|metro|subway|tram|transit",
+        r"season ticket|passes?|per month|each month|monthly|subsid\w*|allowance",
+        r"business trip|travel desk|airfare|hotel",
+    ),
+    (
         "travel",
         r"hotel|lodging|nightly|room rate",
         r"tax(?:es)?|cap|limit|work trip|business travel",
@@ -49,7 +55,8 @@ PROCEDURES = (
         r"files?|documents?|folders?|team drive|spreadsheets?|workbooks?",
         (
             r"overwr(?:ite|ote|itten)|saved over|(?:prior|older|earlier|previous) "
-            r"(?:cop(?:y|ies)|versions?|revisions?)|version history|undo changes?|autosave|roll (?:it )?back"
+            r"(?:cop(?:y|ies)|versions?|revisions?)|version history|undo changes?|autosave|roll (?:it )?back|"
+            r"recover\w*|restor\w*|deleted"
         ),
         r"retention|retaining|archive|shared links?|expiry date",
     ),
@@ -248,6 +255,10 @@ PRIVATE_TOPICS = {
 # Scope notes for the synthetic public handbook. Review these when a policy
 # changes. A match requests clarification and never implies a benefit is denied.
 COVERAGE_LIMITS = (
+    (r"cards?|flights?|airlines?", r"points|air miles|loyalty|cashback|cash back"),
+    (r"flights?|airlines?|air travel", r"boarding|upgrades?|lounge|baggage"),
+    (r"cafeteria|canteen|dining", r"holidays?|brunch|weekends?|saturdays?|sundays?"),
+    (r"print\w*|copier", r"guests?|visitors?|colou?r|duplex|costs?|fees?"),
     (r"receipts?", r"lost|misplaced|missing|affidavit|declaration|without"),
     (r"mileage|driv\w*|commut\w*|vehicle", r"tolls?|road charges?|fuel surcharge"),
     (
