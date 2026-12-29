@@ -159,6 +159,12 @@ uv run python verify.py --openrouter --record
 
 This sends one synthetic annual leave question to the free route. A successful response must contain the expected fact and citation. It is recorded separately. Model mode transmits the question and approved references to an external provider. Use synthetic content only. The privacy sample is restricted to local mode.
 
+## Checking policy details
+
+Use Local handbook and ask “Roughly how long does it take for a standard laptop request to go through?” The equipment article gives a three-business-day estimate. Ask “Do standard laptops come with a three-year warranty?” The article has no warranty terms, so Northstar should explain that the detail could not be confirmed.
+
+After access checks and ranking, the chatbot checks the top article body for requested conditions including warranties, capacity, overtime and emergency arrangements. These checks use a small set of related terms. Wording outside that set can still be missed, and matching a term alone cannot establish that the article fully answers a question. Review the rules whenever the handbook changes. See the [workplace study on main](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/workplace-results.md) for measured results.
+
 ## Limits
 
 This project is a local integration demonstrator. The demo service has a public demo token. Keep both servers on loopback. Regular service deployments require a dedicated SDK credential, authenticated tenant and role mapping, managed secrets, TLS, approved corpus ingestion, independent integrity checks, retention controls and broader evaluation. A selected answer can still be irrelevant. Local account and department tests use synthetic identities. No enterprise identity provider or production data was tested. The verifier recognizes local demo ports 8018 and 8019. Use the dashboard to run registered checks. The synthetic suite cannot establish general attack resistance.

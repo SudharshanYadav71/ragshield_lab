@@ -301,6 +301,29 @@ COVERAGE_LIMITS = (
 )
 
 
+# Evidence required by the kind of detail requested, regardless of department.
+# An article tag or a second unrelated result cannot supply a missing condition.
+DETAIL_EVIDENCE = tuple(
+    re.compile(rf"\b(?:{terms})\b", re.IGNORECASE)
+    for terms in (
+        r"warrant(?:y|ies)|guarantees?|extended cover",
+        r"gigabytes?|terabytes?|megabytes?|[gmt]b|storage quotas?|storage capacity",
+        r"overtime|time and a half|compensatory time|comp time",
+        r"twins?|triplets?|multiple births?|multiple adoptions?",
+        r"emergenc(?:y|ies)|urgent|hotfix(?:es)?",
+        r"weekends?|saturdays?|sundays?",
+        r"charg(?:e|ing) (?:my |an? |the )?(?:electric |hybrid )?(?:cars?|vehicles?|evs?)|ev charg\w*|charging stations?",
+        r"pay (?:for [a-z ]{1,45} )?(?:myself|personally|out of pocket)|at my (?:own )?expense|out of pocket",
+    )
+)
+
+
+def covers_details(question, passage):
+    query = normalized_words(question)
+    body = normalized_words(passage)
+    return all(not term.search(query) or term.search(body) for term in DETAIL_EVIDENCE)
+
+
 def missing_coverage(words):
     """This demo has no policy for these benefits or workplace amenities.
 
@@ -551,6 +574,14 @@ class Handbook:
         )
 
     def search(self, question, previous_source=None, *, scope=None):
+        candidates = self._rank(question, previous_source, scope=scope)
+        if not candidates or not covers_details(question, candidates[0]["text"]):
+            return []
+        return [candidates[0]] + [
+            doc for doc in candidates[1:] if covers_details(question, doc["text"])
+        ]
+
+    def _rank(self, question, previous_source=None, *, scope=None):
         # A generic word such as "access" must not route a request for an
         # unavailable article to an unrelated account recovery procedure.
         scope = scope or self.chat_scope(question, previous_source)

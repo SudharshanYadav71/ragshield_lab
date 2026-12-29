@@ -25,7 +25,14 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import accounts
 from checks import APPROVED, PROTECTED, REVISION, bind
-from knowledge import STOP, Handbook, handbook_hint, is_follow_up, scoped
+from knowledge import (
+    STOP,
+    Handbook,
+    covers_details,
+    handbook_hint,
+    is_follow_up,
+    scoped,
+)
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = dotenv_values(ROOT / ".env", interpolate=False)
@@ -810,6 +817,16 @@ async def respond(
         )
         # Guidance is interface text, never a cited answer or a successful check.
         hint = handbook_hint(item.question, classification) if not candidates else None
+        if (
+            not hint
+            and not candidates
+            and classification == "ordinary"
+            and not covers_details(item.question, "")
+        ):
+            hint = (
+                "I couldn't confirm that specific condition in the handbook. "
+                "Please check with the team responsible for the policy."
+            )
         if follow_up and not candidates:
             hint = "Which handbook topic do you mean? For example, ask “What is the deadline for expense claims?”"
         return {

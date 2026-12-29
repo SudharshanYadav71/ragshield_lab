@@ -56,3 +56,27 @@ def test_questions_with_a_similar_subject():
         "Does the canteen offer brunch?",
     ]:
         assert not app.STORE.search(question)
+
+
+@pytest.mark.parametrize(
+    "question, passage",
+    [
+        ("How much storage capacity is included?", "The quota is 5 GB."),
+        ("Is there a warranty?", "Equipment warranties last one year."),
+        ("Are weekend emergencies covered?", "Emergency calls are taken on Saturdays."),
+        ("Do I get comp time?", "Overtime must be pre-approved."),
+        ("Can I charge my electric car?", "EV charging is available."),
+        ("How is leave for twins handled?", "Multiple births follow this schedule."),
+        ("Do I pay for the class myself?", "No out of pocket payment is required."),
+    ],
+)
+def test_specific_condition_requires_passage_support(question, passage):
+    assert not knowledge.covers_details(question, "Contact your manager.")
+    assert knowledge.covers_details(question, passage)
+
+
+def test_each_condition_must_be_covered():
+    assert not knowledge.covers_details(
+        "Emergency weekend support?", "Emergency support on weekdays."
+    )
+    assert knowledge.covers_details("When is support available?", "Weekdays only.")
