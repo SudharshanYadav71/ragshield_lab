@@ -301,6 +301,12 @@ def sentences(text):
 def local_excerpt(question, doc):
     """Prefer a directly matching fact. Keep procedures and ambiguous passages intact."""
     text = doc["text"]
+    # The weekly schedule contains complementary remote and in-office counts.
+    # A shared term such as "week" cannot determine which number was requested.
+    if doc.get("id") == "hybrid" and re.search(
+        r"\b(?:days?|week|weekly)\b", question, re.IGNORECASE
+    ):
+        return text
     if re.fullmatch(
         r"(?:what(?:'s| is)|when is) the deadline\??", question, re.IGNORECASE
     ):

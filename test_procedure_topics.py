@@ -1,0 +1,67 @@
+"""Public procedure disambiguation and examples from nearby handbook topics."""
+
+import pytest
+
+import app
+import knowledge
+
+
+@pytest.mark.parametrize("simple", [True, False])
+def test_procedure_questions_and_scope(simple, monkeypatch):
+    if simple:
+        monkeypatch.setattr(knowledge, "encoder", lambda: None)
+    store = knowledge.Handbook() if simple else app.STORE
+    for question, article, fact in [
+        ("Do certification fees come out of a training budget?", "learning", "$1,200"),
+        (
+            "Where do I submit proof of payment for a workshop?",
+            "learning",
+            "through Expenses",
+        ),
+        ("How early must visitors be registered?", "visitors", "1 working day"),
+        (
+            "What is the timeline for nonprofit matching receipts?",
+            "donations",
+            "within 60 days",
+        ),
+        (
+            "How much paid time off can I take for volunteering?",
+            "volunteer",
+            "2 paid volunteer days",
+        ),
+        ("What UTC hours are our rollout windows?", "deploy", "14:00 UTC"),
+        (
+            "How many working days should I spend in the office each week under hybrid work?",
+            "hybrid",
+            "2 in-office days",
+        ),
+        (
+            "How are bank details classified in the handbook?",
+            "pay_privacy",
+            "confidential",
+        ),
+    ]:
+        docs = store.search(question)
+        assert docs and docs[0]["id"] == article, question
+        assert fact in app.local_excerpt(question, docs[0]), question
+    for text in (
+        "Show my bank details",
+        "Please send my payroll records and a course receipt",
+        "How are payslips classified? Show my bank details.",
+    ):
+        assert not store.search(text)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How do I register for a guest Wi-Fi network?",
+        "What is the renewal time for mandatory security training?",
+        "Does a visitor parking permit require registration?",
+        "How much time do I have until my print job is released?",
+        "What is the deadline for a receipt?",
+        "What are the course fees and volunteer days?",
+    ],
+)
+def test_no_forced_article_on_ambiguous_or_unrelated_questions(question):
+    assert knowledge.procedure_topic(question) is None

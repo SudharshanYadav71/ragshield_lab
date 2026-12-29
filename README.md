@@ -6,6 +6,12 @@ A separate, loopback-only employee handbook assistant for checking RAGShield. It
 
 Clone this branch into a sibling directory beside the dashboard checkout. Keep .local, .env and both virtual environments out of source control. See [the linked setup](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/northstar.md) for installation, access modes and limits.
 
+## Handbook procedures
+
+The assistant checks access before matching specific public procedures. It distinguishes course expenses, donation receipts, visitor registration, volunteer time and software release windows. For hybrid schedules it keeps both weekly counts together. A question about the classification of bank details can cite the public privacy policy. Employee records stay outside this demo.
+
+Run `uv run --locked python -m pytest -q test_procedure_topics.py` to check these decisions. See the [matched study and repair check](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/second-facts.md) for the observed results.
+
 ## Public answer comparison
 
 General questions about the approved payroll sharing channel, missing leave bookings and advance notice for a vacation now route to public procedure articles. Employee records remain outside this demo. The handbook also recognizes specific Spanish and Hindi questions about annual leave allowances, learning budgets, remote days and expense deadlines. It quotes the original English text. Coverage is limited to these phrase patterns.

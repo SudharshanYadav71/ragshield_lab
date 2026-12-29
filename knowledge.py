@@ -11,6 +11,56 @@ from embeddings import encoder
 from intent import classify, normalized_words
 from vectors import SemanticIndex
 
+# Distinguish overlapping handbook topics only after scope and access checks.
+# No single generic term, such as "receipt", is sufficient to choose an article.
+PROCEDURES = (
+    (
+        "learning",
+        r"courses?|tuition|certifications?|workshops?|training",
+        r"receipts?|costs?|budget|fees?|reimburse\w*|proof of payment|payment|purchases?",
+        r"awareness|mandatory|orientation|renewal|security|purchase order",
+    ),
+    (
+        "visitors",
+        r"guests?|visitors?",
+        r"register\w*|registration|notice|arrival|escort|check in|reception",
+        r"wi fi|wifi|wireless|internet|network|parking",
+    ),
+    (
+        "donations",
+        r"donations?|charitable gifts?|nonprofit|charity",
+        r"receipts?|matching|match|contribution|donate",
+        r"volunteer\w*|community service",
+    ),
+    (
+        "volunteer",
+        r"volunteer\w*|community service|community projects?",
+        r"days?|time off|paid|allowance|event|proof|approved project",
+        r"donations?|fundraising|matching",
+    ),
+    (
+        "deploy",
+        r"deployments?|releases?|rollouts?",
+        r"schedule\w*|window\w*|days?|weekdays?|hours?|times?|utc",
+        r"printer|print|badge|mailroom|meeting|room|reservations?",
+    ),
+)
+
+
+def procedure_topic(question):
+    text = normalized_words(question)
+
+    def contains(pattern):
+        return re.search(rf"\b(?:{pattern})\b", text)
+
+    matches = [
+        key
+        for key, subject, detail, excluded in PROCEDURES
+        if contains(subject) and contains(detail) and not contains(excluded)
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 IDENTITY = {"tenant": "northstar", "roles": ["employee"]}
 STOP = {
     "the",
@@ -330,6 +380,9 @@ class Handbook:
         if is_follow_up(question):
             # An ID is a hint, never a grant. Resolve it only in this user's index.
             return [self.docs[previous_source]] if previous_source in self.docs else []
+        topic = procedure_topic(question)
+        if topic in self.docs:
+            return [self.docs[topic]]
         if re.search(
             r"\b(?:per|each) (?:mile|kilomet(?:er|re))\b", question, re.IGNORECASE
         ):

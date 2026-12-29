@@ -152,7 +152,10 @@ annual_policy = terms(
     r"(?:may|can) (?:we|i) (?:use|take|request|book)"
 )
 annual_topic = terms(r"vacation|annual leave|pto|paid time off")
-other_leave = terms(r"parental|sick|volunteer|bereavement|medical|maternity|paternity")
+other_leave = terms(
+    r"parental|sick|volunteer(?:ing)?|community (?:service|projects?)|"
+    r"bereavement|medical|maternity|paternity"
+)
 
 
 record_topic = terms(
@@ -188,7 +191,7 @@ def _clause(words):
         return Route("employee_record")
     # Full procedural questions only. A keyword such as "policy" must never
     # turn an embedded record lookup into a handbook request.
-    if channel_guide.fullmatch(words):
+    if channel_guide.fullmatch(words) or classification_guide.fullmatch(words):
         return Route(article="pay_privacy")
     if booking_guide.fullmatch(words):
         return Route(article="time_help")
@@ -234,6 +237,12 @@ def _clause(words):
     return Route()
 
 
+classification_guide = re.compile(
+    r"(?:how (?:do we|does (?:northstar|the (?:company|handbook))) classify "
+    r"(?:bank details|banking information|payslips|salary information)|"
+    r"how (?:are (?:bank details|payslips)|is (?:banking|salary) information) classified"
+    r"(?: (?:in the handbook|at northstar))?)"
+)
 channel_guide = re.compile(
     r"(?:handbook topic pay privacy )?"
     r"(?:(?:which|what) (?:secure |approved )?(?:channel|portal|method) "
