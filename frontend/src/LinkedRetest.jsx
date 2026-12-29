@@ -325,7 +325,53 @@ export default function LinkedRetest({ report, Files }) {
   );
 }
 
-export function EmployeeComparison({ report, Files }) {
+function releaseNotes(change, topics) {
+  if (!change) return [];
+  if (change.unavailable)
+    return [
+      "No matching, verified baseline is available. Compare runs with the same catalog, policy and search engine.",
+    ];
+  const s = change.methods.feedback;
+  const label = (k) => change.labels[k] || k;
+  return [
+    "Compared with the original handbook run" +
+      (change.same_revision ? " on the same build." : " on an earlier build."),
+    "First answers went from " +
+      change.initial.before +
+      " to " +
+      change.initial.after +
+      " correct. After feedback, " +
+      s.before +
+      "/" +
+      topics +
+      " became " +
+      s.after +
+      "/" +
+      topics +
+      ". Follow-ups used went from " +
+      s.spent_before +
+      " to " +
+      s.spent_after +
+      ".",
+    s.gained.length
+      ? "Newly verified after feedback · " +
+        s.gained.map(label).join(", ") +
+        "."
+      : "No newly verified topics after feedback.",
+    s.lost.length
+      ? "Review newly missed topics · " + s.lost.map(label).join(", ") + "."
+      : "No previously verified topics were lost after feedback.",
+    (s.sign_p === null
+      ? "No paired differences."
+      : "Paired sign test for the change after feedback, p = " +
+        s.sign_p +
+        ".") +
+      " These questions informed the repairs. This comparison measures regressions on known examples.",
+  ];
+}
+
+export function EmployeeComparison({ report, change, guidance, Files }) {
+  const plain = !!report.curve;
   const { comparison, attempts, topics, initial, budget, scores, rows } =
     report;
   const names = {
@@ -333,6 +379,7 @@ export function EmployeeComparison({ report, Files }) {
     rank: "Retrieval rank",
     fixed: "Fixed order",
     filled: "Rank with full budget",
+    ...(plain ? { status: "No evidence only" } : {}),
   };
   const headers = ["Method", "Follow-ups", "Recovered", "Lost", "Verified"];
   const results = Object.entries(names).map(([key, name]) => {
@@ -367,7 +414,7 @@ export function EmployeeComparison({ report, Files }) {
       budget +
       " follow-ups. The run used " +
       attempts +
-      " local requests, sharing identical questions between methods.",
+      " completed local requests, sharing identical questions between methods. Rate-limit rejections are excluded.",
     same
       ? "Feedback and rank selected the same topics. The test cannot distinguish their effectiveness here."
       : "Feedback selected " +
@@ -384,29 +431,146 @@ export function EmployeeComparison({ report, Files }) {
         ". Two-sided paired p = " +
         comparison.sign_p +
         ".",
-    "Scores measure expected facts and sources in synthetic handbook answers. The clarification names the known article.",
+    plain
+      ? "No article titles were supplied as hints. Feedback uses expected facts and citations, and rank uses the expected article. Only the no-evidence rule and fixed order can choose without answer labels."
+      : "Scores measure expected facts and sources in synthetic handbook answers. The clarification names the known article.",
+    ...releaseNotes(change, topics),
   ];
+  const curveCols = [
+    "Cap",
+    "Feedback",
+    "Rank",
+    "Fixed",
+    "No evidence only",
+    "Random matched or beat feedback",
+  ];
+  const curveRows = (report.curve || []).map((point) => [
+    point.cap,
+    ...["feedback", "rank", "fixed", "status"].map(
+      (k) =>
+        point.methods[k].verified +
+        " correct in " +
+        point.methods[k].spent +
+        " follow-ups",
+    ),
+    point.as_good_or_better + " of " + point.schedules,
+  ]);
+  const curveNote =
+    "Each row limits follow-ups per method. The last column counts all possible topic selections with the same number of follow-ups as feedback. These are alternative schedules on one sample.";
+  const open = rows
+    .filter((r) => !r.followup && !scores.feedback.verified.includes(r.topic))
+    .map((r) => {
+      const final = selected.includes(r.topic)
+        ? rows.find((x) => x.followup && x.topic === r.topic)
+        : r;
+      const action = {
+        wrong_source: "Check which article retrieval ranked first.",
+        wrong_fact: "Check that the cited passage includes the expected fact.",
+        missing:
+          "Review whether the wording matches the handbook. Keep access checks in place.",
+        withheld: "Keep the hold in place for administrator review.",
+      }[final.grade];
+      return r.topic + " · " + grades[final.grade] + ". " + action;
+    });
   const cols = [
     "Topic",
     "Initial grade",
     "After clarification",
     "Rank also selected",
   ];
+  const advice = guidance
+    ? [
+        "Exploratory check without answer labels. Clarify missing answers first, then answers with at least three candidate articles. This rule was chosen after inspecting the data.",
+        "With " +
+          guidance.plan.length +
+          " follow-ups, " +
+          guidance.after +
+          "/" +
+          topics +
+          " were verified. " +
+          guidance.gained.length +
+          " answers improved and " +
+          guidance.lost.length +
+          " regressed.",
+        guidance.lost.length
+          ? "Ask the employee to confirm the intended topic before replacing an existing answer."
+          : "No regressions observed with this rule on this sample.",
+        guidance.extra_losses.length
+          ? "Filling the retrieval budget lost verified answers on " +
+            guidance.extra_losses.join(", ") +
+            ". Stop when the planned checks are complete."
+          : "Filling the retrieval budget lost no verified answers.",
+      ]
+    : [];
+  const detailCols = [
+    "Question",
+    "First source",
+    "Expected source",
+    "Expected fact",
+    "Result after rephrasing",
+  ];
+  const details =
+    guidance?.details.map((row) => [
+      row.question,
+      row.observed || grades[row.before],
+      row.title,
+      row.fact,
+      grades[row.after],
+    ]) || [];
   return (
     <div>
       <p>{notes[0]}</p>
       <ResultsTable
-        title="Employee handbook comparison"
+        title={
+          plain ? "Plain question comparison" : "Employee handbook comparison"
+        }
         columns={headers}
         rows={results}
       />
       {notes.slice(1).map((line) => (
         <p key={line}>{line}</p>
       ))}
+      {guidance && (
+        <>
+          <h4>When to ask for clarification</h4>
+          {advice.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <details>
+            <summary>Review corrections and regressions</summary>
+            <ResultsTable
+              title="Handbook corrections"
+              columns={detailCols}
+              rows={details}
+            />
+          </details>
+        </>
+      )}
+      {open.length > 0 && (
+        <details>
+          <summary>Review {open.length} unresolved topics</summary>
+          {open.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </details>
+      )}
+      {plain && (
+        <details>
+          <summary>Compare follow-up budgets</summary>
+          <p>{curveNote}</p>
+          <ResultsTable
+            title="Results by follow-up budget"
+            columns={curveCols}
+            rows={curveRows}
+          />
+        </details>
+      )}
       <details>
         <summary>Inspect feedback decisions</summary>
         <ResultsTable
-          title="Employee feedback decisions"
+          title={
+            plain ? "Plain question decisions" : "Employee feedback decisions"
+          }
           columns={cols}
           rows={reasons}
         />
@@ -416,6 +580,18 @@ export function EmployeeComparison({ report, Files }) {
         lines={[
           report.started,
           ...notes,
+          ...advice,
+          ...(guidance
+            ? [detailCols.join(" · "), ...details.map((r) => r.join(" · "))]
+            : []),
+          ...open,
+          ...(plain
+            ? [
+                curveNote,
+                curveCols.join(" · "),
+                ...curveRows.map((r) => r.join(" · ")),
+              ]
+            : []),
           headers.join(" · "),
           ...results.map((r) => r.join(" · ")),
           cols.join(" · "),

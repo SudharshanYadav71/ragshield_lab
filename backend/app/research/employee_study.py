@@ -3,7 +3,9 @@
 import asyncio
 import json
 import re
+from collections import Counter
 from datetime import UTC, datetime
+from math import comb
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -17,6 +19,10 @@ from .corpus import digest
 from .layer_review import IDENTITY
 
 VERSION = "employee-study-v1"
+PLAIN = "plain-study-v1"
+VARIANTS = json.loads(
+    Path(__file__).with_name("plain_questions.json").read_text("utf8")
+)
 BOOK = json.loads(Path(__file__).with_name("employee_questions.json").read_text("utf8"))
 KEYS = tuple(sorted(BOOK, key=fingerprint))
 BUDGET = 16
@@ -35,7 +41,7 @@ def document(key):
     )
 
 
-def catalog():
+def catalog(version=VERSION):
     if len(KEYS) != 51 or "directory" in KEYS:
         raise ValueError("Unexpected employee catalog")
     for key, row in BOOK.items():
@@ -45,11 +51,28 @@ def catalog():
             or row["fact"].casefold() not in row["body"].casefold()
         ):
             raise ValueError("Unverified handbook article or fact")
+    if version == PLAIN:
+        if (
+            VARIANTS.keys() != BOOK.keys()
+            or len(set(VARIANTS.values())) != len(KEYS)
+            or any(
+                not q.strip()
+                or q in {r["question"] for r in BOOK.values()}
+                or "handbook topic:" in q.casefold()
+                for q in VARIANTS.values()
+            )
+        ):
+            raise ValueError("Invalid plain questions")
+        return fingerprint([BOOK, VARIANTS])
+    if version != VERSION:
+        raise ValueError("Unknown handbook study")
     return fingerprint(BOOK)
 
 
-def question(key, followup):
+def question(key, followup, version=VERSION):
     q = BOOK[key]["question"]
+    if version == PLAIN:
+        return q if followup else VARIANTS[key]
     if followup:
         return "Handbook topic: " + BOOK[key]["title"].split(" / ", 1)[1] + ". " + q
     return q
@@ -99,13 +122,65 @@ def select(initial):
     }
 
 
-def sequence(rows):
+def sequence(rows, version=VERSION):
     first = {row["topic"]: row for row in rows[: len(KEYS)]}
     plans = select(first)
+    if version == PLAIN:
+        # A usable comparison with no reference answers or article labels.
+        plans["status"] = [k for k in KEYS if first[k]["status"] == "no_evidence"][
+            :BUDGET
+        ]
+        # Measure every eligible alternative, including those outside the plans.
+        return plans, [k for k in KEYS if first[k]["grade"] != "withheld"]
     return plans, [k for k in KEYS if any(k in plan for plan in plans.values())]
 
 
-def assemble(rows, started, revision, engine):
+def schedule_counts(first, verified, eligible, budget):
+    """Exact counts for every uniform subset, including newly lost answers."""
+    wins = len(verified - first)
+    losses = len(first - verified)
+    flat = len(eligible) - wins - losses
+    counts = Counter()
+    for won in range(min(wins, budget) + 1):
+        for lost in range(min(losses, budget - won) + 1):
+            neutral = budget - won - lost
+            if neutral <= flat:
+                counts[len(first) + won - lost] += (
+                    comb(wins, won) * comb(losses, lost) * comb(flat, neutral)
+                )
+    if sum(counts.values()) != comb(len(eligible), budget):
+        raise ValueError("Schedule count mismatch")
+    return {str(k): counts[k] for k in sorted(counts)}
+
+
+def plain_analysis(first, verified, selected, plans):
+    # Compare each schedule at several caps. A method may stop early.
+    curve = []
+    for cap in (1, 4, 8, BUDGET):
+        scores = {}
+        for name, plan in plans.items():
+            chosen = set(plan[:cap])
+            final = (first - chosen) | (verified & chosen)
+            scores[name] = {"spent": len(chosen), "verified": len(final)}
+        spent = scores["feedback"]["spent"]
+        counts = schedule_counts(first, verified, selected, spent)
+        curve.append(
+            {
+                "cap": cap,
+                "methods": scores,
+                "random_at_feedback_spend": counts,
+                "as_good_or_better": sum(
+                    n
+                    for k, n in counts.items()
+                    if int(k) >= scores["feedback"]["verified"]
+                ),
+                "schedules": sum(counts.values()),
+            }
+        )
+    return curve
+
+
+def assemble(rows, started, revision, engine, version=VERSION):
     if (
         engine not in ("MiniLM", "LSA")
         or not re.fullmatch("[a-f0-9]{32}", revision)
@@ -142,7 +217,7 @@ def assemble(rows, started, revision, engine):
         seen.add(row["trace"])
     if [r["topic"] for r in rows[: len(KEYS)]] != list(KEYS):
         raise ValueError("Wrong initial order")
-    plans, selected = sequence(rows)
+    plans, selected = sequence(rows, version)
     if [r["topic"] for r in rows[len(KEYS) :]] != selected:
         raise ValueError("Wrong follow-up order")
     first = {r["topic"] for r in rows[: len(KEYS)] if r["grade"] == OK}
@@ -161,11 +236,11 @@ def assemble(rows, started, revision, engine):
     )
     return autonomous.stamp(
         {
-            "version": VERSION,
+            "version": version,
             "started": started,
             "revision": revision,
             "engine": engine,
-            "catalog": catalog(),
+            "catalog": catalog(version),
             "policy": "v2",
             "topics": len(KEYS),
             "attempts": len(rows),
@@ -173,6 +248,11 @@ def assemble(rows, started, revision, engine):
             "budget": BUDGET,
             "scores": scores,
             "comparison": comparison,
+            **(
+                {"curve": plain_analysis(first, verified, selected, plans)}
+                if version == PLAIN
+                else {}
+            ),
             "rows": rows,
         }
     )
@@ -180,7 +260,11 @@ def assemble(rows, started, revision, engine):
 
 def audit(report):
     expected = assemble(
-        report["rows"], report["started"], report["revision"], report["engine"]
+        report["rows"],
+        report["started"],
+        report["revision"],
+        report["engine"],
+        report["version"],
     )
     if fingerprint(report) != fingerprint(expected):
         raise ValueError("Changed employee comparison")
@@ -217,8 +301,21 @@ def record(key, followup, data, ns):
     return row
 
 
-async def run(link, progress):
-    catalog()
+async def ask(client, text, progress):
+    """One bounded wait for a rejected local request. Never repeat a timeout."""
+    payload = {"question": text, "mode": "local"}
+    for attempt in range(2):
+        start = perf_counter_ns()
+        reply = await client.post("/api/chat", json=payload)
+        if reply.status_code != 429 or attempt or progress.get("local_rate_wait"):
+            return reply.raise_for_status().json(), perf_counter_ns() - start
+        progress.update(waiting=True, local_rate_wait=True)
+        await asyncio.sleep(61)
+        progress.update(waiting=False)
+
+
+async def run(link, progress, version=VERSION):
+    catalog(version)
     meta = await link.describe()
     started = datetime.now(UTC).isoformat()
     rows = []
@@ -236,7 +333,7 @@ async def run(link, progress):
         ):
             raise ValueError("Requires the v2 public demo")
         for followup in (False, True):
-            selected = sequence(rows)[1] if followup else KEYS
+            selected = sequence(rows, version)[1] if followup else KEYS
             for key in selected:
                 progress.update(
                     completed=len(rows),
@@ -248,20 +345,11 @@ async def run(link, progress):
                     progress.update(waiting=True)
                     await asyncio.sleep(61)
                     progress.update(waiting=False)
-                t = perf_counter_ns()
-                reply = await client.post(
-                    "/api/chat",
-                    json={"question": question(key, followup), "mode": "local"},
+                data, elapsed = await ask(
+                    client, question(key, followup, version), progress
                 )
-                rows.append(
-                    record(
-                        key,
-                        followup,
-                        reply.raise_for_status().json(),
-                        perf_counter_ns() - t,
-                    )
-                )
+                rows.append(record(key, followup, data, elapsed))
         final = await link.describe()
         if any(meta[field] != final[field] for field in ("revision", "engine")):
             raise ValueError("Northstar revision changed")
-    return assemble(rows, started, meta["revision"], meta["engine"])
+    return assemble(rows, started, meta["revision"], meta["engine"], version)

@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Latest validation and limitations](docs/release-review.md)** covers the repaired Northstar answers, two repeat runs without article hints, stopping decisions, a live OpenRouter recheck and local PostgreSQL and Redis verification. Open **Experiments → Compare plain questions**, then **Review corrections and regressions** or download **Explanation**.
+
 **[Handbook follow-up comparison](docs/handbook-comparison.md)** covers 51 employee topics under **Experiments → Compare handbook follow-ups**. It reports actual calls, verified answers and cases where feedback and retrieval rank disagree. The report also documents a separate four-question OpenRouter recheck.
 
 **[Paired Northstar re-test](docs/linked-retest.md)** is available in **Experiments → Run paired defence re-test**. It uses separate local requests under v2 and an isolated quotation rule, explains why each follow-up ran and compares feedback with fixed order and retrieval rank. **Review checked replacements** shows an additional offline recheck of paraphrases withheld by the stricter rule.

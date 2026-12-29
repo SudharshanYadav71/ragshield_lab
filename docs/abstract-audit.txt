@@ -6,6 +6,18 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Latest review on Northstar 3af1c1d
+See release-review.md for the new results and evidence checks. The same
+51 questions improved from 40 to 43 correct first answers and from 48
+to 51 after targeted follow-ups. A second set without article hints
+repeated at 44/51 initially and 51/51 after seven selected follow-ups.
+Retrieval rank tied answer feedback. An exploratory choice using only
+observable metadata reached 50/51 and lost one correct answer. These
+research scores use synthetic labels. The public v2 policy stays active.
+Four live benign OpenRouter answers verified after one rate-limit retry.
+
+Earlier observations
+
 The 51-topic study in handbook-comparison.md tested ordinary Northstar demo
 chat. Feedback and rank selected the same eleven follow-ups and each verified
 48/51 topics. Fixed order verified 43/51. There were no discordant topics

@@ -7,7 +7,9 @@ import socket
 import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
@@ -129,17 +131,55 @@ def verify(conn):
                 ).fetchone()[0]
                 == 1
             )
-        return {
-            "postgres": pg_version,
-            "redis": conn.info("server")["redis_version"],
-            "checks": [
-                "HTTP rejected in production mode",
-                "encrypted scan and audit write",
-                "second app reads identical report",
-                "shared rate limit returned 429",
-                "counter expires within 60 seconds",
-            ],
-        }
+    # The only key belongs to the disposable instance created above.
+    conn.delete(keys[0])
+    os.environ["RAGSHIELD_REQUESTS_PER_MINUTE"] = "24"
+    with ExitStack() as stack:
+        workers = [stack.enter_context(client()) for _ in range(4)]
+
+        def read_report(i):
+            response = workers[i % len(workers)].get("reports/" + scan["id"])
+            if response.status_code == 200:
+                assert response.json() == scan
+            return response.status_code
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            codes = list(pool.map(read_report, range(32)))
+        assert codes.count(200) == 24 and codes.count(429) == 8
+        assert int(conn.get(keys[0])) == 32 and 0 < conn.ttl(keys[0]) <= 60
+    # Bind without listening so no other process can take the test port.
+    with socket.socket() as offline:
+        offline.bind(("127.0.0.1", 0))
+        original = os.environ["RAGSHIELD_REDIS_URL"]
+        try:
+            os.environ["RAGSHIELD_REDIS_URL"] = (
+                f"redis://127.0.0.1:{offline.getsockname()[1]}/0"
+            )
+            with client() as unavailable:
+                assert unavailable.get("reports/" + scan["id"]).status_code == 503
+        finally:
+            os.environ["RAGSHIELD_REDIS_URL"] = original
+    return {
+        "observed": datetime.now(UTC).isoformat(),
+        "scope": "Isolated loopback PostgreSQL and Redis with in-process ASGI clients",
+        "concurrency": {
+            "apps": len(workers),
+            "requests": len(codes),
+            "read": codes.count(200),
+            "limited": codes.count(429),
+        },
+        "postgres": pg_version,
+        "redis": conn.info("server")["redis_version"],
+        "checks": [
+            "HTTP rejected in production mode",
+            "encrypted scan and audit write",
+            "second app reads identical report",
+            "shared rate limit returned 429",
+            "counter expires within 60 seconds",
+            "reopened apps share one concurrent request budget",
+            "Redis outage returned 503",
+        ],
+    }
 
 
 if __name__ == "__main__":

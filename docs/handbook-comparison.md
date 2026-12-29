@@ -46,13 +46,18 @@ The [separate hosted review](evidence-defence/hosted-recheck-v1.json) used the s
 
 This is a point-in-time availability and answer-quality check. It does not estimate long-term availability. It does not use live malicious instructions.
 
+## Follow-up release
+
+This page preserves the original observations from Northstar commit `068eb7a`. The [new release review](release-review.md) tracks the three originally unresolved topics through the repair and compares a second set of phrasings without article hints. Use that review for the current Northstar branch.
+
 ## Offline verification
 
 The first command checks the two archived reports. The second checks the separate paired policy comparison and its local replacement evidence. The optional Northstar path checks the source revision. To inspect another local handbook run, supply the dashboard evidence file with `--report` to the first command.
 
 ```powershell
-uv run --locked python -m validation.employee_study --northstar ../Northstar-Chat
-uv run --locked python -m validation.linked_retest --northstar ../Northstar-Chat
+uv run --locked python -m validation.employee_study
+uv run --locked python -m validation.linked_retest
+uv run --locked python -m validation.release_review --northstar ../Northstar-Chat
 uv run --locked python -m pytest -q tests/test_employee_study.py tests/test_linked_retest.py
 ```
 

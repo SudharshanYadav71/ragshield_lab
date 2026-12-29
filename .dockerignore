@@ -1,5 +1,10 @@
 .git
 .env
+**/.env*
+**/*.key
+**/*.pem
+**/*.sqlite*
+**/.venv
 .local
 **/.local
 .venv

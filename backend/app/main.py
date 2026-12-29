@@ -57,6 +57,7 @@ class FollowupOptions(Record):
         "quote-recovery",
         "linked-retest",
         "employee-study",
+        "plain-study",
     ]
 
 
@@ -244,19 +245,35 @@ def create_app(
                         autonomous.audit(report)
                         store.log("research.online", report)
                         return report
-                    if options.source == "employee-study":
+                    if options.source in ("employee-study", "plain-study"):
                         if active() != linked_retest.BASE:
                             raise HTTPException(
                                 409,
                                 "The handbook comparison requires the original v2 demo.",
                             )
-                        report = await employee_study.run(northstar, live_progress)
+                        plain = options.source == "plain-study"
+                        report = (
+                            await employee_study.run(
+                                northstar, live_progress, employee_study.PLAIN
+                            )
+                            if plain
+                            else await employee_study.run(northstar, live_progress)
+                        )
                         employee_study.audit(report)
+                        if report["version"] != (
+                            employee_study.PLAIN if plain else employee_study.VERSION
+                        ):
+                            raise ValueError("Wrong comparison protocol")
                         if active() != linked_retest.BASE:
                             raise HTTPException(
                                 409, "The active policy changed during the comparison."
                             )
-                        store.log("research.employee_study", report)
+                        store.log(
+                            "research.plain_study"
+                            if plain
+                            else "research.employee_study",
+                            report,
+                        )
                         return report
                     if options.source == "linked-retest":
                         if active() != linked_retest.BASE:

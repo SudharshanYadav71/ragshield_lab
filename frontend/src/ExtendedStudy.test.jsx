@@ -7,6 +7,68 @@ import ExtendedStudy from "./ExtendedStudy";
 
 afterEach(cleanup);
 
+test("Shows stopping costs, actual budgets and feedback advice in the explanation", async () => {
+  const archive = (name) =>
+    JSON.parse(
+      readFileSync("../docs/evidence-defence/" + name + ".json", "utf8"),
+    );
+  const data = {
+    employee_study: archive("employee-study-after"),
+    employee_change: {
+      initial: { before: 40, after: 43 },
+      methods: {
+        feedback: {
+          before: 48,
+          after: 51,
+          gained: ["leave"],
+          lost: [],
+          spent_before: 11,
+          spent_after: 8,
+          sign_p: 0.25,
+        },
+      },
+      labels: { leave: "Annual leave" },
+    },
+    plain_study: archive("plain-study-v1"),
+    plain_guidance: {
+      after: 50,
+      gained: Array(7),
+      lost: ["access"],
+      plan: Array(16),
+      extra_losses: ["IT services / Access"],
+      details: [],
+    },
+  };
+  const act = vi.fn().mockResolvedValue(undefined);
+  const view = render(<ExtendedStudy data={data} admin act={act} />);
+  expect(view.getByText(/48\/51 became 51\/51/)).toBeTruthy();
+  expect(
+    view.getByText(/Newly verified after feedback · Annual leave/),
+  ).toBeTruthy();
+  expect(view.getByText(/7 answers improved and 1 regressed/)).toBeTruthy();
+  fireEvent.click(view.getByText("Compare follow-up budgets"));
+  expect(
+    view.getByRole("table", { name: "Results by follow-up budget" })
+      .textContent,
+  ).toContain("51 correct in 7 follow-ups");
+  const download = view
+    .getAllByRole("link", { name: "Explanation" })
+    .find((a) => a.download === "plain-study-v1.txt");
+  expect(decodeURIComponent(download.getAttribute("href"))).toContain(
+    "1 of 115775100",
+  );
+  expect(decodeURIComponent(download.getAttribute("href"))).toContain(
+    "confirm the intended topic",
+  );
+  expect(act).not.toHaveBeenCalled();
+  fireEvent.click(view.getByText("Compare plain questions"));
+  await waitFor(() =>
+    expect(act).toHaveBeenCalledWith("research/followups", {
+      source: "plain-study",
+    }),
+  );
+});
+
 test("Handbook comparison distinguishes a tie and reports exact quote replacements", async () => {
   const archive = (name) =>
     JSON.parse(

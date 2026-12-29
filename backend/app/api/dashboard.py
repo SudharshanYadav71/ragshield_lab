@@ -71,6 +71,17 @@ def dashboard(
         recovery = store.history("research.quote_recovery", 1) if northstar else []
         retest = store.history("research.linked_retest", 1) if northstar else []
         employee = store.history("research.employee_study", 1) if northstar else []
+        plain = store.history("research.plain_study", 1) if northstar else []
+        guidance = None
+        if plain:
+            from ..research.release_review import advice
+
+            guidance = advice(plain[0]["data"])
+        change = None
+        if employee:
+            from ..research.release_review import dashboard_change
+
+            change = dashboard_change(employee[0]["data"])
         # Keep the timeline bounded as the number of experiments grows.
         for event in events:
             if event["action"] in (
@@ -88,6 +99,7 @@ def dashboard(
                 "research.quote_recovery",
                 "research.linked_retest",
                 "research.employee_study",
+                "research.plain_study",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -125,6 +137,9 @@ def dashboard(
             "quote_recovery": recovery[0]["data"] if recovery else None,
             "linked_retest": retest[0]["data"] if retest else None,
             "employee_study": employee[0]["data"] if employee else None,
+            "employee_change": change,
+            "plain_study": plain[0]["data"] if plain else None,
+            "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],
             "intelligence": queue(recent),

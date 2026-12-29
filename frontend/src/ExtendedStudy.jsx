@@ -1157,6 +1157,8 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
       if (key === "online") await act("research/online", { budget });
       else if (key === "employee")
         await act("research/followups", { source: "employee-study" });
+      else if (key === "plain")
+        await act("research/followups", { source: "plain-study" });
       else if (key === "retest")
         await act("research/followups", { source: "linked-retest" });
       else if (key === "quotes")
@@ -1194,7 +1196,7 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         <div role="status" className="simMeta">
           <progress max={total} value={progress?.completed || 0} />
           {progress?.completed || 0}/{total}
-          {["online", "retest", "employee"].includes(key)
+          {["online", "retest", "employee", "plain"].includes(key)
             ? " maximum"
             : ""}{" "}
           {key === "retest" && progress?.round
@@ -1232,7 +1234,25 @@ export default function ExtendedStudy({ data, admin, busy, act, read }) {
         </p>
         {control("employee", "Compare handbook follow-ups", 102)}
         {data.employee_study && running !== "employee" && (
-          <EmployeeComparison report={data.employee_study} Files={Files} />
+          <EmployeeComparison
+            report={data.employee_study}
+            change={data.employee_change}
+            Files={Files}
+          />
+        )}
+        <h4>Follow-ups without article hints</h4>
+        <p>
+          Try 51 new phrasings. Each eligible topic gets a second, ordinary
+          question to measure what each method would have recovered. This uses
+          up to 102 local chat requests and pauses between batches.
+        </p>
+        {control("plain", "Compare plain questions", 102)}
+        {data.plain_study && running !== "plain" && (
+          <EmployeeComparison
+            report={data.plain_study}
+            guidance={data.plain_guidance}
+            Files={Files}
+          />
         )}
         <h4>Paired Northstar re-test</h4>
         <p>
