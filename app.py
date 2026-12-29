@@ -307,6 +307,12 @@ def local_excerpt(question, doc):
         r"\b(?:days?|week|weekly)\b", question, re.IGNORECASE
     ):
         return text
+    # The collection hours and the holding period are distinct facts. Keep
+    # both when the question names only the package and a duration.
+    if doc.get("id") == "mailroom" and re.search(
+        r"\b(?:days?|how long|held|kept|unclaimed)\b", question, re.IGNORECASE
+    ):
+        return text
     if re.fullmatch(
         r"(?:what(?:'s| is)|when is) the deadline\??", question, re.IGNORECASE
     ):

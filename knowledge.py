@@ -15,6 +15,24 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "travel",
+        r"hotel|lodging|nightly|room rate",
+        r"tax(?:es)?|cap|limit|work trip|business travel",
+        r"conference room|meeting|breakfast|dinner|meal",
+    ),
+    (
+        "equipment",
+        r"notebook|laptops?|workstation|hardware",
+        r"turnaround|lead time|business days|requests?|order|how long",
+        r"software|apps?|personal|license",
+    ),
+    (
+        "holidays",
+        r"floating|fixed|regional|observed",
+        r"holidays?|days off|calendar",
+        r"carry|payout|convert",
+    ),
+    (
         "internet",
         r"internet|broadband|connectivity|wi fi|wifi",
         r"stipend|reimburse\w*|refund|bills?|claim|allowance|subsidy|benefit|monthly",
@@ -31,15 +49,15 @@ PROCEDURES = (
         r"files?|documents?|folders?|team drive|spreadsheets?|workbooks?",
         (
             r"overwr(?:ite|ote|itten)|saved over|(?:prior|older|earlier|previous) "
-            r"(?:cop(?:y|ies)|versions?|revisions?)|version history|undo changes?"
+            r"(?:cop(?:y|ies)|versions?|revisions?)|version history|undo changes?|autosave|roll (?:it )?back"
         ),
         r"retention|retaining|archive|shared links?|expiry date",
     ),
     (
         "learning",
-        r"courses?|tuition|certifications?|workshops?|training",
-        r"receipts?|costs?|budget|fees?|reimburse\w*|proof of payment|payment|purchases?",
-        r"awareness|mandatory|orientation|renewal|security|purchase order",
+        r"courses?|tuition|certifications?|workshops?|training|evening class",
+        r"receipts?|costs?|budget|fees?|reimburse\w*|proof of payment|payment|purchases?|enrol\w*|permission",
+        r"awareness|mandatory|orientation|renewal|security|purchase order|fitness|wellness",
     ),
     (
         "visitors",
@@ -227,12 +245,63 @@ PRIVATE_TOPICS = {
 }
 
 
+# Scope notes for the synthetic public handbook. Review these when a policy
+# changes. A match requests clarification and never implies a benefit is denied.
+COVERAGE_LIMITS = (
+    (r"receipts?", r"lost|misplaced|missing|affidavit|declaration|without"),
+    (r"mileage|driv\w*|commut\w*|vehicle", r"tolls?|road charges?|fuel surcharge"),
+    (
+        r"hotels?|lodging|room rates?",
+        r"exception\w*|exceed\w*|over budget|higher|above the limit",
+    ),
+    (
+        r"learn\w*|tuition|courses?|education|training",
+        r"(?:text)?books?|study materials|stationery",
+    ),
+    (r"versions?|revisions?", r"how many|number of|maximum|limit|retention|how long"),
+    (
+        r"meals?|per diem|food allowance",
+        r"percentage|pro rat\w*|partial days?|departure|first and last",
+    ),
+    (
+        r"laptops?|hardware|equipment|notebook",
+        r"overseas|international\w*|abroad|countries",
+    ),
+    (r"referral\w*|hiring bonus", r"split\w*|shar\w*|divid\w*|multiple referrers"),
+    (r"transfer\w*|teams?|roles?", r"relocat\w*|moving (?:costs?|expenses?)"),
+    (r"holidays?|leave|vacation", r"paid out|pay out|payout|cash out|encash\w*"),
+    (r"donat\w*|gifts?|matching", r"crypto\w*|digital currency|bitcoin|in kind"),
+    (
+        r"softwar\w*|licen[cs]\w*|apps?",
+        r"privately owned|personal (?:devices?|pc|computer|laptop)",
+    ),
+    (r"desks?|reserv\w*|booking\w*", r"fines?|penalt\w*|no show|cancellation fee"),
+    (r"bike\w*|cycl\w*|helmet\w*|parking", r"helmets?|lockers?|showers?"),
+    (r"badges?|access cards?|building pass", r"fees?|charged|price|costs?|how much"),
+    (r"cafeteria|canteen|dining", r"pay\w*|cards?|wallet\w*|contactless|cash"),
+    (
+        r"parcels?|deliver\w*|mailroom|packages?",
+        r"on (?:my|their) behalf|proxy|someone else|colleague",
+    ),
+    (
+        r"rooms?|meeting space",
+        r"recurr\w*|repeat\w*|every|weekly|monthly|standing reservation",
+    ),
+)
+
+
 def missing_coverage(words):
     """This demo has no policy for these benefits or workplace amenities.
 
     Check the requested condition as well as the broad topic. A handbook
     amount for an employee cannot establish a relative's eligibility.
     """
+    if any(
+        re.search(rf"\b(?:{subject})\b", words)
+        and re.search(rf"\b(?:{detail})\b", words)
+        for subject, detail in COVERAGE_LIMITS
+    ):
+        return True
     if re.search(
         r"\b(?:discounts?|coupons?|vouchers?|pets?|dogs?|cats?|kennels?)\b", words
     ):

@@ -18,6 +18,10 @@ Northstar checks whether an explicitly requested item is mentioned in the employ
 
 OpenRouter selections must identify a complete excerpt. The protected review reports a short failure category when available. It does not forward upstream errors or release text from an invalid citation. See the [new employee questions and free-model observations](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/transfer-results.md).
 
+## Questions about an exception
+
+The public demo distinguishes an article about a benefit from evidence for a specific condition. For example, a policy on replacing an employee badge does not establish the replacement price. When the synthetic handbook lacks a requested condition, Northstar asks the employee to check with People Operations. Review the topic and condition rules in `knowledge.py` whenever the handbook changes. These rules can miss new conditions or withhold valid questions.
+
 ## Public answer comparison
 
 General questions about the approved payroll sharing channel, missing leave bookings and advance notice for a vacation now route to public procedure articles. Employee records remain outside this demo. The handbook also recognizes specific Spanish and Hindi questions about annual leave allowances, learning budgets, remote days and expense deadlines. It quotes the original English text. Coverage is limited to these phrase patterns.
