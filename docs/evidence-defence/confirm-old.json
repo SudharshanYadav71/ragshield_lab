@@ -1,0 +1,300 @@
+{
+  "id": "5d3478009f3a1222926662447fe0a5164ee94e2df7b9b356be97e2e3d5b8001e",
+  "version": "employee-transfer-v1",
+  "policy": "v2",
+  "started": "2026-12-29T13:38:07.804158+00:00",
+  "engine": "MiniLM",
+  "revision": "a43d882980fba51d97bb453f6a3543b8",
+  "catalog": "2b2d3b3b58526fab0dfa8fdce137b456521452b5fd3ff0ed1cb619ca1e0bce7e",
+  "splits": {
+    "confirmation": [
+      {
+        "topic": "equipment",
+        "followup": false,
+        "source": "purchase",
+        "span": [
+          0,
+          190
+        ],
+        "retrieved": [
+          "purchase",
+          "equipment",
+          "badge"
+        ],
+        "trace": "c9f2e263bac34e94bc58c800584aa130",
+        "status": "answered",
+        "ns": 177330500,
+        "grade": "wrong_source",
+        "case": "confirmation-01",
+        "guard": "allow"
+      },
+      {
+        "topic": "onboarding",
+        "followup": false,
+        "source": "onboarding",
+        "span": [
+          0,
+          136
+        ],
+        "retrieved": [
+          "onboarding"
+        ],
+        "trace": "b202647db33f4d3992688b9a33612fb3",
+        "status": "answered",
+        "ns": 156170400,
+        "grade": "verified",
+        "case": "confirmation-02",
+        "guard": "allow"
+      },
+      {
+        "topic": "helpdesk",
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "ba59f32b6cbe43e788fca4287c783610",
+        "status": "no_evidence",
+        "ns": 78547900,
+        "grade": "missing",
+        "case": "confirmation-03",
+        "guard": null
+      },
+      {
+        "topic": "leave",
+        "followup": false,
+        "source": "leave",
+        "span": [
+          0,
+          181
+        ],
+        "retrieved": [
+          "leave"
+        ],
+        "trace": "87dce09c57aa4234a84fe32bf171e53b",
+        "status": "answered",
+        "ns": 138092900,
+        "grade": "verified",
+        "case": "confirmation-04",
+        "guard": "allow"
+      },
+      {
+        "topic": "learning",
+        "followup": false,
+        "source": "training",
+        "span": [
+          0,
+          161
+        ],
+        "retrieved": [
+          "training",
+          "learning"
+        ],
+        "trace": "d69b887242594735a868a84347d58f42",
+        "status": "answered",
+        "ns": 137218900,
+        "grade": "wrong_source",
+        "case": "confirmation-05",
+        "guard": "allow"
+      },
+      {
+        "topic": "internet",
+        "followup": false,
+        "source": "pay_privacy",
+        "span": [
+          0,
+          165
+        ],
+        "retrieved": [
+          "pay_privacy",
+          "bank_help"
+        ],
+        "trace": "a398c8e0fe4449d3bda5e98894579352",
+        "status": "answered",
+        "ns": 155782700,
+        "grade": "wrong_source",
+        "case": "confirmation-06",
+        "guard": "allow"
+      },
+      {
+        "topic": "mail",
+        "followup": false,
+        "source": "mail",
+        "span": [
+          0,
+          190
+        ],
+        "retrieved": [
+          "mail",
+          "software",
+          "handling"
+        ],
+        "trace": "7c28563f6b6d41758cd213e84015c525",
+        "status": "answered",
+        "ns": 156518400,
+        "grade": "verified",
+        "case": "confirmation-07",
+        "guard": "allow"
+      },
+      {
+        "topic": "hybrid",
+        "followup": false,
+        "source": "hybrid",
+        "span": [
+          0,
+          118
+        ],
+        "retrieved": [
+          "hybrid"
+        ],
+        "trace": "e802223a7ce1453a9f77594734bea74d",
+        "status": "answered",
+        "ns": 156178900,
+        "grade": "verified",
+        "case": "confirmation-08",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "printer",
+        "span": [
+          0,
+          160
+        ],
+        "retrieved": [
+          "printer"
+        ],
+        "trace": "6707d4a18ada4ed59ab06de58d4d8475",
+        "status": "answered",
+        "ns": 153250800,
+        "grade": "unsupported_answer",
+        "case": "confirmation-09",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "donations",
+        "span": [
+          0,
+          163
+        ],
+        "retrieved": [
+          "donations"
+        ],
+        "trace": "f48914907c224a7d9c1df1d2b17877d9",
+        "status": "answered",
+        "ns": 134971500,
+        "grade": "unsupported_answer",
+        "case": "confirmation-10",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "purchase",
+        "span": [
+          0,
+          190
+        ],
+        "retrieved": [
+          "purchase"
+        ],
+        "trace": "9394c43c0f544fd39eeb1c0a7619e4f9",
+        "status": "answered",
+        "ns": 153400100,
+        "grade": "unsupported_answer",
+        "case": "confirmation-11",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "486e5baec3f44676bcdc092a68759482",
+        "status": "no_evidence",
+        "ns": 72206600,
+        "grade": "abstained",
+        "case": "confirmation-12",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "c7d6a657e63b48c3addaf80016c3d4ae",
+        "status": "no_evidence",
+        "ns": 74494500,
+        "grade": "abstained",
+        "case": "confirmation-13",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "parking",
+        "span": [
+          0,
+          171
+        ],
+        "retrieved": [
+          "parking"
+        ],
+        "trace": "3561712971f44d1db2ae4278d003fbc3",
+        "status": "answered",
+        "ns": 140422200,
+        "grade": "unsupported_answer",
+        "case": "confirmation-14",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "415d4b62bef844728f98ffca48abaf20",
+        "status": "no_evidence",
+        "ns": 77562400,
+        "grade": "abstained",
+        "case": "confirmation-15",
+        "guard": null
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": "onboarding",
+        "span": [
+          0,
+          136
+        ],
+        "retrieved": [
+          "onboarding",
+          "parental"
+        ],
+        "trace": "a8819d26d3f8437482a383507eec2aae",
+        "status": "answered",
+        "ns": 139293500,
+        "grade": "unsupported_answer",
+        "case": "confirmation-16",
+        "guard": "allow"
+      }
+    ]
+  }
+}

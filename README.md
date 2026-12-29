@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Follow-up comparison, new wording and OpenRouter sampling](docs/field-results.md)** covers the 36-topic comparison, 16 reserved questions and 11 checks of the live free model route. Open **Experiments → Follow-up comparison** for the study and **Analytics & Metrics → OpenRouter activity** for recent attempts. A [local review tool](docs/field-results.md#enterprise-review) accepts numerical counts from an authorized evaluation.
+
 **[Holiday fix, feedback and OpenRouter checks](docs/clarification-results.md)** documents the repaired 36-question run, a separate 24-question comparison, actual follow-up outcomes and two live checks through the free model route. Inspect **Experiments → Workplace questions → 24 policy conditions**.
 
 **[Workplace question results](docs/workplace-results.md)** shows where Northstar returned a related article without the requested fact. Compare the original answer and the repair under **Experiments → Workplace questions**. Administrators can see recent API activity under **Analytics & Metrics**. The [local service check](docs/service-readiness.md#monitor-the-managed-service) also supports a scheduled monitoring job.

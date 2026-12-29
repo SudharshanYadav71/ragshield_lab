@@ -44,3 +44,7 @@
 .caseFeedback p {margin:6px 0 0}
 .workplaceEvidence details {border-top:1px solid var(--line);padding:13px 0}
 .workplaceEvidence .pairTable {margin:14px 0}
+.sampleStrip {display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+.sampleStrip > div {display:grid;gap:4px;background:var(--inset);padding:8px;border-top:3px solid var(--teal)}
+.sampleStrip > div.sampleMiss {border-color:var(--amber)}
+.sampleStrip span {font-size:12px;color:var(--muted)}

@@ -156,6 +156,41 @@ class Northstar:
             timeout=50,
         )
 
+    async def provider_observations(self):
+        """Read the linked demo's process counters without sending a provider request."""
+        try:
+            # The public status route needs no credential and can include identity
+            # fields. Only expose the approved counters and connection state.
+            async with httpx.AsyncClient(
+                base_url="http://127.0.0.1:8020",
+                trust_env=False,
+                transport=self.transport,
+                timeout=2,
+            ) as client:
+                data = (await client.get("/api/status")).raise_for_status().json()
+            raw = data["provider_observations"]
+            state = data["interactive_provider"]["state"]
+            keys = ("selected", "abstained", "paused", "unavailable")
+            counts = {k: raw[k] for k in ("attempts", *keys)}
+            if (
+                any(type(n) is not int or not 0 <= n <= 32 for n in counts.values())
+                or counts["attempts"] != sum(counts[k] for k in keys)
+                or state
+                not in {
+                    "ready",
+                    "busy",
+                    "rate_limit",
+                    "provider_pause",
+                    "cooldown",
+                    "disabled",
+                    "retry_ready",
+                }
+            ):
+                raise ValueError("Unexpected counters")
+            return {**counts, "state": state}
+        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+            return {"state": "unknown"}
+
     async def describe(self):
         try:
             async with self.client() as c:

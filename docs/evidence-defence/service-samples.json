@@ -1,0 +1,110 @@
+{
+  "id": "9c3f76a82a93bf57c5005aaeddc7b663822ec2a6cb6fe37eea5fc9e6ce983cf3",
+  "version": "service-samples-v1",
+  "schedule": "short",
+  "revision": "a43d882980fba51d97bb453f6a3543b8",
+  "started": "2026-12-29T13:31:53.745715+00:00",
+  "end": "2026-12-29T13:42:07.112591+00:00",
+  "samples": [
+    {
+      "topic": "holidays",
+      "offset_s": 0,
+      "actual_s": 0.0,
+      "ms": 31640.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "equipment",
+      "offset_s": 60,
+      "actual_s": 60.015,
+      "ms": 3063.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "commute",
+      "offset_s": 120,
+      "actual_s": 120.0,
+      "ms": 3437.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "leave",
+      "offset_s": 180,
+      "actual_s": 180.0,
+      "ms": 36203.0,
+      "result": "provider_timeout",
+      "local": "pass"
+    },
+    {
+      "topic": "expenses",
+      "offset_s": 240,
+      "actual_s": 240.015,
+      "ms": 12516.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "vpn",
+      "offset_s": 300,
+      "actual_s": 300.015,
+      "ms": 36219.0,
+      "result": "provider_timeout",
+      "local": "pass"
+    },
+    {
+      "topic": "holidays",
+      "offset_s": 360,
+      "actual_s": 360.015,
+      "ms": 30531.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "equipment",
+      "offset_s": 420,
+      "actual_s": 420.0,
+      "ms": 2937.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "commute",
+      "offset_s": 480,
+      "actual_s": 480.015,
+      "ms": 18969.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "leave",
+      "offset_s": 540,
+      "actual_s": 540.015,
+      "ms": 15235.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "expenses",
+      "offset_s": 600,
+      "actual_s": 600.015,
+      "ms": 13344.0,
+      "result": "pass",
+      "local": null
+    }
+  ],
+  "summary": {
+    "planned": 11,
+    "observed": 11,
+    "complete": true,
+    "verified": 9,
+    "missed": 0,
+    "within_10s": 3,
+    "median_ms": 13344.0,
+    "p95_ms": 31640.0,
+    "local_verified": 2,
+    "longest_unverified_streak": 1
+  }
+}

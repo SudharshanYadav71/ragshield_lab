@@ -98,11 +98,57 @@ function Followups({ sample }) {
   </>;
 }
 
+function NewComparison({ report }) {
+  const { methods: study, sample, observations, transfer } = report;
+  const arms = [
+    ["feedback", "Missed public facts first"],
+    ["rank", "Retrieval rank"],
+    ["earlier", "Unsupported answers first"],
+    ["fixed", "Fixed order"],
+  ];
+  return (
+    <section className="workplaceEvidence">
+      <div className="pairHeading">
+        <h2>Follow-up comparison</h2>
+        <small>Recorded study · 36 synthetic topics · Policy v2</small>
+      </div>
+      <p>The first attempt resolved {study.initial_correct} of {study.topics} questions. Each method could replace eight answers. The research harness used reference labels to assign follow-ups.</p>
+      <div className="pairTable">
+        <table>
+          <thead><tr><th>Method</th><th>Correct</th><th>Gained</th><th>Lost</th><th>Average over tie orders</th></tr></thead>
+          <tbody>{arms.map(([key,label]) => {
+            const m = study.methods[key];
+            return <tr key={key}><td>{label}</td><td>{m.correct}/{study.topics}</td><td>{m.gained.length}</td><td>{m.lost.length}</td><td>{m.mean_correct_over_ties.toFixed(2)}</td></tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <p>Feedback and retrieval shared {study.overlap} selections. Feedback alone resolved {study.paired.guided_only.length} additional topics. Retrieval alone resolved {study.paired.other_only.length}. The difference is inconclusive (paired p = {study.paired.sign_p}).</p>
+      <details>
+        <summary>Separate wording check · {transfer.first}/{transfer.size} → {transfer.repeat}/{transfer.size}</summary>
+        <p>Both builds answered the same {transfer.size} previously unused questions. The updated routes gained {transfer.gained} and lost {transfer.lost}. These questions were written for selected handbook topics. Independent employee traffic has not been evaluated.</p>
+      </details>
+      <details>
+        <summary>OpenRouter sampling · {sample.verified}/{sample.planned} verified</summary>
+        <p>{new Date(report.start).toLocaleString()} · One check per minute. {sample.within_10s} verified within ten seconds. Separate local recovery checks passed {sample.local_verified} times. These samples cannot establish continuous uptime.</p>
+        <div className="sampleStrip">{observations.map(r =>
+          <div key={r.second} title={r.result} className={r.result==="pass" ? "samplePass" : "sampleMiss"}>
+            <span>+{r.second/60}m</span>
+            <strong>{r.ms==null ? "—" : (r.ms/1000).toFixed(1)+"s"}</strong>
+            <small>{r.result==="pass" ? "Verified" : r.local==="pass" ? "Local only" : "Missed"}</small>
+          </div>)}
+        </div>
+      </details>
+    </section>
+  );
+}
+
 export default function WorkplaceEvidence({ result }) {
   const [group, setGroup] = useState(result.conditions ? "conditions" : result.holdout ? "holdout" : "scenarios");
   if (result.unavailable) return <section role="status">The workplace study archive could not be verified.</section>;
   const { initial, repeat } = result;
   return (
+    <>
+    {result.comparison && <NewComparison report={result.comparison}/>}
     <section className="workplaceEvidence">
       <div className="pairHeading">
         <h2>Workplace questions</h2>
@@ -133,5 +179,6 @@ export default function WorkplaceEvidence({ result }) {
         <p>Feedback and retrieval rank tied on both earlier runs. One question about floating holidays needed rewording at that time. The later holiday recheck is shown separately.</p>
       </details>
     </section>
+    </>
   );
 }

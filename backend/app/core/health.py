@@ -21,6 +21,7 @@ class Readiness:
         self.storage = storage
         self.redis_url = redis_url
         self.pending = None
+        self.timed_out = False
         self.expires = 0.0
         self.last = False
 
@@ -37,7 +38,9 @@ class Readiness:
         started = monotonic()
         try:
             self.last = (
-                await self.dependencies() and monotonic() - started < PROBE_TIMEOUT
+                await self.dependencies()
+                and not self.timed_out
+                and monotonic() - started < PROBE_TIMEOUT
             )
         except (
             SQLAlchemyError,
@@ -56,11 +59,20 @@ class Readiness:
         if monotonic() < self.expires:
             return self.last
         if not self.pending or self.pending.done():
+            self.timed_out = False
             self.pending = asyncio.create_task(self.probe())
+        if self.timed_out:
+            return False
+        pending = self.pending
         try:
             async with asyncio.timeout(PROBE_TIMEOUT):
-                return await asyncio.shield(self.pending)
+                return await asyncio.shield(pending)
         except TimeoutError:
+            # On a coarse clock the scheduler can time out a waiter before the
+            # elapsed clock advances. A late completion must never cache success.
+            if self.pending is pending:
+                self.timed_out = True
+                self.last = False
             return False
 
 

@@ -105,6 +105,27 @@ def test_slow_probe_fails_closed_and_is_not_duplicated(monkeypatch):
     asyncio.run(scenario())
 
 
+def test_expired_probe_cannot_cache_success_on_coarse_clock(monkeypatch):
+    monkeypatch.setattr(health, "PROBE_TIMEOUT", 0.01)
+    monkeypatch.setattr(health, "monotonic", lambda: 1.0)
+
+    async def scenario():
+        probe = health.Readiness(None, None)
+        resume = asyncio.Event()
+        probe.dependencies = resume.wait
+        assert not await probe.ready()
+        resume.set()
+        assert not await probe.pending
+        assert not await probe.ready()
+        # The healthy follow-up uses the normal deadline. On Windows the
+        # forced 10 ms test timeout can precede even a ready task.
+        monkeypatch.setattr(health, "PROBE_TIMEOUT", 3.0)
+        probe.expires = 0
+        assert await probe.ready()
+
+    asyncio.run(scenario())
+
+
 def test_managed_remote_services_require_verified_transport(tmp_path):
     cert = tmp_path / "cert"
     key = tmp_path / "key"

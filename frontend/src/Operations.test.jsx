@@ -71,3 +71,17 @@ test("distinguishes automatic feedback from repairs and provider evidence", () =
   fireEvent.click(view.getByText("20 policy details"));
   expect(view.queryByText("test-model")).toBeNull();
 });
+
+test("shows the paired comparison and separates local recovery from verified service", () => {
+  const methods=Object.fromEntries(["fixed","rank","feedback","earlier"].map(name=>[name,{correct:14,gained:[],lost:[],mean_correct_over_ties:13.5}]));
+  const comparison={methods:{methods,initial_correct:12,topics:36,overlap:4,paired:{guided_only:["leave"],other_only:[],sign_p:1}},
+    transfer:{size:16,first:8,repeat:10,gained:2,lost:0},
+    start:"2026-01-01T00:00:00Z",sample:{planned:2,verified:1,local_verified:1,within_10s:1},
+    observations:[{second:0,result:"pass",ms:1500},{second:60,result:"timeout",ms:50000,local:"pass"}]};
+  const item={grade:"verified",excerpt:"Public fact"};
+  const view=render(<WorkplaceEvidence result={{comparison,initial:{...methods,initial:{correct:1}},repeat:{...methods,initial:{correct:1}},examples:[{question:"What?",original:item,repeat:item}]}}/>);
+  view.getByText("Missed public facts first");
+  fireEvent.click(view.getByText(/OpenRouter sampling/));
+  view.getByText("Local only");
+  view.getByText("1.5s");
+});

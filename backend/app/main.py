@@ -135,6 +135,11 @@ def create_app(
 
     @router.get("/operations")
     async def operations_snapshot():
+        if northstar:
+            return {
+                **operations.snapshot(),
+                "provider": await northstar.provider_observations(),
+            }
         return operations.snapshot()
 
     active = dashboard(

@@ -2,6 +2,8 @@
 
 **Current decision** — Suitable for a supervised academic demonstration using synthetic data. An enterprise release remains pending.
 
+The latest [follow-up and service checks](field-results.md) include a separate set of wordings by the same author, a count-only enterprise review tool, local recovery evidence and service monitoring. The linked dashboard can read the latest 32 provider attempts without requesting an OpenRouter completion. A readiness check that times out now stays failed even if the dependency completes late. A subsequent successful check can restore readiness.
+
 ## Project estimate
 
 The estimate below combines the [abstract review](abstract-audit.txt) with the requested dashboard and deployment work. It gives each of ten milestones one point for a working demonstration, half a point for partial evidence and zero for an outstanding objective. This produces 7 out of 10. A percentage cannot certify a release or measure protection against malicious prompts.

@@ -7,7 +7,13 @@ from pathlib import Path
 
 from backend.app.research import employee_study as study
 from backend.app.research.review import agreement
-from validation import holiday_live, transfer, transfer_review
+from validation import (
+    field_study,
+    holiday_live,
+    service_samples,
+    transfer,
+    transfer_review,
+)
 from validation import workplace_pairs as pairs
 from validation.handbook_review import read_form, write_forms
 from validation.online import load
@@ -250,6 +256,53 @@ def examples_for(first, last, catalog):
     }
 
 
+def comparison_report():
+    observed = load("field-observed")
+    frozen = load("field-selection")
+    if frozen != pairs.stamp(
+        {"observed": observed["original"], "plans": observed["plans"]}
+    ):
+        raise ValueError("Selections changed after initial collection")
+    methods = field_study.audit(observed)
+    service = load("service-samples")
+    if service["revision"] != observed["original"]["revision"]:
+        raise ValueError("Different monitored build")
+    samples = service_samples.verify(service)
+    questions = json.loads(
+        Path(__file__).with_name("field_confirmation.json").read_text("utf8")
+    )
+    baseline, newer = load("confirm-old"), load("confirm-new")
+    if baseline["revision"] != service["revision"]:
+        raise ValueError("Different confirmation baseline")
+    change = transfer.compare(baseline, newer, questions)["confirmation"]
+
+    def correct(side):
+        return sum(change[side][g] for g in pairs.OK)
+
+    return {
+        "methods": methods,
+        "sample": samples,
+        "start": service["started"],
+        "observations": [
+            {
+                "result": r["result"],
+                "local": r["local"],
+                "ms": r["ms"],
+                "second": r["offset_s"],
+            }
+            for r in service["samples"]
+        ],
+        "transfer": {
+            "first": correct("before"),
+            "repeat": correct("after"),
+            "size": len(questions["confirmation"]),
+            "gained": len(change["gained"]),
+            "lost": len(change["lost"]),
+            "p": change["sign_p"],
+        },
+    }
+
+
 @lru_cache(maxsize=1)
 def published():
     initial, repair, second, final = (
@@ -294,7 +347,12 @@ def published():
             traces.update(ids)
     if times != sorted(set(times)):
         raise ValueError("Unexpected collection sequence")
+    try:
+        recent = comparison_report()
+    except (OSError, KeyError, ValueError, TypeError, IndexError):
+        recent = None
     return {
+        "comparison": recent,
         "initial": initial["summary"]["methods"],
         "repeat": final["summary"]["methods"],
         **previous,

@@ -33,6 +33,7 @@ export default function Operations({ read }) {
   if (offline) return <section role="alert">Service metrics unavailable. Retrying in 15 seconds.</section>;
   if (!snapshot) return <section>Reading service metrics…</section>;
   const { series, requests, active, limited, errors, p95_upper_ms, overflow } = snapshot;
+  const provider = snapshot.provider;
   const max = Math.max(1, ...series);
   return (
     <section className="servicePulse">
@@ -51,6 +52,18 @@ export default function Operations({ read }) {
       {errors > 0 && <p role="status">Server errors recorded. Check service readiness and the application logs.</p>}
       {limited > 0 && <p role="status">Requests reached the rate limit. Check traffic volume and scheduled jobs.</p>}
       <small>Refreshes every 15 seconds. Includes local checks. Latency is the upper edge of the measured time range.</small>
+      {provider && <div className="pairExample">
+        <h2>OpenRouter activity <small>Northstar · Last 32 attempts</small></h2>
+        {provider.state === "unknown" ? <p role="status">Northstar counters unavailable. Check the linked chatbot.</p> : <>
+          <p>Chat routing · {provider.state.replaceAll("_"," ")}</p>
+          <div className="serviceStats">
+            {[["Attempts",provider.attempts],["Excerpt selected",provider.selected],["No excerpt",provider.abstained],
+              ["Paused",provider.paused],["Unavailable",provider.unavailable]].map(([label,n])=>
+              <div key={label}><span>{label}</span><strong>{n}</strong></div>)}
+          </div>
+          <small>Counts reset when Northstar restarts. A selection still has to pass the output guard. This panel makes no model calls.</small>
+        </>}
+      </div>}
     </section>
   );
 }

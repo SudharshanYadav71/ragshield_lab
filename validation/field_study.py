@@ -1,0 +1,162 @@
+"""Blinded-to-alternate selection on prewritten public handbook questions."""
+
+import argparse
+import asyncio
+import hashlib
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+from backend.app.research.autonomous import stamp
+from backend.app.research.paired import paired_test
+from validation import transfer
+from validation.paired import check_sources
+from validation.workplace_pairs import OK, PRIORITY
+
+CATALOG = json.loads(Path(__file__).with_name("field_questions.json").read_text("utf8"))
+KEYS = sorted(CATALOG, key=lambda key: hashlib.sha256(key.encode("utf8")).digest())
+CAP = 8
+VERSION = "field-comparison-v1"
+
+
+def cases(keys, turn):
+    return {
+        ("original", "alternate")[turn]: [
+            (k if CATALOG[k][0] else None, CATALOG[k][0], CATALOG[k][turn + 1])
+            for k in keys
+        ]
+    }
+
+
+def rows_for(report, keys, turn):
+    spec = cases(keys, turn)
+    traces = transfer.audit(report, spec)
+    return dict(zip(keys, report["splits"][next(iter(spec))], strict=True)), traces
+
+
+def assign(first):
+    eligible = [k for k in KEYS if first[k]["status"] != "withheld"]
+    priorities = {name: {} for name in ("feedback", "earlier", "rank", "fixed")}
+    for k in eligible:
+        row = first[k]
+        grade = row["grade"]
+        priorities["feedback"][k] = (
+            2 if grade in OK else int(grade == "unsupported_answer")
+        )
+        priorities["earlier"][k] = PRIORITY.get(grade, 3)
+        priorities["rank"][k] = int((row["retrieved"] or [None])[0] == row["topic"])
+        priorities["fixed"][k] = 0
+    budget = min(CAP, sum(first[k]["grade"] not in OK for k in eligible))
+    plans = {
+        arm: sorted(eligible, key=priority.get)[:budget]
+        for arm, priority in priorities.items()
+    }
+    return eligible, plans, priorities
+
+
+def marginal(priority, budget, key):
+    group = priority[key]
+    slots = budget - sum(v < group for v in priority.values())
+    return max(0, min(1, slots / list(priority.values()).count(group)))
+
+
+def compare(first, second):
+    eligible, plans, priorities = assign(first)
+    base = {k for k in KEYS if first[k]["grade"] in OK}
+    changed = {k for k in eligible if second[k]["grade"] in OK}
+    final = {}
+    methods = {}
+    for arm, plan in plans.items():
+        correct = (base - set(plan)) | (changed & set(plan))
+        final[arm] = correct
+        expected = len(base) + sum(
+            marginal(priorities[arm], len(plan), k)
+            * (int(k in changed) - int(k in base))
+            for k in eligible
+        )
+        methods[arm] = {
+            "correct": len(correct),
+            "calls": len(plan),
+            "gained": sorted(correct - base),
+            "lost": sorted(base - correct),
+            "mean_correct_over_ties": round(expected, 4),
+        }
+    return {
+        "topics": len(first),
+        "initial_correct": len(base),
+        "initial_grades": dict(Counter(r["grade"] for r in first.values())),
+        "methods": methods,
+        "overlap": len(set(plans["feedback"]) & set(plans["rank"])),
+        "paired": paired_test(final["feedback"], final["rank"]),
+        "unique_followups": len(second),
+    }
+
+
+def assemble(primary, alternate):
+    first, seen = rows_for(primary, KEYS, 0)
+    eligible, plans, _ = assign(first)
+    second, more = rows_for(alternate, eligible, 1)
+    if (
+        seen & more
+        or primary["revision"] != alternate["revision"]
+        or datetime.fromisoformat(primary["started"])
+        >= datetime.fromisoformat(alternate["started"])
+    ):
+        raise ValueError(
+            "Different build, reused evidence or out-of-order observations"
+        )
+    return stamp(
+        {
+            "version": VERSION,
+            "original": primary,
+            "alternate": alternate,
+            "plans": plans,
+            "summary": compare(first, second),
+        }
+    )
+
+
+def audit(report):
+    if report != assemble(report["original"], report["alternate"]):
+        raise ValueError("Study does not match the committed protocol")
+    return report["summary"]
+
+
+async def collect(path):
+    checkpoint = path.with_suffix(".first.json")
+    if path.exists() or checkpoint.exists():
+        raise ValueError("Choose a new study path")
+    primary = await transfer.collect(cases(KEYS, 0))
+    first, _ = rows_for(primary, KEYS, 0)
+    eligible, plans, _ = assign(first)
+    with checkpoint.open("x", encoding="utf8") as out:
+        json.dump(stamp({"observed": primary, "plans": plans}), out, indent=2)
+    await asyncio.sleep(61)
+    alternate = await transfer.collect(cases(eligible, 1))
+    result = assemble(primary, alternate)
+    if result["plans"] != plans:
+        raise ValueError("Follow-up allocation changed")
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmd = parser.add_mutually_exclusive_group(required=True)
+    cmd.add_argument("--collect", type=Path)
+    cmd.add_argument("--verify", type=Path)
+    parser.add_argument("--northstar", type=Path)
+    args = parser.parse_args()
+    report = (
+        asyncio.run(collect(args.collect))
+        if args.collect
+        else json.loads(args.verify.read_text("utf8"))
+    )
+    summary = audit(report)
+    if args.northstar:
+        check_sources(args.northstar, "MiniLM", report["original"]["revision"])
+    if args.collect:
+        with args.collect.open("x", encoding="utf8") as out:
+            json.dump(report, out, indent=2)
+            out.write(chr(10))
+    print(json.dumps(summary, indent=2))

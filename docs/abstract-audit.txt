@@ -6,6 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+New wording and Northstar 10f8462
+See field-results.md. Prioritizing missed public facts reached 20/36
+compared with 16/36 for retrieval on an equal budget. The paired test
+was inconclusive (p = 0.125). New wording improved from 7/16 to 13/16
+before the last three cases informed a second repair. The live free
+route returned 9 of 11 verified answers in a ten-minute sample. Both
+timeouts passed separate local rechecks. No production traffic was used.
+
 Holiday correction and Northstar d57ba1a
 See clarification-results.md. The annual holiday allowance now passes on
 the first response. All 36 answers and declines were correct. A separate
