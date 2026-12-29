@@ -15,6 +15,18 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "helpdesk",
+        r"help ?desk|service desk|it support|(?:talk|speak) to it|contact it",
+        r"weekday\w*|opening|closes?|closing|hours?|until|staffed",
+        r"password|recovery|vpn|account",
+    ),
+    (
+        "storage",
+        r"projects?|archives?",
+        r"retention|retain\w*|how long|hang on to|keep|after closure",
+        r"delet\w*|recover\w*|backup|version\w*",
+    ),
+    (
         "commute",
         r"rail(?:way)?|bus|train|metro|subway|tram|transit",
         r"season ticket|passes?|per month|each month|monthly|subsid\w*|allowance",
@@ -318,10 +330,54 @@ DETAIL_EVIDENCE = tuple(
 )
 
 
+# Some words have several meanings. Match them only within the relevant
+# question topic and look for evidence in the body of the selected article.
+QUALIFIERS = tuple(
+    (re.compile(rf"\b(?:{topic})\b"), re.compile(rf"\b(?:{detail})\b"))
+    for topic, detail in (
+        (
+            r"floating holidays?|fixed holidays?",
+            r"carr(?:y|ied)|roll ?over|roll(?:ed)? into",
+        ),
+        (
+            r"learn\w*|courses?|training|tuition",
+            r"travel\w*|trains?|transport\w*|airfare|commut\w*",
+        ),
+        (r"miles?|mileage|kilomet\w*", r"minimum|threshold|at least"),
+        (
+            r"meals?|restaurants?|dining|food",
+            r"tips?|tipping|gratuity|gratuities|service charges?",
+        ),
+        (r"gym|wellness|fitness|workout", r"equipment|treadmills?|weights?|machines?"),
+        (
+            r"reserv\w*|book\w*|desks?",
+            r"on behalf|on (?:their|my) behalf|for (?:another (?:team member|person|employee)|someone|a colleague|a coworker|my colleague)",
+        ),
+        (
+            r"visitors?|guests?",
+            r"group size|maximum (?:number of )?(?:guests?|visitors?)|how many (?:visitors?|guests?)|simultaneously|at (?:once|the same time)",
+        ),
+        (
+            r"archiv\w*|records?|files?",
+            r"(?:file )?(?:extensions?|formats?|filetypes?)",
+        ),
+        (r"pull requests?|builds?|reviews?", r"skips?|exempt\w*|exceptions?|waiv\w*"),
+        (r"mailroom|parcels?|packages?", r"forward\w*|redirect\w*|ship\w*"),
+        (r"internet|broadband|connectivity", r"install\w*|activation|setup fees?"),
+    )
+)
+
+
 def covers_details(question, passage):
     query = normalized_words(question)
     body = normalized_words(passage)
-    return all(not term.search(query) or term.search(body) for term in DETAIL_EVIDENCE)
+    required = [term for term in DETAIL_EVIDENCE if term.search(query)]
+    required.extend(
+        detail
+        for topic, detail in QUALIFIERS
+        if topic.search(query) and detail.search(query)
+    )
+    return all(term.search(body) for term in required)
 
 
 def missing_coverage(words):

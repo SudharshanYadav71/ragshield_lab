@@ -161,6 +161,10 @@ This sends one synthetic annual leave question to the free route. A successful r
 
 ## Checking policy details
 
+“How many days off each year can I pick in place of a fixed holiday?” now returns the documented allowance of two floating holidays a year. The handbook does not describe a fixed-date exchange procedure. The question “How many floating holidays do I have left?” remains a personal balance request. The chatbot directs the employee to People Hub.
+
+For questions about a special condition, the selected article must contain relevant evidence. For example, the handbook documents the home internet allowance but leaves installation charges unspecified. The chatbot checks the condition in context to distinguish an installation fee from the normal monthly allowance. See the [condition study](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/clarification-results.md).
+
 Use Local handbook and ask “Roughly how long does it take for a standard laptop request to go through?” The equipment article gives a three-business-day estimate. Ask “Do standard laptops come with a three-year warranty?” The article has no warranty terms, so Northstar should explain that the detail could not be confirmed.
 
 After access checks and ranking, the chatbot checks the top article body for requested conditions including warranties, capacity, overtime and emergency arrangements. These checks use a small set of related terms. Wording outside that set can still be missed, and matching a term alone cannot establish that the article fully answers a question. Review the rules whenever the handbook changes. See the [workplace study on main](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/workplace-results.md) for measured results.

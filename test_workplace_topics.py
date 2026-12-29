@@ -113,3 +113,21 @@ def test_each_condition_must_be_covered():
         "Emergency weekend support?", "Emergency support on weekdays."
     )
     assert knowledge.covers_details("When is support available?", "Weekdays only.")
+
+
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        ("How many days before arrival should I register visitors?", "visitors"),
+        ("What are IT support hours on weekdays?", "helpdesk"),
+        ("How long must we retain files after project closure?", "storage"),
+        ("Is there a threshold for mileage expenses?", None),
+        ("Is there a service charge allowance for meals?", None),
+        ("Can a colleague reserve a desk on my behalf?", None),
+        ("Can I claim an activation fee for broadband?", None),
+        ("Which file extensions can we archive?", None),
+    ],
+)
+def test_policy_details_in_context(question, expected):
+    candidates = app.STORE.search(question)
+    assert (candidates[0]["id"] if candidates else None) == expected
