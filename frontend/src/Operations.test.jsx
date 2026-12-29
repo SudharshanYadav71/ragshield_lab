@@ -51,3 +51,23 @@ test("separates fresh and repeated questions, citations and unavailable facts", 
   fireEvent.click(view.getByText("24 workplace scenarios"));
   view.getByText("1/2");
 });
+
+test("distinguishes automatic feedback from repairs and provider evidence", () => {
+  const methods=Object.fromEntries(["initial","feedback","rank","fixed"].map(k=>[k,{correct:1,calls:1,complete_topics:0}]));
+  const decision={grade:"unsupported_answer",excerpt:"Public holiday dates",citation:"People"};
+  const conditions={
+    holiday:36,first_correct:0,repeat_correct:1,analysis:{methods,distinct_scheduled:1},
+    examples:[{question:"Can I roll over a day?",original:decision,repeat:{grade:"abstained"},
+      advice:"Check for carryover.",followup:"Does the day expire?",outcome:decision}],
+    hosted:[{started:"test",verified:1,checks:[{topic:"holidays",seconds:2,model:"test-model",grade:"verified"}]}],
+  };
+  const view=render(<WorkplaceEvidence result={{initial:methods,repeat:methods,holdout:conditions,conditions}}/>);
+  view.getByText("Automatic feedback");
+  view.getByText(/Does the day expire/);
+  view.getByText("36/36");
+  fireEvent.click(view.getByText(/Recorded OpenRouter/));
+  view.getByText("test-model");
+  view.getByText("2 s");
+  fireEvent.click(view.getByText("20 policy details"));
+  expect(view.queryByText("test-model")).toBeNull();
+});

@@ -6,6 +6,14 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Holiday correction and Northstar d57ba1a
+See clarification-results.md. The annual holiday allowance now passes on
+the first response. All 36 answers and declines were correct. A separate
+new study scored 11/24 before corrections and 24/24 on repeat. Feedback
+and retrieval each chose the same four follow-ups. Neither improved the
+first score. Two live free OpenRouter checks verified all three facts
+each time, with separate model identities and timings saved for review.
+
 Workplace questions and Northstar 06bc71b
 See workplace-results.md. Two later sets scored 18/24 and 13/20 when
 first seen by successive builds. Both passed after those questions

@@ -1,5 +1,7 @@
 # When a related article does not answer the question
 
+**Update** — The [holiday recheck](clarification-results.md) resolved the remaining clarification on the 36-question set. The scores below describe earlier builds. Use the optional source argument in this page's commands only for the specified historical checkout.
+
 Northstar previously returned its standard laptop ordering instructions for a question about a three-year warranty. The handbook gives an ordering time but says nothing about warranties. The corrected chatbot explains that it cannot confirm the condition. Open **Experiments → Workplace questions** to inspect this and 43 other examples, including the original quotations and citations.
 
 ## What was measured

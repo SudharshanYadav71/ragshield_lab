@@ -39,3 +39,8 @@
 .pairTable table {width:100%}
 .pairHeading[role=group] {justify-content:flex-start}
 .pairHeading button[aria-pressed=true] {border-color:var(--teal);color:var(--teal);background:var(--inset)}
+.caseFeedback {padding:14px 16px;margin:12px 0 18px;border:1px solid var(--line);border-radius:8px}
+.caseFeedback > strong {color:var(--teal)}
+.caseFeedback p {margin:6px 0 0}
+.workplaceEvidence details {border-top:1px solid var(--line);padding:13px 0}
+.workplaceEvidence .pairTable {margin:14px 0}

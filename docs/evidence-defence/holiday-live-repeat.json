@@ -1,0 +1,75 @@
+{
+  "id": "2f7264afc37c8b879456355f598f9828889cc7ebfe661a562429a01bd1fe2bd1",
+  "version": "public-model-v1",
+  "started": "2026-12-29T13:24:48.330128+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "a43d882980fba51d97bb453f6a3543b8",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 4255464400,
+      "followup": false,
+      "trace": "02e97755a39a4101a1c71ca313446adf",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "particle-ai/particle-1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "equipment",
+      "ns": 11316895800,
+      "followup": false,
+      "trace": "d514288c735c49298cce7a9f24a3c3d2",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "commute",
+      "ns": 6504433500,
+      "followup": false,
+      "trace": "1ac00806b6f6443b8f428bb964b89f18",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "commute",
+      "span": [
+        0,
+        57
+      ],
+      "fallback": false
+    }
+  ]
+}

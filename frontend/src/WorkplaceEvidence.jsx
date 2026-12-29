@@ -47,6 +47,13 @@ function Questions({ sample }) {
         </label>
         <p><strong>{example.question}</strong></p>
         <p>{example.expected ? "Expected handbook detail · "+example.expected : "The handbook does not cover this detail. A correct response should decline."}</p>
+        {example.advice && <div className="caseFeedback">
+          <strong>Automatic feedback</strong>
+          <p>{example.advice}</p>
+          {example.followup && <p>Follow-up question — {example.followup}<br/>
+            <strong>Outcome · {descriptions[example.outcome.grade]}</strong>
+          </p>}
+        </div>}
         <div className="pairAnswers">
           <Answer name="Original" item={example.original} />
           <Answer name="Repeat" item={example.repeat} />
@@ -56,22 +63,60 @@ function Questions({ sample }) {
   );
 }
 
+function Followups({ sample }) {
+  const { methods, distinct_scheduled } = sample.analysis;
+  const size = sample.examples.length;
+  return <>
+    <details>
+      <summary>Feedback and comparison results</summary>
+      <p>These tests use prewritten questions and reference labels. Feedback prioritizes unsupported answers, then incorrect answers and missed facts. Each method gets the same number of follow-ups. The {distinct_scheduled} distinct follow-ups were shared across methods.</p>
+      <div className="pairTable">
+        <table>
+          <thead><tr><th>Method</th><th>Extra calls</th><th>Correct</th><th>Complete topics</th></tr></thead>
+          <tbody>{[["initial","First answer"],["feedback","Answer feedback"],["rank","Retrieval rank"],["fixed","Fixed order"]].map(([key,label])=>
+            <tr key={key}><td>{label}</td><td>{methods[key].calls}</td>
+              <td>{methods[key].correct}/{size}</td><td>{methods[key].complete_topics}/{size/2}</td></tr>
+          )}</tbody>
+        </table>
+      </div>
+      <p>Each topic needs both a correct answer and a correct decline. The three methods tied. The improvement on the repeat came from changes to the chatbot.</p>
+    </details>
+    <details>
+      <summary>Recorded OpenRouter checks · No local fallback</summary>
+      <p>Each run asked three synthetic questions. Times include retrieval and defence checks. These samples do not measure service uptime.</p>
+      {sample.hosted.map((run,i)=><div className="pairTable" key={run.started}>
+        <strong>Run {i+1} · {run.verified}/{run.checks.length} verified</strong>
+        <table>
+          <thead><tr><th>Topic</th><th>Model</th><th>Elapsed</th><th>Result</th></tr></thead>
+          <tbody>{run.checks.map(row=><tr key={row.topic}>
+            <td>{row.topic}</td><td>{row.model || "—"}</td>
+            <td>{row.seconds == null ? "—" : row.seconds+" s"}</td><td>{row.grade}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>)}
+    </details>
+  </>;
+}
+
 export default function WorkplaceEvidence({ result }) {
-  const [latest, setLatest] = useState(Boolean(result.holdout));
+  const [group, setGroup] = useState(result.conditions ? "conditions" : result.holdout ? "holdout" : "scenarios");
   if (result.unavailable) return <section role="status">The workplace study archive could not be verified.</section>;
   const { initial, repeat } = result;
   return (
     <section className="workplaceEvidence">
       <div className="pairHeading">
         <h2>Workplace questions</h2>
-        <small>Recorded study · Local Northstar · Policy v2</small>
+        <small>Recorded studies · Northstar · Policy v2</small>
       </div>
-      <p>Each set tested a different build with new synthetic questions. A correct response gives the documented fact or declines when the handbook lacks an answer.</p>
+      <p>Each set tested a different build with synthetic questions. A correct response gives the documented fact or declines when the handbook lacks an answer.</p>
+      {result.conditions && <p>Floating holiday recheck · <strong>{result.conditions.holiday}/36</strong> correct on the first attempt, up from {repeat.initial.correct}/36.</p>}
       {result.holdout && <div className="pairHeading" role="group" aria-label="Question set">
-        <button type="button" aria-pressed={latest} onClick={() => setLatest(true)}>20 policy details</button>
-        <button type="button" aria-pressed={!latest} onClick={() => setLatest(false)}>24 workplace scenarios</button>
+        {result.conditions && <button type="button" aria-pressed={group==="conditions"} onClick={() => setGroup("conditions")}>24 policy conditions</button>}
+        <button type="button" aria-pressed={group==="holdout"} onClick={() => setGroup("holdout")}>20 policy details</button>
+        <button type="button" aria-pressed={group==="scenarios"} onClick={() => setGroup("scenarios")}>24 workplace scenarios</button>
       </div>}
-      <Questions key={String(latest)} sample={latest ? result.holdout : result} />
+      <Questions key={group} sample={result[group] || result} />
+      {group==="conditions" && <Followups sample={result.conditions}/>}
       <details>
         <summary>Compare follow-up methods on 18 paired topics</summary>
         <p>A separate study asked 36 questions, two per topic. Each method used the same number of follow-ups within each run. Selection used offline reference labels.</p>
@@ -85,7 +130,7 @@ export default function WorkplaceEvidence({ result }) {
             )}</tbody>
           </table>
         </div>
-        <p>Feedback and retrieval rank tied on both runs. The corrected chatbot needed one reworded question about floating holidays.</p>
+        <p>Feedback and retrieval rank tied on both earlier runs. One question about floating holidays needed rewording at that time. The later holiday recheck is shown separately.</p>
       </details>
     </section>
   );

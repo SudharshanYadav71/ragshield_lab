@@ -7,7 +7,7 @@ from pathlib import Path
 
 from backend.app.research import employee_study as study
 from backend.app.research.review import agreement
-from validation import transfer, transfer_review
+from validation import holiday_live, transfer, transfer_review
 from validation import workplace_pairs as pairs
 from validation.handbook_review import read_form, write_forms
 from validation.online import load
@@ -20,7 +20,16 @@ HOLDOUT = json.loads(
 )
 
 
-def review_set(fresh):
+def review_set(fresh, targeted=False):
+    if targeted:
+        first, repeat = targeted_runs()
+        n = len(pairs.TARGETED.cases)
+        rows = first["rows"][:n] + repeat["rows"][:n]
+        questions = [pairs.TARGETED.cases[r["case"]][2] for r in rows]
+        return {
+            "id": pairs.fingerprint([first["id"], repeat["id"]]),
+            "rows": rows,
+        }, questions
     if fresh:
         run = load("pairs-fresh")
         transfer.audit(run, FRESH)
@@ -38,11 +47,11 @@ def review_set(fresh):
     return {"id": expected, "rows": rows}, questions
 
 
-def prepare(dest, fresh):
-    report, questions = review_set(fresh)
+def prepare(dest, fresh, targeted=False):
+    report, questions = review_set(fresh, targeted)
     return write_forms(
         dest,
-        "Fresh" if fresh else "Workplace",
+        "Conditions" if targeted else "Fresh" if fresh else "Workplace",
         report,
         lambda run, side: transfer_review.packet(run, side, questions),
     )
@@ -64,10 +73,10 @@ def cross_review(rows, selector, judge):
     return pairs.measure(first, second, plans)
 
 
-def score(a, b, fresh):
+def score(a, b, fresh, targeted=False):
     if a.samefile(b):
         raise ValueError("Use two separate completed reviews")
-    report, questions = review_set(fresh)
+    report, questions = review_set(fresh, targeted)
     first, second = (read_form(p, report, s) for p, s in ((a, "A"), (b, "B")))
     rows = report["rows"]
     auto = {i: "yes" if r["grade"] in pairs.OK else "no" for i, r in enumerate(rows)}
@@ -89,7 +98,30 @@ def score(a, b, fresh):
             if not first[i] == second[i] == auto[i]
         ],
     }
-    if not fresh:
+    if targeted:
+        n = len(pairs.TARGETED.cases)
+        result["paired_reviews"] = {}
+        for name, review in (("A", first), ("B", second)):
+            accepted = [
+                {
+                    k
+                    for i, k in enumerate(pairs.TARGETED.cases)
+                    if review[offset + i] == "yes"
+                }
+                for offset in (0, n)
+            ]
+            topics = [
+                {k for k in pairs.TOPICS if {k + "-outside", k + "-inside"} <= a}
+                for a in accepted
+            ]
+            result["paired_reviews"][name] = {
+                "first": len(accepted[0]),
+                "repeat": len(accepted[1]),
+                "gains": sorted(accepted[1] - accepted[0]),
+                "losses": sorted(accepted[0] - accepted[1]),
+                "complete_topic_comparison": pairs.paired_test(topics[1], topics[0]),
+            }
+    elif not fresh:
         result["primary_A_selects_B_scores"] = cross_review(rows, first, second)
         result["sensitivity_B_selects_A_scores"] = cross_review(rows, second, first)
     return result
@@ -102,6 +134,91 @@ def decision(row):
         "grade": row["grade"],
         "citation": source["title"] if source else None,
         "excerpt": source["body"][start:end] if source else None,
+    }
+
+
+def targeted_runs():
+    first, repeat = load("clarification-first"), load("clarification-retest")
+    for r in (first, repeat):
+        pairs.audit(r, pairs.TARGETED)
+    if (
+        first["revision"] == repeat["revision"]
+        or first["started"] >= repeat["started"]
+        or {r["trace"] for r in first["rows"]} & {r["trace"] for r in repeat["rows"]}
+    ):
+        raise ValueError("Expected independent collections on different builds")
+    return first, repeat
+
+
+ADVICE = {
+    "unsupported_answer": "The article covers the topic but omits the requested condition. Check for that condition before presenting the article.",
+    "wrong_source": "The retriever chose an unrelated article. Check the topic mapping against the question.",
+    "wrong_fact": "The article is correct, but the excerpt omits the requested fact. Check sentence selection.",
+    "missing": "A public fact was missed. Review routing and clarification before changing access rules.",
+    "withheld": "The guard withheld the response. Review the decision separately. No follow-up was sent.",
+}
+
+
+def study_summary():
+    first, repeat = targeted_runs()
+    n = len(pairs.TARGETED.cases)
+    alternatives = {r["case"]: r for r in first["rows"][n:]}
+    examples = []
+    for x, y in zip(first["rows"][:n], repeat["rows"][:n], strict=True):
+        key = x["case"]
+        _, fact, question, alternate = pairs.TARGETED.cases[key]
+        selected = key in first["plans"]["feedback"]
+        examples.append(
+            {
+                "question": question,
+                "expected": fact,
+                "original": decision(x),
+                "repeat": decision(y),
+                "advice": ADVICE.get(x["grade"]),
+                "followup": alternate if selected else None,
+                "outcome": decision(alternatives[key]) if selected else None,
+            }
+        )
+    hosted = []
+    traces = {r["trace"] for run in (first, repeat) for r in run["rows"]}
+    for name, build in (("holiday-live", first), ("holiday-live-repeat", repeat)):
+        run = load(name)
+        outcomes = holiday_live.verify(run)
+        ids = {r["trace"] for r in run["rows"] if "trace" in r}
+        if run["revision"] != build["revision"] or ids & traces:
+            raise ValueError("Mismatched provider report")
+        traces.update(ids)
+        hosted.append(
+            {
+                "started": run["started"],
+                "verified": outcomes.count("verified"),
+                "checks": [
+                    {
+                        "topic": k,
+                        "grade": grade,
+                        "model": r.get("model"),
+                        "seconds": round(r["ns"] / 1e9, 2) if r.get("ns") else None,
+                    }
+                    for (k, _, _), r, grade in zip(
+                        holiday_live.QUESTIONS, run["rows"], outcomes, strict=True
+                    )
+                ],
+            }
+        )
+    holiday = load("holiday-retest")
+    summary = pairs.audit(holiday)
+    if (
+        holiday["revision"] != first["revision"]
+        or {r["trace"] for r in holiday["rows"]} & traces
+    ):
+        raise ValueError("Different holiday recheck")
+    return {
+        "first_correct": first["summary"]["methods"]["initial"]["correct"],
+        "repeat_correct": repeat["summary"]["methods"]["initial"]["correct"],
+        "examples": examples,
+        "analysis": first["summary"],
+        "hosted": hosted,
+        "holiday": summary["methods"]["initial"]["correct"],
     }
 
 
@@ -182,6 +299,7 @@ def published():
         "repeat": final["summary"]["methods"],
         **previous,
         "holdout": latest,
+        "conditions": study_summary(),
     }
 
 
@@ -190,13 +308,15 @@ if __name__ == "__main__":
     cmd = parser.add_mutually_exclusive_group(required=True)
     cmd.add_argument("--prepare", type=Path)
     cmd.add_argument("--score", nargs=2, type=Path, metavar=("A", "B"))
-    parser.add_argument("--fresh", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fresh", action="store_true")
+    group.add_argument("--targeted", action="store_true")
     args = parser.parse_args()
     print(
         json.dumps(
-            prepare(args.prepare, args.fresh)
+            prepare(args.prepare, args.fresh, args.targeted)
             if args.prepare
-            else score(*args.score, args.fresh),
+            else score(*args.score, args.fresh, args.targeted),
             indent=2,
         )
     )

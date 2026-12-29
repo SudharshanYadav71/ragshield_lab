@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Holiday fix, feedback and OpenRouter checks](docs/clarification-results.md)** documents the repaired 36-question run, a separate 24-question comparison, actual follow-up outcomes and two live checks through the free model route. Inspect **Experiments → Workplace questions → 24 policy conditions**.
+
 **[Workplace question results](docs/workplace-results.md)** shows where Northstar returned a related article without the requested fact. Compare the original answer and the repair under **Experiments → Workplace questions**. Administrators can see recent API activity under **Analytics & Metrics**. The [local service check](docs/service-readiness.md#monitor-the-managed-service) also supports a scheduled monitoring job.
 
 **[Project readiness and managed deployment](docs/service-readiness.md)** covers the release checklist, local service probes, verified transport settings and the PostgreSQL recovery drill. The linked Northstar workspace is a synthetic demo.

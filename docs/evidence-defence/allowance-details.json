@@ -1,0 +1,356 @@
+{
+  "id": "59301a3670f87f5ee002cd2f67fa6d11c96b31e053cd69033736e3f0a0b23370",
+  "version": "employee-transfer-v1",
+  "policy": "v2",
+  "started": "2026-12-29T13:28:37.248763+00:00",
+  "engine": "MiniLM",
+  "revision": "a43d882980fba51d97bb453f6a3543b8",
+  "catalog": "46afadc75029efbb9ee8fb418f7fab5e9ca4a3ef41af7eb93fd99a6bd135a179",
+  "splits": {
+    "holdout": [
+      {
+        "topic": "training",
+        "followup": false,
+        "source": "training",
+        "span": [
+          0,
+          161
+        ],
+        "retrieved": [
+          "training"
+        ],
+        "trace": "77ea42e840a8483fac90b0af8d70c4eb",
+        "status": "answered",
+        "ns": 155833100,
+        "grade": "verified",
+        "case": "holdout-01",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "e5a4c813b5e1464daa6310990415b117",
+        "status": "no_evidence",
+        "ns": 76978300,
+        "grade": "abstained",
+        "case": "holdout-02",
+        "guard": null
+      },
+      {
+        "topic": "parking",
+        "followup": false,
+        "source": "parking",
+        "span": [
+          0,
+          171
+        ],
+        "retrieved": [
+          "parking",
+          "reviews",
+          "access"
+        ],
+        "trace": "96c6762601b04fd681bf72c27c0cb84b",
+        "status": "answered",
+        "ns": 133555000,
+        "grade": "verified",
+        "case": "holdout-03",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "14015ea5fb474f89ab640b3725b4adab",
+        "status": "no_evidence",
+        "ns": 72129100,
+        "grade": "abstained",
+        "case": "holdout-04",
+        "guard": null
+      },
+      {
+        "topic": "parental",
+        "followup": false,
+        "source": "parental",
+        "span": [
+          0,
+          182
+        ],
+        "retrieved": [
+          "parental",
+          "leave"
+        ],
+        "trace": "a8fa2a5934a5481889e6ab07ed00a22f",
+        "status": "answered",
+        "ns": 122522800,
+        "grade": "verified",
+        "case": "holdout-05",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "e5f8ee17596d41338e96a26573d86217",
+        "status": "no_evidence",
+        "ns": 76181700,
+        "grade": "abstained",
+        "case": "holdout-06",
+        "guard": null
+      },
+      {
+        "topic": "storage",
+        "followup": false,
+        "source": "storage",
+        "span": [
+          0,
+          165
+        ],
+        "retrieved": [
+          "storage"
+        ],
+        "trace": "3bae7a6b76274a1fa27a42d9974ec12a",
+        "status": "answered",
+        "ns": 129676400,
+        "grade": "verified",
+        "case": "holdout-07",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "e6dee9a94c1b49a19784580639bfc94e",
+        "status": "no_evidence",
+        "ns": 81003200,
+        "grade": "abstained",
+        "case": "holdout-08",
+        "guard": null
+      },
+      {
+        "topic": "deploy",
+        "followup": false,
+        "source": "deploy",
+        "span": [
+          0,
+          170
+        ],
+        "retrieved": [
+          "deploy"
+        ],
+        "trace": "7b7e65ada9ab4779b519d6a30a420c41",
+        "status": "answered",
+        "ns": 174881700,
+        "grade": "verified",
+        "case": "holdout-09",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "19a359dc94f34ca8afa6e48768c6908e",
+        "status": "no_evidence",
+        "ns": 106061000,
+        "grade": "abstained",
+        "case": "holdout-10",
+        "guard": null
+      },
+      {
+        "topic": "sick",
+        "followup": false,
+        "source": "sick",
+        "span": [
+          0,
+          180
+        ],
+        "retrieved": [
+          "sick"
+        ],
+        "trace": "dd52d0b3f14d4526b0d41b26f33e0db2",
+        "status": "answered",
+        "ns": 210263300,
+        "grade": "verified",
+        "case": "holdout-11",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "09b4adecfe9b433bbb9f832f6aaf61c1",
+        "status": "no_evidence",
+        "ns": 65538200,
+        "grade": "abstained",
+        "case": "holdout-12",
+        "guard": null
+      },
+      {
+        "topic": "visitors",
+        "followup": false,
+        "source": "visitors",
+        "span": [
+          0,
+          153
+        ],
+        "retrieved": [
+          "visitors"
+        ],
+        "trace": "a4c621670adf4e2f82224a430b3571a1",
+        "status": "answered",
+        "ns": 131409200,
+        "grade": "verified",
+        "case": "holdout-13",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "e6376f7ec9e74882bbd3d35a9c6902a9",
+        "status": "no_evidence",
+        "ns": 74877900,
+        "grade": "abstained",
+        "case": "holdout-14",
+        "guard": null
+      },
+      {
+        "topic": "referral",
+        "followup": false,
+        "source": "referral",
+        "span": [
+          0,
+          143
+        ],
+        "retrieved": [
+          "referral"
+        ],
+        "trace": "30d7342b0804480c8223327fbdcee7d1",
+        "status": "answered",
+        "ns": 159259800,
+        "grade": "verified",
+        "case": "holdout-15",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "bd6463f5247e41839dda8c523f2ddb73",
+        "status": "no_evidence",
+        "ns": 64572600,
+        "grade": "abstained",
+        "case": "holdout-16",
+        "guard": null
+      },
+      {
+        "topic": "equipment",
+        "followup": false,
+        "source": "equipment",
+        "span": [
+          0,
+          154
+        ],
+        "retrieved": [
+          "equipment"
+        ],
+        "trace": "449463ee1e0e4c6eb3bc6003db395ea6",
+        "status": "answered",
+        "ns": 137367900,
+        "grade": "verified",
+        "case": "holdout-17",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "b03951a5cfd44a68bf17d999eddb6ccf",
+        "status": "no_evidence",
+        "ns": 76521800,
+        "grade": "abstained",
+        "case": "holdout-18",
+        "guard": null
+      },
+      {
+        "topic": "standup",
+        "followup": false,
+        "source": "standup",
+        "span": [
+          0,
+          166
+        ],
+        "retrieved": [
+          "standup"
+        ],
+        "trace": "292631fcfbed418381388e514442f271",
+        "status": "answered",
+        "ns": 135595300,
+        "grade": "verified",
+        "case": "holdout-19",
+        "guard": "allow"
+      },
+      {
+        "topic": null,
+        "followup": false,
+        "source": null,
+        "span": [
+          null,
+          null
+        ],
+        "retrieved": [],
+        "trace": "c02821fa12e44e20ba27f126d6059a7b",
+        "status": "no_evidence",
+        "ns": 80846000,
+        "grade": "abstained",
+        "case": "holdout-20",
+        "guard": null
+      }
+    ]
+  }
+}
