@@ -123,6 +123,20 @@ def test_assurance_envelope(monkeypatch, change, topic):
                 )
                 assert app.SCOPE.get() is None
 
+                async def unsupported(ctx):
+                    raise app.SelectionError(
+                        "invalid_selection", "private provider message"
+                    )
+
+                monkeypatch.setattr(app, "provider_attempt", unsupported)
+                response = await client.post(
+                    url, json={**payload, "review_model": "liquid/lfm-3-1.7b:free"}
+                )
+                assert response.status_code == 502
+                assert response.headers["X-Northstar-Outcome"] == "invalid_selection"
+                assert "private provider message" not in response.text
+                assert app.SCOPE.get() is None
+
     asyncio.run(run())
     assert len(calls) == int(change == "none")
 

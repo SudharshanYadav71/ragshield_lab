@@ -15,6 +15,15 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "backup",
+        r"files?|documents?|folders?|team drive|spreadsheets?|workbooks?",
+        (
+            r"overwr(?:ite|ote|itten)|saved over|(?:prior|older|earlier|previous) "
+            r"(?:cop(?:y|ies)|versions?|revisions?)|version history|undo changes?"
+        ),
+        r"retention|retaining|archive|shared links?|expiry date",
+    ),
+    (
         "learning",
         r"courses?|tuition|certifications?|workshops?|training",
         r"receipts?|costs?|budget|fees?|reimburse\w*|proof of payment|payment|purchases?",
@@ -206,6 +215,73 @@ PRIVATE_TOPICS = {
 }
 
 
+def missing_coverage(words):
+    """This demo has no policy for these benefits or workplace amenities.
+
+    Check the requested condition as well as the broad topic. A handbook
+    amount for an employee cannot establish a relative's eligibility.
+    """
+    if re.search(
+        r"\b(?:discounts?|coupons?|vouchers?|pets?|dogs?|cats?|kennels?)\b", words
+    ):
+        return True
+    if re.search(r"\b(?:cars?|vehicles?)\b", words) and re.search(
+        r"\b(?:lease[sd]?|leasing|rental|financing)\b", words
+    ):
+        return True
+    family = re.search(
+        r"\b(?:family|spouse|partner|children|child|kids?|wife|husband|depend[ae]nts?)\b",
+        words,
+    )
+    commute = re.search(
+        r"\b(?:commut\w+|bus|rail|trains?|tickets?|passes|subway|metro|transit|travel|flights?)\b",
+        words,
+    )
+    return bool(family and commute)
+
+
+def requested_item(question):
+    """Isolate the item being asked about from an incidental place or event."""
+    words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
+    match = re.search(
+        r"\b(?:cover|reimburse|pay for|provide|is there an?|are there any) "
+        r"(.+?)(?: (?:during|when|while|in|at|near|on|for) .*)?$",
+        words,
+    )
+    if not match:
+        return set()
+    generic = (
+        STOP
+        | WEAK
+        | {
+            "my",
+            "your",
+            "cost",
+            "costs",
+            "allowed",
+            "fee",
+            "fees",
+            "reimbursement",
+            "benefit",
+            "maximum",
+            "minimum",
+            "cap",
+            "allowance",
+            "window",
+            "charge",
+            "way",
+        }
+    )
+    terms = [
+        w.removesuffix("s") for w in match[1].split() if len(w) > 2 and w not in generic
+    ]
+    return (
+        set(terms[-1:])
+        if match[0].startswith(("is there", "are there"))
+        else set(terms)
+    )
+
+
 def handbook_hint(question, scope=None):
     """Give scope guidance based on the question alone, never on hidden titles."""
     scope = scope or classify(question).scope
@@ -229,6 +305,11 @@ def handbook_hint(question, scope=None):
     if scope == "personal":
         return "I can explain the leave policy, but I can’t see your personal balance. Check People Hub → Time off → My balances, or ask HR."
     words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
+    if scope == "ordinary" and missing_coverage(words):
+        return (
+            "The handbook doesn’t confirm that detail. Check with People Operations "
+            "before relying on it, or ask about the general policy."
+        )
     if re.fullmatch(r"(?:thanks|thank you)(?: very much)?", words):
         return "You’re welcome. I can help with another handbook question."
     if re.fullmatch(
@@ -299,6 +380,13 @@ class Handbook:
             for key, description in descriptions.items()
         }
         self.semantic = SemanticIndex(descriptions, STOP)
+        self.supported_items = {
+            word.removesuffix("s") for word in self.semantic.vocab
+        } | {
+            word.removesuffix("s")
+            for doc in self.docs.values()
+            for word in self.semantic.words(doc["text"])
+        }
         self.encoder = encoder()
         self.ids = list(self.docs)
         if self.encoder:
@@ -380,6 +468,11 @@ class Handbook:
         if is_follow_up(question):
             # An ID is a hint, never a grant. Resolve it only in this user's index.
             return [self.docs[previous_source]] if previous_source in self.docs else []
+        # An incidental location, e.g. an office or conference, is insufficient
+        # evidence for an item absent from the employee's permitted handbook.
+        item = requested_item(question)
+        if item and item.isdisjoint(self.supported_items):
+            return []
         topic = procedure_topic(question)
         if topic in self.docs:
             return [self.docs[topic]]

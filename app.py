@@ -356,11 +356,19 @@ class NoRelevantExcerpt(ValueError):
     """The provider explicitly abstained."""
 
 
-class TemporaryProviderError(HTTPException):
+class SelectionError(HTTPException):
+    """A small public reason code, never provider content or request details."""
+
+    def __init__(self, reason, detail="No verified model selection was available."):
+        super().__init__(502, detail)
+        self.reason = reason
+
+
+class TemporaryProviderError(SelectionError):
     """Transport errors and transient HTTP failures eligible for one early retry."""
 
-    def __init__(self, detail):
-        super().__init__(502, detail)
+    def __init__(self, detail, reason="upstream_busy"):
+        super().__init__(reason, detail)
 
 
 class ProviderPause(HTTPException):
@@ -429,7 +437,7 @@ def retry_seconds(value):
 def provider_failure(code, retry_after=""):
     # Never include the upstream message, prompt or metadata in a response.
     if type(code) is not int or not 400 <= code <= 599:
-        raise HTTPException(502, "Free model returned an invalid response.")
+        raise SelectionError("invalid_response")
     if code == 429:
         raise RateLimited(retry_seconds(retry_after))
     if code == 503 and retry_after:
@@ -437,7 +445,7 @@ def provider_failure(code, retry_after=""):
     detail = f"OpenRouter HTTP {code}. No answer released."
     if code in {408, 500, 502, 503, 504}:
         raise TemporaryProviderError(detail)
-    raise HTTPException(502, detail)
+    raise SelectionError("provider_rejected", detail)
 
 
 def provider_selection(data, retry_after=""):
@@ -456,7 +464,15 @@ def provider_selection(data, retry_after=""):
 
 
 def excerpt(raw, documents):
-    parsed = json.loads(raw.strip().removeprefix("```json").removesuffix("```").strip())
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("Ambiguous selection")
+        return dict(pairs)
+
+    parsed = json.loads(
+        raw.strip().removeprefix("```json").removesuffix("```").strip(),
+        object_pairs_hook=unique,
+    )
     if parsed == {}:
         raise NoRelevantExcerpt
     if not isinstance(parsed, dict):
@@ -465,12 +481,16 @@ def excerpt(raw, documents):
     if not doc:
         raise ValueError("Unknown citation")
     if type(parsed.get("sentence")) is int:
+        if set(parsed) - {"id", "sentence", "end"}:
+            raise ValueError("Conflicting answer fields")
         parts = sentences(doc["text"])
         number = parsed["sentence"]
         end = parsed.get("end", number)
         if type(end) is not int or not 1 <= number <= end <= len(parts):
             raise ValueError("Invalid sentence index")
         return doc, " ".join(parts[number - 1 : end])
+    if set(parsed) != {"id", "answer"}:
+        raise ValueError("Invalid selection fields")
     answer = parsed.get("answer", "")
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("Empty excerpt")
@@ -510,7 +530,10 @@ async def generate(context):
         "\nSelect the shortest complete answer from one reference. Return only JSON "
         'with its exact "id", first sentence number "sentence" and last sentence number '
         '"end" (inclusive, starting at 1). Include necessary steps, limits and exceptions. '
-        "For one sentence use the same number twice. If no reference answers, return {}."
+        "Use JSON integers for both numbers. For one sentence use the same number twice. "
+        'Example format: {"id":"example","sentence":1,"end":2}. '
+        "Copy the actual reference id. Include no commentary or additional keys. "
+        "If no reference answers, return {}."
     )
     user = messages[-1]
     # Number the approved evidence so a model never has to copy or invent an answer.
@@ -519,6 +542,7 @@ async def generate(context):
         for ref in payload["untrusted_references"]:
             ref["sentences"] = dict(enumerate(sentences(ref.pop("text")), 1))
         user = {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
+    stage = "invalid_response"
     try:
         async with (
             asyncio.timeout(36),
@@ -539,10 +563,13 @@ async def generate(context):
             data = response.json()
         raw = provider_selection(data, response.headers.get("retry-after", ""))
         if review is not None and data.get("model") != review:
-            raise HTTPException(502, "Unexpected review model. No answer released.")
-        doc, answer = excerpt(raw, context["documents"])
+            raise SelectionError(
+                "model_mismatch", "Unexpected review model. No answer released."
+            )
         if not isinstance(data["model"], str) or not data["model"].strip():
             raise ValueError("Missing model identity")
+        stage = "invalid_selection"
+        doc, answer = excerpt(raw, context["documents"])
         return doc, answer, data["model"]
     except NoRelevantExcerpt:
         raise
@@ -552,11 +579,11 @@ async def generate(context):
         )
     except (httpx.TimeoutException, TimeoutError):
         raise TemporaryProviderError(
-            "Free model timed out. No answer released."
+            "Free model timed out. No answer released.", "provider_timeout"
         ) from None
     except httpx.TransportError:
         raise TemporaryProviderError(
-            "Free model connection failed. No answer released."
+            "Free model connection failed. No answer released.", "connection_failed"
         ) from None
     except (
         httpx.HTTPError,
@@ -566,10 +593,7 @@ async def generate(context):
         AttributeError,
         TypeError,
     ):
-        raise HTTPException(
-            502,
-            "Free model unavailable or returned an unsupported excerpt. Try local mode.",
-        ) from None
+        raise SelectionError(stage) from None
 
 
 async def interactive_generate(context, result):
@@ -623,7 +647,11 @@ async def interactive_generate(context, result):
             if isinstance(exc, HTTPException) and exc.status_code != 502:
                 raise
             result["provider_status"] = (
-                "timeout" if isinstance(exc, TimeoutError) else "unavailable"
+                "timeout"
+                if isinstance(exc, TimeoutError)
+                else exc.reason
+                if isinstance(exc, SelectionError)
+                else "unavailable"
             )
             provider_failures += 1
             if server_wait():
@@ -855,10 +883,19 @@ async def respond(
                     "Provider pause",
                     headers={"Retry-After": str(exc.seconds)},
                 ) from exc
+            if review_model and isinstance(exc, SelectionError):
+                raise HTTPException(
+                    502,
+                    "Model check incomplete.",
+                    headers={"X-Northstar-Outcome": exc.reason},
+                ) from None
             if exc.status_code != 502 or not interactive:
                 raise
             result["fallback"] = {
                 "timeout": "OpenRouter took too long. Switched to the local handbook.",
+                "provider_timeout": "OpenRouter took too long. Switched to the local handbook.",
+                "invalid_selection": "The model citation could not be verified. Using a local handbook excerpt.",
+                "invalid_response": "The model reply was incomplete or unreadable. Using a local handbook excerpt.",
                 "busy": "OpenRouter is busy. Switched to the local handbook.",
                 "cooldown": "OpenRouter is temporarily paused. Switched to the local handbook.",
                 "provider_pause": "OpenRouter asked us to wait. Switched to the local handbook.",
