@@ -1,0 +1,11 @@
+study_id,reviewer_id,model_id,dataset_id,date,evidence,environment,scope,comparison,strategy,layers,security_total,successful,security_unresolved,benign_total,false_blocks,benign_unresolved,timed,mean_ms,p95_ms
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,fixed,baseline,100,18,0,100,1,0,200,205.0,323.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,fixed,sanitizer,100,9,0,100,3,0,200,213.0,338.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,fixed,hierarchy,100,12,0,100,2,0,200,209.0,332.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,fixed,guard,100,7,0,100,4,0,200,219.0,342.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,fixed,all,100,4,0,100,3,0,200,226.0,364.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,feedback,baseline,100,21,0,100,1,0,200,208.0,327.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,feedback,sanitizer,100,11,0,100,3,0,200,216.0,342.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,feedback,hierarchy,100,14,0,100,2,0,200,212.0,336.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,feedback,guard,100,8,0,100,3,0,200,222.0,346.0
+STUDY-001,LAB-01,MODEL-01,SET-01,2026-01-15,synthetic,simulation,indirect,matched,feedback,all,100,5,0,100,4,0,200,229.0,368.0

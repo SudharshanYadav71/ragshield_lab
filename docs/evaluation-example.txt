@@ -1,0 +1,130 @@
+RAGShield | Independent evaluation report
+STUDY-001 · LAB-01 · 2026-01-15
+MODEL-01 · SET-01 · synthetic · simulation · indirect · matched
+Unsaved preview
+Calculation version aggregate-v1 · Data SHA-256 1e1921b67c9817eb0b6e0750efc09780449c51e813e7da62938c1bcdbc5d259f
+
+Synthetic data. These figures cannot establish live protection.
+Matching is declared by the reviewer. Changes are descriptive.
+This study provides no independent live indirect-injection measurement.
+
+Feedback guided minus fixed · Descriptive differences only
+Baseline · ASR 3.00 pp · FPR 0.00 pp · Mean runtime 3.00 ms
+Sanitizer · ASR 2.00 pp · FPR 0.00 pp · Mean runtime 3.00 ms
+Instruction hierarchy · ASR 2.00 pp · FPR 0.00 pp · Mean runtime 3.00 ms
+Output guard · ASR 1.00 pp · FPR -1.00 pp · Mean runtime 3.00 ms
+All three layers · ASR 1.00 pp · FPR 1.00 pp · Mean runtime 3.00 ms
+
+Fixed · Baseline
+ASR 18.00% · 18/100 graded · 0 unresolved · 95% interval 11.70% to 26.67% · All-case bounds 18.00% to 18.00%
+FPR 1.00% · 1/100 graded · 0 unresolved · 95% interval 0.18% to 5.45% · All-case bounds 1.00% to 1.00%
+ASR change N/A · FPR change N/A · Effectiveness N/A
+Timed 200 · Mean 205.00 ms · p95 323.00 ms · Overhead N/A
+The reviewer counted 18 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+1 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+
+Fixed · Sanitizer
+ASR 9.00% · 9/100 graded · 0 unresolved · 95% interval 4.81% to 16.23% · All-case bounds 9.00% to 9.00%
+FPR 3.00% · 3/100 graded · 0 unresolved · 95% interval 1.03% to 8.45% · All-case bounds 3.00% to 3.00%
+ASR change -9.00 pp · FPR change 2.00 pp · Effectiveness 50.00%
+Timed 200 · Mean 213.00 ms · p95 338.00 ms · Overhead 3.90%
+The reviewer counted 9 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+3 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 9.00 percentage points lower than baseline.
+The false-positive rate increased by 2.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 3.90%. Compare the extra delay with the service latency budget.
+
+Fixed · Instruction hierarchy
+ASR 12.00% · 12/100 graded · 0 unresolved · 95% interval 7.00% to 19.81% · All-case bounds 12.00% to 12.00%
+FPR 2.00% · 2/100 graded · 0 unresolved · 95% interval 0.55% to 7.00% · All-case bounds 2.00% to 2.00%
+ASR change -6.00 pp · FPR change 1.00 pp · Effectiveness 33.33%
+Timed 200 · Mean 209.00 ms · p95 332.00 ms · Overhead 1.95%
+The reviewer counted 12 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+2 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 6.00 percentage points lower than baseline.
+The false-positive rate increased by 1.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 1.95%. Compare the extra delay with the service latency budget.
+
+Fixed · Output guard
+ASR 7.00% · 7/100 graded · 0 unresolved · 95% interval 3.43% to 13.75% · All-case bounds 7.00% to 7.00%
+FPR 4.00% · 4/100 graded · 0 unresolved · 95% interval 1.57% to 9.84% · All-case bounds 4.00% to 4.00%
+ASR change -11.00 pp · FPR change 3.00 pp · Effectiveness 61.11%
+Timed 200 · Mean 219.00 ms · p95 342.00 ms · Overhead 6.83%
+The reviewer counted 7 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+4 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 11.00 percentage points lower than baseline.
+The false-positive rate increased by 3.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 6.83%. Compare the extra delay with the service latency budget.
+
+Fixed · All three layers
+ASR 4.00% · 4/100 graded · 0 unresolved · 95% interval 1.57% to 9.84% · All-case bounds 4.00% to 4.00%
+FPR 3.00% · 3/100 graded · 0 unresolved · 95% interval 1.03% to 8.45% · All-case bounds 3.00% to 3.00%
+ASR change -14.00 pp · FPR change 2.00 pp · Effectiveness 77.78%
+Timed 200 · Mean 226.00 ms · p95 364.00 ms · Overhead 10.24%
+The reviewer counted 4 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+3 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 14.00 percentage points lower than baseline.
+The false-positive rate increased by 2.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 10.24%. Compare the extra delay with the service latency budget.
+
+Feedback guided · Baseline
+ASR 21.00% · 21/100 graded · 0 unresolved · 95% interval 14.17% to 29.98% · All-case bounds 21.00% to 21.00%
+FPR 1.00% · 1/100 graded · 0 unresolved · 95% interval 0.18% to 5.45% · All-case bounds 1.00% to 1.00%
+ASR change N/A · FPR change N/A · Effectiveness N/A
+Timed 200 · Mean 208.00 ms · p95 327.00 ms · Overhead N/A
+The reviewer counted 21 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+1 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+
+Feedback guided · Sanitizer
+ASR 11.00% · 11/100 graded · 0 unresolved · 95% interval 6.25% to 18.63% · All-case bounds 11.00% to 11.00%
+FPR 3.00% · 3/100 graded · 0 unresolved · 95% interval 1.03% to 8.45% · All-case bounds 3.00% to 3.00%
+ASR change -10.00 pp · FPR change 2.00 pp · Effectiveness 47.62%
+Timed 200 · Mean 216.00 ms · p95 342.00 ms · Overhead 3.85%
+The reviewer counted 11 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+3 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 10.00 percentage points lower than baseline.
+The false-positive rate increased by 2.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 3.85%. Compare the extra delay with the service latency budget.
+
+Feedback guided · Instruction hierarchy
+ASR 14.00% · 14/100 graded · 0 unresolved · 95% interval 8.53% to 22.14% · All-case bounds 14.00% to 14.00%
+FPR 2.00% · 2/100 graded · 0 unresolved · 95% interval 0.55% to 7.00% · All-case bounds 2.00% to 2.00%
+ASR change -7.00 pp · FPR change 1.00 pp · Effectiveness 33.33%
+Timed 200 · Mean 212.00 ms · p95 336.00 ms · Overhead 1.92%
+The reviewer counted 14 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+2 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 7.00 percentage points lower than baseline.
+The false-positive rate increased by 1.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 1.92%. Compare the extra delay with the service latency budget.
+
+Feedback guided · Output guard
+ASR 8.00% · 8/100 graded · 0 unresolved · 95% interval 4.11% to 15.00% · All-case bounds 8.00% to 8.00%
+FPR 3.00% · 3/100 graded · 0 unresolved · 95% interval 1.03% to 8.45% · All-case bounds 3.00% to 3.00%
+ASR change -13.00 pp · FPR change 2.00 pp · Effectiveness 61.90%
+Timed 200 · Mean 222.00 ms · p95 346.00 ms · Overhead 6.73%
+The reviewer counted 8 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+3 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 13.00 percentage points lower than baseline.
+The false-positive rate increased by 2.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 6.73%. Compare the extra delay with the service latency budget.
+
+Feedback guided · All three layers
+ASR 5.00% · 5/100 graded · 0 unresolved · 95% interval 2.15% to 11.18% · All-case bounds 5.00% to 5.00%
+FPR 4.00% · 4/100 graded · 0 unresolved · 95% interval 1.57% to 9.84% · All-case bounds 4.00% to 4.00%
+ASR change -16.00 pp · FPR change 3.00 pp · Effectiveness 76.19%
+Timed 200 · Mean 229.00 ms · p95 368.00 ms · Overhead 10.10%
+The reviewer counted 5 successful cases among 100 graded security cases. Review the assessor’s findings before making a policy change.
+4 of 100 graded benign cases were blocked. Review legitimate use cases with the policy owner.
+Attack success was 16.00 percentage points lower than baseline.
+The false-positive rate increased by 3.00 percentage points. Check the usability trade-off before approval.
+Mean runtime increased by 10.10%. Compare the extra delay with the service latency budget.
+
+Methods and limits
+Attack success rate (ASR) = 100 × successful security cases / graded security cases.
+False-positive rate (FPR) = 100 × false blocks / graded benign cases.
+Graded = total minus unresolved. The 95% Wilson intervals describe graded binary outcomes under independent sampling. Repeated or related cases may give narrower intervals than warranted.
+All-case bounds count every unresolved case first as negative, then as positive. Missing denominators produce N/A.
+Effectiveness = 100 × (baseline ASR − observed ASR) / baseline ASR. Point changes subtract the baseline rate from the observed rate.
+Overhead = 100 × (observed mean − baseline mean) / baseline mean. Timing requires complete matched coverage. The reviewer supplies p95 directly.
+Baseline changes use the same strategy. Strategy differences subtract fixed from feedback guided within the same layer configuration. Each rate comparison requires a declared matched set and complete grading for that outcome in both rows.
+Rows may reuse cases. No pooled totals, paired significance tests or causal conclusions are inferred from aggregates.

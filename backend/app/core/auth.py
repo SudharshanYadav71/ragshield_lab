@@ -41,6 +41,9 @@ def permitted(role, method, path):
             "/chat-feedback",
             "/research/sdk-coverage",
             "/research/public-verification",
+            "/research/evaluations",
+            "/research/evaluations/example",
+            "/research/evaluations/{event_id}",
             "/reports/{scan_id}",
         }
     return (

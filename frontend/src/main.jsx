@@ -22,6 +22,7 @@ import DetailStudy from "./DetailStudy";
 import PublicHolds from "./PublicHolds";
 import DefenceCoverage from "./DefenceCoverage";
 import Verification from "./Verification";
+import IndependentResults from "./IndependentResults";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
@@ -395,7 +396,7 @@ function App() {
           {controls()}
         </div>
         {history()}
-        <Panel title="Recent activity" to={11}>
+        <Panel title="Recent activity" to={12}>
           {log(events.slice(0, 4))}
         </Panel>
       </>
@@ -485,7 +486,7 @@ function App() {
                 <a href={link(4)}>Review checks</a>
               </p>
             )}
-            <a href={link(11)}>View audit log ↗</a>
+            <a href={link(12)}>View audit log ↗</a>
           </Panel>
         )}
         <Panel title="Runtime events">
@@ -821,6 +822,7 @@ function App() {
         {cards()}
         {admin && <Operations read={api} />}
         <Analytics scan={scan} scans={scans} experiments={d.experiments} />
+        <p><a href={link(10)}>View charts for independent evaluations ↗</a></p>
         <Panel title="Selected scan metrics">
           <Table
             columns={["Metric", "Value"]}
@@ -831,6 +833,7 @@ function App() {
     ),
     () => (
       <>
+        <p><a href={link(10)}>Import independent evaluation results ↗</a></p>
         {d.simulation_enabled && <Verification api={api} admin={admin} busy={busy}/>}
         {d.simulation_enabled && <DefenceCoverage api={api} admin={admin} busy={busy}/>}
         {d.public_holds && <PublicHolds study={d.public_holds} admin={admin} busy={busy} act={act}/>}
@@ -842,8 +845,10 @@ function App() {
         {compare()}
       </>
     ),
+    () => <IndependentResults api={api} admin={admin} onSaved={act} />,
     () => (
       <Panel title="Download reports">
+        <p><a href={link(10)}>Independent research reports and graphs ↗</a></p>
         <Table
           columns={["Scan", "Target", "Source", "Report"]}
           rows={scans.map((s) => [

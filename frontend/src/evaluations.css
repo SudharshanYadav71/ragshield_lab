@@ -1,0 +1,111 @@
+.erPage {
+  --rate: #9f98ff;
+  --second: #4fd9c1;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.erImport,.erReportHead,.erLine,.erConfirm,.erLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.erImport,.erReportHead,.erConfirm {justify-content:space-between}
+.erImport h2,.erImport p,.erReportHead p,.erControls p {margin:0}
+.erImport p,.erReportHead p,.erControls p {margin-top:6px;font-size:13px}
+.erImport h2 svg,.erChart h2 svg,.erNotes h2 svg,.erHistory svg {color:var(--violet)}
+.erHistory {margin-top:16px}
+.erHistory select {flex:0 1 auto;max-width:calc(100% - 28px)}
+.erConfirm {padding-top:14px;border-top:1px solid var(--border);margin-top:12px}
+.erConfirm label {text-transform:none}
+.erPage button:disabled {cursor:not-allowed}
+.erPage b {text-transform:none}
+.erPage summary {font-weight:560;font-size:13px}
+.erInstructions {font-size:13px;margin-top:12px}
+.erInstructions[open] summary {margin-bottom:12px}
+.erInstructions dl {margin:0}
+.erInstructions dl div {display:grid;grid-template-columns:110px 1fr;gap:4px;margin:5px 0}
+.erInstructions dt {color:var(--teal);font-family:var(--mono)}
+.erInstructions dd {margin:0;color:var(--muted)}
+.erPage ul {margin:12px 0;padding-left:19px;font-size:13px}
+.erPage li {margin:6px 0;color:var(--muted)}
+.erPage li::marker {color:var(--teal)}
+.erReportHead {padding:5px 0 12px}
+.erReportHead strong {font-size:16px}
+.erBadge {font-size:12px;font-weight:600;border-radius:5px;padding:4px 9px}
+.erBadge.synthetic {color:var(--amber);background:#382d20}
+.erBadge.independent {color:var(--teal);background:#123730}
+.erDownloads {gap:7px}
+.erDownloads button {padding:7px 10px}
+.erSr {position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+.erScope {font-size:13px;line-height:1.6;color:var(--muted);padding:1px 12px;border-left:2px solid var(--dim)}
+.erSwitch {margin:16px 0 12px;gap:5px}
+.erSwitch button {color:var(--muted);background:transparent;border:1px solid transparent;padding:7px 12px;box-shadow:none}
+.erSwitch button[aria-pressed=true] {color:#d6d3ff;background:#29284b;border-color:#514b88}
+.erSwitch button:hover {color:white;border-color:var(--violet)}
+.erCharts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.erChart {padding:17px 12px 14px}
+.erChart h2 {margin:0 6px 10px}
+.erChart small {display:block;font-size:11px;margin:10px 6px 0}
+.erTime {--rate:#73acf9;--second:#f5be6e}
+.erLegend {margin:0 6px 12px;gap:14px;font-size:12px;color:var(--muted)}
+.erLegend span {display:inline-flex;gap:6px;align-items:center}
+.erLegend span::before {content:"";width:8px;height:8px;border-radius:2px;background:var(--rate)}
+.erLegend span+span::before {background:var(--second)}
+.erBarRow {
+  display:grid;width:100%;grid-template-columns:30% minmax(0,1fr);text-align:left;
+  font-size:12px;font-weight:500;color:var(--muted);padding:7px 6px;
+  border:1px solid transparent;box-shadow:none;background:transparent;
+}
+.erBarRow:hover,.erBarRow[aria-pressed=true] {border-color:#424a64;background:var(--raised);color:var(--text)}
+.erBarRow[aria-pressed=true] {border-color:#514f81;background:#22233a}
+.erTrack {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px}
+.erTrack + .erTrack {margin-top:2px}
+.erTrack>span {height:7px;border-radius:2px;display:block;background:#2c3449;overflow:hidden}
+.erTrack i {height:100%;background:var(--rate);display:block;border-radius:2px}
+.erTrack+.erTrack i {background:var(--second)}
+.erTrack b {font-size:11px;color:var(--text);font-weight:570;justify-content:flex-end;min-width:52px;padding:3px 4px}
+.erTime .erTrack b {min-width:69px}
+.erNotes h2 {flex-wrap:wrap}
+.erNotes h2 span {font-size:13px;color:var(--muted);font-weight:500;margin-left:auto}
+.erNumbers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.erNumbers>div {padding:12px 14px;background:var(--inset);border-radius:8px}
+.erNumbers span {color:var(--muted);font-size:12px}
+.erNumbers strong {display:block;font-size:22px;font-weight:620;letter-spacing:-.5px;margin:4px 0}
+.erNumbers small {display:block}
+.erPage .erLink {display:inline;text-align:left;padding:0;box-shadow:none;color:var(--violet);background:none;border:0}
+.erPage .erLink:hover {text-decoration:underline}
+.erPage td {white-space:nowrap}
+.erPrint {display:none}
+@container (max-width: 845px) {
+  .erCharts {grid-template-columns:1fr;gap:0}
+  .erNumbers {grid-template-columns:1fr 1fr}
+}
+@container (max-width: 440px) {
+  .erTrack b,.erTime .erTrack b {min-width:50px;font-size:10px}
+  .erNotes h2 span {width:100%;margin:0}
+  .erBarRow {grid-template-columns:28% minmax(0,1fr);gap:5px;font-size:11px}
+  .erNumbers>div {padding:10px}
+  .erNumbers strong {font-size:18px}
+  .erNumbers small {font-size:11px}
+  .erHistory select {font-size:12px}
+}
+@media print {
+  html:has(.erPage),body:has(.erPage) {background:white;color:#111;color-scheme:light}
+  .console:has(.erPage) :is(header,aside,.title,.erControls,.erDownloads,.erScreen,.processing,.scrim,.erChart small) {display:none!important}
+  .console:has(.erPage) main {margin:0}
+  .console:has(.erPage) .body {padding:0}
+  .erPage {
+    --muted:#30384a;--text:#111;--panel:white;--border:#ccc;--dim:#555;
+    --rate:#5146bb;--second:#078467;container-type:normal;print-color-adjust:exact;
+  }
+  .erPage .erTime {--rate:#2468ae;--second:#b36b04}
+  .erPrint {display:block;margin-top:16px}
+  .erPrint pre {white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;max-height:none;font:10pt/1.45 Arial,sans-serif;color:#111;background:white}
+  .erPrint .erCharts {gap:10px;grid-template-columns:1fr 1fr}
+  .erPrint .erBarRow {padding:4px;break-inside:avoid;font-size:9pt}
+  .erPrint .erTrack>span {background:#edeff5}
+  .erPrint .erTrack b {background:white}
+  .erPrint .erChart {break-inside:avoid;padding:9px}
+  .erPrint h2 {break-after:avoid}
+}

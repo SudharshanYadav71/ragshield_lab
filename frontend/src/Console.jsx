@@ -10,6 +10,7 @@ import {
   BrainCircuit,
   ChartColumn,
   FlaskConical,
+  FileChartColumn,
   FileText,
   History,
   Settings,
@@ -38,6 +39,7 @@ const navigation = [
   ["Defence Intelligence", BrainCircuit, "Intelligence"],
   ["Analytics & Metrics", ChartColumn],
   ["Experiments", FlaskConical],
+  ["Independent Results", FileChartColumn],
   ["Reports", FileText, "Management"],
   ["Audit Logs", History],
   ["Settings", Settings],
@@ -337,7 +339,7 @@ export default function Console({
           >
             <RefreshCw size={16} />
           </button>
-          <a className="identity" href={link(12)} title="Workspace settings">
+          <a className="identity" href={link(13)} title="Workspace settings">
             <span>{label.slice(0, 2).toUpperCase()}</span>
             <em>{label}</em>
           </a>

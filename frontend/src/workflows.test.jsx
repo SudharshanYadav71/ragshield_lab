@@ -38,15 +38,13 @@ test("Sign in and reject a wrong token", async () => {
   await click("Sign in");
   await screen.findByText("Review queue", { selector: "h2" });
 });
-test.each(Array.from({ length: 13 }, (_, i) => i + 1))("Navigation link %i loads its own page", async (number) => {
+const navigation = ["Overview","Chatbot Integrations","Live Defence","Defence Policies",
+  "Red-Team Scans","Plugins & Strategies","Findings","Defence Intelligence","Analytics & Metrics",
+  "Experiments","Independent Results","Reports","Audit Logs","Settings"];
+test.each(navigation)("Navigation link %s loads its own page", async (name) => {
   const links = within(document.querySelector("aside")).getAllByRole("link");
-  expect(links).toHaveLength(13);
-  const link = links[number - 1];
-  fireEvent.click(link);
-  await screen.findByRole("heading", {
-    name: link.textContent.trim(),
-    level: 1,
-  });
+  expect(links.map(link=>link.getAttribute("aria-label"))).toEqual(navigation);
+  await view(name);
   expect(screen.queryByRole("alert")).toBeNull();
 });
 test("Overview scan selection and finding evidence", async () => {
@@ -279,6 +277,28 @@ test("A benchmark count keeps the user in Experiments", async () => {
     vi.stubGlobal("fetch", original);
   }
 });
+test("An independent study has a preview, explicit save and persistent report separate from scans", async () => {
+  const rows = JSON.parse(readFileSync("../backend/app/api/evaluation_example.json","utf8"));
+  await view("Independent Results");
+  await screen.findByText("Synthetic example");
+  expect(screen.queryByText("Save study")).toBeNull();
+  const file = new File([JSON.stringify(rows)],"panel.json",{type:"application/json"});
+  fireEvent.change(screen.getByLabelText("Evaluation file"), {target:{files:[file]}});
+  await screen.findByText("Synthetic data");
+  expect(screen.getByText("Save study").disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox",{name:/I reviewed the source/}));
+  await click("Save study");
+  await screen.findByText(/Study saved. Feedback and reports are ready/);
+  await ready();
+  await view("Reports");
+  fireEvent.click(screen.getByText(/Independent research reports and graphs/));
+  await screen.findByText("Synthetic data");
+  expect(screen.getByText(/^Saved \d/)).toBeTruthy();
+  await click("Feedback guided");
+  expect(screen.getByText("76.19%",{selector:"strong"})).toBeTruthy();
+  expect(screen.getByRole("table",{name:"Matched strategy differences"})).toBeTruthy();
+  expect(screen.getByText("Text report")).toBeTruthy();
+},15000);
 test("Report JSON payload, audit details, refresh and sign out", async () => {
   await view("Reports");
   const a = screen.getAllByText(/Export JSON/)[0];

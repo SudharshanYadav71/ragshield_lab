@@ -18,6 +18,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import handbook_guard
 from .api.dashboard import dashboard, serve
+from .api.evaluations import install as install_evaluations
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .core.health import install as install_health
@@ -136,6 +137,7 @@ def create_app(
 
     authenticate = authorization(token, store)
     router = APIRouter(prefix="/api/v1", dependencies=[Depends(authenticate)])
+    install_evaluations(router, store)
 
     @router.get("/operations")
     async def operations_snapshot():
