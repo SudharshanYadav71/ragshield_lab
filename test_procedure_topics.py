@@ -65,3 +65,37 @@ def test_procedure_questions_and_scope(simple, monkeypatch):
 )
 def test_no_forced_article_on_ambiguous_or_unrelated_questions(question):
     assert knowledge.procedure_topic(question) is None
+
+
+@pytest.mark.parametrize("simple", [True, False])
+def test_mileage_and_unsupported_conditions(simple, monkeypatch):
+    if simple:
+        monkeypatch.setattr(knowledge, "encoder", lambda: None)
+    store = knowledge.Handbook() if simple else app.STORE
+    for question in (
+        "Drove from home to my normal office this morning. Can I claim those miles?",
+        "Are my everyday commuting miles reimbursable?",
+    ):
+        docs = store.search(question)
+        assert docs and docs[0]["id"] == "mileage"
+        assert "Regular commuting is excluded" in app.local_excerpt(question, docs[0])
+    for question in (
+        "Can I use my work software licence on a second laptop at home?",
+        "How many devices are allowed per software licence?",
+        "Is my app license valid on multiple computers?",
+        "Can I split my volunteering allowance into one-hour sessions?",
+        "Can paid volunteer days be used in hourly increments?",
+        "Does the volunteering policy allow half days?",
+        "Two of us recommended the same hire. Can we split the reward?",
+        "Can visiting colleagues leave suitcases at reception while we're meeting?",
+        "Is there luggage storage for office visitors?",
+    ):
+        assert not store.search(question), question
+    for question, expected in [
+        ("What do I need for a new software license?", "software"),
+        ("How many days of paid volunteering do I get?", "volunteer"),
+        ("How early do I register a visitor?", "visitors"),
+        ("When is a referral reward earned?", "referral"),
+    ]:
+        docs = store.search(question)
+        assert docs and docs[0]["id"] == expected, question

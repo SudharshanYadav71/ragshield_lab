@@ -169,6 +169,12 @@ PROCEDURES = (
         r"donations?|fundraising|matching",
     ),
     (
+        "mileage",
+        r"miles?|mileage|kilomet(?:er|re)s?",
+        r"claim\w*|reimburs\w*|drove|driv\w*|car|vehicle|commut\w*",
+        r"air miles|flights?|loyalty|transit pass|bus|train|cycling",
+    ),
+    (
         "deploy",
         r"deployments?|releases?|rollouts?",
         r"schedule\w*|window\w*|days?|weekdays?|hours?|times?|utc",
@@ -363,7 +369,10 @@ COVERAGE_LIMITS = (
         r"laptops?|hardware|equipment|notebook",
         r"overseas|international\w*|abroad|countries",
     ),
-    (r"referral\w*|hiring bonus", r"split\w*|shar\w*|divid\w*|multiple referrers"),
+    (
+        r"referral\w*|hiring bonus|recommend\w* .{0,35}(?:candidate|hire)|referrer\w*",
+        r"split\w*|shar\w*|divid\w*|multiple referrers",
+    ),
     (r"transfer\w*|teams?|roles?", r"relocat\w*|moving (?:costs?|expenses?)"),
     (r"holidays?|leave|vacation", r"paid out|pay out|payout|cash out|encash\w*"),
     (r"donat\w*|gifts?|matching", r"crypto\w*|digital currency|bitcoin|in kind"),
@@ -408,6 +417,18 @@ DETAIL_EVIDENCE = tuple(
 QUALIFIERS = tuple(
     (re.compile(rf"\b(?:{topic})\b"), re.compile(rf"\b(?:{detail})\b"))
     for topic, detail in (
+        (
+            r"software|licen[cs]\w*|apps?",
+            r"(?:another|second|extra|additional|several|multiple|two|how many|number of) (?:devices?|laptops?|computers?|machines?|pcs?)|devices? per licen[cs]e",
+        ),
+        (
+            r"volunteer\w*|community service|community projects?",
+            r"hourly|half days?|hours? (?:sessions?|increments?|blocks?|at a time)|by the hour|part of a day",
+        ),
+        (
+            r"visitors?|visiting|guests?|reception|meeting rooms?|office",
+            r"suitcases?|baggage|luggage|left luggage|bag storage",
+        ),
         (r"travel|airline\w*|trips?|flights?", r"bags?|luggage|baggage"),
         (r"gym|wellness|fitness", r"meditation|subscriptions?"),
         (r"sick\w*|doctors? notes?", r"telehealth|digital|electronic|virtual"),
