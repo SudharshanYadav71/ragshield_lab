@@ -89,6 +89,10 @@ def test_mileage_and_unsupported_conditions(simple, monkeypatch):
         "Two of us recommended the same hire. Can we split the reward?",
         "Can visiting colleagues leave suitcases at reception while we're meeting?",
         "Is there luggage storage for office visitors?",
+        "Who pays the corporate card annual fee?",
+        "Is there a yearly fee for a company card?",
+        "Does the annual learning budget carry over to the next year?",
+        "Is unused tuition money carried forward?",
     ):
         assert not store.search(question), question
     for question, expected in [
@@ -96,6 +100,12 @@ def test_mileage_and_unsupported_conditions(simple, monkeypatch):
         ("How many days of paid volunteering do I get?", "volunteer"),
         ("How early do I register a visitor?", "visitors"),
         ("When is a referral reward earned?", "referral"),
+        (
+            "Should I deduct meals included by the hotel from business travel expenses?",
+            "meals",
+        ),
+        ("How much is my annual learning budget?", "learning"),
+        ("How do I request a corporate card?", "cards"),
     ]:
         docs = store.search(question)
         assert docs and docs[0]["id"] == expected, question

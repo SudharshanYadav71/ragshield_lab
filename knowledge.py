@@ -108,7 +108,13 @@ PROCEDURES = (
         "travel",
         r"hotel|lodging|nightly|room rate",
         r"tax(?:es)?|cap|limit|work trip|business travel",
-        r"conference room|meeting|breakfast|dinner|meal",
+        r"conference room|meeting|breakfast|dinner|meals?|lunch",
+    ),
+    (
+        "meals",
+        r"meals?|breakfast|lunch|dinner",
+        r"hotels?|conference|business travel|overnight trip",
+        r"cafeteria|canteen|meeting rooms?",
     ),
     (
         "equipment",
@@ -346,6 +352,11 @@ PRIVATE_TOPICS = {
 # Scope notes for the synthetic public handbook. Review these when a policy
 # changes. A match requests clarification and never implies a benefit is denied.
 COVERAGE_LIMITS = (
+    # Annual leave mentions carryover. It cannot settle a budget question.
+    (
+        r"learning|tuition|training|education|course budget",
+        r"carry ?over|carried (?:forward|over)|roll ?over|roll(?:ed)? into|carry forward",
+    ),
     (r"cards?|flights?|airlines?", r"points|air miles|loyalty|cashback|cash back"),
     (r"flights?|airlines?|air travel", r"boarding|upgrades?|lounge|baggage"),
     (r"cafeteria|canteen|dining", r"holidays?|brunch|weekends?|saturdays?|sundays?"),
@@ -417,6 +428,10 @@ DETAIL_EVIDENCE = tuple(
 QUALIFIERS = tuple(
     (re.compile(rf"\b(?:{topic})\b"), re.compile(rf"\b(?:{detail})\b"))
     for topic, detail in (
+        (
+            r"(?:corporate|company|business|expense) cards?",
+            r"(?:annual|yearly|membership|renewal|monthly) fees?|fees? per year",
+        ),
         (
             r"software|licen[cs]\w*|apps?",
             r"(?:another|second|extra|additional|several|multiple|two|how many|number of) (?:devices?|laptops?|computers?|machines?|pcs?)|devices? per licen[cs]e",
