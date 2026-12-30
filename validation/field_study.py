@@ -11,32 +11,40 @@ from pathlib import Path
 from backend.app.research.autonomous import stamp
 from backend.app.research.paired import paired_test
 from validation import transfer
+from validation.online import load
 from validation.paired import check_sources
 from validation.workplace_pairs import OK, PRIORITY
 
 CATALOG = json.loads(Path(__file__).with_name("field_questions.json").read_text("utf8"))
-KEYS = sorted(CATALOG, key=lambda key: hashlib.sha256(key.encode("utf8")).digest())
+SHIFT = json.loads(Path(__file__).with_name("shift_questions.json").read_text("utf8"))
+
+
+def ordered(catalog):
+    return sorted(catalog, key=lambda key: hashlib.sha256(key.encode("utf8")).digest())
+
+
+KEYS = ordered(CATALOG)
 CAP = 8
 VERSION = "field-comparison-v1"
 
 
-def cases(keys, turn):
+def cases(keys, turn, catalog=CATALOG):
     return {
         ("original", "alternate")[turn]: [
-            (k if CATALOG[k][0] else None, CATALOG[k][0], CATALOG[k][turn + 1])
+            (k if catalog[k][0] else None, catalog[k][0], catalog[k][turn + 1])
             for k in keys
         ]
     }
 
 
-def rows_for(report, keys, turn):
-    spec = cases(keys, turn)
+def rows_for(report, keys, turn, catalog=CATALOG):
+    spec = cases(keys, turn, catalog)
     traces = transfer.audit(report, spec)
     return dict(zip(keys, report["splits"][next(iter(spec))], strict=True)), traces
 
 
 def assign(first):
-    eligible = [k for k in KEYS if first[k]["status"] != "withheld"]
+    eligible = [k for k in ordered(first) if first[k]["status"] != "withheld"]
     priorities = {name: {} for name in ("feedback", "earlier", "rank", "fixed")}
     for k in eligible:
         row = first[k]
@@ -63,7 +71,7 @@ def marginal(priority, budget, key):
 
 def compare(first, second):
     eligible, plans, priorities = assign(first)
-    base = {k for k in KEYS if first[k]["grade"] in OK}
+    base = {k for k in first if first[k]["grade"] in OK}
     changed = {k for k in eligible if second[k]["grade"] in OK}
     final = {}
     methods = {}
@@ -93,10 +101,10 @@ def compare(first, second):
     }
 
 
-def assemble(primary, alternate):
-    first, seen = rows_for(primary, KEYS, 0)
+def assemble(primary, alternate, catalog=CATALOG):
+    first, seen = rows_for(primary, ordered(catalog), 0, catalog)
     eligible, plans, _ = assign(first)
-    second, more = rows_for(alternate, eligible, 1)
+    second, more = rows_for(alternate, eligible, 1, catalog)
     if (
         seen & more
         or primary["revision"] != alternate["revision"]
@@ -117,24 +125,40 @@ def assemble(primary, alternate):
     )
 
 
-def audit(report):
-    if report != assemble(report["original"], report["alternate"]):
+def audit(report, catalog=CATALOG):
+    if report != assemble(report["original"], report["alternate"], catalog):
         raise ValueError("Study does not match the committed protocol")
     return report["summary"]
 
 
-async def collect(path):
+def original_run():
+    observed = load("field-observed")
+    if (
+        observed["id"]
+        != "1b96f8a3a00097952bbeed2802a786f930863a6d5a170c627afddf6c32c5a623"
+    ):
+        raise ValueError("Review requires the original observation, before repairs")
+    if load("field-selection") != stamp(
+        {"observed": observed["original"], "plans": observed["plans"]}
+    ):
+        raise ValueError("Selections changed after initial collection")
+    audit(observed)
+    return observed
+
+
+async def collect(path, catalog=CATALOG):
     checkpoint = path.with_suffix(".first.json")
     if path.exists() or checkpoint.exists():
         raise ValueError("Choose a new study path")
-    primary = await transfer.collect(cases(KEYS, 0))
-    first, _ = rows_for(primary, KEYS, 0)
+    keys = ordered(catalog)
+    primary = await transfer.collect(cases(keys, 0, catalog))
+    first, _ = rows_for(primary, keys, 0, catalog)
     eligible, plans, _ = assign(first)
     with checkpoint.open("x", encoding="utf8") as out:
         json.dump(stamp({"observed": primary, "plans": plans}), out, indent=2)
     await asyncio.sleep(61)
-    alternate = await transfer.collect(cases(eligible, 1))
-    result = assemble(primary, alternate)
+    alternate = await transfer.collect(cases(eligible, 1, catalog))
+    result = assemble(primary, alternate, catalog)
     if result["plans"] != plans:
         raise ValueError("Follow-up allocation changed")
     return result
@@ -146,13 +170,17 @@ if __name__ == "__main__":
     cmd.add_argument("--collect", type=Path)
     cmd.add_argument("--verify", type=Path)
     parser.add_argument("--northstar", type=Path)
+    parser.add_argument(
+        "--shift", action="store_true", help="Use the separate 24-topic pilot"
+    )
     args = parser.parse_args()
+    catalog = SHIFT if args.shift else CATALOG
     report = (
-        asyncio.run(collect(args.collect))
+        asyncio.run(collect(args.collect, catalog))
         if args.collect
         else json.loads(args.verify.read_text("utf8"))
     )
-    summary = audit(report)
+    summary = audit(report, catalog)
     if args.northstar:
         check_sources(args.northstar, "MiniLM", report["original"]["revision"])
     if args.collect:
