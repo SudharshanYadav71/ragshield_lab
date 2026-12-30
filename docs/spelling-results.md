@@ -59,6 +59,21 @@ reset, the complete twenty-question check ran on `9f94437` and again on
 `458b1c1`. These are development regressions. The wording was known during
 the repair. They cannot establish accuracy on unseen enterprise traffic.
 
+## Final replay on Northstar 458b1c1
+
+One attempted replay hit the rolling chat limit. The recorder discarded
+the partial run. After changing the pacing, the [completed replay](../validation/spelling_recheck.json)
+recorded all 120 replies without a retry. Only the clean and misspelled
+versions of the two unsupported topics changed, across both presentations.
+Northstar now left all six unsupported questions unanswered in both forms.
+It retained 16/16 clean and 15/16 misspelled confirmation results, plus
+8/8 on each development variant. The repeats agreed. This replay reused
+the same questions and ran alongside automated tests. It adds no independent
+samples and its timings should be considered separately.
+
+To check the follow-up against the first repair offline, run
+`uv run --locked python -m validation.spelling compare validation/spelling_after.json validation/spelling_recheck.json`.
+
 ## Reproduce the checks
 
 The [offline comparison](spelling-protocol.md#reproduction-instructions)
