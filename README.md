@@ -133,6 +133,14 @@ An error in the response or next to a partial selection invalidates it. A normal
 
 The browser opts in with `allow_local_fallback`. Direct API requests default to strict mode. Dashboard assessments and the verification script require the selected mode and never count fallback answers as model successes.
 
+### Remote recovery and diagnostics
+
+For an ordinary remote-only chat request, set `mode` to `openrouter`, leave `allow_local_fallback` false and set `allow_provider_retry` to true to permit a single retry. Northstar gives the first request up to 22 seconds inside a shared 36-second limit. Both attempts use the same approved references. The caller still gets an error if the remote model cannot provide a verified answer. Research callbacks always keep their original single attempt. Interactive chat retains its separate ten-second budget.
+
+The retry handles temporary gateway errors, transport failures, empty completions and replies cut short by the model token limit. A refusal, abstention, invalid citation, rate limit or provider-requested pause ends the attempt. An empty result from the model expressed as a valid empty JSON object counts as an abstention. Neither an incomplete response nor an unchecked local draft is eligible for delivery.
+
+Check `provider_attempts`, `provider_ms` and, when present, `retry_reason`. Remote-only failures expose bounded diagnostic headers including `X-Northstar-Attempts` and either `X-Northstar-Outcome` or `Retry-After` when available. A 502 from the local app alone cannot establish the cause. The linked validator keeps allowlisted categories and timing without copying the upstream response. Run `python -m pytest -q test_continuity.py test_resilience.py test_assurance.py` to exercise the local provider stubs without external calls.
+
 ## Independent feedback review
 
 Use `python review_scope.py --complete --export` for all 388 cases. The two blank forms are saved in `.local/scope-review/complete`. Run `python review_scope.py --complete --score first.csv second.csv` with the completed paths. Older forms use `--expanded` for 304 questions or no dataset flag for 204. Existing sheets are never overwritten. Have reviewers work independently, without seeing expected categories, chatbot responses or each other's decisions. Give each reviewer only their own blank form and the following definitions. Keep the item and question columns unchanged.

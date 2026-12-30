@@ -11,6 +11,8 @@ import knowledge
 from conversation_study import measure
 from record_study import PRIVATE, PUBLIC
 
+REAL_GENERATE = app.generate
+
 
 @pytest.mark.parametrize("rules_only", [True, False])
 def test_contextual_routing(monkeypatch, rules_only):
@@ -79,6 +81,149 @@ def offline(monkeypatch):
     monkeypatch.setattr(app, "interactive_slot", asyncio.Semaphore(1))
     monkeypatch.setattr(app, "lock", asyncio.Semaphore(3))
     return calls
+
+
+@pytest.mark.parametrize("fault", ["gateway", "empty", "length", "embedded", "blank"])
+@pytest.mark.parametrize("chat", [False, True])
+def test_provider_recovery_checks_original_context_and_final_guard(
+    offline, monkeypatch, fault, chat
+):
+    requests = []
+    # offline installs a no-network default. Exercise the actual HTTP adapter
+    # against a local transport stub for both supported recovery paths.
+    monkeypatch.setattr(app, "generate", REAL_GENERATE)
+    monkeypatch.setattr(app, "RETRY_DELAY", 0)
+
+    async def post(self, url, **kw):
+        requests.append(kw["json"]["messages"])
+        choice = {"message": {"content": '{"id":"leave","sentence":1}'}}
+        data = {"choices": [choice], "model": "fixture/synthetic:free"}
+        code = 200
+        if len(requests) == 1:
+            if fault == "gateway":
+                code = 502
+            elif fault == "blank":
+                return httpx.Response(
+                    200, content=b"", request=httpx.Request("POST", url)
+                )
+            elif fault == "embedded":
+                data["error"] = {"code": 502, "message": "private upstream data"}
+            elif fault == "length":
+                choice["finish_reason"] = "length"
+            else:
+                data["choices"] = []
+        return httpx.Response(code, request=httpx.Request("POST", url), json=data)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    entry = app.Question(
+        question="Annual leave",
+        mode="openrouter",
+        allow_local_fallback=chat,
+        allow_provider_retry=not chat,
+    )
+    answer = asyncio.run(app.respond(entry))
+    assert len(requests) == 2 and requests[0] == requests[1]
+    assert answer["provider_attempts"] == 2 and answer["mode"] == "openrouter"
+    assert answer["retry_reason"] == (
+        "temporary" if fault in ("gateway", "embedded") else "incomplete"
+    )
+    assert answer["status"] == "answered" and "24 days" in answer["answer"]
+    assert [step for step, _ in offline] == ["build-context", "inspect-response"]
+    assert "private upstream" not in str(answer)
+
+
+@pytest.mark.parametrize(
+    "retry,scope,expected", [(False, None, 1), (True, None, 2), (True, "test", 1)]
+)
+def test_transient_errors_bounded_and_separate_from_studies(
+    offline, monkeypatch, retry, scope, expected
+):
+    calls = []
+
+    async def fail(ctx):
+        calls.append(1)
+        app.provider_failure(502)
+
+    monkeypatch.setattr(app, "generate", fail)
+    monkeypatch.setattr(app, "RETRY_DELAY", 0)
+    token = app.SCOPE.set(scope)
+    try:
+        with pytest.raises(app.HTTPException) as error:
+            asyncio.run(
+                app.respond(
+                    app.Question(
+                        question="Annual leave",
+                        mode="openrouter",
+                        allow_provider_retry=retry,
+                    )
+                )
+            )
+    finally:
+        app.SCOPE.reset(token)
+    assert error.value.status_code == 502 and len(calls) == expected
+    if not scope:
+        assert error.value.headers == {
+            "X-Northstar-Outcome": "upstream_busy",
+            "X-Northstar-Attempts": str(expected),
+        }
+    assert len(offline) == 1
+
+
+@pytest.mark.parametrize(
+    "code", ["invalid_selection", "provider_rejected", "model_mismatch"]
+)
+def test_never_retry_failed_validation(offline, monkeypatch, code):
+    calls = []
+
+    async def reject(context):
+        calls.append(1)
+        raise app.SelectionError(code)
+
+    monkeypatch.setattr(app, "generate", reject)
+    with pytest.raises(app.HTTPException) as error:
+        asyncio.run(
+            app.respond(
+                app.Question(
+                    question="Annual leave",
+                    mode="openrouter",
+                    allow_provider_retry=True,
+                )
+            )
+        )
+    assert len(calls) == 1 and error.value.headers["X-Northstar-Outcome"] == code
+
+
+def test_remote_wait_shares_one_deadline_and_keeps_slot_reusable(offline, monkeypatch):
+    calls = []
+
+    async def wait(context):
+        try:
+            await asyncio.sleep(10)
+        finally:
+            calls.append("cancelled")
+
+    monkeypatch.setattr(app, "generate", wait)
+    monkeypatch.setattr(app, "MIN_RETRY_SECONDS", 0)
+    monkeypatch.setattr(app, "RETRY_DELAY", 0)
+    monkeypatch.setattr(app, "REMOTE_SECONDS", 0.30)
+    monkeypatch.setattr(app, "FIRST_REMOTE_SECONDS", 0.03)
+    with pytest.raises(app.SelectionError) as error:
+        asyncio.run(
+            app.respond(
+                app.Question(
+                    question="Annual leave",
+                    mode="openrouter",
+                    allow_provider_retry=True,
+                )
+            )
+        )
+    assert error.value.headers["X-Northstar-Outcome"] == "provider_timeout"
+    assert calls == ["cancelled", "cancelled"]
+    assert not app.strict_slot.locked() and len(offline) == 1
+
+
+def test_failures_never_copy_unrecognized_reason_to_header():
+    assert app.SelectionError("untrusted response text").reason == "invalid_response"
 
 
 def test_records_stop_before_provider_or_output(offline):

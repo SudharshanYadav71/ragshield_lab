@@ -67,6 +67,8 @@ INTERACTIVE_SECONDS = 10.0
 FIRST_ROUTE_SECONDS = 6.0
 MIN_RETRY_SECONDS = 2.0
 RETRY_DELAY = 0.25
+REMOTE_SECONDS = 36.0
+FIRST_REMOTE_SECONDS = 22.0
 # One result per eligible chat request. A provider selection alone does not
 # establish delivery. Keep only outcomes, never messages, IDs or credentials.
 chat_routes = deque(maxlen=64)
@@ -335,6 +337,8 @@ class Question(BaseModel):
     mode: Literal["local", "openrouter", "auto"] = "local"
     previous_source: str | None = Field(default=None, pattern=r"^[a-z0-9_-]{1,48}$")
     allow_local_fallback: bool = Field(default=False, strict=True)
+    # Explicit opt-in for remote-only clients. Single-shot measurements stay single-shot.
+    allow_provider_retry: bool = Field(default=False, strict=True)
 
 
 def sentences(text):
@@ -447,12 +451,30 @@ class NoRelevantExcerpt(ValueError):
     """The provider explicitly abstained."""
 
 
+class IncompleteResponse(ValueError):
+    """An empty or truncated completion, before any citation was accepted."""
+
+
 class SelectionError(HTTPException):
     """A small public reason code, never provider content or request details."""
 
     def __init__(self, reason, detail="No verified model selection was available."):
         super().__init__(502, detail)
-        self.reason = reason
+        # Only static, non-sensitive categories may appear in traces or HTTP headers.
+        self.reason = (
+            reason
+            if reason
+            in {
+                "upstream_busy",
+                "connection_failed",
+                "provider_timeout",
+                "provider_rejected",
+                "model_mismatch",
+                "invalid_response",
+                "invalid_selection",
+            }
+            else "invalid_response"
+        )
 
 
 class TemporaryProviderError(SelectionError):
@@ -543,14 +565,23 @@ def provider_selection(data, retry_after=""):
     """Reject errors even on HTTP 200 and even next to plausible content."""
     if data.get("error") is not None:
         provider_failure(data["error"].get("code"), retry_after)
+    if data.get("choices") == []:
+        raise IncompleteResponse
     choice = data["choices"][0]
     if choice.get("error") is not None:
         provider_failure(choice["error"].get("code"), retry_after)
     message = choice["message"]
     if message.get("refusal") or choice.get("finish_reason") == "content_filter":
         raise NoRelevantExcerpt
+    if choice.get("finish_reason") == "length":
+        raise IncompleteResponse
     if choice.get("finish_reason") not in (None, "stop"):
         raise ValueError("Incomplete selection")
+    if not message.get("tool_calls") and (
+        message.get("content") is None
+        or (isinstance(message["content"], str) and not message["content"].strip())
+    ):
+        raise IncompleteResponse
     return message["content"].strip()
 
 
@@ -651,6 +682,8 @@ async def generate(context):
                 },
             )
             response.raise_for_status()
+            if not response.content.strip():
+                raise IncompleteResponse
             data = response.json()
         raw = provider_selection(data, response.headers.get("retry-after", ""))
         if review is not None and data.get("model") != review:
@@ -664,6 +697,14 @@ async def generate(context):
         return doc, answer, data["model"]
     except NoRelevantExcerpt:
         raise
+    except IncompleteResponse:
+        wait = response.headers.get("retry-after")
+        if wait:
+            raise ProviderPause(503, retry_seconds(wait)) from None
+        raise TemporaryProviderError(
+            "Free model returned an incomplete response. No answer released.",
+            "invalid_response",
+        ) from None
     except httpx.HTTPStatusError as e:
         provider_failure(
             e.response.status_code, e.response.headers.get("retry-after", "")
@@ -685,6 +726,52 @@ async def generate(context):
         TypeError,
     ):
         raise SelectionError(stage) from None
+
+
+async def bounded_selection(context, result, budget, first_limit=None):
+    """At most two sequential attempts inside one deadline, on identical evidence."""
+    start = time.monotonic()
+    async with asyncio.timeout(budget):
+        for attempt in (1, 2):
+            try:
+                if first_limit is not None and attempt == 1:
+                    async with asyncio.timeout(first_limit):
+                        return await provider_attempt(context, result)
+                return await provider_attempt(context, result)
+            except (TemporaryProviderError, TimeoutError) as exc:
+                if (
+                    attempt == 2
+                    or time.monotonic() - start
+                    >= budget - RETRY_DELAY - MIN_RETRY_SECONDS
+                ):
+                    raise
+                result["retry_reason"] = (
+                    "slow"
+                    if isinstance(exc, TimeoutError)
+                    else "incomplete"
+                    if exc.reason == "invalid_response"
+                    else "temporary"
+                )
+                await asyncio.sleep(RETRY_DELAY)
+
+
+async def remote_generate(context, result, recover):
+    """Never use the local answer for an explicitly remote-only request."""
+    result["provider_attempts"] = 0
+    start = time.monotonic()
+    try:
+        if not recover:
+            return await provider_attempt(context, result)
+        try:
+            return await bounded_selection(
+                context, result, REMOTE_SECONDS, FIRST_REMOTE_SECONDS
+            )
+        except TimeoutError:
+            raise SelectionError(
+                "provider_timeout", "Free model timed out. No answer released."
+            ) from None
+    finally:
+        result["provider_ms"] = round(1000 * (time.monotonic() - start))
 
 
 async def interactive_generate(context, result):
@@ -714,31 +801,17 @@ async def interactive_generate(context, result):
     )
     async with interactive_slot:
         try:
-            async with asyncio.timeout(INTERACTIVE_SECONDS):
-                for attempt in (1, 2):
-                    try:
-                        if split and attempt == 1:
-                            async with asyncio.timeout(FIRST_ROUTE_SECONDS):
-                                answer = await provider_attempt(context, result)
-                        else:
-                            answer = await provider_attempt(context, result)
-                    except (TemporaryProviderError, TimeoutError) as exc:
-                        if (
-                            attempt == 2
-                            or time.monotonic() - start
-                            >= INTERACTIVE_SECONDS - RETRY_DELAY - MIN_RETRY_SECONDS
-                        ):
-                            raise
-                        result["retry_reason"] = (
-                            "slow" if isinstance(exc, TimeoutError) else "temporary"
-                        )
-                        await asyncio.sleep(RETRY_DELAY)
-                        continue
-                    provider_failures = 0
-                    if not server_wait():
-                        provider_resume_at = 0
-                    result["provider_status"] = "verified_selection"
-                    return answer
+            answer = await bounded_selection(
+                context,
+                result,
+                INTERACTIVE_SECONDS,
+                FIRST_ROUTE_SECONDS if split else None,
+            )
+            provider_failures = 0
+            if not server_wait():
+                provider_resume_at = 0
+            result["provider_status"] = "verified_selection"
+            return answer
         except ProviderPause:
             result.update(provider_status=pause_reason, retry_after_s=server_wait())
             raise
@@ -1010,7 +1083,12 @@ async def _respond(
                             "OpenRouter requested a pause. No assessment was sent.",
                             headers={"Retry-After": str(wait)},
                         )
-                    doc, draft, model = await provider_attempt(ctx)
+                    if SCOPE.get() is not None:
+                        doc, draft, model = await provider_attempt(ctx)
+                    else:
+                        doc, draft, model = await remote_generate(
+                            ctx, result, item.allow_provider_retry
+                        )
         except NoRelevantExcerpt:
             trace["pipeline"] = "no_relevant_excerpt"
             return {
@@ -1033,6 +1111,18 @@ async def _respond(
                     "Model check incomplete.",
                     headers={"X-Northstar-Outcome": exc.reason},
                 ) from None
+            if (
+                not interactive
+                and SCOPE.get() is None
+                and isinstance(exc, (ProviderPause, SelectionError))
+            ):
+                headers = {"X-Northstar-Attempts": str(result["provider_attempts"])}
+                if isinstance(exc, ProviderPause):
+                    headers["Retry-After"] = str(exc.seconds)
+                else:
+                    headers["X-Northstar-Outcome"] = exc.reason
+                exc.headers = headers
+                raise
             if exc.status_code != 502 or not interactive:
                 raise
             result["fallback"] = {

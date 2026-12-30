@@ -474,7 +474,8 @@ function select(thread) {
           : {}),
         ...(r.retry_reason && r.provider_attempts === 2 ? {
           "Retry reason": r.retry_reason === "slow"
-            ? "First attempt took too long" : "Temporary connection or service failure",
+            ? "First attempt took too long" : r.retry_reason === "incomplete"
+            ? "First model reply was empty or incomplete" : "Temporary connection or service failure",
         } : {}),
         ...(r.provider_ms !== undefined ? { "Model wait": r.provider_ms + " ms" } : {}),
         ...(r.retry_after_s ? { "Model pause": r.retry_after_s + " seconds at request time" } : {}),
