@@ -52,3 +52,8 @@
 .monitorResults li {padding:8px;color:var(--teal);background:var(--inset);border-radius:5px;overflow-wrap:anywhere}
 .monitorResults li.sampleMiss {color:var(--amber)}
 .servicePulse summary {cursor:pointer;color:var(--teal)}
+.detailStudy .pairHeading h2 {display:flex;align-items:center;gap:8px}
+.detailStudy .pairHeading {margin:12px 0}
+.detailStudy p[role=status] {color:var(--teal)}
+.detailStudy .pairAnswers > div {min-width:0}
+.detailStudy .pairAnswers blockquote {margin:10px 0}

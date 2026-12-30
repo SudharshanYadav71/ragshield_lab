@@ -61,6 +61,7 @@ class FollowupOptions(Record):
         "employee-study",
         "plain-study",
         "second-facts",
+        "two-details",
     ]
 
 
@@ -267,6 +268,24 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "two-details":
+                        from validation.two_details import observe
+
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409, "This comparison requires the original v2 demo."
+                            )
+                        report = await observe(
+                            northstar,
+                            live_progress,
+                            lambda plan: store.log("research.details_selected", plan),
+                        )
+                        if active() != linked_retest.BASE:
+                            raise HTTPException(
+                                409, "The active policy changed during the comparison."
+                            )
+                        store.log("research.details", report)
                         return report
                     employee_runs = {
                         "employee-study": (

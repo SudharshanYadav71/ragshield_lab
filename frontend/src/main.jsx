@@ -18,6 +18,7 @@ import Intelligence from "./Intelligence";
 import Analytics from "./Analytics";
 import Operations from "./Operations";
 import WorkplaceEvidence from "./WorkplaceEvidence";
+import DetailStudy from "./DetailStudy";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
@@ -826,6 +827,7 @@ function App() {
     ),
     () => (
       <>
+        {d.workplace_pairs && <DetailStudy archive={d.workplace_pairs.two_details} latest={d.two_details} admin={admin} busy={busy} act={act} read={api}/>}
         {d.workplace_pairs && <WorkplaceEvidence result={d.workplace_pairs} />}
         {d.simulation_enabled && (
           <Research data={d} admin={admin} act={act} read={api} busy={busy} />

@@ -12,6 +12,8 @@ git clone --branch codex/northstar-chat --single-branch https://github.com/Sudha
 
 For an existing installation, update both checkouts together. The service verifies the exact ordered case list. A mismatch makes assessments unavailable.
 
+Linked Northstar now checks the sentence numbers returned by RAGShield against its own handbook copy. Restart both applications after updating them. A missing or inconsistent sentence range on an allowed linked answer prevents release. Redacted responses carry no exact quotation claim. The launcher waits up to 150 seconds per service for cold starts and proceeds as soon as the port is ready. Use `-StartupTimeoutSeconds` to set a limit from 10 to 600 seconds.
+
 Place Northstar-Chat next to the dashboard directory. Run the first five commands once, and again after dependency or dashboard changes.
 
 ```powershell

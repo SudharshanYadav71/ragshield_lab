@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Two-detail handbook comparison](docs/two-detail-results.md)** covers the automated local follow-up study and the separate live quotation checks. In the linked dashboard, open **Experiments → Two-detail handbook check**. Choose **Original study** to see both recovered answers and an answer that got worse. Select **Run two-detail check** to collect a new local repeat.
+
 **[Workplace pilot, independent review and service monitoring](docs/shift-results.md)** explains the 24-topic comparison and repeated checks on Northstar. See **Experiments → Workplace wording pilot** for the results. **Analytics & Metrics** shows the latest timed OpenRouter checks, progress on offline reviewer forms and separate enterprise totals.
 
 **[Follow-up comparison, new wording and OpenRouter sampling](docs/field-results.md)** covers the 36-topic comparison, 16 reserved questions and 11 checks of the live free model route. Open **Experiments → Follow-up comparison** for the study and **Analytics & Metrics → OpenRouter activity** for recent attempts. A [local review tool](docs/field-results.md#enterprise-review) accepts numerical counts from an authorized evaluation.

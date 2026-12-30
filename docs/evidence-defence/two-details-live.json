@@ -1,0 +1,90 @@
+{
+  "id": "189bbfdec50e3715da601b5fdfba3511aedd49af8d6bad85dfffed7faab4b39d",
+  "version": "public-model-v2",
+  "started": "2026-12-30T05:58:49.316197+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "7fca58865ec2d23fb41335bbf80259c0",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 21872548600,
+      "followup": false,
+      "trace": "304ac9461f164300b118734c29775d28",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "range": {
+        "article": "holidays",
+        "first": 2,
+        "last": 2
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "equipment",
+      "ns": 4321568700,
+      "followup": false,
+      "trace": "011cdb3f3f3043bbba0bc4364e3ab106",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "range": {
+        "article": "equipment",
+        "first": 3,
+        "last": 3
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "commute",
+      "ns": 1874643800,
+      "followup": false,
+      "trace": "76b0cca2bedd415592ec340e2aa123cd",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "model": "particle-ai/particle-1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "commute",
+      "span": [
+        0,
+        57
+      ],
+      "range": {
+        "article": "commute",
+        "first": 1,
+        "last": 1
+      },
+      "fallback": false
+    }
+  ]
+}

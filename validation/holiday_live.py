@@ -16,6 +16,7 @@ from backend.app.research.autonomous import stamp
 from backend.app.research.employee_study import BOOK
 from validation import transfer
 from validation.paired import check_sources
+from validation.two_details import verify_range
 from validation.workplace_pairs import CASES
 
 QUESTIONS = [
@@ -59,7 +60,7 @@ def grade(row, case):
 def verify(run):
     if (
         run["catalog"] != CATALOG
-        or run["version"] != "public-model-v1"
+        or run["version"] not in {"public-model-v1", "public-model-v2"}
         or not re.fullmatch("[a-f0-9]{32}", run["revision"])
         or datetime.fromisoformat(run["started"]).tzinfo is None
         or stamp({k: v for k, v in run.items() if k != "id"}) != run
@@ -85,6 +86,15 @@ def verify(run):
             if item["trace"] in seen:
                 raise ValueError("Duplicate answer")
             seen.add(item["trace"])
+        if run["version"] == "public-model-v2" and item["http"] == 200:
+            item = item.copy()
+            if "range" not in item:
+                raise ValueError("Missing citation check")
+            proof = item.pop("range")
+            if item["status"] == "answered":
+                verify_range(item["source"], item["span"], proof)
+            elif proof is not None:
+                raise ValueError("Unexpected quotation on a withheld answer")
         outcomes.append(grade(item, case))
     return outcomes
 
@@ -159,6 +169,7 @@ async def collect():
                     "policy": data["policy"],
                     "source": source,
                     "span": span,
+                    "range": trace.get("citation_range"),
                     "fallback": bool(data.get("fallback")),
                 }
             )
@@ -169,7 +180,7 @@ async def collect():
         rows.append({"skipped": True})
     return stamp(
         {
-            "version": "public-model-v1",
+            "version": "public-model-v2",
             "started": started,
             "catalog": CATALOG,
             "revision": meta["revision"],

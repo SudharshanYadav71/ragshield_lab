@@ -6,6 +6,17 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Two-detail comparison and Northstar 93f5244
+See two-detail-results.md. The primary comparison on a710c14 used
+51 public topics and 12 follow-ups per method. Answer feedback resolved
+47 topics, retrieval 46 and fixed order 44. Only three topics differed
+between the two primary methods (two-sided paired p = 1.0). Each method
+lost the same previously correct topic. The corrected build resolved all
+51 known topics initially and after the follow-ups. Three separate benign
+OpenRouter replies passed sentence range, source and fact checks. These
+results cover ordinary handbook questions. They leave adversarial
+generation, live malicious injection resistance and superiority open.
+
 New wording and Northstar 10f8462
 See field-results.md. Prioritizing missed public facts reached 20/36
 compared with 16/36 for retrieval on an equal budget. The paired test

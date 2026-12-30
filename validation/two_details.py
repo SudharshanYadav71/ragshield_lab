@@ -278,7 +278,52 @@ def audit(report, checkpoint=None):
     }
 
 
-async def batch(client, prompts, again):
+def present(report, checkpoint=None):
+    results = audit(report, checkpoint)
+    selection = report["selection"]
+    choices = selection["choices"]["full"]
+    originals = initial()
+    examples = []
+    for key in TOPICS:
+        row = selection["first"][key]
+        follow = report["second"].get(key)
+        a, b = coverage(questions(key), answer(row))
+        if complete(row):
+            why = "The cited answer contains both reference phrases."
+        elif row["status"] == "withheld":
+            why = "The guard withheld the response. No follow-up was allowed."
+        elif not row["source"]:
+            why = "No supporting passage was returned."
+        elif row["source"] != key:
+            why = "The quotation is genuine, but it comes from a different article."
+        else:
+            why = "The source is correct, but the quotation lacks at least one expected detail."
+        selected = key in choices["feedback"]
+        examples.append(
+            {
+                "topic": book.BOOK[key]["title"],
+                "question": originals[key],
+                "quote": answer(row),
+                "proof": row["range"],
+                "diagnosis": why,
+                "cues": [round(a * 100), round(b * 100)],
+                "selected": selected,
+                "initial": complete(row),
+                "ranked": key in choices["retrieval"],
+                "followup": clarify(key, row) if selected else None,
+                "replacement": answer(follow) if selected else None,
+                "outcome": complete(follow) if selected else None,
+            }
+        )
+    return {
+        **results,
+        "examples": examples,
+        "started": selection["started"],
+        "id": report["id"],
+    }
+
+
+async def batch(client, prompts, again, status):
     progress = {}
     rows = {}
     for k, q in prompts.items():
@@ -293,6 +338,7 @@ async def batch(client, prompts, again):
             "pipeline": trace.get("pipeline"),
             "range": trace.get("citation_range"),
         }
+        status["completed"] += 1
     return rows
 
 
@@ -306,12 +352,22 @@ async def collect(path, northstar):
     checkpoint = path.with_suffix(".selection.json")
     if path.exists() or checkpoint.exists() or path.suffix != ".json":
         raise ValueError("Choose a fresh report path")
-    catalog()
     link = Northstar(
         json.loads(Path(".local/northstar/link.json").read_text("utf8"))["checks"]
     )
+    report = await observe(link, {}, lambda data: save(checkpoint, data), northstar)
+    audit(report, json.loads(checkpoint.read_text("utf8")))
+    save(path, report)
+    return report
+
+
+async def observe(link, status, checkpoint, northstar=None):
+    """Collect one bounded local run. Persist the selection before further requests."""
+    catalog()
+    status.update(completed=0, total=len(TOPICS), stage="initial")
     meta = await link.describe()
-    check_sources(northstar, meta["engine"], meta["revision"])
+    if northstar:
+        check_sources(northstar, meta["engine"], meta["revision"])
     started = datetime.now(UTC).isoformat()
     async with httpx.AsyncClient(
         base_url="http://127.0.0.1:8020", trust_env=False, timeout=25
@@ -324,16 +380,17 @@ async def collect(path, northstar):
             or state["department"] is not None
         ):
             raise ValueError("Requires the Northstar public v2 MiniLM demo")
-        first = await batch(client, initial(), False)
+        first = await batch(client, initial(), False, status)
         check_rows(first, initial(), set(), False)
         frozen = freeze(first, meta["revision"], started)
-        save(checkpoint, frozen)
+        checkpoint(frozen)
         _, prompts = plan(first)
-        print("Saved selection. Unique follow-ups:", len(prompts), flush=True)
-        second = await batch(client, prompts, True)
+        status.update(stage="clarifications", total=len(first) + len(prompts))
+        second = await batch(client, prompts, True, status)
     if (await link.describe())["revision"] != meta["revision"]:
         raise ValueError("Different build during collection")
-    check_sources(northstar, meta["engine"], meta["revision"])
+    if northstar:
+        check_sources(northstar, meta["engine"], meta["revision"])
     report = stamp(
         {
             "selection": frozen,
@@ -341,8 +398,7 @@ async def collect(path, northstar):
             "finished": datetime.now(UTC).isoformat(),
         }
     )
-    audit(report, json.loads(checkpoint.read_text("utf8")))
-    save(path, report)
+    audit(report)
     return report
 
 

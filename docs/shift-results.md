@@ -60,11 +60,13 @@ A [separate live check](evidence-defence/shift-latest-model.json) on f28f370 ver
 ```powershell
 uv run --locked python -m validation.service_samples --status
 uv run --locked python -m validation.service_samples --verify docs/evidence-defence/shift-provider.json
-uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/shift-latest-model.json --northstar ../Northstar-Chat
+uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/shift-latest-model.json
 uv run --locked python -m validation.field_study --shift --verify docs/evidence-defence/shift-observed.json
 uv run --locked python -m validation.field_study --shift --verify docs/evidence-defence/shift-repeat.json
-uv run --locked python -m validation.field_study --shift --verify docs/evidence-defence/shift-final.json --northstar ../Northstar-Chat
+uv run --locked python -m validation.field_study --shift --verify docs/evidence-defence/shift-final.json
 ```
+
+For an additional source check, append `--northstar` with the path to a checkout of Northstar f28f370 for the final pilot and its three live checks. The [two-detail study](two-detail-results.md) uses newer chatbot builds.
 
 To start a new optional window, keep both linked demo apps running and use the command below. This sends one approved synthetic question and approved excerpts per hour to the configured free route, for 24 samples spanning 23 hours. The check exits afterward. No scheduled task is installed. Opening the dashboard makes no model calls.
 

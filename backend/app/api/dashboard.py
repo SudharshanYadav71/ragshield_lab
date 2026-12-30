@@ -76,6 +76,7 @@ def dashboard(
         fact_review = None
         fact_reference = None
         workplace_pairs = None
+        details = None
         if northstar:
             from ..research.fact_review import dashboard as summarize_facts
             from ..research.fact_review import published
@@ -89,6 +90,14 @@ def dashboard(
             except (ImportError, OSError, ValueError, KeyError, TypeError, IndexError):
                 # Optional demo archives must not block access to operational data.
                 workplace_pairs = {"unavailable": True}
+            from validation.two_details import present
+
+            latest = store.history("research.details", 1)
+            if latest:
+                try:
+                    details = present(latest[0]["data"])
+                except (ValueError, KeyError, TypeError, IndexError):
+                    details = {"unavailable": True}
         guidance = None
         if plain:
             from ..research.release_review import advice
@@ -118,6 +127,8 @@ def dashboard(
                 "research.employee_study",
                 "research.plain_study",
                 "research.second_facts",
+                "research.details",
+                "research.details_selected",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -161,6 +172,7 @@ def dashboard(
             "fact_review": fact_review,
             "fact_reference": fact_reference,
             "workplace_pairs": workplace_pairs,
+            "two_details": details,
             "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],

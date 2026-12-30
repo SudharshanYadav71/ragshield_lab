@@ -2,6 +2,7 @@
 # Start two independent loopback services. Run from this checkout with PowerShell.
 param(
     [string]$ChatFolder = (Join-Path $PSScriptRoot '..\..\Northstar-Chat'),
+    [ValidateRange(10,600)][int]$StartupTimeoutSeconds = 150,
     [switch]$RequireEmployeeLogin
 )
 $ErrorActionPreference = 'Stop'
@@ -17,12 +18,14 @@ function Test-NorthstarPort([int]$Port) {
     return $Port -in $bound.Port
 }
 function Wait-NorthstarPort([int]$Port, $Process) {
-    for ($i=0;$i -lt 90;$i++) {
+    $elapsed = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($elapsed.Elapsed.TotalSeconds -lt $StartupTimeoutSeconds) {
         if ($Process.HasExited) { throw "Service on $Port exited. See .local\northstar for logs." }
         if (Test-NorthstarPort $Port) { return }
         Start-Sleep -Milliseconds 500
     }
-    throw "Startup timed out on $Port."
+    if (Test-NorthstarPort $Port) { return }
+    throw "Service on $Port did not start within $StartupTimeoutSeconds seconds. Check .local\northstar for logs."
 }
 foreach ($file in @((Join-Path $root 'frontend\dist\index.html'),(Join-Path $root '.venv\Scripts\python.exe'),(Join-Path $chat '.venv\Scripts\python.exe'),(Join-Path $chat 'checks.py'))) {
     if (-not (Test-Path -LiteralPath $file)) { throw "Missing $file. Follow docs/northstar.md for initial setup." }
@@ -47,7 +50,7 @@ if (-not (Test-NorthstarPort 8020)) {
     $p = Start-Process -FilePath (Join-Path $chat '.venv\Scripts\python.exe') -WorkingDirectory $chat -Environment $childEnv -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $workspace 'chat.log') -ArgumentList '-m uvicorn app:app --host 127.0.0.1 --port 8020 --no-proxy-headers --no-access-log'
     Wait-NorthstarPort 8020 $p
 }
-$dashboard = Invoke-RestMethod -Uri $api -Headers @{Authorization="Bearer $admin"} -TimeoutSec 15
+$dashboard = Invoke-RestMethod -Uri $api -Headers @{Authorization="Bearer $admin"} -TimeoutSec $StartupTimeoutSeconds
 if (-not ($dashboard.bindings | Where-Object { $_.name -eq 'northstar-handbook' -and $_.available })) {
     throw 'The two running services are not linked. Check the documented ports and connection file.'
 }

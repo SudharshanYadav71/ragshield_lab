@@ -277,8 +277,7 @@ def shift_report():
                     raise ValueError("Reused pilot observation")
                 traces.add(row["trace"])
     if len({run["original"]["revision"] for run in runs}) != len(runs) or any(
-        a["alternate"]["started"] >= b["original"]["started"]
-        for a, b in pairwise(runs)
+        a["alternate"]["started"] >= b["original"]["started"] for a, b in pairwise(runs)
     ):
         raise ValueError("Expected a later observation on a different build")
     changes = transfer.compare(
@@ -395,7 +394,14 @@ def published():
         pilot = shift_report()
     except (OSError, KeyError, ValueError, TypeError, IndexError):
         pilot = None
+    try:
+        from validation.two_details import present
+
+        two_details = present(load("two-details"), load("two-details.selection"))
+    except (OSError, KeyError, ValueError, TypeError, IndexError):
+        two_details = None
     return {
+        "two_details": two_details,
         "comparison": recent,
         "pilot": pilot,
         "initial": initial["summary"]["methods"],
