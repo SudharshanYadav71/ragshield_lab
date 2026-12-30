@@ -15,6 +15,12 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "printer",
+        r"printers?|print jobs?|print queue",
+        r"queue|unreleased|release|expire\w*|printer name",
+        r"mobile|visitors?|guests?|hardware order|toner",
+    ),
+    (
         "hybrid",
         r"split|mix|hybrid|remote",
         r"rota|timetable|weekly plan|schedule",

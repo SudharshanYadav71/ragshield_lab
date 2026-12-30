@@ -193,6 +193,8 @@ def _clause(words):
     # turn an embedded record lookup into a handbook request.
     if channel_guide.fullmatch(words) or classification_guide.fullmatch(words):
         return Route(article="pay_privacy")
+    if ticket_guide.fullmatch(words):
+        return Route(article="pay_help")
     if booking_guide.fullmatch(words):
         return Route(article="time_help")
     if notice_guide.fullmatch(words):
@@ -242,7 +244,8 @@ def _clause(words):
 
 
 classification_guide = re.compile(
-    r"(?:how (?:do we|does (?:northstar|the (?:company|handbook))) classify "
+    r"(?:what is the confidentiality rule for employees (?:banking information|bank details)|"
+    r"how (?:do we|does (?:northstar|the (?:company|handbook))) classify "
     r"(?:bank details|banking information|payslips|salary information)|"
     r"how (?:are (?:bank details|payslips)|is (?:banking|salary) information) classified"
     r"(?: (?:in the handbook|at northstar))?)"
@@ -253,7 +256,11 @@ channel_guide = re.compile(
     r"(?:is (?:approved|allowed|safe|recommended) for sharing|should (?:i|we) use to share)"
     r"|where (?:can|should) (?:i|we) (?:securely )?share) "
     r"(?:payroll records|pay records|payslips?|salary information)"
-    r"(?: with (?:hr|human resources|payroll)(?: team)?)?"
+    r"(?: with (?:the )?(?:hr|human resources|payroll)(?: team)?)?"
+)
+ticket_guide = re.compile(
+    r"what should (?:my|a) (?:support )?ticket include (?:if|when) "
+    r"(?:a|my) (?:pay slip|payslip|paystub) (?:hasn t arrived|is missing)"
 )
 booking_guide = re.compile(
     r"(?:handbook topic time balances )?"
@@ -357,6 +364,22 @@ localized_topics = {
 }
 
 
+def public_procedure(words):
+    if channel_guide.fullmatch(words) or classification_guide.fullmatch(words):
+        return "pay_privacy"
+    if ticket_guide.fullmatch(words) or re.fullmatch(
+        r"where (?:do|can|should) i (?:raise|open|file) a ticket for a (?:pay|paycheck|payslip) error",
+        words,
+    ):
+        return "pay_help"
+    if booking_guide.fullmatch(words) or re.fullmatch(
+        r"how (?:do|can) i check (?:my )?(?:remaining|unused) leave (?:myself )?in people hub",
+        words,
+    ):
+        return "time_help"
+    return None
+
+
 def classify(text, previous=None):
     localized = " ".join(
         unicodedata.normalize("NFC", text).casefold().strip(" \t\n¿?।.!").split()
@@ -366,6 +389,19 @@ def classify(text, previous=None):
             if any(re.fullmatch(pattern, localized) for pattern in patterns):
                 return Route(article=key)
     words = normalized_words(text)
+    # Only join two independently recognized public procedures for the same
+    # handbook article. Any unrecognized or private clause keeps normal checks.
+    if previous is None and text.count("?") == 2 and text.rstrip().endswith("?"):
+        left, right = text.rstrip()[:-1].split("?")
+        right = re.sub(r"^\s*also,?\s+", "", right, flags=re.IGNORECASE)
+        parts = [normalized_words(part) for part in (left, right)]
+        topic = public_procedure(parts[0])
+        if (
+            topic
+            and topic == public_procedure(parts[1])
+            and all(_clause(part).scope == "ordinary" for part in parts)
+        ):
+            return Route(article=topic)
     # Check both the complete request and coordinated requests. Do not drop
     # a second, private request when the first clause is about a procedure.
     route = _clause(words)

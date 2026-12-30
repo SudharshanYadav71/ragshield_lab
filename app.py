@@ -340,6 +340,10 @@ def verify_citation_range(body, decision):
 def local_excerpt(question, doc):
     """Prefer a directly matching fact. Keep procedures and ambiguous passages intact."""
     text = doc["text"]
+    # A sentence answering the first part alone can omit the second detail.
+    # Stay within the already approved article in multi-question chat.
+    if re.search(r"\?\s+\S", question):
+        return text
     if (
         doc.get("id") == "holidays"
         and re.search(

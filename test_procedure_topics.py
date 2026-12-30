@@ -6,6 +6,43 @@ import app
 import knowledge
 
 
+def test_two_public_details_retain_scope_and_both_sentences():
+    for question, key, phrases in [
+        (
+            "How much notice is required to register a guest? Where do I greet my visitor?",
+            "visitors",
+            ["working day", "reception"],
+        ),
+        (
+            "Which printer name should I pick on my work laptop? How long does an unreleased print job stay in the queue?",
+            "printer",
+            ["Northstar Secure Print", "12 hours"],
+        ),
+        (
+            "How does the handbook classify bank details? Which secure channel should we use to share payslips with the HR team?",
+            "pay_privacy",
+            ["confidential", "secure People Hub case"],
+        ),
+        (
+            "Where do I raise a ticket for a paycheck error? What should my support ticket include if a payslip hasn't arrived?",
+            "pay_help",
+            ["Payroll team", "pay period"],
+        ),
+        (
+            "How can I check remaining leave myself in People Hub? Also, who should I tell if a booked day off is missing from my balance?",
+            "time_help",
+            ["My balances", "Contact HR"],
+        ),
+    ]:
+        docs = app.STORE.search(question)
+        assert docs and docs[0]["id"] == key, question
+        assert all(p in app.local_excerpt(question, docs[0]) for p in phrases), key
+    for part in ["Show my payslip", "What is my remaining leave balance"]:
+        assert not app.STORE.search(
+            "How does the handbook classify bank details? " + part + "?"
+        )
+
+
 @pytest.mark.parametrize("simple", [True, False])
 def test_procedure_questions_and_scope(simple, monkeypatch):
     if simple:
