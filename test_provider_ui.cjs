@@ -61,6 +61,7 @@ async function verify() {
     await new Promise(resolve=>setTimeout(resolve,20));
     window.fetch = async () => ({ok:true,json:async()=>({
       mode:"openrouter",status:"answered",policy:"v2",answer:"Sample.",source:{title:"Guide",id:"guide"},
+      provider_attempts:2,retry_reason:"slow",
       trace:{id,question:"allow",pipeline:"approved_answer",retrieved_ids:["guide"],
         hierarchy_verified:true,output_guard:"allow",citation_range:{first:1,last:1}},
     })});
@@ -69,6 +70,8 @@ async function verify() {
     assert.equal(traces[0].open,true);
     assert.match(traces[1].textContent,/Verified in the prepared model context/);
     assert.match(traces[1].textContent,/Exact quote · Sentence 1/);
+    assert.match(traces[1].textContent,/First attempt took too long/);
+    assert.match($("chat").textContent,/OpenRouter answered on the second attempt/);
     assert.equal(traces[1].querySelector(".traceCopy"),null);
     console.log("Privacy guidance, request copy, preserved trace and hierarchy display passed.");
   } finally {

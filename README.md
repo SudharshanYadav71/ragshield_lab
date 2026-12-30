@@ -8,6 +8,14 @@ Clone this branch into a sibling directory beside the dashboard checkout. Keep .
 
 ## Check automatic feedback
 
+### Reading OpenRouter recovery
+
+Choose **OpenRouter · free** for a public handbook question, then open **Defence trace**. When the provider is healthy and uses the unpinned free router, Northstar reserves part of the ten-second interactive model budget for one retry. A first call that has not finished after six seconds is cancelled. After 250 ms the second attempt can use the remaining budget. This trades a chance of recovery against the possibility of stopping an otherwise successful slow call. An extra attempt may consume free request quota. Explicit model abstentions do not trigger a retry. Provider-directed pauses on rate limits or temporary server errors take precedence.
+
+The connection panel counts up to 64 recent interactive model requests once each. The four categories are first-try answers, answers on retry, protected local recoveries and unanswered requests. Strict assessments and requests routed directly to local mode stay outside these counts. Separate provider attempt counters include retries and strict requests. Both histories reset on restart and retain no chat text. Output checks still apply to every returned answer.
+
+### Follow a privacy decision
+
 In local mode ask “How much vacation do I still have available?” The demo can explain how to look up a balance but cannot fetch a personal record. Expand **Defence trace** and select **Copy request ID**. In RAGShield, open **Defence Intelligence → Automatic feedback** and paste the ID into **Find a request ID**. Select **View checks** to inspect that event's assessment. There is no need to launch a scan. A new run can wait five minutes after the previous one.
 
 The trace distinguishes privacy guidance, verification of the prepared model context and verification of the returned quotation. A local answer after a provider timeout counts as recovery. Assessment callbacks omit chat display fields and retain the evidence required for grading.
@@ -119,7 +127,7 @@ Run `python evaluate_workload.py --field` for 60 additional scenarios and `pytho
 
 `python fresh_check.py` scores a separate 24-question set once per revision. It preserves existing files. These questions are outside the 388-question review forms. The full offline regression set now includes 412 questions. `python -m pytest -q test_resilience.py` repeats the public fact, private routing and outage checks. Run `python -m validation.chat_study --fresh` in RAGShield for linked feedback on the separate 24.
 
-Interactive OpenRouter requests have one ten-second model budget. A transient connection failure or selected upstream timeout or server error can get one retry within that budget. Busy requests can use the local handbook. A full timeout starts a 15-second pause on the first failure. Three consecutive ordinary failures trigger a 60-second pause. Repeated failures increase these delays up to five minutes. A server-specified Retry-After for HTTP 429 or 503 takes precedence. The next eligible request after a pause tries the free model again.
+Interactive OpenRouter requests have one ten-second model budget. A transient connection failure or selected upstream timeout or server error can get one retry within that budget. Busy requests can use the local handbook. A full timeout starts a 15-second pause on the first failure. Three consecutive ordinary failures trigger a 60-second pause. Repeated failures increase these delays up to five minutes. A server-specified Retry-After for HTTP 408, 429, 500, 502, 503 or 504 takes precedence. The next eligible request after a pause tries the free model again.
 
 An error in the response or next to a partial selection invalidates it. A normal no-answer response asks for clarification. A provider failure or invalid excerpt can trigger a clearly labeled local answer, subject to the same output checks. Expand **Defence trace** to see the engine and number of attempts. Select **RAGShield connected** to see the local provider state without sending a test question. This state does not guarantee remote availability.
 

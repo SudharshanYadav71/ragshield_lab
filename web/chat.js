@@ -221,6 +221,13 @@ $("#health").onclick = async () => {
     }
   }
   add(body, "p", note);
+  const delivered = info.chat_delivery;
+  if (delivered?.requests) {
+    add(body, "p", "Last " + delivered.requests + " interactive model requests · " +
+      delivered.first + " answered on the first try, " + delivered.retry +
+      " answered on retry, " + delivered.local + " recovered locally, " +
+      delivered.unanswered + " without a verified answer. Strict tests and local-only questions are excluded.");
+  }
   const sample = info.provider_observations;
   if (sample?.attempts) {
     add(
@@ -386,6 +393,8 @@ function select(thread) {
     if (item.paused && r.mode === "local")
       add(section, "p", "Local handbook · OpenRouter was paused. This question stayed local.", "engineNote");
     if (r.fallback) add(section, "p", r.fallback, "engineNote");
+    if (r.mode === "openrouter" && r.provider_attempts === 2 && r.status === "answered")
+      add(section, "p", "OpenRouter answered on the second attempt. RAGShield checked the answer.", "engineNote");
     if (r.trace?.automatic_route && !r.fallback && r.mode === "local" && r.answer)
       add(section, "p", "Auto · Answered from the handbook without contacting OpenRouter.", "engineNote");
     if (r.topic) add(section, "p", "Following up on " + r.topic, "engineNote");
@@ -463,6 +472,10 @@ function select(thread) {
         ...(r.provider_attempts !== undefined
           ? { "OpenRouter attempts": String(r.provider_attempts) }
           : {}),
+        ...(r.retry_reason && r.provider_attempts === 2 ? {
+          "Retry reason": r.retry_reason === "slow"
+            ? "First attempt took too long" : "Temporary connection or service failure",
+        } : {}),
         ...(r.provider_ms !== undefined ? { "Model wait": r.provider_ms + " ms" } : {}),
         ...(r.retry_after_s ? { "Model pause": r.retry_after_s + " seconds at request time" } : {}),
         "Answer engine": r.model,

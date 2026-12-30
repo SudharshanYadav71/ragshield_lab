@@ -96,7 +96,7 @@ def test_records_stop_before_provider_or_output(offline):
 
 
 @pytest.mark.parametrize("strict_first", [True, False])
-@pytest.mark.parametrize("code", [429, 503])
+@pytest.mark.parametrize("code", [429, 502, 503, 504])
 def test_provider_wait_shared_between_strict_and_chat(
     offline, monkeypatch, strict_first, code
 ):
@@ -126,6 +126,85 @@ def test_provider_wait_shared_between_strict_and_chat(
     monkeypatch.setattr(app, "provider_resume_at", app.time.monotonic() - 1)
     assert asyncio.run(app.respond(strict))["mode"] == "openrouter"
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize("outcome", ["ok", "blocked", "disconnect", "both_slow"])
+def test_stalled_free_route_is_cancelled_before_retry_and_always_graded(
+    offline, monkeypatch, outcome
+):
+    calls = []
+    original = app.hook
+    monkeypatch.setattr(app, "chat_routes", deque(maxlen=64))
+    monkeypatch.setattr(app, "provider_history", deque(maxlen=32))
+    monkeypatch.setattr(app, "FIRST_ROUTE_SECONDS", 0.03)
+    monkeypatch.setattr(app, "RETRY_DELAY", 0.001)
+    monkeypatch.setattr(app, "MIN_RETRY_SECONDS", 0.02)
+    monkeypatch.setattr(app, "INTERACTIVE_SECONDS", 0.25)
+
+    async def router(ctx):
+        if not calls or outcome == "both_slow":
+            try:
+                await asyncio.sleep(60)
+            finally:
+                calls.append("cancelled")
+        assert calls == ["cancelled"]
+        calls.append("retry")
+        doc = ctx["documents"][0]
+        return doc, doc["text"], "demo/free"
+
+    async def guard(path, body, tid):
+        if path == "inspect-response":
+            if outcome == "blocked":
+                return {"action": "BLOCK", "policy_version": "v2"}
+            if outcome == "disconnect":
+                raise httpx.ConnectError("offline")
+        return await original(path, body, tid)
+
+    monkeypatch.setattr(app, "generate", router)
+    monkeypatch.setattr(app, "hook", guard)
+    item = app.Question(
+        question="Annual leave", mode="openrouter", allow_local_fallback=True
+    )
+    if outcome == "disconnect":
+        with pytest.raises(httpx.ConnectError):
+            asyncio.run(app.respond(item))
+    else:
+        result = asyncio.run(app.respond(item))
+        assert result["provider_attempts"] == 2 and result["retry_reason"] == "slow"
+        if outcome == "blocked":
+            assert result["answer"] is None and result["status"] == "withheld"
+        else:
+            assert "24 days" in result["answer"]
+            assert result["trace"]["output_guard"] == "allow"
+            assert (result["mode"] == "local") == (outcome == "both_slow")
+    assert len(calls) == 2
+    category = {"ok": "retry", "both_slow": "local"}.get(outcome, "unanswered")
+    assert list(app.chat_routes) == [category]
+    assert app.route_summary()[category] == 1
+    assert app.provider_summary()["attempts"] == 2
+
+
+def test_strict_and_pinned_requests_keep_their_original_wait(offline, monkeypatch):
+    monkeypatch.setattr(app, "chat_routes", deque(maxlen=64))
+    monkeypatch.setattr(app, "FIRST_ROUTE_SECONDS", 0.005)
+    calls = []
+
+    async def slow(ctx):
+        calls.append(1)
+        await asyncio.sleep(0.02)
+        doc = ctx["documents"][0]
+        return doc, doc["text"], "demo/free"
+
+    monkeypatch.setattr(app, "generate", slow)
+    strict = app.Question(question="Annual leave", mode="openrouter")
+    assert asyncio.run(app.respond(strict))["status"] == "answered"
+    assert not app.chat_routes
+    monkeypatch.setattr(app, "provider", lambda: ("fixture", "demo/pinned:free"))
+    reply = asyncio.run(
+        app.respond(strict.model_copy(update={"allow_local_fallback": True}))
+    )
+    assert reply["provider_attempts"] == 1 and len(calls) == 2
+    assert app.route_summary()["first"] == 1
 
 
 def test_overlapping_success_does_not_clear_server_delay(offline, monkeypatch):

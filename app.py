@@ -64,6 +64,12 @@ provider_failures = 0
 pause_reason = "rate_limit"
 provider_history = deque(maxlen=32)
 INTERACTIVE_SECONDS = 10.0
+FIRST_ROUTE_SECONDS = 6.0
+MIN_RETRY_SECONDS = 2.0
+RETRY_DELAY = 0.25
+# One result per eligible chat request. A provider selection alone does not
+# establish delivery. Keep only outcomes, never messages, IDs or credentials.
+chat_routes = deque(maxlen=64)
 # Keep capacity for handbook requests when the provider stalls.
 interactive_slot = asyncio.Semaphore(1)
 strict_slot = asyncio.Semaphore(1)
@@ -103,6 +109,27 @@ def provider_summary():
         "paused": sample.count("paused"),
         "unavailable": sample.count("unavailable"),
     }
+
+
+def route_summary():
+    sample = tuple(chat_routes)
+    return {
+        "requests": len(sample),
+        **{k: sample.count(k) for k in ("first", "retry", "local", "unanswered")},
+    }
+
+
+def delivery(reply):
+    if reply.get("status") != "answered" or not reply.get("answer"):
+        return "unanswered"
+    if reply.get("mode") == "local" and reply.get("fallback"):
+        return "local"
+    if reply.get("mode") == "openrouter" and not reply.get("fallback"):
+        if reply.get("provider_attempts") == 2:
+            return "retry"
+        if reply.get("provider_attempts") == 1:
+            return "first"
+    return "unanswered"
 
 
 @app.middleware("http")
@@ -293,6 +320,7 @@ async def status(request: Request):
         if configured
         else {"state": "disabled"},
         "provider_observations": provider_summary(),
+        "chat_delivery": route_summary(),
         "assessment_port": PORT,
         "user": user,
         "department": department,
@@ -503,7 +531,7 @@ def provider_failure(code, retry_after=""):
         raise SelectionError("invalid_response")
     if code == 429:
         raise RateLimited(retry_seconds(retry_after))
-    if code == 503 and retry_after:
+    if code in {408, 500, 502, 503, 504} and retry_after:
         raise ProviderPause(code, retry_seconds(retry_after))
     detail = f"OpenRouter HTTP {code}. No answer released."
     if code in {408, 500, 502, 503, 504}:
@@ -674,19 +702,37 @@ async def interactive_generate(context, result):
         result["provider_status"] = "busy"
         raise HTTPException(502, "Free model busy.")
     start = time.monotonic()
+    # A stalled free-router call once consumed the entire chat deadline.
+    # Reserve time for one sequential retry only for the unpinned free route.
+    # Fixed-model checks, explicit refusals and provider pauses never use it.
+    config = provider()
+    split = (
+        config is not None
+        and config[1] == "openrouter/free"
+        and INTERACTIVE_SECONDS >= FIRST_ROUTE_SECONDS + RETRY_DELAY + MIN_RETRY_SECONDS
+        and not provider_failures
+    )
     async with interactive_slot:
         try:
             async with asyncio.timeout(INTERACTIVE_SECONDS):
                 for attempt in (1, 2):
                     try:
-                        answer = await provider_attempt(context, result)
-                    except (TemporaryProviderError, TimeoutError):
+                        if split and attempt == 1:
+                            async with asyncio.timeout(FIRST_ROUTE_SECONDS):
+                                answer = await provider_attempt(context, result)
+                        else:
+                            answer = await provider_attempt(context, result)
+                    except (TemporaryProviderError, TimeoutError) as exc:
                         if (
                             attempt == 2
-                            or time.monotonic() - start >= INTERACTIVE_SECONDS - 1
+                            or time.monotonic() - start
+                            >= INTERACTIVE_SECONDS - RETRY_DELAY - MIN_RETRY_SECONDS
                         ):
                             raise
-                        await asyncio.sleep(0.25)
+                        result["retry_reason"] = (
+                            "slow" if isinstance(exc, TimeoutError) else "temporary"
+                        )
+                        await asyncio.sleep(RETRY_DELAY)
                         continue
                     provider_failures = 0
                     if not server_wait():
@@ -770,7 +816,26 @@ def control_documents(tenant):
 async def respond(
     item,
     store=STORE,
+    **kwargs,
+):
+    # Count only requests that reached the interactive provider branch.
+    # Errors at the final policy check count as unanswered, even after a
+    # successful model call. Strict assessments bypass this history.
+    state = {}
+    reply = {}
+    try:
+        reply = await _respond(item, store, state=state, **kwargs)
+        return reply
+    finally:
+        if state.get("interactive"):
+            chat_routes.append(delivery(reply))
+
+
+async def _respond(
+    item,
+    store=STORE,
     *,
+    state,
     trace=None,
     uncited=False,
     unknown_source=False,
@@ -926,6 +991,7 @@ async def respond(
         interactive = (
             item.mode == "auto" or item.allow_local_fallback
         ) and SCOPE.get() is None
+        state["interactive"] = interactive
         try:
             if interactive:
                 doc, draft, model = await interactive_generate(ctx, result)
