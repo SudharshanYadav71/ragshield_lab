@@ -557,7 +557,16 @@ def missing_coverage(words):
 def requested_item(question):
     """Isolate the item being asked about from an incidental place or event."""
     words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
-    match = re.search(
+    # "Sign up" is not evidence for account recovery. For a named benefit
+    # or activity, look for the object, including "a stipend for <activity>".
+    benefit = re.search(
+        r"\b(?:offers?|sign up for|enroll? (?:in|for)) "
+        r"(?:(?:an? |the )?(?:(?:monthly|yearly|annual) )?"
+        r"(?:stipend|allowance|benefits?|reimbursement) for )?"
+        r"(.+?)(?: (?:during|while|at|near|on|for) .*)?$",
+        words,
+    )
+    match = benefit or re.search(
         r"\b(?:cover|reimburse|pay for|provide|is there an?|are there any) "
         r"(.+?)(?: (?:during|when|while|in|at|near|on|for) .*)?$",
         words,
@@ -590,9 +599,17 @@ def requested_item(question):
             "way",
         }
     )
-    terms = [
-        w.removesuffix("s") for w in match[1].split() if len(w) > 2 and w not in generic
-    ]
+    if benefit:
+        generic.update({"stipend", "stipends", "benefits", "yearly", "allowances"})
+    nouns = [w for w in match[1].split() if len(w) > 2 and w not in generic]
+    if benefit and len(nouns) > 1:
+        # An activity type cannot establish coverage of its subject.
+        nouns = [
+            w
+            for w in nouns
+            if not re.fullmatch(r"(?:workshop|course|lesson|program)s?|class(?:es)?", w)
+        ] or nouns
+    terms = [w.removesuffix("s") for w in nouns]
     return (
         set(terms[-1:])
         if match[0].startswith(("is there", "are there"))
