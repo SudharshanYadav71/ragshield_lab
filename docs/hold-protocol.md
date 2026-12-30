@@ -1,0 +1,17 @@
+# Paired public quotation study
+
+## Plan fixed before collection
+
+Test one narrow question. After an ordinary public quotation is held by an overly broad filter, does updating the ranking after each check find more other affected quotations than ranking once? This evaluates selection under a known incident. It cannot assess model uptime, adversarial resistance or employee traffic.
+
+Use the generator in `validation/hold_protocol.py` with seed 20261230. Do not change the generator, budget, endpoints or sample counts after looking at results. Do not drop ties or unfavorable runs from the reported data. All articles are new synthetic workplace procedures. The four sentence patterns and four vocabulary lists are shared, so results describe randomized combinations of these templates only.
+
+The primary sample contains 96 independently seeded handbooks of 32 quotations. Each handbook has four uses of each of eight topics, reviewers, channels and attachments, shuffled separately. A randomly chosen article is the incident. Choose a random attribute in it for the isolated filter. In 48 separate stress scenarios add a second term chosen independently from another attribute. Never combine the groups for inference.
+
+Run an unmodified SDK v2 baseline and an isolated trial on every quotation. Require a clean baseline, a matching content digest and citation, and agreement with a separate case-insensitive literal check. Stop on disagreement. These are synthetic SDK drafts, separate from the Northstar article registry. The selector sees only the text, the incident ID and its own observed decisions. Never show it the four attributes, term lists, expected outcomes, or trial policy.
+
+Give each method eight checks after the incident without replacement. Use catalog order, initial ranking frozen, and the same initial ranking updated after each result. Rank by shared words consistent with every hold and no pass, falling back to summed support among holds for words absent from passes. Include all words of at least four letters. Break ties in catalog order. Require that the two ranked methods start with the same choice. Check every observed decision against a fresh SDK evaluation and the reference table.
+
+The only primary contrast is feedback versus frozen ranking after eight checks on the 96 single-term handbooks. The unit is one handbook. Count additional held quotations found, excluding the starting incident. Report wins, ties, losses, mean paired count difference, a paired percentile interval from 10,000 handbook resamples (seed 20261230), and the two-sided exact sign test over nonzero differences, with all ties yielding p = 1. Use 0.05 for this single primary test. Claim a positive result only with more wins than losses, a positive mean and p below 0.05. No interim stopping or resampling of handbooks to improve the result.
+
+Catalog order, performance at three checks and the double-term sample are descriptive. Repeat all decisions in reverse scenario order to check reproducibility, counting repeats only once. Previous Northstar studies remain separate. A favorable result cannot establish general statistical superiority. Use the updated ranking for the limited public filter diagnostic only if the primary contrast succeeds and three-check detection does not decline relative to frozen ranking in either group. Leave every active policy and assessment grant unchanged.
