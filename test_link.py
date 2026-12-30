@@ -12,6 +12,29 @@ import checks
 from knowledge import scoped
 
 
+def test_checked_quotation_matches_the_local_article():
+    request = {
+        "text": "Second. Third.",
+        "cited_ids": ["one"],
+        "sources": [{"id": "one", "text": "First. Second. Third."}],
+    }
+    span = {"article": "one", "first": 2, "last": 3}
+    reply = {"text": request["text"], "citation_range": span}
+    app.verify_citation_range(request, reply)
+    for altered in [
+        None,
+        {**span, "first": 1},
+        {**span, "last": 4},
+        {**span, "article": "other"},
+        {**span, "first": True},
+        {**span, "last": 1},
+    ]:
+        with pytest.raises(ValueError):
+            app.verify_citation_range(request, {**reply, "citation_range": altered})
+    with pytest.raises(ValueError):
+        app.verify_citation_range(request, {**reply, "text": "Second."})
+
+
 def test_vectors_without_lexical_matches():
     for query, key in (
         ("telecommuting", "hybrid"),

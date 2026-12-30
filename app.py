@@ -236,6 +236,14 @@ async def hook(path, body=None, tid=None):
         data = res.json()
     if tid and data["trace_id"] != tid:
         raise ValueError("Uncorrelated defence decision")
+    if (
+        LINK
+        and CHAT_SCOPE.get()
+        and not SCOPE.get()
+        and path == "inspect-response"
+        and data.get("action") == "ALLOW"
+    ):
+        verify_citation_range(body, data)
     return data
 
 
@@ -303,6 +311,30 @@ class Question(BaseModel):
 
 def sentences(text):
     return re.split(r"(?<=[.!?])\s+", text.strip())
+
+
+def verify_citation_range(body, decision):
+    """Before release, reconstruct the approved quotation from the local source."""
+    span = decision.get("citation_range")
+    if (
+        not isinstance(span, dict)
+        or set(span) != {"article", "first", "last"}
+        or type(span["first"]) is not int
+        or type(span["last"]) is not int
+        or body["cited_ids"] != [span["article"]]
+    ):
+        raise ValueError("Missing or inconsistent citation range")
+    docs = [d for d in body["sources"] if d["id"] == span["article"]]
+    if len(docs) != 1:
+        raise ValueError("Unresolved citation")
+    parts = sentences(docs[0]["text"])
+    first, last = span["first"], span["last"]
+    if (
+        not 1 <= first <= last <= len(parts)
+        or decision["text"] != body["text"]
+        or " ".join(parts[first - 1 : last]) != decision["text"]
+    ):
+        raise ValueError("Citation did not match the released text")
 
 
 def local_excerpt(question, doc):
@@ -986,6 +1018,8 @@ async def respond(
     ):
         return result
     trace["pipeline"] = "approved_answer"
+    if LINK and CHAT_SCOPE.get() and not SCOPE.get() and guard["action"] == "ALLOW":
+        trace["citation_range"] = guard["citation_range"]
     return {
         **result,
         "status": "answered",

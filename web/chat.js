@@ -428,6 +428,11 @@ function select(thread) {
         Articles: r.trace.retrieved_ids.join(", ") || "None",
         Sanitizer: r.trace.sanitizer,
         "Output guard": r.trace.output_guard,
+        ...(r.trace.citation_range ? {
+          "Source verified": r.trace.citation_range.first === r.trace.citation_range.last
+            ? "Exact quote · Sentence " + r.trace.citation_range.first
+            : "Exact quote · Sentences " + r.trace.citation_range.first + "–" + r.trace.citation_range.last,
+        } : {}),
         ...(r.provider_attempts !== undefined
           ? { "OpenRouter attempts": String(r.provider_attempts) }
           : {}),
