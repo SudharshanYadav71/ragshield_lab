@@ -5,7 +5,7 @@ import asyncio
 import json
 import math
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -20,6 +20,7 @@ CASES = tuple((k, q, f) for k, f, q in QUESTIONS) + availability.QUESTIONS
 # Cap requests per run, including during service recovery.
 SCHEDULES = {"short": (11, 60), "hour": (13, 300), "day": (24, 3600)}
 VERSION = "service-samples-v1"
+MONITOR = Path(".local/northstar/monitor")
 
 
 def summary(rows, planned):
@@ -43,9 +44,21 @@ def summary(rows, planned):
     }
 
 
-def verify(report):
+def verify(report, *, partial=False):
     if (
-        report.get("version") != VERSION
+        not isinstance(report, dict)
+        or set(report)
+        != {
+            "id",
+            "version",
+            "schedule",
+            "revision",
+            "started",
+            "end",
+            "samples",
+            "summary",
+        }
+        or report.get("version") != VERSION
         or report.get("schedule") not in SCHEDULES
         or not re.fullmatch("[0-9a-f]{32}", report["revision"])
         or report != stamp({k: v for k, v in report.items() if k != "id"})
@@ -54,7 +67,14 @@ def verify(report):
     count, interval = SCHEDULES[report["schedule"]]
     rows = report["samples"]
     start, end = (datetime.fromisoformat(report[key]) for key in ("started", "end"))
-    if len(rows) != count or not start.tzinfo or not end.tzinfo:
+    if (
+        not isinstance(rows, list)
+        or len(rows) > count
+        or (not partial and len(rows) != count)
+        or not start.tzinfo
+        or not end.tzinfo
+        or end < start
+    ):
         raise ValueError("Incomplete provider window")
     previous = -1
     for i, r in enumerate(rows):
@@ -63,6 +83,7 @@ def verify(report):
             set(r) != {"topic", "offset_s", "actual_s", "ms", "local", "result"}
             or r["offset_s"] != i * interval
             or r["topic"] != CASES[i % len(CASES)][0]
+            or type(actual) not in (float, int)
             or not math.isfinite(actual)
             or actual < i * interval - 0.01
             or actual < previous
@@ -93,11 +114,73 @@ def verify(report):
             )
         ):
             raise ValueError("Invalid sample or recovery")
-    if (end - start).total_seconds() + 1 < previous + (
-        rows[-1]["ms"] or 0
-    ) / 1000 or report["summary"] != summary(rows, count):
+    expected = summary(rows, count)
+    if (
+        rows
+        and (end - start).total_seconds() + 1 < previous + (rows[-1]["ms"] or 0) / 1000
+    ) or report["summary"] != expected:
         raise ValueError("Inconsistent duration or aggregate")
-    return report["summary"]
+    return expected
+
+
+def monitor_status(folder=MONITOR, now=None):
+    """Read only the newest local run. A stalled or unfinished run is never a pass."""
+    now = now or datetime.now(UTC)
+    try:
+        path = max(
+            (
+                p
+                for p in folder.glob("*.json")
+                if re.fullmatch(r"[0-9]{8}T[0-9]{6}Z(?:\.partial)?\.json", p.name)
+            ),
+            default=None,
+        )
+        if not path:
+            return {"state": "idle"}
+        partial = path.name.endswith(".partial.json")
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 32768:
+            raise ValueError("Invalid monitoring report")
+        data = json.loads(path.read_text("utf8"))
+        counts = verify(data, partial=partial)
+        start = datetime.fromisoformat(data["started"])
+        last = datetime.fromisoformat(data["end"])
+        if last > now + timedelta(seconds=5):
+            raise ValueError("Future sample")
+        n = counts["observed"]
+        due = start + timedelta(seconds=n * SCHEDULES[data["schedule"]][1])
+        if not partial:
+            state = "complete"
+        elif n == counts["planned"]:
+            state = "unconfirmed"
+        elif now > due + timedelta(seconds=120):
+            state = "overdue"
+        else:
+            state = "in_progress"
+        return {
+            **counts,
+            "complete": not partial,
+            "state": state,
+            "schedule": data["schedule"],
+            "started": start.isoformat(),
+            "last_update": last.isoformat(),
+            "next_due": due.isoformat() if n < counts["planned"] else None,
+            "results": [r["result"] for r in data["samples"]],
+        }
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        IndexError,
+        TypeError,
+        OverflowError,
+        RecursionError,
+    ):
+        return {"state": "invalid"}
+
+
+def monitor_path():
+    MONITOR.mkdir(parents=True, exist_ok=True)
+    return MONITOR / f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}.json"
 
 
 async def run(name, dest, northstar=None):
@@ -137,6 +220,19 @@ async def run(name, dest, northstar=None):
                 "Requires the linked public v2 demo and free OpenRouter configuration"
             )
         start = datetime.now(UTC).isoformat()
+        report = {
+            "version": VERSION,
+            "schedule": name,
+            "revision": build["revision"],
+            "started": start,
+            "end": start,
+            "samples": rows,
+            "summary": summary(rows, count),
+        }
+        # Reserve the path before the first external call and show zero samples
+        # honestly if the process stops before the first request finishes.
+        with checkpoint.open("x", encoding="utf8") as out:
+            json.dump(stamp(report), out)
         t0 = clock()
         for i in range(count):
             offset = i * interval
@@ -159,19 +255,13 @@ async def run(name, dest, northstar=None):
                     "local": recovery,
                 }
             )
-            report = {
-                "version": VERSION,
-                "schedule": name,
-                "revision": build["revision"],
-                "started": start,
-                "end": datetime.now(UTC).isoformat(),
-                "samples": rows,
-                "summary": summary(rows, count),
-            }
-            tmp = dest.with_suffix(".tmp")
-            tmp.write_text(
-                json.dumps(stamp(report), indent=2, allow_nan=False) + "\n", "utf8"
+            report.update(
+                end=datetime.now(UTC).isoformat(), summary=summary(rows, count)
             )
+            tmp = dest.with_suffix(".tmp")
+            with tmp.open("x", encoding="utf8") as out:
+                json.dump(stamp(report), out, indent=2, allow_nan=False)
+                out.write("\n")
             tmp.replace(checkpoint)
             print(i + 1, case[0], result, ms, recovery, flush=True)
     final = await link.describe()
@@ -187,10 +277,22 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--collect", type=Path)
     mode.add_argument("--verify", type=Path)
+    mode.add_argument(
+        "--monitor",
+        action="store_true",
+        help="Record this window for the local Analytics page",
+    )
+    mode.add_argument(
+        "--status",
+        action="store_true",
+        help="Read latest progress without contacting the model",
+    )
     parser.add_argument("--schedule", choices=SCHEDULES)
     parser.add_argument("--northstar", type=Path)
     args = parser.parse_args()
-    if args.verify:
+    if args.status:
+        print(json.dumps(monitor_status(), indent=2))
+    elif args.verify:
         data = json.loads(args.verify.read_text("utf8"))
         print(verify(data))
         if args.northstar:
@@ -198,4 +300,8 @@ if __name__ == "__main__":
     else:
         if not args.schedule:
             parser.error("Choose a sampling schedule")
-        print(asyncio.run(run(args.schedule, args.collect, args.northstar)))
+        if args.monitor and monitor_status()["state"] == "in_progress":
+            parser.error("A monitoring window is already in progress")
+        dest = monitor_path() if args.monitor else args.collect
+        print(dest, flush=True)
+        print(asyncio.run(run(args.schedule, dest, args.northstar)))

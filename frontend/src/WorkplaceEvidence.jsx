@@ -98,6 +98,30 @@ function Followups({ sample }) {
   </>;
 }
 
+function Pilot({ result }) {
+  const { before, repeat, gained, lost } = result;
+  const { feedback, rank, fixed } = before.methods;
+  return <section className="workplaceEvidence">
+    <div className="pairHeading">
+      <h2>Workplace wording pilot</h2>
+      <small>Separate study · {before.topics} synthetic topics · Local handbook</small>
+    </div>
+    <p>The first answer resolved {before.initial_correct}/{before.topics} questions. Each method had {feedback.calls} follow-ups.</p>
+    <div className="serviceStats">
+      {[["Fixed order",fixed.correct],["Feedback",feedback.correct],["Retrieval",rank.correct]].map(([label,n])=>
+        <div key={label}><span>{label}</span><strong>{n}/{before.topics}</strong></div>)}
+    </div>
+    <p>Feedback and retrieval shared {before.overlap} selections. {before.paired.sign_p == null
+      ? "The methods resolved the same topics. No paired differences were available to test."
+      : "Two-sided paired p = "+before.paired.sign_p}</p>
+    <div className="caseFeedback">
+      <strong>Repeat after routing changes · {repeat}/{before.topics}</strong>
+      <p>First answers gained {gained} correct decisions and lost {lost}. These questions were used to improve the chatbot, so the repeat measures regression performance.</p>
+      {result.alternates && <p>Alternative phrasings across the three builds · {result.alternates.map(n=>n+"/"+before.topics).join(" → ")}. Each phrasing covers the same topic as its original question.</p>}
+    </div>
+  </section>;
+}
+
 function NewComparison({ report }) {
   const { methods: study, sample, observations, transfer } = report;
   const arms = [
@@ -148,6 +172,7 @@ export default function WorkplaceEvidence({ result }) {
   const { initial, repeat } = result;
   return (
     <>
+    {result.pilot && <Pilot result={result.pilot}/>}
     {result.comparison && <NewComparison report={result.comparison}/>}
     <section className="workplaceEvidence">
       <div className="pairHeading">

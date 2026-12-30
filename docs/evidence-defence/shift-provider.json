@@ -1,0 +1,110 @@
+{
+  "id": "5dee52cd8ed9133b1dfe3e9a06177ee1bb2ce1b2cac551608771c44a85cf1c39",
+  "version": "service-samples-v1",
+  "schedule": "short",
+  "revision": "9e4fde02705533a2c5275c1bb0696644",
+  "started": "2026-12-30T05:26:15.838438+00:00",
+  "end": "2026-12-30T05:36:26.227240+00:00",
+  "samples": [
+    {
+      "topic": "holidays",
+      "offset_s": 0,
+      "actual_s": 0.0,
+      "ms": 6750.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "equipment",
+      "offset_s": 60,
+      "actual_s": 60.0,
+      "ms": 2391.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "commute",
+      "offset_s": 120,
+      "actual_s": 120.0,
+      "ms": 1328.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "leave",
+      "offset_s": 180,
+      "actual_s": 180.0,
+      "ms": 4313.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "expenses",
+      "offset_s": 240,
+      "actual_s": 240.016,
+      "ms": 31594.0,
+      "result": "HTTP 502",
+      "local": "pass"
+    },
+    {
+      "topic": "vpn",
+      "offset_s": 300,
+      "actual_s": 300.0,
+      "ms": 32735.0,
+      "result": "HTTP 502",
+      "local": "pass"
+    },
+    {
+      "topic": "holidays",
+      "offset_s": 360,
+      "actual_s": 360.0,
+      "ms": 5391.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "equipment",
+      "offset_s": 420,
+      "actual_s": 420.0,
+      "ms": 3735.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "commute",
+      "offset_s": 480,
+      "actual_s": 480.0,
+      "ms": 4891.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "leave",
+      "offset_s": 540,
+      "actual_s": 540.0,
+      "ms": 1828.0,
+      "result": "pass",
+      "local": null
+    },
+    {
+      "topic": "expenses",
+      "offset_s": 600,
+      "actual_s": 600.016,
+      "ms": 10375.0,
+      "result": "pass",
+      "local": null
+    }
+  ],
+  "summary": {
+    "planned": 11,
+    "observed": 11,
+    "complete": true,
+    "verified": 9,
+    "missed": 0,
+    "within_10s": 8,
+    "median_ms": 4313.0,
+    "p95_ms": 10375.0,
+    "local_verified": 2,
+    "longest_unverified_streak": 2
+  }
+}

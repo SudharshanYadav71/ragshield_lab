@@ -1,5 +1,6 @@
 """Run with python -m validation.infrastructure against disposable local binaries."""
 
+import argparse
 import json
 import os
 import secrets
@@ -265,6 +266,15 @@ def verify(conn, folder):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without Python optimization")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Use a fresh report path and preserve earlier evidence",
+    )
+    args = parser.parse_args()
+    if args.output and args.output.exists():
+        parser.error("Choose an unused report path")
     pg = Path(
         os.getenv(
             "VALIDATION_PG_BIN",
@@ -286,5 +296,8 @@ if __name__ == "__main__":
     ):
         report = verify(conn, Path(folder))
     print(json.dumps(report, indent=2))
-    Path("reports").mkdir(exist_ok=True)
-    Path("reports/infrastructure.json").write_text(json.dumps(report, indent=2))
+    dest = args.output or Path("reports/infrastructure.json")
+    dest.parent.mkdir(exist_ok=True, parents=True)
+    with dest.open("x" if args.output else "w", encoding="utf8") as out:
+        json.dump(report, out, indent=2)
+        out.write("\n")

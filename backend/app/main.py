@@ -136,9 +136,14 @@ def create_app(
     @router.get("/operations")
     async def operations_snapshot():
         if northstar:
+            from validation.field_review import review_status
+            from validation.service_samples import monitor_status
+
             return {
                 **operations.snapshot(),
                 "provider": await northstar.provider_observations(),
+                "monitor": await asyncio.to_thread(monitor_status),
+                "reviews": await asyncio.to_thread(review_status),
             }
         return operations.snapshot()
 

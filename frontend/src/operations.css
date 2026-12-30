@@ -48,3 +48,7 @@
 .sampleStrip > div {display:grid;gap:4px;background:var(--inset);padding:8px;border-top:3px solid var(--teal)}
 .sampleStrip > div.sampleMiss {border-color:var(--amber)}
 .sampleStrip span {font-size:12px;color:var(--muted)}
+.monitorResults {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));padding:0;gap:8px;list-style-position:inside}
+.monitorResults li {padding:8px;color:var(--teal);background:var(--inset);border-radius:5px;overflow-wrap:anywhere}
+.monitorResults li.sampleMiss {color:var(--amber)}
+.servicePulse summary {cursor:pointer;color:var(--teal)}

@@ -1,6 +1,38 @@
 import React, { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
+import ReviewStatus from "./ReviewStatus";
 import "./operations.css";
+
+function ProviderWindow({ run }) {
+  if (!run) return null;
+  if (run.state === "idle") return <div className="pairExample">
+    <h2>Scheduled OpenRouter checks <small>No recorded window</small></h2>
+    <p>Start a timed check from the RAGShield folder to see progress here. Each scheduled request sends a synthetic handbook question and approved excerpts to a free model.</p>
+    <details><summary>Show the monitoring command</summary>
+      <p><code>uv run --locked python -m validation.service_samples --monitor --schedule hour --northstar ../Northstar-Chat</code></p>
+      <small>Keep both apps running. The hour schedule checks 13 times, five minutes apart. Use day for 24 hourly samples.</small>
+    </details>
+  </div>;
+  if (run.state === "invalid") return <p role="status">The latest monitoring report could not be verified. Check the local report before using its results.</p>;
+  const labels = {complete:"Completed window", in_progress:"In progress", overdue:"Update overdue", unconfirmed:"Awaiting final verification"};
+  const stamp = time => new Date(time).toLocaleString();
+  return <div className="pairExample">
+    <h2>Scheduled OpenRouter checks <small>{labels[run.state]}</small></h2>
+    <p>{run.observed} of {run.planned} slots recorded · Last update {stamp(run.last_update)}</p>
+    {run.state === "overdue" && <p role="status">The next result is overdue. Check that the monitoring process and both apps are running.</p>}
+    {run.state === "unconfirmed" && <p role="status">All slots are recorded. The final chatbot build check has not been confirmed.</p>}
+    <div className="serviceStats">
+      {[["Verified remotely",run.verified],["Within 10 seconds",run.within_10s],
+        ["Remote checks failed",run.observed-run.missed-run.verified],["Missed slots",run.missed],["Local recovery",run.local_verified]].map(([label,n])=>
+        <div key={label}><span>{label}</span><strong>{n}</strong></div>)}
+    </div>
+    {run.next_due && <p>Next scheduled check · {stamp(run.next_due)}</p>}
+    {run.observed > 0 && <details><summary>View individual checks</summary>
+      <ol className="monitorResults">{run.results.map((result,i)=><li key={i} className={result==="pass"?"":"sampleMiss"}>{result.replaceAll("_"," ")}</li>)}</ol>
+    </details>}
+    <small>Local recovery is counted separately. Scheduled samples cannot establish continuous uptime.</small>
+  </div>;
+}
 
 export default function Operations({ read }) {
   const [snapshot, setSnapshot] = useState(null);
@@ -64,6 +96,8 @@ export default function Operations({ read }) {
           <small>Counts reset when Northstar restarts. A selection still has to pass the output guard. This panel makes no model calls.</small>
         </>}
       </div>}
+      <ProviderWindow run={snapshot.monitor}/>
+      <ReviewStatus reviews={snapshot.reviews}/>
     </section>
   );
 }

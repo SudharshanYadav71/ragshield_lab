@@ -7,7 +7,29 @@ import pytest
 from backend.app.northstar import Northstar
 from validation import field_study, service_samples, traffic_counts
 from validation.online import load
-from validation.pairs_review import comparison_report
+from validation.pairs_review import comparison_report, shift_report
+
+
+def test_separate_employee_wording_pilot_and_repaired_repeat():
+    result = shift_report()
+    before = result["before"]
+    assert before["topics"] == 24 and before["initial_correct"] == 19
+    assert before["methods"]["feedback"]["correct"] == 21
+    assert before["methods"]["rank"]["correct"] == 21
+    assert before["paired"]["sign_p"] is None
+    assert before["overlap"] == 5 and before["unique_followups"] == 24
+    assert result["repeat"] == 24 and result["gained"] == 5 and result["lost"] == 0
+    run = load("shift-observed")
+    with pytest.raises(ValueError):
+        field_study.audit(run)
+    window = load("shift-provider")
+    assert window["revision"] == run["original"]["revision"]
+    summary = service_samples.verify(window)
+    assert (summary["verified"], summary["local_verified"], summary["within_10s"]) == (
+        9,
+        2,
+        8,
+    )
 
 
 def test_per_topic_comparison_is_reproducible():

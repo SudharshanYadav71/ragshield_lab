@@ -1,0 +1,75 @@
+{
+  "id": "bb5e3001abba1c7637ddaef87e934095a24b3e8a15e7fe54b2fe61c9fc3d28b5",
+  "version": "public-model-v1",
+  "started": "2026-12-30T05:43:28.657488+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "998431936b5dcea9ce2816b58eb83252",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 5396341200,
+      "followup": false,
+      "trace": "bca816336a0e41329bff5d34670e9ab7",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "recursive/flint-v1.1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "equipment",
+      "ns": 2385053700,
+      "followup": false,
+      "trace": "1c56b792abdf4d6e9fdeef29125be7db",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "model": "liquid/lfm-3-1.7b:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "commute",
+      "ns": 1722678800,
+      "followup": false,
+      "trace": "93ab6fc9411949d790f03f6f9deaa9e7",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "commute",
+      "span": [
+        0,
+        57
+      ],
+      "fallback": false
+    }
+  ]
+}

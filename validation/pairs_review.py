@@ -3,6 +3,7 @@
 import argparse
 import json
 from functools import lru_cache
+from itertools import pairwise
 from pathlib import Path
 
 from backend.app.research import employee_study as study
@@ -256,14 +257,53 @@ def examples_for(first, last, catalog):
     }
 
 
-def comparison_report():
-    observed = load("field-observed")
-    frozen = load("field-selection")
-    if frozen != pairs.stamp(
+def shift_report():
+    """Keep new decisions separate from the original study and the tuned repeat."""
+    observed = load("shift-observed")
+    if load("shift-selection") != pairs.stamp(
         {"observed": observed["original"], "plans": observed["plans"]}
     ):
-        raise ValueError("Selections changed after initial collection")
-    methods = field_study.audit(observed)
+        raise ValueError("The pilot selection changed after collection")
+    summary = field_study.audit(observed, field_study.SHIFT)
+    interim, repeat = load("shift-repeat"), load("shift-final")
+    field_study.audit(interim, field_study.SHIFT)
+    retest = field_study.audit(repeat, field_study.SHIFT)
+    runs = observed, interim, repeat
+    traces = set()
+    for run in runs:
+        for arm in ("original", "alternate"):
+            for row in run[arm]["splits"][arm]:
+                if row["trace"] in traces:
+                    raise ValueError("Reused pilot observation")
+                traces.add(row["trace"])
+    if len({run["original"]["revision"] for run in runs}) != len(runs) or any(
+        a["alternate"]["started"] >= b["original"]["started"]
+        for a, b in pairwise(runs)
+    ):
+        raise ValueError("Expected a later observation on a different build")
+    changes = transfer.compare(
+        observed["original"],
+        repeat["original"],
+        field_study.cases(field_study.ordered(field_study.SHIFT), 0, field_study.SHIFT),
+    )["original"]
+    return {
+        "before": summary,
+        "repeat": retest["initial_correct"],
+        "alternates": [
+            sum(
+                row["grade"] in pairs.OK
+                for row in run["alternate"]["splits"]["alternate"]
+            )
+            for run in runs
+        ],
+        "gained": len(changes["gained"]),
+        "lost": len(changes["lost"]),
+    }
+
+
+def comparison_report():
+    observed = field_study.original_run()
+    methods = observed["summary"]
     service = load("service-samples")
     if service["revision"] != observed["original"]["revision"]:
         raise ValueError("Different monitored build")
@@ -351,8 +391,13 @@ def published():
         recent = comparison_report()
     except (OSError, KeyError, ValueError, TypeError, IndexError):
         recent = None
+    try:
+        pilot = shift_report()
+    except (OSError, KeyError, ValueError, TypeError, IndexError):
+        pilot = None
     return {
         "comparison": recent,
+        "pilot": pilot,
         "initial": initial["summary"]["methods"],
         "repeat": final["summary"]["methods"],
         **previous,
