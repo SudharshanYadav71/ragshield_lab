@@ -1,0 +1,44 @@
+{
+  "id": "7baa37c7437dfab51790c5b940d17e10d01eca511645ab49b9822039fc5f12ff",
+  "version": "public-model-v2",
+  "started": "2026-12-30T09:52:14.770834+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "06d579d7b17011761aecd672584eda98",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 2859044800,
+      "followup": false,
+      "trace": "8c6ca0188c2e48999e1207624c8a9b0c",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "particle-ai/particle-1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "range": {
+        "article": "holidays",
+        "first": 2,
+        "last": 2
+      },
+      "fallback": false
+    },
+    {
+      "http": 502,
+      "ns": 1819766700,
+      "wait": null
+    },
+    {
+      "skipped": true
+    }
+  ]
+}

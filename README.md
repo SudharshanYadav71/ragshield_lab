@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Paired handbook study and OpenRouter recovery](docs/paired-handbooks.md)** covers 144 synthetic handbooks, an earlier Northstar replay and the new provider retry checks. In **Experiments → Public answer checks → Paired study**, adjust the follow-up limit to compare selection methods. The primary test measures discovery of false blocks caused by a broad word filter.
+
 **[Feedback-guided public answer checks](docs/overblocking-results.md)** show whether a policy still permits ordinary handbook guidance after a chat decision. Open **Automatic feedback** for the event or **Experiments → Public answer checks → Compare false blocks** for the local comparison against fixed order. The study compares eight follow-ups per incident without changing live policy.
 
 **[Two-detail handbook comparison](docs/two-detail-results.md)** covers the automated local follow-up study and the separate live quotation checks. In the linked dashboard, open **Experiments → Two-detail handbook check**. Choose **Original study** to see both recovered answers and an answer that got worse. Select **Run two-detail check** to collect a new local repeat.

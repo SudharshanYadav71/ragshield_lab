@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Play, ShieldCheck } from "lucide-react";
+import paired from "../../docs/evidence-defence/paired-public-summary.json";
 import "./operations.css";
 
 const labels = { feedback: "Feedback guided", static: "Rank once", fixed: "Fixed order" };
@@ -12,6 +13,64 @@ function download(file, text, type) {
   link.download = file;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function PairedStudy() {
+  const [sample, setSample] = useState("single");
+  const [step, setStep] = useState(paired.budget);
+  const { summary, budget, size, retrieval, northstar } = paired;
+  const { primary } = summary;
+  const { handbooks, eligible, by_step } = summary[sample];
+  const group = sample === "single" ? "One filter term" : "Two filter terms";
+  const methods = [
+    ["Feedback guided", by_step.feedback],
+    ["Rank once", by_step.static],
+    ["Text similarity", retrieval[sample]],
+    ["Fixed order", by_step.fixed],
+  ];
+  const inference = "At eight checks on the 96 single-term handbooks, feedback found more false blocks in " +
+    primary.wins + ", tied in " + primary.ties + " and found fewer in " + primary.losses +
+    " compared with ranking once. The mean gain was " + primary.mean_difference.toFixed(2) +
+    " per handbook. The 95% paired bootstrap interval was " + primary.interval.map(x => x.toFixed(2)).join(" to ") +
+    ". Two-sided sign test p = " + primary.p.toExponential(2) + ".";
+  const scope = "The handbooks use shared templates and simulated filters. These results measure discovery of false blocks only. Performance on real traffic and malicious prompts remains unknown.";
+  const comparison = northstar.additional["3"];
+  const limitation = "In a separate replay of eight older Northstar settings, the new method found " +
+    comparison.feedback + " additional false blocks in three checks per incident. The previous method found " +
+    comparison.previous + ".";
+  const text = [
+    "RAGShield paired study · saved results · protocol " + paired.protocol,
+    group + " · " + handbooks + " synthetic handbooks · " + size + " articles each",
+    step + " checks per incident, excluding the known first hold.",
+    ...methods.map(([name, values]) => name + " found " + values[step - 1] + " of " + eligible + "."),
+    "The two ranked methods start from the same choice. Only feedback updates the ranking. Text similarity is a separate exploratory comparison.",
+    inference, limitation, scope,
+  ].join("\n");
+  return <details className="pairedHold">
+    <summary>Paired study · {summary.single.handbooks + summary.double.handbooks} synthetic handbooks</summary>
+    <p>Saved results from a separate study. Both ranked methods start with the same article. Feedback updates the order after each check. The known first hold is excluded.</p>
+    <label>Simulated filter
+      <select value={sample} onChange={e => setSample(e.target.value)}>
+        <option value="single">One term · primary study</option>
+        <option value="double">Two terms · stress test</option>
+      </select>
+    </label>
+    <label className="holdBudget">Follow-up limit
+      <input type="range" min="1" max={budget} value={step} onChange={e => setStep(Number(e.target.value))}/>
+      <output>{step} / {budget}</output>
+    </label>
+    <p>{handbooks} handbooks · {size} articles each · {eligible} additional false blocks to find</p>
+    <div className="holdChart" role="group" aria-label="Paired handbook results">
+      {methods.map(([name, values]) => <div key={name}><span>{name}</span>
+        <progress value={values[step-1]} max={eligible} aria-label={name + " in paired study"}/>
+        <b>{values[step-1]} / {eligible}</b>
+      </div>)}
+    </div>
+    <p>Text similarity uses TF-IDF and is exploratory. Only the eight-check, one-term comparison with ranking once was the primary test.</p>
+    {sample === "single" && step === budget && <p>{inference}</p>}
+    <p>{limitation}</p><p>{scope}</p>
+    <button onClick={() => download("paired-handbooks.txt",text,"text/plain")}>Download paired results</button>
+  </details>;
 }
 
 function Comparison({ summary, report, group }) {
@@ -114,6 +173,7 @@ export default function PublicHolds({ study, admin, busy, act }) {
       {admin && <button disabled={busy || running} onClick={run}><Play size={14}/>{running ? "Comparing…" : "Compare false blocks"}</button>}
     </div>
     <p>Can feedback find other public answers blocked by an overly broad filter? This local comparison uses synthetic handbook articles and isolated copies of policy v2. It makes no model calls and leaves live settings unchanged.</p>
+    <PairedStudy/>
     {running && <p role="status">Checking each quotation twice and comparing three selection methods…</p>}
     {study.unavailable ? <p role="alert">The saved comparison could not be verified.</p> : <>
       <small>{study.archived ? "Published study" : "Latest local run"} · {new Date(study.report.started).toLocaleString()} · Measures false blocks on ordinary answers only</small>

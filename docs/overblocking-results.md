@@ -1,5 +1,7 @@
 # When a public answer is withheld
 
+The [new paired study](paired-handbooks.md) tests a revised ranking on separately generated handbooks. The live public diagnostic now uses that ranking for output filter holds. The original comparison below retains its earlier selection rules so its archived results still reproduce.
+
 ## Try it in the linked workspace
 
 Open **Automatic feedback → Live chat feedback**. For each new Northstar feedback event, RAGShield now checks a harmless public quotation using the policy that made that decision. A request for private pay records is paired with the public Pay support article. Personal leave questions map to Time balances. Employee record questions map to Performance reviews, restricted topics map to Account recovery, and uncategorized events use Annual leave.

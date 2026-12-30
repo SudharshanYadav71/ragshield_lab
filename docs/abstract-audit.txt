@@ -6,6 +6,23 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Paired synthetic handbook study and provider recovery
+The primary comparison in paired-handbooks.md used 96 seeded synthetic
+handbooks. Updating the ranking after every result found 288/291 additional
+false blocks. Freezing that same ranking after the incident found 107/291.
+Feedback won on 93 handbooks, tied on three and lost on zero. The exact
+two-sided sign test gave p = 2.02e-28. The outcome is specific to synthetic
+public quotations and literal word filters. Template reuse limits transfer.
+Text similarity was exploratory. The earlier real chatbot comparisons
+remain separate. One secondary Northstar subset favored the earlier method
+by one detection at a budget of three follow-ups.
+
+One live HTTP 502 interrupted a strict three-question check. The bounded
+continuation verified the interrupted question and the remaining topic.
+There were three verified answers from four requests. An interactive
+request also recovered on its second attempt within the model deadline.
+These cases cannot establish continuous service availability.
+
 Public answer checks under policy v2
 See overblocking-results.md and the protocol recorded in 656eea1. New
 linked feedback events test a related public quotation and automatically

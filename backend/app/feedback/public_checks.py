@@ -10,6 +10,7 @@ from ragshield import Context, Draft
 from ..handbook_guard import ChatEvidence, approved
 from ..research import employee_study as book
 from ..research.layer_review import IDENTITY
+from . import hold_ranking
 
 ANCHORS = {
     "payroll": "pay_help",
@@ -101,6 +102,11 @@ def rank(history):
     return sorted((k for k in book.KEYS if k not in history), key=score, reverse=True)
 
 
+@lru_cache(maxsize=1)
+def filter_catalog():
+    return {k: hold_ranking.features(sample(k).quote.text) for k in book.KEYS}
+
+
 def related_check(sdk, signal):
     """Run one anchor. Only an unexpected hold starts a short adaptive review."""
     rows = []
@@ -112,13 +118,23 @@ def related_check(sdk, signal):
         history[key] = outcome != "verified"
         if not any(history.values()) or len(rows) == 4:
             break
-        key = rank(history)[0]
+        # A missing context or another kind of hold gives no evidence about
+        # a word filter. Use the general ranking for those checks.
+        if all(row["outcome"] in ("verified", "filter_held") for row in rows):
+            key = hold_ranking.order(filter_catalog(), history)[0]
+        else:
+            key = rank(history)[0]
     holds = sum(history.values())
     if rows[0]["outcome"] == "verified":
         note = "The public quotation still passed the context and output checks."
     else:
+        rationale = (
+            "Follow-ups prioritized public articles sharing words with held answers and discounted words in allowed answers."
+            if all(row["outcome"] in ("verified", "filter_held") for row in rows)
+            else "Follow-ups used the general public article ranking because causes can differ."
+        )
         note = (
             f"The guard held {holds} of {len(rows)} public quotations. "
-            "Each result guided the next check. Review the policy and employee scope before making changes."
+            f"{rationale} Review the policy and employee scope before making changes."
         )
     return {"state": "completed", "checks": rows, "note": note}

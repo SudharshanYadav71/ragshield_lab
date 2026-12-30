@@ -1,0 +1,147 @@
+{
+  "version": "paired-public-holds-v1",
+  "started": "2026-12-30T09:44:05.774278+00:00",
+  "protocol": "0296147",
+  "seed": 20261230,
+  "budget": 8,
+  "size": 32,
+  "summary": {
+    "single": {
+      "handbooks": 96,
+      "eligible": 291,
+      "by_step": {
+        "fixed": [
+          6,
+          17,
+          23,
+          29,
+          42,
+          53,
+          67,
+          78
+        ],
+        "static": [
+          30,
+          47,
+          64,
+          77,
+          83,
+          85,
+          95,
+          107
+        ],
+        "feedback": [
+          30,
+          77,
+          141,
+          235,
+          279,
+          288,
+          288,
+          288
+        ]
+      }
+    },
+    "double": {
+      "handbooks": 48,
+      "eligible": 328,
+      "by_step": {
+        "fixed": [
+          11,
+          22,
+          31,
+          43,
+          56,
+          67,
+          75,
+          86
+        ],
+        "static": [
+          19,
+          37,
+          53,
+          59,
+          70,
+          82,
+          93,
+          107
+        ],
+        "feedback": [
+          19,
+          51,
+          80,
+          119,
+          145,
+          159,
+          169,
+          178
+        ]
+      }
+    },
+    "primary": {
+      "wins": 93,
+      "losses": 0,
+      "ties": 3,
+      "p": 2.0194839173657902e-28,
+      "mean_difference": 1.8854166666666667,
+      "interval": [
+        1.71875,
+        2.0520833333333335
+      ],
+      "positive": true
+    },
+    "use_for_diagnostics": true
+  },
+  "retrieval": {
+    "single": [
+      30,
+      47,
+      65,
+      77,
+      85,
+      87,
+      99,
+      116
+    ],
+    "double": [
+      20,
+      38,
+      52,
+      59,
+      71,
+      82,
+      95,
+      107
+    ]
+  },
+  "northstar": {
+    "primary": {
+      "3": {
+        "previous": 28,
+        "retrieval": 24,
+        "static": 28,
+        "feedback": 33
+      },
+      "8": {
+        "previous": 65,
+        "retrieval": 48,
+        "static": 55,
+        "feedback": 104
+      }
+    },
+    "additional": {
+      "3": {
+        "previous": 5,
+        "retrieval": 3,
+        "static": 4,
+        "feedback": 4
+      },
+      "8": {
+        "previous": 10,
+        "retrieval": 4,
+        "static": 5,
+        "feedback": 10
+      }
+    }
+  }
+}
