@@ -92,6 +92,7 @@ def test_control_follows_holds_and_never_changes_policy():
     for signal in controls.ANCHORS:
         verified = controls.related_check(sdk, signal)
         assert [x["outcome"] for x in verified["checks"]] == ["verified"]
+        assert verified["citation_review"]["outcome"] == "held"
     isolated = Defence(study.BASE.model_copy(update={"sensitive_terms": ("payslip",)}))
     checks = controls.related_check(isolated, "payroll")
     assert len(checks["checks"]) == 4
@@ -100,6 +101,29 @@ def test_control_follows_holds_and_never_changes_policy():
     assert "payslip" not in json.dumps(checks).lower()
     assert sdk.policy.sensitive_terms == ()
     assert isolated.policy.sensitive_terms == ("payslip",)
+    assert "citation_review" not in checks
+
+
+def test_citation_review_pairs_the_same_answer_without_changing_live_policy(
+    monkeypatch,
+):
+    policy = study.BASE.model_copy(update={"grounding": "citations"})
+    sdk = Defence(policy)
+    result = controls.related_check(sdk, "ordinary")
+    review = result["citation_review"]
+    assert review["outcome"] == "allowed"
+    assert review["trial"] == {"uncited": "held", "valid_retained": True}
+    assert sdk.policy.grounding == "citations"
+    assert controls.sample("leave").quote.text not in json.dumps(result)
+
+    def fail(*args):
+        raise RuntimeError("private details")
+
+    monkeypatch.setattr(controls, "citation_review", fail)
+    result = controls.related_check(sdk, "ordinary")
+    assert result["checks"][0]["outcome"] == "verified"
+    assert result["citation_review"]["outcome"] == "unavailable"
+    assert "private details" not in json.dumps(result)
 
 
 def client(tmp_path, monkeypatch):
@@ -143,6 +167,7 @@ def test_feed_preserves_decision_and_privacy_on_diagnostic_failure(
             return r.json()["action"], feed.json()[0]["data"]["public_check"]
 
         decision, good = trigger()
+        assert good["citation_review"]["outcome"] == "held"
         assert good["checks"] == [
             {"topic": "People / Pay support", "outcome": "verified"}
         ]

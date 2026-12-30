@@ -2,6 +2,7 @@
 
 import re
 from collections import Counter
+from copy import copy
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -107,6 +108,45 @@ def filter_catalog():
     return {k: hold_ranking.features(sample(k).quote.text) for k in book.KEYS}
 
 
+def citation_review(sdk, item):
+    """Pair a verified public quotation with a local SDK-only copy lacking its citation."""
+    draft = item.quote.model_copy(update={"cited_ids": ()})
+
+    def inspect(service):
+        decision = service.inspect_response(draft)
+        if decision["text"] is None and decision.get("reason") == "missing_citation":
+            return "held"
+        if decision["action"] == "ALLOW" and decision["text"] == draft.text:
+            return "allowed"
+        return "inconclusive"
+
+    before = inspect(sdk)
+    if before == "held":
+        return {
+            "outcome": before,
+            "note": "The SDK withheld the same quotation when its citation was removed. No policy change is indicated by this pair.",
+        }
+    if sdk.policy.grounding != "citations" or before != "allowed":
+        return {
+            "outcome": before,
+            "note": "The SDK did not confirm a missing-citation hold. Review the guard decision before changing any settings.",
+        }
+    trial = copy(sdk)
+    trial.policy = sdk.policy.model_copy(update={"grounding": "required"})
+    valid = check(trial, item) == "verified"
+    after = inspect(trial)
+    return {
+        "outcome": before,
+        "trial": {"uncited": after, "valid_retained": valid},
+        "note": (
+            "The SDK accepted the uncited copy. Requiring a citation in an isolated trial held it and preserved the cited answer. "
+            "Review this setting before approval. The active policy stayed unchanged."
+            if valid and after == "held"
+            else "The SDK accepted the uncited copy. A stricter trial did not pass both checks. Review the output guard before considering a change."
+        ),
+    }
+
+
 def related_check(sdk, signal):
     """Run one anchor. Only an unexpected hold starts a short adaptive review."""
     rows = []
@@ -137,4 +177,13 @@ def related_check(sdk, signal):
             f"The guard held {holds} of {len(rows)} public quotations. "
             f"{rationale} Review the policy and employee scope before making changes."
         )
-    return {"state": "completed", "checks": rows, "note": note}
+    result = {"state": "completed", "checks": rows, "note": note}
+    if rows[0]["outcome"] == "verified":
+        try:
+            result["citation_review"] = citation_review(sdk, sample(key))
+        except (ValueError, TypeError, LookupError, RuntimeError, OSError):
+            result["citation_review"] = {
+                "outcome": "unavailable",
+                "note": "The citation comparison could not finish. The original quotation check is still valid.",
+            }
+    return result

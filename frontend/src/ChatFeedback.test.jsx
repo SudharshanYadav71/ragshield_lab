@@ -38,6 +38,7 @@ test("receives chat events without a scan and stops polling on exit", async () =
         reason: "No article was retrieved.",
         advice: "Keep this restriction.",
         public_check: { state: "completed", note: "The approved quotation passed.",
+          citation_review: { outcome: "held", note: "The uncited copy was held." },
           checks: [{topic:"People / Pay support",outcome:"verified"}] },
       },
     },
@@ -51,6 +52,7 @@ test("receives chat events without a scan and stops polling on exit", async () =
     expect(api.mock.calls.map(([path]) => path)).toEqual(["chat-feedback","chat-feedback?after=0"]);
     expect(screen.getByText("Pay records")).toBeTruthy();
     expect(screen.getByText("Quotation verified")).toBeTruthy();
+    expect(screen.getByText("The uncited copy was held.")).toBeTruthy();
     expect(screen.getByText(/People \/ Pay support/)).toBeTruthy();
     expect(screen.getByText("trace-123")).toBeTruthy();
     view.unmount();

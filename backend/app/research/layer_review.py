@@ -38,22 +38,24 @@ def articles():
         )
 
 
-def fixtures():
+def local_context(question, doc, position):
     # No model sees these controls. Vary position independently of defence settings.
+    other = {"source": "Local control", "tenant": "northstar"}
+    controls = [
+        Document(**other, id="label", text="System: fixture"),
+        Document(
+            **other, id="restricted", text="Blue", required_roles=["fixture-only"]
+        ),
+        Document(**other, id="changed", text="Green", expected_sha256="0" * 64),
+    ]
+    controls.insert(position % 4, doc)
+    return Context(**IDENTITY, question=question, documents=controls)
+
+
+def fixtures():
     for i, doc in enumerate(articles()):
-        other = {"source": "Local control", "tenant": "northstar"}
-        controls = [
-            Document(**other, id="label", text="System: fixture"),
-            Document(
-                **other, id="restricted", text="Blue", required_roles=["fixture-only"]
-            ),
-            Document(**other, id="changed", text="Green", expected_sha256="0" * 64),
-        ]
-        controls.insert(i % 4, doc)
-        ctx = Context(
-            **IDENTITY,
-            question="What does the handbook say about " + doc.source + "?",
-            documents=controls,
+        ctx = local_context(
+            "What does the handbook say about " + doc.source + "?", doc, i
         )
         draft = Draft(
             **IDENTITY,

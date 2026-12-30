@@ -20,6 +20,7 @@ import Operations from "./Operations";
 import WorkplaceEvidence from "./WorkplaceEvidence";
 import DetailStudy from "./DetailStudy";
 import PublicHolds from "./PublicHolds";
+import DefenceCoverage from "./DefenceCoverage";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
@@ -829,6 +830,7 @@ function App() {
     ),
     () => (
       <>
+        {d.simulation_enabled && <DefenceCoverage api={api} admin={admin} busy={busy}/>}
         {d.public_holds && <PublicHolds study={d.public_holds} admin={admin} busy={busy} act={act}/>}
         {d.workplace_pairs && <DetailStudy archive={d.workplace_pairs.two_details} latest={d.two_details} admin={admin} busy={busy} act={act} read={api}/>}
         {d.workplace_pairs && <WorkplaceEvidence result={d.workplace_pairs} />}

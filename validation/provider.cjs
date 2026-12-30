@@ -13,7 +13,9 @@ module.exports = class LocalSDK {
       ["-m", "validation.benign", prompt],
       {
         cwd: process.env.CHECK_ROOT,
-        timeout: 20000,
+        // The SDK has a 45 s deadline. Allow interpreter startup under load.
+        // The parent campaign still has a separate 180 s total limit.
+        timeout: 55000,
         windowsHide: true,
       },
     );

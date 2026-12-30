@@ -232,6 +232,12 @@ test("A benchmark count keeps the user in Experiments", async () => {
   const original = globalThis.fetch;
   let result = null;
   vi.stubGlobal("fetch", async (path, params) => {
+    if (path.endsWith("/research/sdk-coverage")) {
+      return Response.json({
+        archived: true,
+        report: JSON.parse(readFileSync("../docs/evidence-defence/sdk-coverage.json", "utf8")),
+      });
+    }
     if (path.endsWith("/research/simulator")) {
       result = {
         id: "simulated",

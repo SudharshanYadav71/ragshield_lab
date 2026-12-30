@@ -133,6 +133,7 @@ def dashboard(
                 "research.details",
                 "research.details_selected",
                 "research.public_holds",
+                "research.sdk_coverage",
             ):
                 event["data"] = {
                     k: event["data"][k]

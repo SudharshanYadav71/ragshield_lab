@@ -21,6 +21,11 @@ function PublicCheck({ result }) {
       {topic} · <span className={outcome === "verified" ? "good" : "warn"}>{labels[outcome] || "Unconfirmed"}</span>
     </p>)}
     <p className={verified ? "" : "warn"}>{result.note}</p>
+    {result.citation_review && <>
+      <b>Citation check</b>
+      <p className={result.citation_review.outcome === "held" ? "good" : "warn"}>{result.citation_review.note}</p>
+      <small>This compares two local drafts at the SDK. The separate Northstar check still runs before an employee sees an answer.</small>
+    </>}
     <small>Local synthetic quotations under this policy. Employee messages stay out of the check.</small>
   </div>;
 }

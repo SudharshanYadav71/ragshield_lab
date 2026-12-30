@@ -6,6 +6,23 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Feedback-guided defence testing
+See coverage-results.md for the frozen experiment and reproduction commands.
+After an eligible chat event, a verified public answer triggers an automatic
+citation comparison. If the SDK accepts an uncited copy under optional
+citations, a separate trial requires a citation and checks both drafts again.
+Administrator approval remains necessary to change live settings.
+
+Across 32 simulated organizations with shared team settings, feedback found
+283 of 434 missing controls and fixed order found 223 at equal budget.
+Feedback reached fewer distinct team and layer combinations. In 32 other
+organizations with independent settings the counts were 193 and 191.
+All 339 isolated feedback rechecks passed. A second collection reproduced
+the decisions and paths. Four protected OpenRouter quotations passed.
+Replaying them locally under eight configurations adds no model requests.
+These results measure visible configuration gaps. Autonomous adversarial
+generation and live resistance to indirect injection remain open.
+
 Paired synthetic handbook study and provider recovery
 The primary comparison in paired-handbooks.md used 96 seeded synthetic
 handbooks. Updating the ranking after every result found 288/291 additional
@@ -352,6 +369,7 @@ One Chrome timeout recovered locally. Three later free-model requests
 verified without fallback. Neither check measures sustained availability.
 
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.coverage --repeat docs/evidence-defence/sdk-coverage-repeat.json
 uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/handbook-verified-v7.json
 uv run --locked python -m validation.employee_study
 uv run --locked python -m validation.linked_retest

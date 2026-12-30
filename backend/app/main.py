@@ -63,6 +63,7 @@ class FollowupOptions(Record):
         "second-facts",
         "two-details",
         "public-holds",
+        "sdk-coverage",
     ]
 
 
@@ -169,6 +170,8 @@ def create_app(
         from .paired_feedback import run as paired_feedback
         from .research import (
             autonomous,
+            coverage,
+            coverage_quotes,
             employee_study,
             fact_protocol,
             followups,
@@ -271,6 +274,19 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "sdk-coverage":
+                        try:
+                            report = await asyncio.to_thread(coverage.collect)
+                            await asyncio.to_thread(
+                                coverage.verify, report, rerun=False
+                            )
+                        except (KeyError, ValueError, TypeError, IndexError) as exc:
+                            raise HTTPException(
+                                503,
+                                "SDK checks did not reproduce. No comparison saved.",
+                            ) from exc
+                        store.log("research.sdk_coverage", report)
                         return report
                     if options.source == "public-holds":
                         report = await asyncio.to_thread(overblocking.collect)
@@ -375,6 +391,15 @@ def create_app(
                     ) from exc
                 finally:
                     live_progress.clear()
+
+        @router.get("/research/sdk-coverage")
+        async def latest_coverage():
+            history = store.history("research.sdk_coverage", 1)
+            data = await asyncio.to_thread(coverage.display, history)
+            data["protected_replay"] = await asyncio.to_thread(
+                coverage_quotes.published
+            )
+            return data
 
         @router.post("/research/followups", status_code=201)
         async def followup_study(options: FollowupOptions):
