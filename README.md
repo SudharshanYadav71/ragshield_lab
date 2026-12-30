@@ -30,6 +30,8 @@
 
 **[Feedback-guided defence review](docs/guard-review.md)** selects follow-up checks from 20 initial drafts, then compares guards on 84 drafts from 12 separate articles. Open **Experiments → Review guards locally** or **Review with OpenRouter**. Download **Explanation** to see which valid answers were withheld and why the controller kept the active policy.
 
+**[Trace a chat decision](docs/guard-review.md#trace-a-chat-decision)** from Northstar to **Defence Intelligence → Automatic feedback**. Copy the request ID from the chat, filter the latest 30 events, then choose **View checks**. The assessment ID connects the event to the correct report. The optional **quotation** setting requires an exact sentence range and a trusted checksum. The linked demo stays on v2.
+
 Expand **Compare eight defence configurations** for a local check of context filtering, instruction placement and citation enforcement on 24 articles. If a protected review stops after a successful local check, **Resume incomplete review** appears for eligible provider interruptions.
 
 **[Linked chat safeguards and provider outages](docs/handbook-guard.md)** explains how RAGShield checks the 59 synthetic handbook entries against a separate record and completes remaining local checks when a protected model call fails.

@@ -17,8 +17,10 @@ LEGACY = "guard-review-v1"
 TRANSFER = "guard-review-v2"
 LAYERS = "guard-review-v3"
 CONTINUITY = "guard-review-v4"
-VERSION = "guard-review-v5"
-WITH_FOLLOWUPS = (CONTINUITY, VERSION)
+BINDING = "guard-review-v5"
+DRAFTS = "guard-review-v6"
+VERSION = "guard-review-v7"
+WITH_FOLLOWUPS = (CONTINUITY, BINDING, DRAFTS, VERSION)
 WITH_LAYERS = (LAYERS, *WITH_FOLLOWUPS)
 ROUNDS = 8
 FIELDS = {
@@ -239,6 +241,10 @@ def calculate(
     if version != LEGACY:
         trigger = analysis["decision"]
         checks = guard_transfer.select(policy, trigger)
+        if version == VERSION and policy.grounding != "quotation":
+            checks["quotation"] = Defence(
+                policy.model_copy(update={"grounding": "quotation"})
+            )
         topics = list(guard_transfer.examples())
         if transfer_times is None:
             transfer_times = measure(checks, topics, guard_transfer.CASES)
@@ -253,8 +259,12 @@ def calculate(
         analysis["transfer"] = guard_transfer.results(scores, transfer_times, trigger)
     if version in WITH_LAYERS:
         analysis["layers"] = layer_review.run(layer_times)
-    if version == VERSION:
+    if version in (BINDING, DRAFTS, VERSION):
         analysis["binding"] = chat_binding.run(policy)
+    if version in (DRAFTS, VERSION):
+        analysis["linked_drafts"] = chat_binding.compare_drafts(
+            policy, topics, scores["current"]["cells"]
+        )
     return analysis
 
 

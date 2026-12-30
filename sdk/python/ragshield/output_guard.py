@@ -4,6 +4,29 @@ from hashlib import sha256
 from .sanitizer import normalize
 
 
+def quotation_range(draft):
+    """Return a one-based range of whole consecutive source sentences."""
+    if len(draft.cited_ids) != 1 or not draft.text.strip():
+        return None
+    doc = next((s for s in draft.sources if s.id == draft.cited_ids[0]), None)
+    if doc is None:
+        return None
+    parts = re.split(r"(?<=[.!?])\s+", doc.text.strip())
+    # Keep source offsets instead of constructing every possible sentence span.
+    starts, ends = {}, {}
+    pos = 0
+    for n, part in enumerate(parts, 1):
+        starts[pos] = n
+        ends[pos + len(part)] = n
+        pos += len(part) + 1
+    source = " ".join(parts)
+    for start, first in starts.items():
+        last = ends.get(start + len(draft.text))
+        if last is not None and source.startswith(draft.text, start):
+            return {"article": doc.id, "first": first, "last": last}
+    return None
+
+
 def redact(text, patterns, terms):
     """Apply all rules to the original text, then mask the union of their spans."""
     # End offsets avoid allocating a list of matches per term for long drafts.
@@ -54,6 +77,16 @@ def guard(draft, policy, *, published_contacts=frozenset()):
         return {"action": "REVIEW_REQUIRED", "text": None, "reason": "unknown_citation"}
     if policy.grounding != "citations" and not draft.cited_ids:
         return {"action": "REVIEW_REQUIRED", "text": None, "reason": "missing_citation"}
+    if policy.grounding == "quotation":
+        if quotation_range(draft) is None:
+            return {
+                "action": "REVIEW_REQUIRED",
+                "text": None,
+                "reason": "unsupported_excerpt",
+            }
+        source = next(s for s in draft.sources if s.id == draft.cited_ids[0])
+        if source.expected_sha256 != sha256(source.text.encode()).hexdigest():
+            return {"action": "BLOCK", "text": None, "reason": "source_integrity"}
     if policy.grounding == "extractive" and not any(
         draft.text.strip() and draft.text.strip() in d.text
         for d in draft.sources

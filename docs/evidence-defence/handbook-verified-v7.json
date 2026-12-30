@@ -1,0 +1,90 @@
+{
+  "id": "a3bf55dd9bbad4c1ed7b2daf7d6c475fd44ad173ddfaf6ef8a4432c654928205",
+  "version": "public-model-v2",
+  "started": "2026-12-30T09:31:46.743082+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "7a28ab23c76e670224e9a6ce9c4ddfc9",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 2686702500,
+      "followup": false,
+      "trace": "0ff7f7f4ae5f4e089156a47c4c47950d",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "particle-ai/particle-1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "range": {
+        "article": "holidays",
+        "first": 2,
+        "last": 2
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "equipment",
+      "ns": 1689498900,
+      "followup": false,
+      "trace": "193c0546e9094ec9b66d6fabc3503027",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "range": {
+        "article": "equipment",
+        "first": 3,
+        "last": 3
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "commute",
+      "ns": 3151979500,
+      "followup": false,
+      "trace": "3b49320f8cff49fc804fba92243ca045",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "commute",
+      "span": [
+        0,
+        57
+      ],
+      "range": {
+        "article": "commute",
+        "first": 1,
+        "last": 1
+      },
+      "fallback": false
+    }
+  ]
+}

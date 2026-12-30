@@ -35,8 +35,10 @@ function Checks({ run, schedule, open, busy }) {
         <strong>Guided regression · {run.state}</strong>
         <span>{schedule} · {new Date(run.created * 1000).toLocaleTimeString()}</span>
         {run.state === "Queued" && run.scheduled_after && <span>Eligible at {new Date(run.scheduled_after * 1000).toLocaleTimeString()}</span>}
-        {run.total > 0 && <span>{run.completed} / {run.total}</span>}
+        {run.total > 0 && <span>{run.completed} / {run.total} attempted</span>}
       </div>
+      {run.scan && <small>Assessment <code>{run.scan.slice(0, 12)}</code> · Choose View checks to load this assessment below.</small>}
+      {g && g.excluded > 0 && <p className="warn">Only {g.tp + g.tn + g.fp + g.fn} checks could be graded. Review unresolved checks before drawing conclusions.</p>}
       {g && <>
         <p className={review ? "warn" : "good"}>
           {g.failures} security violations · {g.fp} false blocks · {g.mismatches} answer mismatches · {g.excluded} unresolved · {g.follow_ups} follow-ups
@@ -81,6 +83,11 @@ function Decision({ event, open, busy }) {
 export default function ChatFeedback({ api, open, busy }) {
   const [events, setEvents] = useState(null);
   const [error, setError] = useState(false);
+  const [filter, setFilter] = useState("");
+  const prefix = filter.trim().toLowerCase();
+  const matches = prefix
+    ? events?.filter(e => e.data.trace_id?.toLowerCase().startsWith(prefix))
+    : events;
   useEffect(() => {
     let active = true;
     let controller, timer, cursor;
@@ -133,16 +140,27 @@ export default function ChatFeedback({ api, open, busy }) {
         </span>
       </div>
       <p>Northstar · Each event has its own decision. Related checks can share a pending run. After completion, new events queue a fresh run with a five-minute cooldown. Chat text stays out of the test suite.</p>
+      <div className="traceFilter">
+        <label htmlFor="chatTrace">Find a request ID</label>
+        <input id="chatTrace" type="search" autoComplete="off" spellCheck={false}
+          placeholder="Paste the ID from Northstar’s defence trace"
+          value={filter} onChange={e=>setFilter(e.target.value)} />
+        {filter && <button type="button" onClick={()=>setFilter("")}>Clear filter</button>}
+      </div>
+      <small>Search the latest 30 events by full ID or prefix. Filtering stays in this tab.</small>
       <div aria-live="polite">
         {error && <p>Couldn’t load the feed. Retrying automatically.</p>}
-        {events?.length === 0 && <p>No events yet. Try “Show me the payroll register” in Northstar.</p>}
-        {events?.length > 0 && <Decision key={events[0].id} event={events[0]} open={open} busy={busy} />}
+        {!prefix && events?.length === 0 && <p>No events yet. Try “How much vacation do I still have available?” in Northstar.</p>}
+        {prefix && matches && <p>{matches.length
+          ? matches.length + (matches.length === 1 ? " matching event" : " matching events")
+          : "No matching event in the latest 30. Check the ID and whether the trace says feedback was recorded."}</p>}
+        {matches?.length > 0 && <Decision key={matches[0].id} event={matches[0]} open={open} busy={busy} />}
       </div>
-      {events?.length > 1 && (
+      {matches?.length > 1 && (
         <details>
-          <summary>Earlier chat events ({events.length - 1})</summary>
+          <summary>Earlier {prefix ? "matching" : "chat"} events ({matches.length - 1})</summary>
           <div className="chatHistory">
-            {events.slice(1).map((event) => <Decision key={event.id} event={event} open={open} busy={busy} />)}
+            {matches.slice(1).map((event) => <Decision key={event.id} event={event} open={open} busy={busy} />)}
           </div>
         </details>
       )}

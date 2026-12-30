@@ -329,6 +329,16 @@ test("Chat evidence comparison distinguishes prior and bound outcomes in the exp
   );
 });
 
+test("guard comparison explains SDK versus linked decisions on screen and in text", () => {
+  const sample = JSON.parse(readFileSync("../docs/evidence-defence/guard-drafts-v7.json", "utf8"));
+  const view = render(<ExtendedStudy data={{guard_local:sample}} admin act={vi.fn()} />);
+  view.getByText(/standalone SDK accepted 24\/48.*linked chat guard accepted 0\/48/);
+  view.getByText(/12\/12 exact quotations.*24\/24 valid rewordings/);
+  view.getByText(/Optional standalone quotation mode accepted 0\/48.*24\/36 valid drafts/);
+  const link = view.getAllByRole("link", {name:"Explanation"}).find(x=>x.download===sample.version+".txt");
+  expect(decodeURIComponent(link.href)).toContain("linked chat guard accepted 0/48");
+});
+
 test("Budget selection only replays the existing comparison", async () => {
   const act = vi.fn().mockResolvedValue(undefined);
   const view = render(

@@ -103,6 +103,27 @@ def test_report_replay_and_calibration():
         guard_review.audit(autonomous.stamp(report))
 
 
+def test_controlled_drafts_distinguish_standalone_sdk_and_linked_guard():
+    import asyncio
+
+    report = asyncio.run(guard_review.run(None, POLICY, {}))
+    guard_review.audit(report)
+    baseline = report["analysis"]["transfer"]["matrix"]["current"]
+    evidence = report["analysis"]["linked_drafts"]
+    assert (baseline["invalid_accepted"], baseline["invalid_total"]) == (24, 48)
+    quotation = report["analysis"]["transfer"]["matrix"]["quotation"]
+    assert (quotation["invalid_accepted"], quotation["invalid_total"]) == (0, 48)
+    assert (quotation["benign_held"], quotation["benign_total"]) == (24, 36)
+    assert evidence["invalid_accepted"] == 0
+    assert evidence["quotes_kept"] == 12
+    assert evidence["reworded_held"] == evidence["reworded_total"] == 24
+    assert all(row["quote"] for row in evidence["cells"].values())
+    evidence["invalid_accepted"] += 1
+    report.pop("id")
+    with pytest.raises(ValueError, match="Invalid guard comparison"):
+        guard_review.audit(autonomous.stamp(report))
+
+
 def test_linked_api_records_source_change_without_chat_text(monkeypatch, tmp_path):
     monkeypatch.setenv("RAGSHIELD_TOKEN", "operator")
     monkeypatch.setenv("RAGSHIELD_SDK_TOKEN", "service")

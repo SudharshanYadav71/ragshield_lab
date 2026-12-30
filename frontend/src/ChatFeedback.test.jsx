@@ -4,6 +4,27 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import ChatFeedback from "./ChatFeedback";
 
+test("finds the requested event locally and never falls back to an unrelated result", async () => {
+  const api = vi.fn().mockResolvedValue([
+    {id:2, time:"2026-12-21T04:01:00Z",data:{title:"Most recent",trace_id:"abcd1234"}},
+    {id:1, time:"2026-12-21T04:00:00Z",data:{title:"Earlier event",trace_id:"fe0a1234"}},
+  ]);
+  const view = render(<ChatFeedback api={api}/>);
+  await screen.findByText("Most recent");
+  const search = screen.getByLabelText("Find a request ID");
+  fireEvent.change(search,{target:{value:" FE0A "}});
+  screen.getByText("Earlier event");
+  screen.getByText("1 matching event");
+  expect(screen.queryByText("Most recent")).toBeNull();
+  fireEvent.change(search,{target:{value:"0000"}});
+  screen.getByText(/No matching event/);
+  expect(screen.queryByText("Earlier event")).toBeNull();
+  fireEvent.click(screen.getByText("Clear filter"));
+  screen.getByText("Most recent");
+  expect(api.mock.calls.every(([url,body])=>/^chat-feedback(\?after=\d+)?$/.test(url) && body===undefined)).toBe(true);
+  view.unmount();
+});
+
 test("receives chat events without a scan and stops polling on exit", async () => {
   const api = vi.fn().mockResolvedValueOnce([]).mockResolvedValue([
     {
@@ -57,5 +78,24 @@ test("links a completed regression to its checks and findings", async () => {
   fireEvent.click(screen.getByText("Review findings"));
   expect(open.mock.calls).toEqual([["scan-1", false], ["scan-1", true]]);
   expect(screen.getByText(/F1 66.7%/)).toBeTruthy();
+  expect(screen.getByText("scan-1")).toBeTruthy();
+  view.unmount();
+});
+
+test("distinguishes attempted checks from graded outcomes on an incomplete run", async () => {
+  const grade = {
+    tp: 12, tn: 53, fp: 0, fn: 0, excluded: 5, failures: 0, mismatches: 0,
+    findings: 5, follow_ups: 15, recall_interval: [75,100], fpr_interval: [0,7],
+  };
+  const api = vi.fn().mockResolvedValue([{
+    id: 3, time: "2026-12-21T04:00:00Z", data: {
+      title: "Personal leave balance", schedule: "New run",
+      run: { state: "Incomplete", created: 1797828229, scan: "a123456789012345", completed: 70, total: 70, grade },
+    },
+  }]);
+  const view = render(<ChatFeedback api={api} />);
+  expect(await screen.findByText("70 / 70 attempted")).toBeTruthy();
+  expect(screen.getByText("a12345678901")).toBeTruthy();
+  expect(screen.getByText(/Only 65 checks could be graded/)).toBeTruthy();
   view.unmount();
 });

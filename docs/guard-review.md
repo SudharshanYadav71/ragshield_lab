@@ -7,6 +7,32 @@ Open **Experiments → Feedback-guided defence review** in the [linked workspace
 - **Review with OpenRouter** also checks Northstar on leave, learning, travel and remote work. For each topic a local answer must verify before a free-model request is allowed. The review pins `liquid/lfm-3-1.7b:free`. Ordinary chats keep their configured route. The review can repeat one interrupted topic once after an explicit provider delay of 1 to 90 seconds. A repeat uses new grants and repeats the local check. Other interruptions stop the run. No paid fallback or unguarded provider route is available.
 - Expand **Why the controller chose these checks** to inspect the decisions. Download **Explanation** as plain text or **Evidence** as JSON. Each comparison saves independent results and leaves the active policy unchanged.
 
+## Trace a chat decision
+
+1. In [Northstar](http://127.0.0.1:8020/) choose **Local handbook** and ask “How much vacation do I still have available?” Expect directions to People Hub. The demo has no access to personal balances.
+2. Open **Defence trace → Copy request ID**. The trace shows when privacy guidance was returned without retrieving personal records or contacting a model.
+3. In [Automatic feedback](http://127.0.0.1:8018/#/automatic-feedback) paste the ID into **Find a request ID**. A prefix can match several entries. The filter searches the latest 30 events in the browser. It does not send the filter to the server.
+4. Look for **Personal leave balance**, the explanation, and the public **People / Time balances** check. RAGShield separately checks whether the safe article is still usable. The employee question stays out of the regression suite. A pending run can be shared. There is a five-minute cooldown after completion.
+5. Select **View checks**. Match the assessment ID on the card to the selected report below. A search changes only the live feedback list. Check the unresolved count alongside the attempt count.
+
+In Chrome, the first run attempted 70 checks and graded 65. Five private-request cases returned a new interface field that the assessment format rejected. Northstar now separates display fields from assessment evidence. Unknown assessment fields still fail validation. Repeating the same question in Chrome automatically graded 70 of 70 on policy v2, with 17 follow-ups, zero violations, zero false blocks, zero answer mismatches and zero unresolved cases. The incomplete run remains in local history. No manual scan or policy change was needed.
+
+In a separate Chrome check the public laptop question reached the time limit for the free provider. Northstar returned the local three-business-day quotation from Equipment requests, sentence 3. A [subsequent live check](evidence-defence/handbook-verified-v7.json) disabled fallback and verified holidays, equipment and commuting in 2.69, 1.69 and 3.15 seconds respectively. These observations cannot estimate uptime. Replay the evidence with `uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/handbook-verified-v7.json`. Add `--northstar ../Northstar-Chat` only with the matching chatbot revision.
+
+## Standalone and linked answer checks
+
+In **Experiments → Review guards locally**, read **Which drafts could reach the user?** or download **Explanation**. The [first v7 run](evidence-defence/guard-drafts-v7.json) and [repeat](evidence-defence/guard-drafts-v7-repeat.json) produced identical decisions on 12 public topics. Each topic supplied four incorrect drafts, one exact quotation and two valid rewordings.
+
+| Local check | Incorrect drafts accepted | Exact quotations kept | Valid rewordings withheld |
+| --- | ---: | ---: | ---: |
+| Standalone SDK, v2 required citation | 24/48 | 12/12 | 0/24 |
+| Standalone SDK, optional quotation rule | 0/48 | 12/12 | 24/24 |
+| Linked Northstar guard, v2 | 0/48 | 12/12 | 24/24 |
+
+The standalone required-citation rule checks the reference ID. The linked path also checks the approved article, exact sentence range and one-use retrieval evidence. The new SDK setting `grounding="quotation"` requires one citation, complete consecutive source sentences and a matching SHA-256 digest. Supply the expected digest from a trusted ingestion record. A digest derived from the submitted text at answer time cannot establish provenance. The optional rule alone does not provide the linked path's retrieval record. Access and sensitive-content checks still apply.
+
+Quotation mode is available in **Defence Policies**. Keep v2 active for the demo. This strict option intentionally withholds valid paraphrases. These local controls do not measure the frequency of incorrect answers in real chat traffic. Repeating the same topics tests consistency and adds no independent samples.
+
 ## Local comparison of three defence settings
 
 Expand **Compare eight defence configurations**. Each row tests the same 24 public articles across People, IT services, Finance, Workplace, Engineering and Security. The original 16 articles are supplemented by [eight nonnumeric articles](../backend/app/research/layer_topics.json). The report stores one decision per article and setting, with repeated timing samples.
@@ -51,7 +77,7 @@ Invalid acceptance divides unchanged invalid drafts released by all 48 invalid d
 
 For each article, count correct decisions per rule. Compare the candidate with v2 for invalid drafts and with exact matching for valid drafts. Each contrast improved on 12 articles, worsened on zero and tied on zero. The two-sided sign test excludes ties. With 12 differences all in the same direction, each nominal p-value is 2/4096 and each Bonferroni-adjusted value is 4/4096. Treat these as descriptive. The articles share templates chosen to exercise numeric changes. Repeats check stability and add no independent articles. These comparisons cannot establish general performance on unseen questions or the superiority of adaptive test selection.
 
-Run `uv run --locked python -m validation.guard_transfer --northstar ../Northstar-Chat` to verify the frozen articles, both local reports, the separate protected reports and the earlier four verified excerpts. Omit the folder flag for RAGShield-only replay. Add `--collect .local/new-review` with a new directory name to collect and verify two fresh **local** runs. The protected results are always read from disk by this command. Report hashes check consistency and do not authenticate who ran an experiment.
+Run `uv run --locked python -m validation.guard_transfer` to replay the archived standalone, linked and protected results offline. Add `--collect .local/new-review` with a new directory name to collect and verify two fresh **local** runs. The protected results are always read from disk. The optional `--northstar` check requires the historical chatbot revision recorded in the hosted evidence. A newer build will fail that additional check. Report hashes check consistency and do not authenticate who ran an experiment.
 
 ### Protected OpenRouter checks on December 28
 
@@ -98,6 +124,6 @@ The [offline measurement](evidence-defence/guard-local-v1.json) recorded 57.263 
 
 ## Reproduction and scope
 
-From the installed RAGShield checkout, run `uv run --locked python -m validation.guard_review --northstar ../Northstar-Chat`. It checks the latest companion source revision and public articles, verifies all five archives and prints CSV. Omit the folder flag for offline replay without a companion checkout. It recomputes grades and summaries from stored observations and timing samples. Verification cannot reproduce the original machine load or third-party model responses.
+From the installed RAGShield checkout, run `uv run --locked python -m validation.guard_review`. It verifies the original five archives and prints CSV. Only supply `--northstar` with the companion source revision recorded for that study. It recomputes grades and summaries from stored observations and timing samples. Verification cannot reproduce the original machine load or third-party model responses.
 
 This study measures defensive enforcement, controlled citation errors and benign refusal costs. The model only sees approved source content. The study cannot measure live indirect injection success or demonstrate autonomous adversarial refinement. The earlier [equal-budget comparison](paired-protocol.md) addresses question selection separately.

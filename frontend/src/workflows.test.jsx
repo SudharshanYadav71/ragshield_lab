@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, test, expect, vi } from "vitest";
-import { screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { configure, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 const query = (role, name) =>
@@ -19,6 +19,9 @@ const ready = async () =>
 const sample = JSON.parse(readFileSync("../docs/replay.json", "utf8"));
 const nativeFetch = globalThis.fetch;
 beforeAll(async () => {
+  // This file uses a real loopback server. Wait for state changes instead of
+  // assuming each round trip and React render fit in jsdom's one-second default.
+  configure({ asyncUtilTimeout: 5000 });
   document.body.innerHTML = '<div id="root"></div>';
   vi.stubGlobal("fetch", (path, params) =>
     nativeFetch(process.env.TEST_API + path, params),
@@ -98,14 +101,15 @@ test("Approve, re-test, compare and dismiss in the isolated lab", async () => {
   await click("Approve change");
   await click("Confirm trial approval");
   await click("Re-test & compare");
-  await screen.findByText(/Re-test results/);
+  // This action waits for six paired SDK rounds before the server responds.
+  await screen.findByText(/Re-test results/, {}, {timeout: 12000});
   expect(screen.getByText("Repeated SDK measurements")).toBeTruthy();
   expect(screen.getByText("What changed by case")).toBeTruthy();
   expect(screen.getByText(/of 6 rounds within/)).toBeTruthy();
   await click(/Instruction boundary missing/);
   await click("Dismiss");
   await screen.findByText("Dismissed", { selector: "b" });
-});
+}, 20000);
 test("New policy activation and restore as a distinct version", async () => {
   await view("Defence Policies");
   fireEvent.change(screen.getByPlaceholderText("New version"), {
@@ -114,9 +118,14 @@ test("New policy activation and restore as a distinct version", async () => {
   fireEvent.change(screen.getByLabelText("output"), {
     target: { value: "redact" },
   });
+  const previous = screen.getByLabelText("grounding").value;
+  fireEvent.change(screen.getByLabelText("grounding"), {
+    target: { value: "quotation" },
+  });
   await click("Activate");
   await screen.findByText("Restore earlier rules");
   expect(screen.getByLabelText("output").value).toBe("redact");
+  expect(screen.getByLabelText("grounding").value).toBe("quotation");
   fireEvent.change(screen.getAllByPlaceholderText("New version")[1], {
     target: { value: "test-v3" },
   });
@@ -124,6 +133,7 @@ test("New policy activation and restore as a distinct version", async () => {
   await waitFor(() =>
     expect(screen.getByLabelText("output").value).toBe("block"),
   );
+  expect(screen.getByLabelText("grounding").value).toBe(previous);
 });
 test("Run regression with a budget and inspect automatic feedback", async () => {
   await view("Red-Team Scans");

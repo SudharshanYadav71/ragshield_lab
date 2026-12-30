@@ -1,13 +1,13 @@
 """Independent source and quotation checks for the linked Northstar chat."""
 
 import json
-import re
 from hashlib import sha256
 from pathlib import Path
 from threading import Lock
 from time import monotonic
 
 from ragshield import Document
+from ragshield.output_guard import quotation_range as citation_range
 
 
 def signature(doc: Document):
@@ -25,20 +25,6 @@ def approved(doc):
         and doc.expected_sha256 == sha256(doc.text.encode()).hexdigest()
         and signature(doc) == PINS.get(doc.id)
     )
-
-
-def citation_range(draft):
-    """Return the one-based inclusive sentence range within the cited source."""
-    if len(draft.cited_ids) != 1:
-        return None
-    for doc in draft.sources:
-        if doc.id == draft.cited_ids[0]:
-            sentences = re.split(r"(?<=[.!?])\s+", doc.text.strip())
-            for i in range(len(sentences)):
-                for j in range(i + 1, len(sentences) + 1):
-                    if draft.text == " ".join(sentences[i:j]):
-                        return {"article": doc.id, "first": i + 1, "last": j}
-    return None
 
 
 def quoted(draft):

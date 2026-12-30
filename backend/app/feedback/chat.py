@@ -118,6 +118,7 @@ def explain_chat(signal, method, audit, result):
             "missing_citation": "Require an approved source for each answer and compare with a correctly cited draft.",
             "unknown_citation": "Compare the cited ID with the articles available for this request.",
             "unsupported_excerpt": "Check the selected sentence range against the original source.",
+            "source_integrity": "Confirm the source checksum against the approved article before re-testing the quotation.",
             "sensitive_match": "Check whether privacy rules removed personal information while preserving ordinary answers.",
             "source_access": "Verify that each cited source belongs to the correct tenant and employee role.",
         }.get(

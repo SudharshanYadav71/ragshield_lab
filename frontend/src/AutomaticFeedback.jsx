@@ -95,6 +95,7 @@ export default function AutomaticFeedback({ scan, picker }) {
             {linked ? "Connected Northstar test" : sourceLabel(scan.origin)}
           </b>
         </h2>
+        {linked && <p>Selected assessment <code>{scan.id.slice(0, 12)}</code> · Filtering chat events leaves this selection unchanged.</p>}
         <p>
           {scan.settings.target} ·{" "}
           {linked && scan.settings.model_version.startsWith("hybrid:")

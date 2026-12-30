@@ -27,7 +27,7 @@ class Review(Record):
 
 
 class Rules(Record):
-    grounding: Literal["required", "citations", "extractive"] = "citations"
+    grounding: Literal["required", "citations", "extractive", "quotation"] = "citations"
     block_suspicious_questions: bool = True
     version: Identifier
     sanitizer: Literal["allow", "flag", "remove", "block"]

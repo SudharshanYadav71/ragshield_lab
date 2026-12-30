@@ -324,7 +324,18 @@ Evidence in the project
 - backend/app/feedback/intelligence.py
 - docs/study-v2.md, docs/study-final.md and docs/defence-validation.md
 
+Linked chat follow-up (guard-review.md)
+Chrome confirmed automatic feedback for a personal leave request. Five
+ungraded cases exposed a callback format mismatch. After the repair a fresh
+run graded 70/70 with 17 follow-ups and zero unresolved cases. Across 12
+synthetic topics, the standalone v2 citation rule accepted 24/48 incorrect
+drafts. The linked guard and the optional quotation setting each accepted
+0/48 and withheld 24/24 valid rewordings. This is a local comparison.
+One Chrome timeout recovered locally. Three later free-model requests
+verified without fallback. Neither check measures sustained availability.
+
 Offline reproduction from the RAGShield directory
+uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/handbook-verified-v7.json
 uv run --locked python -m validation.employee_study
 uv run --locked python -m validation.linked_retest
 uv run --locked python -m validation.quote_recovery

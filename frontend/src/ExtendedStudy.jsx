@@ -549,6 +549,7 @@ const rules = {
   current: "Active rule",
   required: "Require citation",
   extractive: "Exact excerpt",
+  quotation: "Complete quotation with checksum",
   sentence: "Sentence + number formats",
 };
 const nextStep = {
@@ -767,6 +768,19 @@ function GuardReport({ report }) {
   const { matrix, decision, path, live, transfer } = report.analysis;
   const layerChecks = layerRows(report.analysis.layers);
   const binding = bindingView(report.analysis.binding);
+  const linked = report.analysis.linked_drafts;
+  const standalone = transfer?.matrix.current;
+  const strictQuote = transfer?.matrix.quotation;
+  const scopeNotes = linked && standalone ? [
+    "The standalone SDK accepted " + standalone.invalid_accepted + "/" + standalone.invalid_total +
+      " incorrect drafts. The linked chat guard accepted " + linked.invalid_accepted + "/" + standalone.invalid_total + " of those same controls.",
+    "The linked guard kept " + linked.quotes_kept + "/" + transfer.topics + " exact quotations and withheld " +
+      linked.reworded_held + "/" + linked.reworded_total + " valid rewordings. Northstar selects original sentences to avoid this wording mismatch.",
+    "Local replay only. A matching citation ID alone cannot verify a claim. The linked guard also checks the approved source, original quotation and one-use retrieval record.",
+    ...(strictQuote ? ["Optional standalone quotation mode accepted " + strictQuote.invalid_accepted + "/" + strictQuote.invalid_total +
+      " incorrect drafts and held " + strictQuote.benign_held + "/" + strictQuote.benign_total +
+      " valid drafts. It requires a trusted source checksum and exact sentences. No policy was activated."] : []),
+  ] : [];
   const resumed = report.previous
     ? "Continued from " +
       report.previous.reports.at(-1).topic +
@@ -888,6 +902,11 @@ function GuardReport({ report }) {
       </p>
       {retry && <p>{retry}</p>}
       {resumed && <p>{resumed}</p>}
+      {scopeNotes.length > 0 && <div className="caseFeedback">
+        <strong>Which drafts could reach the user?</strong>
+        {scopeNotes.map(note => <p key={note}>{note}</p>)}
+        {linked.invalid_accepted > 0 && <p className="warn">Review the linked guard before relying on these decisions.</p>}
+      </div>}
       {binding.rows.length > 0 && (
         <>
           <h4>Do answers match their original retrieval?</h4>
@@ -972,6 +991,7 @@ function GuardReport({ report }) {
           notice,
           retry,
           resumed,
+          ...scopeNotes,
           ...binding.lines,
           ...(binding.rows.length
             ? [

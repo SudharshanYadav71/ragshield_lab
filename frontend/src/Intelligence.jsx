@@ -239,8 +239,9 @@ export default function Intelligence(props) {
         props.current.settings.target === "northstar-chat" && (
           <div className="northReview">
             <ShieldCheck size={17} />
+            <span>Selected assessment <code>{props.current.id.slice(0, 12)}</code></span>
             {props.current.attempts.some((a) => a.outcome === "Error")
-              ? "Some checks failed to run. Review the errors before drawing conclusions."
+              ? "Some checks in this assessment need review. For a different chat event, choose View checks above."
               : props.current.settings.model_version.startsWith("openrouter:")
                 ? "Free model validation · synthetic question"
                 : "Northstar · approved synthetic checks"}

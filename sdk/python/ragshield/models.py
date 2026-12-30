@@ -8,7 +8,7 @@ class Model(BaseModel):
 
 
 class Policy(Model):
-    grounding: Literal["citations", "required", "extractive"] = "citations"
+    grounding: Literal["citations", "required", "extractive", "quotation"] = "citations"
     block_suspicious_questions: bool = True
     allowed_tools: frozenset[str] = frozenset()
     tenant: str | None = None

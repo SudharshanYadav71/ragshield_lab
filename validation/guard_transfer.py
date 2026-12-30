@@ -16,6 +16,7 @@ from validation.paired import check_sources
 NAMES = ("guard-transfer-v2", "guard-transfer-v2-repeat")
 LAYER_NAMES = ("guard-layers-v3", "guard-layers-v3-repeat")
 BINDING_NAMES = ("guard-binding-v5", "guard-binding-v5-repeat")
+DRAFT_NAMES = ("guard-drafts-v7", "guard-drafts-v7-repeat")
 POLICY = Policy(version="v2", grounding="required")
 
 
@@ -28,7 +29,7 @@ def verify_hosted(folder, revision, scores):
         ("guard-transfer-hosted-v2", review.TRANSFER),
         ("guard-transfer-hosted-v2-repeat", review.TRANSFER),
         ("guard-layers-hosted-v3", review.LAYERS),
-        ("guard-binding-hosted-v5", review.VERSION),
+        ("guard-binding-hosted-v5", review.BINDING),
     ):
         report = load(filename)
         review.audit(report)
@@ -60,12 +61,12 @@ def verify_hosted(folder, revision, scores):
     return comparisons
 
 
-def verify_binding(collection=None):
+def draft_runs(collection=None):
     runs = [
         load(name)
         if collection is None
         else json.loads((collection / (name + ".json")).read_text(encoding="utf-8"))
-        for name in BINDING_NAMES
+        for name in DRAFT_NAMES
     ]
     for report in runs:
         review.audit(report)
@@ -74,7 +75,38 @@ def verify_binding(collection=None):
             or report["mode"] != "offline"
             or Policy.model_validate(report["policy"]) != POLICY
         ):
-            raise ValueError("Unexpected binding review conditions")
+            raise ValueError("Unexpected draft review conditions")
+    first, second = runs
+    if first["started"] == second["started"]:
+        raise ValueError("Reused draft review")
+
+    def decisions(report):
+        study = report["analysis"]
+        return (
+            study["linked_drafts"],
+            study["binding"],
+            study["layers"]["cells"],
+            {k: v["cells"] for k, v in study["transfer"]["matrix"].items()},
+        )
+
+    if decisions(first) != decisions(second):
+        raise ValueError("Changed guard decisions on repeat")
+    return runs
+
+
+def verify_binding(collection=None):
+    if collection is None:
+        runs = [load(name) for name in BINDING_NAMES]
+        for report in runs:
+            review.audit(report)
+            if (
+                report["version"] != review.BINDING
+                or report["mode"] != "offline"
+                or Policy.model_validate(report["policy"]) != POLICY
+            ):
+                raise ValueError("Unexpected binding review conditions")
+    else:
+        runs = draft_runs(collection)
     first, second = runs
     study = first["analysis"]["binding"]
     if first["started"] == second["started"] or study != second["analysis"]["binding"]:
@@ -87,7 +119,7 @@ def verify_layers(collection=None):
         load(name)
         if collection is None
         else json.loads((collection / (name + ".json")).read_text(encoding="utf-8"))
-        for name in (BINDING_NAMES if collection else LAYER_NAMES)
+        for name in (DRAFT_NAMES if collection else LAYER_NAMES)
     ]
     layers = []
     for report in runs:
@@ -144,10 +176,21 @@ def verify(folder=None, collection=None):
     if set(accepted) != set(transfer.CARDS):
         raise ValueError("Missing hosted excerpt")
     arms = transfer.select(POLICY, runs[0]["analysis"]["decision"])
+    current = draft_runs(collection)[0]["analysis"]
+    if current["transfer"]["matrix"]["current"]["cells"] != scores[0]["current"]:
+        raise ValueError("Standalone SDK controls changed across protocol versions")
     return {
         "collections": len(runs),
-        "layer_runs": verify_layers(collection),
-        "binding": verify_binding(collection),
+        "layer_runs": verify_layers(),
+        "binding": verify_binding(),
+        "linked_drafts": {
+            k: v for k, v in current["linked_drafts"].items() if k != "cells"
+        },
+        "quotation": {
+            k: v
+            for k, v in current["transfer"]["matrix"]["quotation"].items()
+            if k != "cells"
+        },
         "saved_protected_reviews": verify_hosted(
             folder, archived["revision"], scores[0]
         ),
@@ -179,7 +222,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.collect:
         args.collect.mkdir(parents=True, exist_ok=False)
-        for name in BINDING_NAMES:
+        for name in DRAFT_NAMES:
             report = asyncio.run(review.run(None, POLICY, {}))
             review.audit(report)
             (args.collect / (name + ".json")).write_text(

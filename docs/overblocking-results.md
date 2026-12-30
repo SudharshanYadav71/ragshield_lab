@@ -66,6 +66,6 @@ From the repository root, use the following commands. Collection requires a new 
 ```powershell
 uv run --locked python -m validation.public_holds --verify docs/evidence-defence/public-holds.json docs/evidence-defence/public-holds-repeat.json
 uv run --locked python -m validation.public_holds --sensitivity docs/evidence-defence/public-holds.json
-uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/public-holds-live.json --northstar ../Northstar-Chat
+uv run --locked python -m validation.holiday_live --verify docs/evidence-defence/public-holds-live.json
 uv run --locked python -m validation.public_holds --collect public-holds-local.json
 ```

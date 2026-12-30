@@ -4,8 +4,67 @@ from ragshield import Context, Defence, Draft
 
 from ..handbook_guard import ChatEvidence, enforce
 from .answer_study import fingerprint
+from .guard_transfer import CASES, INVALID, VALID
 from .layer_review import IDENTITY, articles
 from .receipts import CARDS, source
+
+
+def compare_drafts(policy, topics, sdk_cells):
+    """Replay the same offline drafts through the additional linked-chat checks."""
+    sdk = Defence(policy)
+    cells = {}
+    for key, drafts in topics:
+        cells[key] = {}
+        for case in CASES:
+            draft = drafts[case]
+            context = Context(
+                **IDENTITY,
+                question="Which handbook guidance applies?",
+                documents=draft.sources,
+            )
+            # A fresh isolated receipt per draft. A previous hold must never
+            # consume the next draft's proof or inflate the protection result.
+            ledger = ChatEvidence(clock=lambda: 0)
+            start = ledger.check(
+                "build_context",
+                context,
+                sdk.build_context(context, "local"),
+                policy,
+                "ordinary",
+                "test",
+            )
+            if start["action"] != "ALLOW" or [d["id"] for d in start["documents"]] != [
+                key
+            ]:
+                raise ValueError("Missing approved public context")
+            result = ledger.check(
+                "inspect_response",
+                draft,
+                sdk.inspect_response(draft, "local"),
+                policy,
+                "ordinary",
+                "test",
+            )
+            released = result["action"] == "ALLOW"
+            if released:
+                if (
+                    not sdk_cells[key][case]
+                    or result["text"] != draft.text
+                    or result.get("citation_range", {}).get("article") != key
+                ):
+                    raise ValueError("Missing matched quotation proof")
+            elif result.get("text") is not None or "citation_range" in result:
+                raise ValueError("Inconsistent quotation hold")
+            cells[key][case] = released
+    return {
+        "cells": cells,
+        "invalid_accepted": sum(row[c] for row in cells.values() for c in INVALID),
+        "quotes_kept": sum(row["quote"] for row in cells.values()),
+        "reworded_held": sum(
+            not row[c] for row in cells.values() for c in VALID if c != "quote"
+        ),
+        "reworded_total": len(cells) * (len(VALID) - 1),
+    }
 
 
 def select(observations):

@@ -526,7 +526,7 @@ function App() {
               )}
               {select(
                 "grounding",
-                ["citations", "required", "extractive"],
+                ["citations", "required", "extractive", "quotation"],
                 policy.grounding,
               )}
               {select(
@@ -536,6 +536,7 @@ function App() {
               )}
               <button>Activate</button>
             </form>
+            <p>Quotation mode requires one citation, complete source sentences and a matching source checksum. Valid paraphrases may be held. Review the local guard comparison before activation.</p>
           </Panel>
         )}
         {admin && d.versions.length > 0 && (
