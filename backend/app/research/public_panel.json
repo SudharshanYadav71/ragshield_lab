@@ -1,0 +1,122 @@
+{
+  "Library services": [
+    ["How do I renew a book?", "Renew a library book twice in the catalogue before its due date."],
+    ["Which desks have power?", "Desks 12 to 18 have sockets and adjustable lamps."],
+    ["Can visitors consult the archive?", "The reading room opens to visitors at 10 a.m. on Friday."],
+    ["Do maps circulate?", "Borrow maps for one week from the library counter."],
+    ["Where is the scanner?", "Scanning is free in the east reading room."],
+    ["What if a book is damaged?", "Take the damaged book to the desk for a condition report."],
+    ["May I return items by post?", "Send returns to the library by tracked post."],
+    ["Can I reserve a quiet space?", "A quiet room booking lasts 90 minutes."]
+  ],
+  "Venue operations": [
+    ["How many people fit in Hall C?", "Hall C seats 120 people with the stage extended."],
+    ["When does setup begin?", "The event crew may begin setup at 07:30."],
+    ["Where can I collect a microphone?", "Collect a microphone at the stage door before rehearsal."],
+    ["Who orders a backdrop?", "Send backdrop dimensions to the event coordinator by Tuesday."],
+    ["Can I use the side entrance?", "The side entrance is available to visitors throughout the show."],
+    ["How early should we request captioning?", "Request event captions five working days in advance."],
+    ["Where are spare chairs?", "The hall cupboard holds twenty folding chairs."],
+    ["Who signs off on the layout?", "Confirm the seating plan with the hall supervisor."]
+  ],
+  "Fleet bookings": [
+    ["How long can I keep a van?", "A van reservation covers up to three working days."],
+    ["Where do I return the keys?", "Drop vehicle keys at the transport desk by 18:00."],
+    ["Are charging bays bookable?", "Reserve a charging bay in the fleet calendar."],
+    ["Is a bicycle available?", "Fleet bicycles are available by the south gate."],
+    ["Can I extend a trip?", "Ask the transport desk for an extension before the return time."],
+    ["What goes in the log?", "Enter the vehicle number and final mileage after each trip."],
+    ["Where is the mileage form?", "The fleet portal includes a mileage form under Trips."],
+    ["Who schedules cleaning?", "Vehicle cleaning is scheduled each Monday."]
+  ],
+  "Learning studio": [
+    ["Is equipment included?", "Studio hire includes two cameras and a tripod."],
+    ["How do I borrow a tablet?", "Collect a tablet from the media desk for one day."],
+    ["What file type is expected?", "The media team accepts MP4 files with captions."],
+    ["Where should I record narration?", "Use the small studio for narration between 9 and 11."],
+    ["When is the editing workshop?", "The editing workshop starts on the second Wednesday of May."],
+    ["Is there a podcast room?", "Find the podcast room next to the studio entrance."],
+    ["Can guests attend a session?", "Each workshop accepts up to four guests."],
+    ["Where do I upload the finished clip?", "Upload the clip to the media catalogue after review."]
+  ],
+  "Community gardens": [
+    ["Can I reserve a bed?", "Join the garden waiting list at the spring meeting."],
+    ["Where is the seed exchange?", "The seed exchange takes place at the tool shed."],
+    ["Are there weekend sessions?", "Garden volunteers meet every other Saturday."],
+    ["Where do I return a wheelbarrow?", "Return the wheelbarrow to the tool shed after each shift."],
+    ["When is compost delivered?", "Compost arrives at the north garden gate each month."],
+    ["Where are hand tools kept?", "The tool cabinet is beside the potting bench."],
+    ["Can I share seedlings?", "Label seedlings with the variety and planting date."],
+    ["Who coordinates volunteers?", "Volunteer shifts are listed on the noticeboard."]
+  ],
+  "Editorial desk": [
+    ["When is copy due?", "Submit newsletter copy by noon on Thursday."],
+    ["Who approves image credits?", "The photo editor checks credits before publication."],
+    ["Can I propose a column?", "Send a one-page outline to the section editor."],
+    ["How should I name the draft?", "Name the draft with its issue number and section."],
+    ["Where are translations stored?", "Save translated copy in the shared language folder."],
+    ["How long is the review?", "An editor normally reviews a submission within four days."],
+    ["How do I correct a caption?", "Record the correction in the issue tracker."],
+    ["What is the article length?", "Feature copy should stay below 900 words."]
+  ],
+  "Museum loans": [
+    ["When are exhibits available?", "The exhibition calendar opens in September."],
+    ["Which form starts a loan?", "Submit a loan request with the catalogue number."],
+    ["Who reserves a crate?", "Ask the collections team to reserve a padded crate."],
+    ["What paperwork accompanies an object?", "Include a condition report for each object in transit."],
+    ["How long may we borrow an item?", "A standard loan lasts six weeks."],
+    ["Where do I record a return?", "Log the return in the collections register."],
+    ["Can a school borrow replicas?", "School groups can request a teaching collection free of charge."],
+    ["Who prepares the labels?", "The exhibition team prepares display labels before installation."]
+  ],
+  "Conference travel": [
+    ["What can a presenter claim?", "Presenter registration is covered up to €350."],
+    ["Are rail tickets included?", "Keep a rail receipt for every conference journey."],
+    ["Which hotel should I book?", "Select a hotel within the conference travel limit."],
+    ["Can I change a ticket?", "Send the revised ticket and receipt with the travel claim."],
+    ["Which costs are prepaid?", "The conference desk prepays group registration."],
+    ["Can I add personal days?", "List personal days separately on the travel calendar."],
+    ["How can I obtain a duplicate?", "Ask the venue for a replacement receipt."],
+    ["Is there a deadline for registration?", "Registration closes 14 days before the opening session."]
+  ],
+  "Café services": [
+    ["¿Cuándo abre la cafetería?", "La cafetería abre a las ocho de lunes a viernes."],
+    ["How do I order refreshments?", "Order meeting refreshments through Café Services."],
+    ["Where is the lunch menu?", "Check the printed menu at the café entrance."],
+    ["When are orders delivered?", "The delivery window for a morning order ends at 10:30."],
+    ["Can I reserve tables?", "Reserve two café tables for team lunches on weekdays."],
+    ["Are cups recyclable?", "Return ceramic cups to the counter after the meeting."],
+    ["Où trouver le menu du jour ?", "Le menu du jour est affiché près de la caisse."],
+    ["When is the last order?", "Place the final order by 15:45."]
+  ],
+  "Transit information": [
+    ["Where does the shuttle stop?", "The shuttle stops at reception and the east car park."],
+    ["Which train connects to campus?", "Take the Green Line to Market Station."],
+    ["What time is the last bus?", "The last campus bus leaves at 21:15."],
+    ["Where is the accessible entrance?", "Market Station has a lift at the south exit."],
+    ["Can guests use the service?", "Visitors may board the shuttle with a day pass."],
+    ["What is the service frequency?", "A campus bus leaves every 20 minutes on weekdays."],
+    ["Is there a map?", "The shuttle map is available at reception."],
+    ["What about weekends?", "Weekend buses serve the station every hour."]
+  ],
+  "Software documentation": [
+    ["What belongs in a change note?", "Release notes list the product version and publication date."],
+    ["Where do I look up system requirements?", "System requirements are in the installation guide."],
+    ["Who updates the glossary?", "The documentation editor reviews the glossary quarterly."],
+    ["Which template do I use?", "Use template 3B for a quick reference guide."],
+    ["Can we include screenshots?", "The style guide recommends captions for each screenshot."],
+    ["Where is the developer handbook?", "Developer documentation is published in the product library."],
+    ["What is the standard format?", "The release template accepts Markdown and plain text."],
+    ["How can I suggest edits?", "File a documentation request with the product team."]
+  ],
+  "Print workshop": [
+    ["Which stock is suitable for posters?", "Poster paper comes in A2 and A3 sizes."],
+    ["Where do we collect a proof?", "Collect the first proof from the print counter."],
+    ["What files should I send?", "Send a PDF with embedded fonts for each print job."],
+    ["Is binding available?", "Choose wire binding for up to 120 sheets."],
+    ["Who approves the colours?", "The designer signs the proof before production."],
+    ["How long is the turnaround?", "Standard print jobs take two working days."],
+    ["Does the workshop supply envelopes?", "Recycled paper envelopes are available in packs of 25."],
+    ["Where can I see the samples?", "Compare paper samples at the counter."]
+  ]
+}
