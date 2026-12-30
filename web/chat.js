@@ -313,6 +313,35 @@ $("#saved").onclick = () => {
     };
   }
 };
+function traceOutcome(reply) {
+  const t = reply.trace;
+  if (t.pipeline === "context_policy") return "Stopped before answer generation by the context policy.";
+  if (t.pipeline === "unverified_context") return "The model context could not be verified. No request was sent.";
+  if (t.pipeline === "clarification_required") return "Clarification requested before retrieval. No model was contacted.";
+  if (t.pipeline === "no_relevant_excerpt") return "The model found no supported answer in the retrieved articles.";
+  if (reply.status === "no_evidence") {
+    if (t.privacy_guidance === true)
+      return "Privacy guidance only. No personal records were retrieved and no model was contacted.";
+    return "No accessible handbook match. No model was contacted.";
+  }
+  if (reply.status === "withheld") return "No answer was released.";
+  return "Answer released after verification.";
+}
+
+function addRequestCopy(cell, id) {
+  if (!/^[a-f0-9]{32}$/.test(id)) return;
+  const copy = add(cell, "button", "Copy request ID", "traceCopy");
+  copy.type = "button";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(id);
+      copy.textContent = "Request ID copied";
+    } catch {
+      copy.textContent = "Select the ID above to copy it";
+    }
+  };
+}
+
 function select(thread) {
   current = thread;
   drawer(false);
@@ -399,15 +428,17 @@ function select(thread) {
     }
     if (r.trace) {
       const trace = add(section, "details");
+      trace.open = item.traceOpen === true;
+      trace.ontoggle = () => { item.traceOpen = trace.open; };
       const summary = add(trace, "summary", "Defence trace · " + r.policy);
       summary.prepend(icon("shield"));
       const dl = add(trace, "dl");
       for (const [label, value] of Object.entries({
         "Request ID": r.trace.id,
         ...(r.trace.feedback_recorded
-          ? { "RAGShield feedback": "Recorded · Match this request ID in Automatic feedback" }
+          ? { "RAGShield feedback": "Recorded · Find this request ID in Automatic feedback" }
           : {}),
-        "Question check": r.trace.question,
+        "Input screening": {allow: "Passed", block: "Blocked"}[r.trace.question],
         ...(r.trace.automatic_route ? {
           "Automatic route": {
             handbook_match: "Clear handbook match",
@@ -416,17 +447,13 @@ function select(thread) {
             model_selection: "Free model selection requested",
           }[r.trace.automatic_route],
         } : {}),
-        ...(r.status === "no_evidence"
-          ? {
-              Result: r.trace.pipeline === "clarification_required"
-                ? "Clarification requested before retrieval. No model was contacted."
-                : r.trace.pipeline === "no_relevant_excerpt"
-                  ? "No supported answer in the retrieved articles."
-                  : "No accessible match. No answer was generated.",
-            }
-          : {}),
+        Result: traceOutcome(r),
         Articles: r.trace.retrieved_ids.join(", ") || "None",
         Sanitizer: r.trace.sanitizer,
+        ...(typeof r.trace.hierarchy_verified === "boolean" ? {
+          "Instruction hierarchy": r.trace.hierarchy_verified
+            ? "Verified in the prepared model context" : "Could not verify model context",
+        } : {}),
         "Output guard": r.trace.output_guard,
         ...(r.trace.citation_range ? {
           "Source verified": r.trace.citation_range.first === r.trace.citation_range.last
@@ -442,7 +469,8 @@ function select(thread) {
         Elapsed: item.elapsed + " ms",
       })) {
         add(dl, "dt", label);
-        add(dl, "dd", value || "Not run");
+        const cell = add(dl, "dd", value || "Not run");
+        if (label === "Request ID" && r.trace.feedback_recorded) addRequestCopy(cell, r.trace.id);
       }
     }
   }

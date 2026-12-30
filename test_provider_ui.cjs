@@ -43,6 +43,34 @@ async function verify() {
     assert.deepEqual(sent.map(x=>x.mode), ["local","local","openrouter","local","auto"]);
     assert.deepEqual(sent.map(x=>x.allow_local_fallback), [false,false,true,false,false]);
     console.log("Pause, manual send, recovery and new pause passed with five synthetic submissions.");
+    const id = "a4cbe712".repeat(4);
+    const copied = [];
+    Object.defineProperty(window.navigator,"clipboard",{value:{writeText:async value=>copied.push(value)}});
+    const privacy = {mode:"local",status:"no_evidence",policy:"v2",trace:{
+      id, question:"allow",pipeline:"no_authorized_evidence",privacy_guidance:true,
+      feedback_recorded:true,retrieved_ids:[],
+    }};
+    window.fetch = async () => ({ok:true,json:async()=>privacy});
+    await ask("local");
+    const first = $("chat").querySelector("article:last-child details");
+    assert.match(first.textContent,/Privacy guidance only/);
+    assert.doesNotMatch(first.textContent,/No accessible handbook match|Instruction hierarchy/);
+    await first.querySelector(".traceCopy").onclick();
+    assert.deepEqual(copied,[id]);
+    first.open = true;
+    await new Promise(resolve=>setTimeout(resolve,20));
+    window.fetch = async () => ({ok:true,json:async()=>({
+      mode:"openrouter",status:"answered",policy:"v2",answer:"Sample.",source:{title:"Guide",id:"guide"},
+      trace:{id,question:"allow",pipeline:"approved_answer",retrieved_ids:["guide"],
+        hierarchy_verified:true,output_guard:"allow",citation_range:{first:1,last:1}},
+    })});
+    await ask("openrouter");
+    const traces = $("chat").querySelectorAll("details");
+    assert.equal(traces[0].open,true);
+    assert.match(traces[1].textContent,/Verified in the prepared model context/);
+    assert.match(traces[1].textContent,/Exact quote · Sentence 1/);
+    assert.equal(traces[1].querySelector(".traceCopy"),null);
+    console.log("Privacy guidance, request copy, preserved trace and hierarchy display passed.");
   } finally {
     window.close();
   }

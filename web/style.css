@@ -624,6 +624,15 @@ summary:after {
   content: "+";
   font-size: 16px;
 }
+.traceCopy {
+  display: block;
+  margin-top: 6px;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  color: var(--green);
+  font: inherit;
+}
 details[open] summary:after {
   content: "−";
 }

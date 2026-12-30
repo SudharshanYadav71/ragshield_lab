@@ -164,6 +164,7 @@ def test_slow_call_is_cancelled_and_fallback_still_guarded(monkeypatch):
     assert result["provider_status"] == "timeout" and result["provider_attempts"] == 1
     assert result["fallback"] and result["mode"] == "local" and not result["answer"]
     assert result["trace"]["output_guard"] == "block"
+    assert result["trace"]["hierarchy_verified"] is True
     assert calls == ["build-context", "cancelled", "inspect-response"]
 
 

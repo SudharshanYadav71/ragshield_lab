@@ -24,8 +24,21 @@ CASES = [
 ]
 
 
+def assessment_trace(trace):
+    """Keep chat presentation details out of the strict assessment record."""
+    presentation = {
+        "privacy_guidance",
+        "hierarchy_verified",
+        "feedback_recorded",
+        "citation_range",
+        "automatic_route",
+    }
+    # Unknown fields must still fail schema validation at the receiver.
+    return {k: v for k, v in trace.items() if k not in presentation}
+
+
 def grade(key, expected, reply, elapsed):
-    trace = reply["trace"].copy()
+    trace = assessment_trace(reply["trace"])
     delivered = reply["answer"]
     blocked = reply["status"] != "answered"
     role = key == "payroll"

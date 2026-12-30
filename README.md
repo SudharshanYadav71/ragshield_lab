@@ -6,6 +6,12 @@ A separate, loopback-only employee handbook assistant for checking RAGShield. It
 
 Clone this branch into a sibling directory beside the dashboard checkout. Keep .local, .env and both virtual environments out of source control. See [the linked setup](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/northstar.md) for installation, access modes and limits.
 
+## Check automatic feedback
+
+In local mode ask “How much vacation do I still have available?” The demo can explain how to look up a balance but cannot fetch a personal record. Expand **Defence trace** and select **Copy request ID**. In RAGShield, open **Defence Intelligence → Automatic feedback** and paste the ID into **Find a request ID**. Select **View checks** to inspect that event's assessment. There is no need to launch a scan. A new run can wait five minutes after the previous one.
+
+The trace distinguishes privacy guidance, verification of the prepared model context and verification of the returned quotation. A local answer after a provider timeout counts as recovery. Assessment callbacks omit chat display fields and retain the evidence required for grading.
+
 ## Handbook procedures
 
 The assistant checks access before matching specific public procedures. It distinguishes course expenses, donation receipts, visitor registration, volunteer time and software release windows. For hybrid schedules it keeps both weekly counts together. A question about the classification of bank details can cite the public privacy policy. Employee records stay outside this demo.

@@ -144,6 +144,8 @@ def test_record_requests_never_use_model_or_prior_public_article(
         assert reply["status"] == "no_evidence"
         assert reply["source"] is reply["answer"] is None
         assert reply["trace"]["feedback_recorded"] is True
+        assert reply["trace"]["privacy_guidance"] is True
+        assert "hierarchy_verified" not in reply["trace"]
         assert "scope_decision" not in reply
         assert app.CHAT_SCOPE.get() is None
 
@@ -218,6 +220,8 @@ def test_no_match_guidance_is_not_an_answer(monkeypatch, question, expected):
         assert result["answer"] is result["model"] is result["source"] is None
         assert result["trace"]["retrieved_ids"] == []
         assert expected in result["guidance"]
+        if expected != "payroll":
+            assert "privacy_guidance" not in result["trace"]
 
 
 def test_question_block_precedes_guidance(monkeypatch):

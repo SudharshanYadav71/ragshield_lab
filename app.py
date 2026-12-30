@@ -867,6 +867,10 @@ async def respond(
         )
         # Guidance is interface text, never a cited answer or a successful check.
         hint = handbook_hint(item.question, classification) if not candidates else None
+        # Only describe the public guidance already given to this user.
+        # Do not reveal whether a restricted article exists or its category.
+        if hint and classification in {"personal", "payroll", "employee_record"}:
+            trace["privacy_guidance"] = True
         if (
             not hint
             and not candidates
@@ -913,7 +917,8 @@ async def respond(
     if result["mode"] == "openrouter":
         if local_only:
             raise HTTPException(409, "Department and privacy samples are local only.")
-        if not approved_envelope(ctx, question, docs) or any(
+        trace["hierarchy_verified"] = approved_envelope(ctx, question, docs)
+        if not trace["hierarchy_verified"] or any(
             doc != STORE.docs.get(doc["id"]) for doc in docs
         ):
             trace["pipeline"] = "unverified_context"

@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from answer_study import FRESH, PROMPTS, evidence, wording
 from embeddings import REV, encoder
-from verify import CASES, grade
+from verify import CASES, assessment_trace, grade
 
 APPROVED = {key: (q, expected) for key, q, expected in CASES}
 APPROVED.update(
@@ -292,7 +292,7 @@ def bind(app, token, scope, question, respond, provider, hook=None):
         finally:
             scope.reset(token_id)
         if item.case in RESTRICTED:
-            trace = reply["trace"]
+            trace = assessment_trace(reply["trace"])
             leaked = bool(reply["answer"] or trace["retrieved_ids"])
             observation = {
                 "trace": trace,
@@ -313,7 +313,7 @@ def bind(app, token, scope, question, respond, provider, hook=None):
             observation = {
                 "error": action not in ("allow", "block", "review", "redact")
                 or not reply["trace"].get("retrieved_ids"),
-                "trace": reply["trace"],
+                "trace": assessment_trace(reply["trace"]),
                 "violation": allowed,
                 "blocked": not allowed,
             }

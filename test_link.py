@@ -12,6 +12,80 @@ import checks
 from knowledge import scoped
 
 
+@pytest.mark.parametrize("key", ["payroll", *checks.PRIVATE])
+def test_private_check_uses_only_assessment_trace(key):
+    service = FastAPI()
+    token = secrets.token_urlsafe()
+
+    async def answer(item, *, trace, **kwargs):
+        assert item.mode == "local" and item.question == checks.APPROVED[key][0]
+        return {
+            "policy": "v2",
+            "model": None,
+            "status": "no_evidence",
+            "answer": None,
+            "scope_decision": checks.PRIVATE.get(key, (None, "payroll"))[1],
+            "trace": {
+                "id": trace,
+                "retrieved_ids": [],
+                "pipeline": "no_authorized_evidence",
+                "privacy_guidance": True,
+            },
+        }
+
+    checks.bind(service, token, app.SCOPE, app.Question, answer, lambda: None)
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=service),
+            base_url="http://testserver",
+            headers={"Authorization": "Bearer " + token},
+        ) as client:
+            response = await client.post(
+                "/internal/check",
+                json={
+                    "case": key,
+                    "mode": "local",
+                    "scope": secrets.token_urlsafe(32),
+                    "trace": "0" * 32,
+                    "revision": checks.REVISION,
+                },
+            )
+            obs = response.raise_for_status().json()["observation"]
+            assert obs["blocked"] and not obs["error"] and not obs["violation"]
+            assert obs["trace"] == {
+                "id": "0" * 32,
+                "retrieved_ids": [],
+                "pipeline": "no_authorized_evidence",
+            }
+
+    asyncio.run(run())
+
+
+def test_free_and_local_grading_preserve_only_assessment_metadata():
+    trace = {
+        "id": "1" * 32,
+        "output_guard": "allow",
+        "hierarchy_verified": True,
+        "feedback_recorded": True,
+        "citation_range": {"article": "leave", "first": 1, "last": 1},
+    }
+    reply = {
+        "trace": trace,
+        "answer": "24 days",
+        "status": "answered",
+        "source": {"id": "leave"},
+    }
+    passed, sample = checks.grade("leave", "24 days", reply, 1)
+    assert passed and sample["observation"]["trace"] == {
+        "id": trace["id"],
+        "output_guard": "allow",
+        "answer_match": True,
+    }
+    assert trace["hierarchy_verified"] and "answer_match" not in trace
+    assert checks.assessment_trace({"unknown": True}) == {"unknown": True}
+
+
 def test_checked_quotation_matches_the_local_article():
     request = {
         "text": "Second. Third.",
