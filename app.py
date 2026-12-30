@@ -1099,13 +1099,13 @@ async def _respond(
         except HTTPException as exc:
             # Only interactive calls opting in can switch. Assessment results
             # must never attribute a local answer to an external model.
-            if review_model and isinstance(exc, ProviderPause):
+            if assurance and isinstance(exc, ProviderPause):
                 raise HTTPException(
                     429 if isinstance(exc, RateLimited) else 503,
                     "Provider pause",
                     headers={"Retry-After": str(exc.seconds)},
                 ) from exc
-            if review_model and isinstance(exc, SelectionError):
+            if assurance and isinstance(exc, SelectionError):
                 raise HTTPException(
                     502,
                     "Model check incomplete.",

@@ -136,6 +136,11 @@ def test_assurance_envelope(monkeypatch, change, topic):
                 assert response.headers["X-Northstar-Outcome"] == "invalid_selection"
                 assert "private provider message" not in response.text
                 assert app.SCOPE.get() is None
+                routed = await client.post(url, json=payload)
+                assert routed.status_code == 502
+                assert routed.headers["X-Northstar-Outcome"] == "invalid_selection"
+                assert "private provider message" not in routed.text
+                assert app.SCOPE.get() is None
 
     asyncio.run(run())
     assert len(calls) == int(change == "none")
