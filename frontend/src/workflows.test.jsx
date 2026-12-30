@@ -232,6 +232,12 @@ test("A benchmark count keeps the user in Experiments", async () => {
   const original = globalThis.fetch;
   let result = null;
   vi.stubGlobal("fetch", async (path, params) => {
+    if (path.endsWith("/research/public-verification")) {
+      return Response.json({
+        archived: true,
+        report: JSON.parse(readFileSync("../docs/evidence-defence/public-verification-v1.json", "utf8")),
+      });
+    }
     if (path.endsWith("/research/sdk-coverage")) {
       return Response.json({
         archived: true,

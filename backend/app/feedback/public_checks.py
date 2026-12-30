@@ -8,7 +8,7 @@ from functools import lru_cache
 
 from ragshield import Context, Draft
 
-from ..handbook_guard import ChatEvidence, approved
+from ..handbook_guard import ChatEvidence, approved, validate_envelope
 from ..research import employee_study as book
 from ..research.layer_review import IDENTITY
 from . import hold_ranking
@@ -46,7 +46,7 @@ def check(sdk, item):
     ledger = ChatEvidence()
     policy = sdk.policy
     ctx = item.context
-    result = sdk.build_context(ctx)
+    result = validate_envelope(ctx, sdk.build_context(ctx), sdk)
     evidence = ledger.check("build_context", ctx, result, policy, "ordinary", "public")
     key = item.quote.cited_ids[0]
     if evidence["action"] != "ALLOW" or [x["id"] for x in evidence["documents"]] != [

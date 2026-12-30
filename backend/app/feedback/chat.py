@@ -27,6 +27,10 @@ def explain_chat(signal, method, audit, result):
             title = "Chat verification busy"
             reason = "The local verification queue reached its limit. RAGShield withheld the context."
             advice = "Wait for earlier checks to expire, then start a new request."
+    elif action == "BLOCK" and result.get("reason") == "context_envelope":
+        title, layer = "Context verification failed", "Context policy"
+        reason = "The prepared messages did not match the approved instructions, question, sources or policy. RAGShield withheld the context."
+        advice = "Check the message roles and source order against the original retrieval. Rebuild the context before retrying."
     elif action == "BLOCK" and result.get("reason") == "unapproved_handbook":
         title, layer = "Unverified handbook source", "Source integrity"
         reason = "The article, its access requirements or its checksum did not match the reviewed handbook. RAGShield withheld the request."

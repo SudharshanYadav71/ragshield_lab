@@ -64,6 +64,7 @@ class FollowupOptions(Record):
         "two-details",
         "public-holds",
         "sdk-coverage",
+        "public-verification",
     ]
 
 
@@ -182,6 +183,7 @@ def create_app(
             overblocking,
             paired,
             quote_recovery,
+            verification,
         )
         from .research.answer_study import run as public_study
         from .research.diagnostics import diagnose
@@ -275,6 +277,24 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "public-verification":
+                        try:
+                            report = await asyncio.to_thread(verification.collect)
+                            await asyncio.to_thread(verification.verify, report)
+                        except (
+                            KeyError,
+                            ValueError,
+                            TypeError,
+                            IndexError,
+                            AttributeError,
+                            OverflowError,
+                        ) as exc:
+                            raise HTTPException(
+                                503,
+                                "Public checks did not reproduce. No results saved.",
+                            ) from exc
+                        store.log("research.public_verification", report)
                         return report
                     if options.source == "sdk-coverage":
                         try:
@@ -392,6 +412,11 @@ def create_app(
                     ) from exc
                 finally:
                     live_progress.clear()
+
+        @router.get("/research/public-verification")
+        async def latest_verification():
+            history = store.history("research.public_verification", 1)
+            return await asyncio.to_thread(verification.display, history)
 
         @router.get("/research/sdk-coverage")
         async def latest_coverage():
@@ -542,6 +567,8 @@ def create_app(
         result = getattr(instance, method)(request, trace_id)
         linked_chat = bool(northstar and not scope and actor.get() == "sdk" and chat)
         if linked_chat:
+            if method == "build_context":
+                result = handbook_guard.validate_envelope(request, result, instance)
             result = chat_evidence.check(
                 method, request, result, instance.policy, chat, revision
             )

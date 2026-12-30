@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Public defence verification](docs/verification-results.md)** compares five ways to find public answers that an overly broad rule blocks. In the linked dashboard, select **Experiments → Run defence verification**. Follow a decision through its recheck, compare eight defence configurations and download a plain-language summary. The study uses 96 fictional articles and runs locally without changing the active policy.
+
 **[Screening follow-ups and OpenRouter recovery](docs/screening-recovery.md)** covers automatic checks after a blocked question or flagged reference. Open **Defence Intelligence → Automatic feedback → Screening follow-up** to inspect the result. The matched tests run locally. Free-model measurements separate first attempts, retries, failures and skipped questions.
 
 **[Defence coverage and automatic citation checks](docs/coverage-results.md)** explains how RAGShield checks a public answer and its uncited copy after a chat event. Open **Automatic feedback** to see the result. In **Experiments → Defence coverage**, compare four ways of scheduling SDK checks, examine each follow-up and download the evidence. The comparison uses isolated configurations and leaves the active policy unchanged.

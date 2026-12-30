@@ -12,7 +12,7 @@ const layers = ["Sanitizer", "Instruction hierarchy", "Citation requirement"];
 const labels = { shared: "Shared team settings", independent: "Independent settings" };
 const masks = ["000", "100", "010", "001", "110", "101", "011", "111"];
 
-function download(file, body, mime) {
+export function download(file, body, mime) {
   const url = URL.createObjectURL(new Blob([body], { type: mime }));
   const a = document.createElement("a");
   a.href = url;

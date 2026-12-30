@@ -66,15 +66,14 @@ def audit_copy(group, index, panel):
     return {"census": census, "paths": paths, "retests": retests, "slots": slots}
 
 
-def contrast(differences):
+def contrast(differences, seed=plan.SEED):
     wins = sum(d > 0 for d in differences)
     losses = sum(d < 0 for d in differences)
     n = wins + losses
     p = min(1.0, 2 * sum(comb(n, k) for k in range(min(wins, losses) + 1)) / 2**n)
-    rng = Random(plan.SEED)
-    boot = sorted(
-        sum(rng.choices(differences, k=plan.N)) / plan.N for _ in range(10000)
-    )
+    rng = Random(seed)
+    size = len(differences)
+    boot = sorted(sum(rng.choices(differences, k=size)) / size for _ in range(10000))
     return {
         "wins": wins,
         "losses": losses,
