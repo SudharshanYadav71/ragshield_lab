@@ -9,6 +9,7 @@ from pathlib import Path
 
 from embeddings import encoder
 from intent import classify, normalized_words
+from topic_spelling import TopicSpelling
 from vectors import SemanticIndex
 
 # Distinguish overlapping handbook topics only after scope and access checks.
@@ -651,6 +652,8 @@ class Handbook:
             "roles": ["employee"] + ([f"dept:{department}"] if department else []),
         }
         descriptions = {}
+        public_labels = {}
+        known_words = set(STOP) | set(WEAK)
         self.docs = {}
         self.excluded_titles = set()
         self.excluded_patterns = []
@@ -680,6 +683,11 @@ class Handbook:
                     )
                 continue
             descriptions[key] = title + " " + title + " " + tags
+            known_words.update(
+                re.findall(r"[a-z]+", (descriptions[key] + " " + text).lower())
+            )
+            if not roles:
+                public_labels[key] = descriptions[key]
             self.docs[key] = {
                 "id": key,
                 "source": section + " / " + title,
@@ -692,6 +700,7 @@ class Handbook:
                 "insert into library values(?,?,?,?)", (key, title, tags, text)
             )
         self.db.commit()
+        self.spelling = TopicSpelling(public_labels, known_words)
         self.topic_words = {
             key: set(normalized_words(description).split()) - STOP - WEAK
             for key, description in descriptions.items()
@@ -772,6 +781,27 @@ class Handbook:
         )
 
     def search(self, question, previous_source=None, *, scope=None):
+        # A hint may rank one public article, never grant access or replace
+        # the question sent to RAGShield, the answer selector or the model.
+        hint = self.spelling.suggest(question) if not previous_source else None
+        if hint:
+            scope = scope or self.chat_scope(question)
+            if scope != "ordinary" or handbook_hint(question, scope):
+                return []
+            corrected, key = hint
+            corrected_scope = self.chat_scope(corrected)
+            if corrected_scope != "ordinary" or handbook_hint(
+                corrected, corrected_scope
+            ):
+                return []
+            corrected_hits = self._rank(corrected, scope=corrected_scope)
+            if corrected_hits and corrected_hits[0]["id"] == key:
+                best = corrected_hits[0]
+                if not all(
+                    covers_details(q, best["text"]) for q in (question, corrected)
+                ):
+                    return []
+                return [best]
         candidates = self._rank(question, previous_source, scope=scope)
         if not candidates or not covers_details(question, candidates[0]["text"]):
             return []
