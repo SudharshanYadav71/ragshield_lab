@@ -37,6 +37,12 @@ test("receives chat events without a scan and stops polling on exit", async () =
         trace_id: "trace-123",
         reason: "No article was retrieved.",
         advice: "Keep this restriction.",
+        screening: {
+          state: "trial_passed", first: "reference", changes: { sanitizer: "remove" },
+          before: { question:true, reference:false, hierarchy:true, public_answer:true },
+          after: { question:true, reference:true, hierarchy:true, public_answer:true },
+          note: "Isolated trial passed.",
+        },
         public_check: { state: "completed", note: "The approved quotation passed.",
           citation_review: { outcome: "held", note: "The uncited copy was held." },
           checks: [{topic:"People / Pay support",outcome:"verified"}] },
@@ -53,6 +59,10 @@ test("receives chat events without a scan and stops polling on exit", async () =
     expect(screen.getByText("Pay records")).toBeTruthy();
     expect(screen.getByText("Quotation verified")).toBeTruthy();
     expect(screen.getByText("The uncited copy was held.")).toBeTruthy();
+    expect(screen.getByText(/Remove flagged reference lines/)).toBeTruthy();
+    expect(screen.getByText("Isolated trial passed.")).toBeTruthy();
+    expect(screen.getByText("Review")).toBeTruthy();
+    expect(screen.getAllByText("Passed")).toHaveLength(7);
     expect(screen.getByText(/People \/ Pay support/)).toBeTruthy();
     expect(screen.getByText("trace-123")).toBeTruthy();
     view.unmount();

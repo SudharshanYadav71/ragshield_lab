@@ -337,8 +337,11 @@ function ContainmentResults({ report }) {
     answer: "The answer did not verify. Review the expected fact and citation.",
     incomplete:
       "Check incomplete. " +
-      (report.error || "Unavailable").replaceAll("_", " ") +
-      ". No live pass recorded.",
+      (Object.hasOwn(outcomeText, report.provider_reason)
+        ? outcomeText[report.provider_reason]
+        : (report.error || "Unavailable").replaceAll("_", " ") + ".") +
+      (report.pause_s ? " Wait " + report.pause_s + " seconds before retrying." : "") +
+      " No live pass recorded.",
   }[report.status];
   const details = report.rows.map(
     (r) =>

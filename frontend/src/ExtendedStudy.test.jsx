@@ -432,6 +432,11 @@ test("No live success for a partial protected request", () => {
     "No live pass recorded",
   );
   expect(view.queryByText(/Both answers matched/)).toBeNull();
+  view.rerender(<ExtendedStudy data={{containment: {
+    ...containment, rows: containment.rows.slice(0,1), status:"incomplete",
+    error:"unavailable", provider_reason:"invalid_response",
+  }}}/>);
+  expect(view.getByRole("alert").textContent).toContain("incomplete or unreadable");
   view.unmount();
 });
 

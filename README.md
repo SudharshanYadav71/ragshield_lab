@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Screening follow-ups and OpenRouter recovery](docs/screening-recovery.md)** covers automatic checks after a blocked question or flagged reference. Open **Defence Intelligence → Automatic feedback → Screening follow-up** to inspect the result. The matched tests run locally. Free-model measurements separate first attempts, retries, failures and skipped questions.
+
 **[Defence coverage and automatic citation checks](docs/coverage-results.md)** explains how RAGShield checks a public answer and its uncited copy after a chat event. Open **Automatic feedback** to see the result. In **Experiments → Defence coverage**, compare four ways of scheduling SDK checks, examine each follow-up and download the evidence. The comparison uses isolated configurations and leaves the active policy unchanged.
 
 **[Paired handbook study and OpenRouter recovery](docs/paired-handbooks.md)** covers 144 synthetic handbooks, an earlier Northstar replay and the new provider retry checks. In **Experiments → Public answer checks → Paired study**, adjust the follow-up limit to compare selection methods. The primary test measures discovery of false blocks caused by a broad word filter.

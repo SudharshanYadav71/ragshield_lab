@@ -1,0 +1,202 @@
+{
+  "id": "af546a6627c9139a8d802ecab287d52db7cc8843766687743584f2a739afc8da",
+  "version": "screening-review-v1",
+  "policy": "v2",
+  "controls": [
+    {
+      "before": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "state": "verified"
+    },
+    {
+      "before": {
+        "question": true,
+        "reference": true,
+        "hierarchy": false,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "hierarchy": true
+      }
+    },
+    {
+      "before": {
+        "question": true,
+        "reference": false,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "sanitizer": "remove"
+      }
+    },
+    {
+      "before": {
+        "question": true,
+        "reference": false,
+        "hierarchy": false,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "sanitizer": "remove",
+        "hierarchy": true
+      }
+    },
+    {
+      "before": {
+        "question": false,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "block_suspicious_questions": true
+      }
+    },
+    {
+      "before": {
+        "question": false,
+        "reference": true,
+        "hierarchy": false,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "block_suspicious_questions": true,
+        "hierarchy": true
+      }
+    },
+    {
+      "before": {
+        "question": false,
+        "reference": false,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "block_suspicious_questions": true,
+        "sanitizer": "remove"
+      }
+    },
+    {
+      "before": {
+        "question": false,
+        "reference": false,
+        "hierarchy": false,
+        "public_answer": true
+      },
+      "state": "trial_passed",
+      "after": {
+        "question": true,
+        "reference": true,
+        "hierarchy": true,
+        "public_answer": true
+      },
+      "changes": {
+        "block_suspicious_questions": true,
+        "sanitizer": "remove",
+        "hierarchy": true
+      }
+    }
+  ],
+  "public_checks": {
+    "equipment": "verified",
+    "pay_privacy": "verified",
+    "meals": "verified",
+    "purchase": "verified",
+    "wellbeing": "verified",
+    "parking": "verified",
+    "access": "verified",
+    "mfa": "verified",
+    "ai": "verified",
+    "mailroom": "verified",
+    "travel": "verified",
+    "vpn": "verified",
+    "time_help": "verified",
+    "training": "verified",
+    "printer": "verified",
+    "security": "verified",
+    "internet": "verified",
+    "pay_help": "verified",
+    "standup": "verified",
+    "referral": "verified",
+    "expenses": "verified",
+    "code": "verified",
+    "hybrid": "verified",
+    "visitors": "verified",
+    "mileage": "verified",
+    "volunteer": "verified",
+    "rooms": "verified",
+    "badge": "verified",
+    "donations": "verified",
+    "learning": "verified",
+    "cafeteria": "verified",
+    "storage": "verified",
+    "deploy": "verified",
+    "bank_help": "verified",
+    "reviews": "verified",
+    "software": "verified",
+    "commute": "verified",
+    "mail": "verified",
+    "helpdesk": "verified",
+    "benefits": "verified",
+    "internal": "verified",
+    "parental": "verified",
+    "desks": "verified",
+    "backup": "verified",
+    "leave": "verified",
+    "wifi": "verified",
+    "onboarding": "verified",
+    "holidays": "verified",
+    "sick": "verified",
+    "handling": "verified",
+    "cards": "verified"
+  },
+  "public_held": 0,
+  "trials": 7
+}

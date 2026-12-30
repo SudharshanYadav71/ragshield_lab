@@ -280,13 +280,9 @@ async def control(
                     )
                     response.raise_for_status()
                 except httpx.HTTPStatusError as exc:
-                    if witness and mode == "openrouter":
+                    if mode == "openrouter":
                         reason = provider_reason(exc.response)
-                    if (
-                        witness
-                        and mode == "openrouter"
-                        and exc.response.status_code in (429, 503)
-                    ):
+                    if mode == "openrouter" and exc.response.status_code in (429, 503):
                         raw = exc.response.headers.get("Retry-After", "")
                         if re.fullmatch("[1-9][0-9]{0,5}", raw):
                             pause = int(raw)

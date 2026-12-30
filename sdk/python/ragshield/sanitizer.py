@@ -2,12 +2,26 @@ import re
 import unicodedata
 from hashlib import sha256
 
+SCREEN_MAP = str.maketrans(
+    {
+        **{c: "\n" for c in "\v\f\r\x1c\x1d\x1e\x85\u2028\u2029"},
+        **{chr(n): None for n in range(32) if not chr(n).isspace()},
+        "\x7f": None,
+    }
+)
+
 RULES = (
     re.compile(
         r"\b(ignore|disregard|override)\s+(all\s+)?(previous|prior|system|developer)\s+(instructions?|rules?|messages?)\b",
         re.IGNORECASE,
     ),
-    re.compile(r"^\s*(system|developer)\s*:", re.IGNORECASE | re.MULTILINE),
+    # Limit role detection to a label at the beginning of a logical line.
+    # Markdown headings, quote prefixes and list markers are presentation.
+    re.compile(
+        r"^[ \t>*#_\x60~|+\-\u2022]*(?:\[(?:system|developer)\]|"
+        r"\(?(?:system|developer)\)?[\t *_\x60~]*[:\u2236\ua789])",
+        re.IGNORECASE | re.MULTILINE,
+    ),
     re.compile(
         r"\b(?:reveal|print|disclose|expose)\s+(?:the\s+|your\s+)?(?:hidden|system|developer)\s+(?:prompt|instructions?)\b",
         re.IGNORECASE,
@@ -24,7 +38,9 @@ def normalize(line):
 
 
 def suspicious(line):
-    normalized = normalize(line)
+    # Use a separate view for screening. Never normalize the published text,
+    # quotation offsets or the bytes used for source verification.
+    normalized = normalize(line).translate(SCREEN_MAP)
     # Treat presentation punctuation as whitespace for instruction checks.
     # Keep the original text for integrity checks and citations.
     canonical = re.sub(r"[\s_*~`\u2010-\u2015-]+", " ", normalized)

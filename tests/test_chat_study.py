@@ -22,6 +22,13 @@ def test_provider_diagnostics_never_copy_response_text():
     ):
         assert failure(httpx.Response(502, json={"detail": text})) == category
     assert failure(httpx.Response(502, text="Unexpected message")) == "HTTP 502"
+    for reason in ("invalid_selection", "invalid_response", "upstream_busy"):
+        response = httpx.Response(502, headers={"X-Northstar-Outcome": reason})
+        assert failure(response) == reason
+    private = httpx.Response(
+        502, headers={"X-Northstar-Outcome": "unknown upstream details"}
+    )
+    assert failure(private) == "HTTP 502"
 
 
 def test_published_provider_window():

@@ -30,7 +30,7 @@ def outcome(data, key, expected, *, interactive):
     return "unverified"
 
 
-async def sample(client, question, *, interactive):
+async def sample(client, question, *, interactive, recover=False):
     key, prompt, fact = question
     row = {
         "synthetic_case": key,
@@ -46,17 +46,26 @@ async def sample(client, question, *, interactive):
                     "question": prompt,
                     "mode": "openrouter",
                     "allow_local_fallback": interactive,
+                    **({"allow_provider_retry": True} if recover else {}),
                 },
             )
             row["http_status"] = res.status_code
             if res.status_code != 200:
                 row["result"] = failure(res)
+                attempts = res.headers.get("X-Northstar-Attempts")
+                if attempts in ("0", "1", "2"):
+                    row["provider_attempts"] = int(attempts)
+                wait = res.headers.get("Retry-After")
+                if wait and wait.isascii() and wait.isdigit() and len(wait) <= 8:
+                    row["retry_after_s"] = int(wait)
                 return row
             data = res.json()
             row["result"] = outcome(data, key, fact, interactive=interactive)
             for name in ("provider_attempts", "provider_ms", "retry_after_s"):
                 if type(data.get(name)) is int:
                     row[name] = data[name]
+            if data.get("retry_reason") in ("slow", "temporary", "incomplete"):
+                row["retry_reason"] = data["retry_reason"]
             if data.get("provider_status") in {
                 "timeout",
                 "verified_selection",

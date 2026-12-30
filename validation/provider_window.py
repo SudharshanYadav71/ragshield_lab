@@ -43,6 +43,17 @@ def failure(response):
     """Keep only known error categories, never upstream bodies or prompts."""
     if response.status_code != 502:
         return f"HTTP {response.status_code}"
+    reason = response.headers.get("X-Northstar-Outcome")
+    if reason in {
+        "invalid_response",
+        "invalid_selection",
+        "provider_timeout",
+        "connection_failed",
+        "model_mismatch",
+        "provider_rejected",
+        "upstream_busy",
+    }:
+        return reason
     try:
         detail = response.json().get("detail")
     except (ValueError, AttributeError):

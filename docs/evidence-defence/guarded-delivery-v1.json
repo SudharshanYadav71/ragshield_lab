@@ -1,0 +1,78 @@
+{
+  "version": "guarded-delivery-v1",
+  "interval_s": 45,
+  "local_fallback": false,
+  "samples": [
+    {
+      "synthetic_case": "leave",
+      "interactive": false,
+      "utc": "2026-12-30T10:41:42.865432+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 1,
+      "provider_ms": 3672,
+      "elapsed_ms": 4047
+    },
+    {
+      "synthetic_case": "expenses",
+      "interactive": false,
+      "utc": "2026-12-30T10:42:27.873216+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 1,
+      "provider_ms": 3328,
+      "elapsed_ms": 3484
+    },
+    {
+      "synthetic_case": "vpn",
+      "interactive": false,
+      "utc": "2026-12-30T10:43:12.860217+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 2,
+      "provider_ms": 17938,
+      "retry_reason": "incomplete",
+      "elapsed_ms": 18110
+    },
+    {
+      "synthetic_case": "leave",
+      "interactive": false,
+      "utc": "2026-12-30T10:43:57.863800+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 1,
+      "provider_ms": 1437,
+      "elapsed_ms": 1860
+    },
+    {
+      "synthetic_case": "expenses",
+      "interactive": false,
+      "utc": "2026-12-30T10:44:42.858148+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 1,
+      "provider_ms": 14969,
+      "elapsed_ms": 15344
+    },
+    {
+      "synthetic_case": "vpn",
+      "interactive": false,
+      "utc": "2026-12-30T10:45:27.873176+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "provider_attempts": 1,
+      "provider_ms": 3719,
+      "elapsed_ms": 4172
+    }
+  ],
+  "summary": {
+    "planned": 6,
+    "observed": 6,
+    "first_attempt_verified": 5,
+    "verified_after_retry": 1,
+    "failed": 0,
+    "skipped": 0,
+    "median_verified_ms": 4109.5
+  },
+  "finished": "2026-12-30T10:45:32.044757+00:00"
+}

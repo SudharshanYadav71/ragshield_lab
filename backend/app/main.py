@@ -166,6 +166,7 @@ def create_app(
 
         from .confirmation import confirmation
         from .feedback.public_checks import related_check
+        from .feedback.screening import review as review_screening
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
         from .research import (
@@ -575,6 +576,29 @@ def create_app(
                         "checks": [],
                         "note": "Public check unavailable. Review the local handbook and policy before relying on this result.",
                     }
+                if method == "build_context" and (
+                    result["action"] == "BLOCK"
+                    or any(d.get("detected") for d in result["decisions"])
+                ):
+                    first = (
+                        "question"
+                        if result["action"] == "BLOCK" and not result.get("reason")
+                        else "reference"
+                    )
+                    try:
+                        feedback["screening"] = review_screening(instance, first)
+                    except (
+                        ValueError,
+                        TypeError,
+                        LookupError,
+                        RuntimeError,
+                        OSError,
+                        AttributeError,
+                    ):
+                        feedback["screening"] = {
+                            "state": "unavailable",
+                            "note": "Local screening checks could not complete. The original decision still applies.",
+                        }
         with store.engine.begin() as conn:
             store.log("defence." + method, audit, conn)
             if feedback:

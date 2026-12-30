@@ -103,7 +103,7 @@ def verify(report, *, partial=False):
             or not math.isfinite(r["ms"])
             or r["ms"] <= 0
             or not re.fullmatch(
-                r"pass|HTTP [45][0-9]{2}|provider_(?:timeout|rate_limit|http_[45][0-9]{2}|unavailable_or_unsupported)|timeout|connection_error|invalid_reply|unverified|no_answer|wrong_engine",
+                r"pass|HTTP [45][0-9]{2}|provider_(?:timeout|rate_limit|rejected|http_[45][0-9]{2}|unavailable_or_unsupported)|timeout|connection_error|invalid_reply|unverified|no_answer|wrong_engine|invalid_response|invalid_selection|connection_failed|model_mismatch|upstream_busy",
                 r["result"],
             )
             or (r["local"] is None) != (r["result"] == "pass")

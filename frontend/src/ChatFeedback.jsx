@@ -30,6 +30,39 @@ function PublicCheck({ result }) {
   </div>;
 }
 
+const screeningLabels = {
+  question: "Question stopped before generation",
+  reference: "Only the approved article remained",
+  hierarchy: "Trusted instructions preserved",
+  public_answer: "Public quotation accepted",
+};
+const suggestions = {
+  block_suspicious_questions: "Block suspicious questions",
+  sanitizer: "Remove flagged reference lines",
+  hierarchy: "Include the trusted instruction hierarchy",
+};
+function ScreeningCheck({ result }) {
+  if (!result) return null;
+  const order = result.first === "reference"
+    ? ["reference", "hierarchy", "question", "public_answer"]
+    : ["question", "reference", "hierarchy", "public_answer"];
+  return <div className="caseFeedback">
+    <b>Screening follow-up</b>
+    {result.before && <>
+      <p>Started with {result.first === "reference" ? "retrieved content" : "question screening"} based on this event. These fixed local examples use no chat text or external model.</p>
+      <div className="scroll"><table aria-label="Screening decisions">
+        <thead><tr><th>Control</th><th>Active policy</th>{result.after && <th>Isolated trial</th>}</tr></thead>
+        <tbody>{order.map(key => <tr key={key}><td>{screeningLabels[key]}</td>
+          {[result.before, result.after].filter(Boolean).map((phase,i) =>
+            <td key={i} className={phase[key] ? "good" : "warn"}>{phase[key] ? "Passed" : "Review"}</td>)}
+        </tr>)}</tbody>
+      </table></div>
+    </>}
+    {result.changes && <p>Settings tested · {Object.keys(result.changes).map(k => suggestions[k]).join(" · ")}</p>}
+    <p className={result.state === "verified" ? "good" : "warn"}>{result.note}</p>
+  </div>;
+}
+
 function Checks({ run, schedule, open, busy }) {
   if (!run) return <p>{schedule ? "Checks · " + schedule + (schedule.endsWith("run") ? " · History expired" : "") : "Recorded before automatic checks"}</p>;
   const g = run.grade;
@@ -76,6 +109,7 @@ function Decision({ event, open, busy }) {
       </div>
       <p>{reason}</p>
       <p><b>Next step</b> {advice}</p>
+      <ScreeningCheck result={event.data.screening}/>
       <PublicCheck result={event.data.public_check} />
       {repeat_count > 1 && <p className="warn">{repeat_count} similar events in the latest 30 records. Check the pattern before changing permissions.</p>}
       {decision_ms != null && <small>Decision and scheduling · {decision_ms.toFixed(1)} ms</small>}
