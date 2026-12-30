@@ -45,7 +45,19 @@ def test_one_reply_even_under_concurrency():
         replies = list(pool.map(lambda _: check(ledger, draft()), range(20)))
     assert sum(r["action"] == "ALLOW" for r in replies) == 1
     assert sum(r["text"] is None for r in replies) == 19
+    assert sum("citation_range" in r for r in replies) == 1
     assert check(ledger, context())["reason"] == "duplicate_context"
+
+
+def test_exact_sentences_are_reported_only_after_context_and_output_agree():
+    ledger = ChatEvidence()
+    assert "citation_range" not in check(ledger, context())
+    request = draft()
+    sentence = request.text.split(". ")[1].rstrip(".") + "."
+    quoted = request.model_copy(update={"text": sentence})
+    approved = check(ledger, quoted)
+    assert approved["citation_range"] == {"article": "leave", "first": 2, "last": 2}
+    assert "citation_range" not in check(ledger, quoted)
 
 
 def test_expiry_capacity_and_refusal_consumption():

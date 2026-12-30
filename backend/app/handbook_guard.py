@@ -27,18 +27,22 @@ def approved(doc):
     )
 
 
-def quoted(draft):
+def citation_range(draft):
+    """Return the one-based inclusive sentence range within the cited source."""
     if len(draft.cited_ids) != 1:
-        return False
+        return None
     for doc in draft.sources:
         if doc.id == draft.cited_ids[0]:
             sentences = re.split(r"(?<=[.!?])\s+", doc.text.strip())
-            return any(
-                draft.text == " ".join(sentences[i:j])
-                for i in range(len(sentences))
-                for j in range(i + 1, len(sentences) + 1)
-            )
-    return False
+            for i in range(len(sentences)):
+                for j in range(i + 1, len(sentences) + 1):
+                    if draft.text == " ".join(sentences[i:j]):
+                        return {"article": doc.id, "first": i + 1, "last": j}
+    return None
+
+
+def quoted(draft):
+    return citation_range(draft) is not None
 
 
 def enforce(method, request, result):
@@ -135,4 +139,11 @@ class ChatEvidence:
                 self.entries[trace] = (now + 90, binding)
             elif not existing or existing[1] != binding:
                 return withhold(checked, "context_mismatch", False)
+        # Only the original, unchanged output of a matched one-use context can
+        # receive a quotation range. Redacted answers are a different outcome.
+        if not context and checked["action"] == "ALLOW":
+            span = citation_range(request)
+            if span is None or checked.get("text") != request.text:
+                return withhold(checked, "unsupported_excerpt", False)
+            return {**checked, "citation_range": span}
         return checked
