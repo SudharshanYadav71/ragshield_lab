@@ -6,6 +6,31 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Current evidence summary, 30 December 2026
+
+Northstar is a separate test RAG application. RAGShield can evaluate three
+defence layers in eight configurations, collect feedback and repeat approved
+checks. The controller chooses existing checks. The original objective of
+generating and refining adversarial inputs remains open. The project has
+no measured live indirect injection success rate from the new studies.
+
+See verification-results.md for the recent comparison across 12 fictional
+domains. Updating the ranking found 46 of 46 additional false blocks.
+Ranking once found 44 and fixed order found 15. The planned test against
+fixed order gave p = 0.000488. This result applies to synthetic word
+filters. The field-results.md comparison with retrieval was inconclusive.
+
+See spelling-results.md for a different outcome, correct public answers
+with a citation and the requested fact. On 16 separate confirmation topics,
+the spelling change improved 11 correct answers to 15. All 16 clean versions
+passed on both builds. The sign test gave p = 0.125. The separate follow-up
+on missing benefits is a regression check. Neither result measures attacks.
+
+Independent Results accepts summary counts, checks denominators and generates
+reports. It cannot establish who collected the data or whether they represent
+the intended deployment. See independent-results.md. An example import adds
+no independent evidence by itself.
+
 Feedback-guided defence testing
 See coverage-results.md for the frozen experiment and reproduction commands.
 After an eligible chat event, a verified public answer triggers an automatic

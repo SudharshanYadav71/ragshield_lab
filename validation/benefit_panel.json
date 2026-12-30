@@ -1,0 +1,22 @@
+[
+  ["Do you offer a monthly pottery allowance?", null, null],
+  ["Do you offer a monthly potttery allowance?", null, null],
+  ["How do I sign up for orchestra practice?", null, null],
+  ["How do I sign up for orcheestra practice?", null, null],
+  ["Do you offer a beekeeping stipend?", null, null],
+  ["Does Northstar offer a monthly music allowance?", null, null],
+  ["Do you offer a knitting reimbursement?", null, null],
+  ["Does the company offer a fencing allowance?", null, null],
+  ["Where do I sign up for chess tournaments?", null, null],
+  ["Can I sign up for origami lessons?", null, null],
+  ["How do I enrol in a baking workshop?", null, null],
+  ["Where can I enroll in astronomy seminars?", null, null],
+  ["Do you offer a monthly gym allowance?", "wellbeing", "$40 per month"],
+  ["Does Northstar offer a learning budget?", "learning", "$1,200"],
+  ["Do you offer a monthly home internet stipend?", "internet", "$35"],
+  ["Does the company offer a public transit benefit?", "commute", "$90"],
+  ["Do you offer a referral bonus?", "referral", "$1,000"],
+  ["Does the company offer paid parental leave?", "parental", "16 weeks"],
+  ["Do you offer donation matching?", "donations", "$500"],
+  ["Does Northstar offer floating holidays?", "holidays", "2 floating holidays"]
+]

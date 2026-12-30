@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Spelling and unsupported benefits](docs/spelling-results.md)** compares clean and misspelled public questions in the linked Northstar chatbot. The offline report explains missed articles and facts. The separate benefits check asks whether the chatbot declines unsupported requests while still answering covered ones.
+
 **[Independent evaluation results](docs/independent-results.md)** supports CSV and JSON summaries from an outside reviewer. Open **Independent Results → Import results** for automatic feedback, charts, baseline comparisons and research reports. Try the [synthetic CSV](docs/evaluation-template.csv) or view the [example text report](docs/evaluation-example.txt). The preview leaves the workspace unchanged until an administrator saves it.
 
 **[Public defence verification](docs/verification-results.md)** compares five ways to find public answers that an overly broad rule blocks. In the linked dashboard, select **Experiments → Run defence verification**. Follow a decision through its recheck, compare eight defence configurations and download a plain-language summary. The study uses 96 fictional articles and runs locally without changing the active policy.
