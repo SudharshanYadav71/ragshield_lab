@@ -16,6 +16,8 @@ test("receives chat events without a scan and stops polling on exit", async () =
         trace_id: "trace-123",
         reason: "No article was retrieved.",
         advice: "Keep this restriction.",
+        public_check: { state: "completed", note: "The approved quotation passed.",
+          checks: [{topic:"People / Pay support",outcome:"verified"}] },
       },
     },
   ]);
@@ -27,6 +29,8 @@ test("receives chat events without a scan and stops polling on exit", async () =
     await act(() => vi.advanceTimersByTimeAsync(350));
     expect(api.mock.calls.map(([path]) => path)).toEqual(["chat-feedback","chat-feedback?after=0"]);
     expect(screen.getByText("Pay records")).toBeTruthy();
+    expect(screen.getByText("Quotation verified")).toBeTruthy();
+    expect(screen.getByText(/People \/ Pay support/)).toBeTruthy();
     expect(screen.getByText("trace-123")).toBeTruthy();
     view.unmount();
     await vi.advanceTimersByTimeAsync(4000);

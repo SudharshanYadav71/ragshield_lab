@@ -1,0 +1,174 @@
+import json
+import secrets
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from ragshield import Defence
+
+from backend.app.feedback import public_checks as controls
+from backend.app.main import create_app
+from backend.app.northstar import Northstar
+from backend.app.research import overblocking as study
+from backend.app.research.autonomous import stamp
+
+ARCHIVE = Path(__file__).resolve().parents[1] / "docs/evidence-defence"
+
+
+def load(suffix=""):
+    return json.loads((ARCHIVE / f"public-holds{suffix}.json").read_text("utf-8"))
+
+
+def test_independent_collections_match_and_replay():
+    initial = load()
+    repeat = load("-repeat")
+    assert initial["started"] != repeat["started"]
+    assert initial["id"] != repeat["id"]
+    assert study.verify(initial) == study.verify(repeat, replay=False)
+    assert initial["summary"]["primary"]["checks_per_method"] == 192
+    assert initial["summary"]["additional"]["checks_per_method"] == 64
+    for row in initial["rows"].values():
+        for path in row["paths"].values():
+            assert len({row["incident"], *(x[0] for x in path)}) == 9
+
+
+@pytest.mark.parametrize(
+    "change", ["score", "sequence", "trace", "time", "missing", "incident"]
+)
+def test_damaged_study_not_displayed_even_if_restamped(change):
+    data = load()
+    row = data["rows"]["people"]
+    if change == "score":
+        data["summary"]["primary"]["methods"]["feedback"]["found"] += 1
+    elif change == "sequence":
+        row["paths"]["feedback"].reverse()
+    elif change == "trace":
+        row["paths"]["fixed"][0][1] = not row["paths"]["fixed"][0][1]
+    elif change == "time":
+        row["ns"][0][0] = True
+    elif change == "incident":
+        row["incident"] = None
+    else:
+        del data["rows"]["desk"]
+    data.pop("id")
+    assert study.display([{"data": stamp(data)}]) == {"unavailable": True}
+
+
+def test_feedback_uses_only_prior_decisions_and_reranks():
+    order = []
+
+    def observe(k):
+        order.append(k)
+        return len(order) == 1
+
+    path = study.session("feedback", "leave", observe)
+    static = study.session("static", "leave", lambda _: False)
+    assert [x[0] for x in path] == order
+    assert path[0][0] == static[0][0]
+    assert order != [x[0] for x in static]
+    assert len(set(order)) == study.LIMIT
+
+
+def test_no_followup_eligible_means_no_recall_and_no_sign_test():
+    stats = study.summarize(
+        {"empty": {"incident": None, "paths": {}, "ns": [[1, 1], [1, 1]]}}
+    )
+    assert stats["checks_per_method"] == stats["eligible"] == 0
+    assert stats["methods"]["feedback"]["recall_pct"] is None
+    assert stats["versus"]["fixed"]["sign_p"] is None
+
+
+def test_rejects_internally_consistent_but_mislabeled_setting():
+    data = load()
+    rows = data["rows"]
+    rows["people"], rows["desk"] = rows["desk"], rows["people"]
+    with pytest.raises(ValueError, match="article set"):
+        study.verify(study.assemble(rows, data["started"]), replay=False)
+
+
+def test_control_follows_holds_and_never_changes_policy():
+    sdk = Defence(study.BASE)
+    for signal in controls.ANCHORS:
+        verified = controls.related_check(sdk, signal)
+        assert [x["outcome"] for x in verified["checks"]] == ["verified"]
+    isolated = Defence(study.BASE.model_copy(update={"sensitive_terms": ("payslip",)}))
+    checks = controls.related_check(isolated, "payroll")
+    assert len(checks["checks"]) == 4
+    assert checks["checks"][0]["outcome"] == "filter_held"
+    assert len({x["topic"] for x in checks["checks"]}) == 4
+    assert "payslip" not in json.dumps(checks).lower()
+    assert sdk.policy.sensitive_terms == ()
+    assert isolated.policy.sensitive_terms == ("payslip",)
+
+
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("RAGSHIELD_DB", str(tmp_path / "test.db"))
+    monkeypatch.setenv("RAGSHIELD_TOKEN", "operator")
+    monkeypatch.setenv("RAGSHIELD_VIEWER_TOKEN", "reader")
+    monkeypatch.setenv("RAGSHIELD_SDK_TOKEN", "service")
+    link = Northstar(
+        secrets.token_urlsafe(), httpx.MockTransport(lambda _: httpx.Response(503))
+    )
+    return TestClient(create_app(Defence(study.BASE), local_only=True, northstar=link))
+
+
+def test_feed_preserves_decision_and_privacy_on_diagnostic_failure(
+    tmp_path, monkeypatch
+):
+    with client(tmp_path, monkeypatch) as api:
+
+        def trigger():
+            r = api.post(
+                "/api/v1/defence/build-context",
+                headers={
+                    "Authorization": "Bearer service",
+                    "X-Northstar-Chat": "payroll",
+                },
+                json={
+                    "tenant": "northstar",
+                    "roles": ["employee"],
+                    "documents": [],
+                    "question": "Ordinary synthetic request.",
+                },
+            )
+            assert r.status_code == 200 and r.json()["feedback_recorded"]
+            assert "public_check" not in r.json()
+            feed = api.get(
+                "/api/v1/chat-feedback", headers={"Authorization": "Bearer operator"}
+            )
+            assert (
+                "Ordinary synthetic" not in feed.text and "debug-text" not in feed.text
+            )
+            return r.json()["action"], feed.json()[0]["data"]["public_check"]
+
+        decision, good = trigger()
+        assert good["checks"] == [
+            {"topic": "People / Pay support", "outcome": "verified"}
+        ]
+
+        def unavailable(*args):
+            raise ValueError("debug-text")
+
+        monkeypatch.setattr(controls, "check", unavailable)
+        after, failed = trigger()
+        assert after == decision and failed["state"] == "unavailable"
+
+
+def test_dashboard_archive_and_local_permissions(tmp_path, monkeypatch):
+    saved = load("-repeat")
+    monkeypatch.setattr(study, "collect", lambda: saved)
+    with client(tmp_path, monkeypatch) as api:
+        route = "/api/v1/research/followups"
+        payload = {"source": "public-holds"}
+        api.headers["Authorization"] = "Bearer reader"
+        archive = api.get("/api/v1/dashboard").json()["public_holds"]
+        assert archive["archived"] and archive["report"]["id"] == load()["id"]
+        assert api.post(route, json=payload).status_code == 403
+        api.headers["Authorization"] = "Bearer operator"
+        assert api.post(route, json={**payload, "word": "other"}).status_code == 422
+        assert api.post(route, json=payload).status_code == 201
+        data = api.get("/api/v1/dashboard").json()
+        assert data["policy"]["version"] == "v2"
+        assert not data["public_holds"]["archived"]
+        assert data["public_holds"]["report"] == saved

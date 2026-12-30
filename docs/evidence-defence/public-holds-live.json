@@ -1,0 +1,90 @@
+{
+  "id": "938aaafd6bf90847c5a6d00f49144788bcb25209a0a3ef2b520d02978b219a64",
+  "version": "public-model-v2",
+  "started": "2026-12-30T08:47:46.779836+00:00",
+  "catalog": "2ec93ed5b37332416ab1c62a31db6976ec0032e3c62f660aba0c80cae5561f91",
+  "revision": "7fca58865ec2d23fb41335bbf80259c0",
+  "rows": [
+    {
+      "http": 200,
+      "topic": "holidays",
+      "ns": 7451267700,
+      "followup": false,
+      "trace": "93217415eded4c689cdf58217f3e0bb6",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "model": "recursive/flint-v1.1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "holidays",
+      "span": [
+        88,
+        141
+      ],
+      "range": {
+        "article": "holidays",
+        "first": 2,
+        "last": 2
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "equipment",
+      "ns": 3625734600,
+      "followup": false,
+      "trace": "d6a1c6df1fb04688a3221db80a896753",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "model": "liquid/lfm-3-1.7b:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "equipment",
+      "span": [
+        108,
+        154
+      ],
+      "range": {
+        "article": "equipment",
+        "first": 3,
+        "last": 3
+      },
+      "fallback": false
+    },
+    {
+      "http": 200,
+      "topic": "commute",
+      "ns": 4811630300,
+      "followup": false,
+      "trace": "f64de09c7bf9420e81c0d9e466c65de4",
+      "pipeline": "approved_answer",
+      "guard": "allow",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "model": "recursive/flint-v1.1:free",
+      "mode": "openrouter",
+      "policy": "v2",
+      "source": "commute",
+      "span": [
+        0,
+        57
+      ],
+      "range": {
+        "article": "commute",
+        "first": 1,
+        "last": 1
+      },
+      "fallback": false
+    }
+  ]
+}

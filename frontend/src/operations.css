@@ -57,3 +57,26 @@
 .detailStudy p[role=status] {color:var(--teal)}
 .detailStudy .pairAnswers > div {min-width:0}
 .detailStudy .pairAnswers blockquote {margin:10px 0}
+.holdBudget,.holdChart > div {
+  display:grid;
+  grid-template-columns:minmax(100px,158px) minmax(44px,1fr) 76px;
+  gap:12px;
+  align-items:center;
+  font-size:13px;
+}
+.holdBudget {margin:14px 0 20px}
+.holdBudget input,.holdChart progress {margin:0;width:100%;min-width:0;accent-color:var(--teal)}
+.holdBudget input {cursor:pointer;padding:0}
+.holdBudget output,.holdChart b {text-align:right;font-variant-numeric:tabular-nums}
+.holdChart > div {margin:12px 0}
+.holdChart progress {height:12px;background:var(--inset);border:none;border-radius:4px;overflow:hidden;--bar:var(--teal)}
+.holdChart > div:nth-child(2) progress {--bar:#8199cd}
+.holdChart > div:nth-child(3) progress {--bar:#92a3b5}
+.holdChart progress::-webkit-progress-bar {background:var(--inset)}
+.holdChart progress::-webkit-progress-value {background:var(--bar)}
+.holdChart progress::-moz-progress-bar {background:var(--bar)}
+.detailStudy .pairExample li {padding:4px 0}
+.chatDecision .caseFeedback {margin:10px 0}
+@media(max-width:420px) {
+  .holdBudget,.holdChart > div {grid-template-columns:94px minmax(34px,1fr) 62px;gap:6px;font-size:12px}
+}

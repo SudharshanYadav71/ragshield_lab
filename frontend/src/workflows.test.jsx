@@ -35,20 +35,16 @@ test("Sign in and reject a wrong token", async () => {
   await click("Sign in");
   await screen.findByText("Review queue", { selector: "h2" });
 });
-test("All 13 navigation links load their own page", async () => {
+test.each(Array.from({ length: 13 }, (_, i) => i + 1))("Navigation link %i loads its own page", async (number) => {
   const links = within(document.querySelector("aside")).getAllByRole("link");
   expect(links).toHaveLength(13);
-  for (const link of links) {
-    fireEvent.click(link);
-    await screen.findByRole("heading", {
-      name: link.textContent.trim(),
-      level: 1,
-    });
-    filterError();
-  }
-  function filterError() {
-    expect(screen.queryByRole("alert")).toBeNull();
-  }
+  const link = links[number - 1];
+  fireEvent.click(link);
+  await screen.findByRole("heading", {
+    name: link.textContent.trim(),
+    level: 1,
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 test("Overview scan selection and finding evidence", async () => {
   await view("Overview");

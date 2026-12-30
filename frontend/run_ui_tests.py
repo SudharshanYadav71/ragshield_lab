@@ -20,6 +20,13 @@ with socket.socket() as sock:
     thread = threading.Thread(
         target=server.run, kwargs={"sockets": [sock]}, daemon=True
     )
+    # Each jsdom worker loads a separate document. Keep CI and demo laptops
+    # responsive when the Northstar and API suites run on the same machine.
+    workers = (
+        []
+        if any(a.startswith("--maxWorkers") for a in sys.argv[1:])
+        else ["--maxWorkers=2"]
+    )
     thread.start()
     try:
         for _ in range(200):
@@ -34,6 +41,7 @@ with socket.socket() as sock:
                 "node_modules/vitest/vitest.mjs",
                 "run",
                 "--reporter=verbose",
+                *workers,
                 *sys.argv[1:],
             ],
             env={**os.environ, "TEST_API": address},

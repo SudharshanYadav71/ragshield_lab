@@ -62,6 +62,7 @@ class FollowupOptions(Record):
         "plain-study",
         "second-facts",
         "two-details",
+        "public-holds",
     ]
 
 
@@ -163,6 +164,7 @@ def create_app(
         from validation.live_defence import audit as audit_live
 
         from .confirmation import confirmation
+        from .feedback.public_checks import related_check
         from .help_recovery import run as help_recovery
         from .paired_feedback import run as paired_feedback
         from .research import (
@@ -173,6 +175,7 @@ def create_app(
             guard_review,
             independent,
             linked_retest,
+            overblocking,
             paired,
             quote_recovery,
         )
@@ -268,6 +271,10 @@ def create_app(
                         )
                         autonomous.audit(report)
                         store.log("research.online", report)
+                        return report
+                    if options.source == "public-holds":
+                        report = await asyncio.to_thread(overblocking.collect)
+                        store.log("research.public_holds", report)
                         return report
                     if options.source == "two-details":
                         from validation.two_details import observe
@@ -532,6 +539,17 @@ def create_app(
         feedback = None
         if linked_chat and request.tenant == "northstar":
             feedback = explain_chat(chat, method, audit, result)
+            if feedback:
+                # Use only the category and this decision's policy snapshot.
+                # A diagnostic failure must never change the guard's verdict.
+                try:
+                    feedback["public_check"] = related_check(instance, chat)
+                except (ValueError, TypeError, LookupError, RuntimeError, OSError):
+                    feedback["public_check"] = {
+                        "state": "unavailable",
+                        "checks": [],
+                        "note": "Public check unavailable. Review the local handbook and policy before relying on this result.",
+                    }
         with store.engine.begin() as conn:
             store.log("defence." + method, audit, conn)
             if feedback:

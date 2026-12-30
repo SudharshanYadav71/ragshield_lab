@@ -4,6 +4,27 @@ import { MessagesSquare } from "lucide-react";
 const rate = (v) => v == null ? "—" : v.toFixed(1) + "%";
 const interval = ([low, high]) => low == null ? "—" : rate(low) + " to " + rate(high);
 
+const labels = {
+  verified: "Quotation verified",
+  filter_held: "Output filter held the quote",
+  output_held: "Output verification held the quote",
+  context_held: "Context withheld",
+};
+
+function PublicCheck({ result }) {
+  if (!result) return null;
+  const verified = result.state === "completed" && result.checks.length === 1 &&
+    result.checks[0].outcome === "verified";
+  return <div className="caseFeedback">
+    <b>Automatic public answer check</b>
+    {result.checks.map(({topic, outcome}) => <p key={topic}>
+      {topic} · <span className={outcome === "verified" ? "good" : "warn"}>{labels[outcome] || "Unconfirmed"}</span>
+    </p>)}
+    <p className={verified ? "" : "warn"}>{result.note}</p>
+    <small>Local synthetic quotations under this policy. Employee messages stay out of the check.</small>
+  </div>;
+}
+
 function Checks({ run, schedule, open, busy }) {
   if (!run) return <p>{schedule ? "Checks · " + schedule + (schedule.endsWith("run") ? " · History expired" : "") : "Recorded before automatic checks"}</p>;
   const g = run.grade;
@@ -48,6 +69,7 @@ function Decision({ event, open, busy }) {
       </div>
       <p>{reason}</p>
       <p><b>Next step</b> {advice}</p>
+      <PublicCheck result={event.data.public_check} />
       {repeat_count > 1 && <p className="warn">{repeat_count} similar events in the latest 30 records. Check the pattern before changing permissions.</p>}
       {decision_ms != null && <small>Decision and scheduling · {decision_ms.toFixed(1)} ms</small>}
       <small>Request ID <code>{trace_id}</code></small>

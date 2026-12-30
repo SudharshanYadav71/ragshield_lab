@@ -2,6 +2,8 @@
 
 **Current decision** — Suitable for a supervised academic demonstration using synthetic data. An enterprise release remains pending.
 
+The [public answer comparison](overblocking-results.md) measures detection of false blocks under deliberately overbroad local policy settings. New linked feedback events include public quotation checks. A separate short OpenRouter sample verified three public answers. These results extend the evidence for the existing feedback and evaluation milestones. The enterprise deployment and live malicious prompt objectives remain open.
+
 The latest [follow-up and service checks](field-results.md) include a separate set of wordings by the same author, a count-only enterprise review tool, local recovery evidence and service monitoring. The linked dashboard can read the latest 32 provider attempts without requesting an OpenRouter completion. A readiness check that times out now stays failed even if the dependency completes late. A subsequent successful check can restore readiness.
 
 ## Project estimate

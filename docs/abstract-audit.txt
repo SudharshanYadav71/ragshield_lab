@@ -6,6 +6,18 @@ This review compares the Team 7 synopsis (Abstract and Expected outcomes)
 with the code, the linked Northstar workspace under policy v2 and the saved
 research evidence. See workplace-evaluation.md for the expanded benchmark.
 
+Public answer checks under policy v2
+See overblocking-results.md and the protocol recorded in 656eea1. New
+linked feedback events test a related public quotation and automatically
+check three more public articles if the first is held. The isolated study
+compares eight follow-ups per incident. Across 24 overbroad output settings
+feedback found 65 of 127 additional false holds, fixed order 28 and one
+initial ranking 53. On eight additional settings the counts were 10, 3 and
+8 out of 12. Repeated collections matched. These are synthetic false
+positives, not measurements of injection success. In a separate short
+OpenRouter sample all three ordinary public facts verified without fallback.
+The original adversarial generation and live resistance objectives remain open.
+
 Two-detail comparison and Northstar 93f5244
 See two-detail-results.md. The primary comparison on a710c14 used
 51 public topics and 12 follow-ups per method. Answer feedback resolved

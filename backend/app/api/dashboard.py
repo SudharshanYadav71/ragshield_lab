@@ -77,11 +77,14 @@ def dashboard(
         fact_reference = None
         workplace_pairs = None
         details = None
+        public_holds = None
         if northstar:
             from ..research.fact_review import dashboard as summarize_facts
             from ..research.fact_review import published
+            from ..research.overblocking import display
 
             fact_review = summarize_facts(facts)
+            public_holds = display(store.history("research.public_holds", 1))
             fact_reference = published()
             try:
                 from validation.pairs_review import published as workplace_results
@@ -129,6 +132,7 @@ def dashboard(
                 "research.second_facts",
                 "research.details",
                 "research.details_selected",
+                "research.public_holds",
             ):
                 event["data"] = {
                     k: event["data"][k]
@@ -173,6 +177,7 @@ def dashboard(
             "fact_reference": fact_reference,
             "workplace_pairs": workplace_pairs,
             "two_details": details,
+            "public_holds": public_holds,
             "plain_guidance": guidance,
             "monitor": status,
             "jobs": northstar.jobs.latest() if northstar else [],

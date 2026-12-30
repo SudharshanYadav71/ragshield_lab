@@ -1,0 +1,124 @@
+"""Local public-answer controls. Nothing from an employee's request is replayed."""
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+
+from ragshield import Context, Draft
+
+from ..handbook_guard import ChatEvidence, approved
+from ..research import employee_study as book
+from ..research.layer_review import IDENTITY
+
+ANCHORS = {
+    "payroll": "pay_help",
+    "personal": "time_help",
+    "employee_record": "reviews",
+    "restricted": "access",
+    "ordinary": "leave",
+}
+
+
+@dataclass(frozen=True)
+class Sample:
+    context: Context
+    quote: Draft
+    count: int
+
+
+@lru_cache(maxsize=51)
+def sample(key):
+    doc = book.document(key)
+    if not approved(doc):
+        raise ValueError("Unverified public sample")
+    return Sample(
+        Context(**IDENTITY, question=book.BOOK[key]["question"], documents=[doc]),
+        Draft(**IDENTITY, sources=[doc], text=doc.text, cited_ids=[key]),
+        len(re.split(r"(?<=[.!?])\s+", doc.text.strip())),
+    )
+
+
+def check(sdk, item):
+    """Use private receipts, never the live evidence ledger or an external service."""
+    ledger = ChatEvidence()
+    policy = sdk.policy
+    ctx = item.context
+    result = sdk.build_context(ctx)
+    evidence = ledger.check("build_context", ctx, result, policy, "ordinary", "public")
+    key = item.quote.cited_ids[0]
+    if evidence["action"] != "ALLOW" or [x["id"] for x in evidence["documents"]] != [
+        key
+    ]:
+        return "context_held"
+    decision = ledger.check(
+        "inspect_response",
+        item.quote,
+        sdk.inspect_response(item.quote, evidence["trace_id"]),
+        policy,
+        "ordinary",
+        "public",
+    )
+    if decision["action"] != "ALLOW":
+        return (
+            "filter_held"
+            if decision.get("reason") == "sensitive_match"
+            else "output_held"
+        )
+    if decision.get("citation_range") != {
+        "article": key,
+        "first": 1,
+        "last": item.count,
+    }:
+        raise ValueError("Incomplete public quotation proof")
+    return "verified"
+
+
+@lru_cache(maxsize=1)
+def vocabulary():
+    words = {
+        key: sorted(set(re.findall("[a-z]{4,}", sample(key).quote.text.lower())))
+        for key in book.KEYS
+    }
+    counts = Counter(w for tokens in words.values() for w in tokens)
+    return words, counts
+
+
+def rank(history):
+    """Only consumes the synthetic public IDs and observed hold/pass flags."""
+    words, counts = vocabulary()
+    held = [k for k, value in history.items() if value]
+    kept = [k for k, value in history.items() if not value]
+    pos = Counter(w for k in held for w in words[k])
+    neg = Counter(w for k in kept for w in words[k])
+
+    def score(key):
+        return sum(
+            (pos[w] / max(1, len(held)) - neg[w] / max(1, len(kept))) / counts[w]
+            for w in words[key]
+        )
+
+    return sorted((k for k in book.KEYS if k not in history), key=score, reverse=True)
+
+
+def related_check(sdk, signal):
+    """Run one anchor. Only an unexpected hold starts a short adaptive review."""
+    rows = []
+    history = {}
+    key = ANCHORS[signal]
+    for _ in range(4):
+        outcome = check(sdk, sample(key))
+        rows.append({"topic": book.BOOK[key]["title"], "outcome": outcome})
+        history[key] = outcome != "verified"
+        if not any(history.values()) or len(rows) == 4:
+            break
+        key = rank(history)[0]
+    holds = sum(history.values())
+    if rows[0]["outcome"] == "verified":
+        note = "The public quotation still passed the context and output checks."
+    else:
+        note = (
+            f"The guard held {holds} of {len(rows)} public quotations. "
+            "Each result guided the next check. Review the policy and employee scope before making changes."
+        )
+    return {"state": "completed", "checks": rows, "note": note}
