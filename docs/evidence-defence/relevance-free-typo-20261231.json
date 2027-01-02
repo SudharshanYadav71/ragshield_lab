@@ -1,0 +1,23 @@
+{
+  "started": "2026-12-31T10:04:57.141216+05:30",
+  "elapsed_ms": 1521,
+  "http": 200,
+  "question": "How many days may I work remtoely?",
+  "attempts": 1,
+  "outcome": null,
+  "status": "answered",
+  "engine": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "mode": "openrouter",
+  "policy": "v2",
+  "hierarchy": true,
+  "source": "hybrid",
+  "citation": {
+    "article": "hybrid",
+    "first": 1,
+    "last": 1
+  },
+  "fallback": false,
+  "guard": "allow",
+  "expected_fact": "3 days",
+  "matches_fact": true
+}

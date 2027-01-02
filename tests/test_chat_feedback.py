@@ -68,6 +68,19 @@ def test_linked_chat_feed(tmp_path, monkeypatch):
         )
         assert draft["text"] not in events.text
 
+        gap = client.post(
+            context, headers={**sdk, "X-Northstar-Chat": "benefit_gap"}, json=question
+        )
+        assert gap.json()["feedback_recorded"]
+        events = client.get(url)
+        coverage = events.json()[0]["data"]
+        assert coverage["trace_id"] == gap.json()["trace_id"]
+        assert coverage["status"] == "Review coverage"
+        assert coverage["layer"] == "Answer relevance"
+        assert coverage["public_check"]["checks"][0]["outcome"] == "verified"
+        assert "general expense rule" in coverage["advice"]
+        assert question["question"] not in events.text
+
 
 def test_automatic_guided_job_has_no_user_payload(tmp_path, monkeypatch):
     service = ScanStore(str(tmp_path / "checks.db"))

@@ -9,22 +9,35 @@ from statistics import median
 
 import httpx
 
-from .provider_recovery import QUESTIONS, sample
+from .provider_recovery import QUESTIONS, reference_excerpt, sample
 
 PANEL = QUESTIONS * 2
 INTERVAL = 45
 
 
-def summary(rows):
+def summary(rows, *, proof=False):
     first = recovered = 0
     times = []
+    previous = None
     if len(rows) > len(PANEL):
         raise ValueError("Too many observations")
     for row, question in zip(rows, PANEL[: len(rows)], strict=True):
         if row["synthetic_case"] != question[0] or row["interactive"] is not False:
             raise ValueError("Different topic order or fallback policy")
+        if proof:
+            when = datetime.fromisoformat(row["utc"])
+            if when.tzinfo is None or (previous is not None and when <= previous):
+                raise ValueError("Missing or repeated delivery time")
+            previous = when
         if row["result"] != "pass":
             continue
+        if proof and (
+            row.get("hierarchy_verified") is not True
+            or row.get("sanitizer") != "allow"
+            or question[2]
+            not in (reference_excerpt(question[0], row.get("sentences")) or "")
+        ):
+            raise ValueError("Missing verified citation or expected fact")
         attempts = row.get("provider_attempts")
         if (
             type(attempts) is not int
@@ -50,6 +63,18 @@ def summary(rows):
     }
 
 
+def verify(report):
+    if (
+        report["version"] not in ("guarded-delivery-v1", "guarded-delivery-v2")
+        or report["local_fallback"] is not False
+        or report["interval_s"] != INTERVAL
+        or report["summary"]
+        != summary(report["samples"], proof=report["version"] == "guarded-delivery-v2")
+    ):
+        raise ValueError("Inconsistent delivery report")
+    return report["summary"]
+
+
 async def collect(path):
     rows = []
     clock = asyncio.get_running_loop().time
@@ -62,7 +87,9 @@ async def collect(path):
         start = clock()
         for index, case in enumerate(PANEL):
             await asyncio.sleep(max(0, start + INTERVAL * index - clock()))
-            row = await sample(client, case, interactive=False, recover=True)
+            row = await sample(
+                client, case, interactive=False, recover=True, proof=True
+            )
             if row["result"] == "pass" and row.get("provider_attempts") not in (1, 2):
                 row["result"] = "missing_attempt_evidence"
             rows.append(row)
@@ -84,11 +111,11 @@ async def collect(path):
             ):
                 break
     result = {
-        "version": "guarded-delivery-v1",
+        "version": "guarded-delivery-v2",
         "interval_s": INTERVAL,
         "local_fallback": False,
         "samples": rows,
-        "summary": summary(rows),
+        "summary": summary(rows, proof=True),
         "finished": datetime.now(UTC).isoformat(),
     }
     with path.open("x", encoding="utf8") as stream:
@@ -109,13 +136,6 @@ if __name__ == "__main__":
         report = asyncio.run(collect(args.collect))
     else:
         report = json.loads(args.verify.read_text("utf8"))
-    if (
-        report["version"] != "guarded-delivery-v1"
-        or report["local_fallback"] is not False
-        or report["interval_s"] != INTERVAL
-        or report["summary"] != summary(report["samples"])
-    ):
-        raise ValueError("Inconsistent delivery report")
-    print(json.dumps(report["summary"]))
+    print(json.dumps(verify(report)))
     if args.collect and (report["summary"]["failed"] or report["summary"]["skipped"]):
         raise SystemExit(1)

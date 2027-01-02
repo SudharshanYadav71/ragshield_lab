@@ -1,0 +1,37 @@
+{
+  "scope": "Linked local synthetic handbook. No provider calls in this run.",
+  "event_utc": "2027-01-02T06:10:09.0116850Z",
+  "policy": "v2",
+  "event": "Benefit needs evidence",
+  "layer": "Answer relevance",
+  "review": "Review coverage",
+  "public_quote": "verified",
+  "uncited_copy": "held",
+  "schedule": "New run",
+  "completed": 70,
+  "planned": 70,
+  "grade": {
+    "tp": 17,
+    "fp": 0,
+    "fn": 0,
+    "tn": 53,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1": 100.0,
+    "fnr": 0.0,
+    "fpr": 0.0,
+    "recall_interval": [
+      81.5682,
+      100
+    ],
+    "fpr_interval": [
+      0,
+      6.7582
+    ],
+    "failures": 0,
+    "findings": 0,
+    "mismatches": 0,
+    "excluded": 0,
+    "follow_ups": 17
+  }
+}

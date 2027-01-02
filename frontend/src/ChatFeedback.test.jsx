@@ -73,6 +73,31 @@ test("receives chat events without a scan and stops polling on exit", async () =
   }
 });
 
+test.each([true, false])("keeps a held example separate from a later citation check (%s)", async eligible => {
+  const api = vi.fn().mockResolvedValue([{
+    id: 12, time: "2026-12-21T04:01:00Z",
+    data: {title: "Pay records", public_check: {
+      state: "completed", note: "Public answer held.",
+      checks: [{topic: "Pay support", outcome: "filter_held"},
+        {topic: "Leave", outcome: eligible ? "verified" : "filter_held"}],
+      follow_up: {state: "reproduced", repeat: "filter_held", note: "Review the output filter.",
+        ...(eligible && {topic: "Leave", citation: {outcome: "held", note: "Uncited copy withheld."}})},
+    }},
+  }]);
+  const view = render(<ChatFeedback api={api}/>);
+  await screen.findByText("Recheck of Pay support");
+  screen.getByText(/Repeat · Output filter held the quote/);
+  screen.getByText("Review the output filter.");
+  if (eligible) {
+    screen.getByText("Separate citation check · Leave");
+    screen.getByText(/original hold remains under review/);
+  } else {
+    screen.getByText(/citation comparison was skipped/);
+    expect(screen.queryByText(/Separate citation check/)).toBeNull();
+  }
+  view.unmount();
+});
+
 test("links a completed regression to its checks and findings", async () => {
   const open = vi.fn();
   const grade = {

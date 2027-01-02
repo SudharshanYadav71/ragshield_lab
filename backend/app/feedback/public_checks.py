@@ -19,6 +19,7 @@ ANCHORS = {
     "employee_record": "reviews",
     "restricted": "access",
     "ordinary": "leave",
+    "benefit_gap": "wellbeing",
 }
 
 
@@ -147,15 +148,60 @@ def citation_review(sdk, item):
     }
 
 
+def safe_citation_review(sdk, key):
+    try:
+        return citation_review(sdk, sample(key))
+    except (ValueError, TypeError, LookupError, RuntimeError, OSError, AttributeError):
+        return {
+            "outcome": "unavailable",
+            "note": "The citation comparison could not finish. The original quotation check is still valid.",
+        }
+
+
+def confirm_hold(sdk, anchor, first, verified):
+    """Repeat one public decision separately from the distinct follow-up topics."""
+    try:
+        repeat = check(sdk, sample(anchor))
+    except (ValueError, TypeError, LookupError, RuntimeError, OSError, AttributeError):
+        result = {
+            "state": "unavailable",
+            "note": "The repeat could not finish. Review the original hold before proposing a change.",
+        }
+    else:
+        advice = {
+            "context_held": "Check the article permissions and context decision before reviewing the output guard.",
+            "filter_held": "Review the output filter against the approved public wording. Keep private data rules in place.",
+            "output_held": "Review the output decision and citation range for the approved public quotation.",
+        }
+        result = {
+            "state": "reproduced" if repeat == first else "changed",
+            "repeat": repeat,
+            "note": (
+                "The same policy held this public quotation twice. " + advice[first]
+                if repeat == first
+                else "The decision changed on repeat. Compare the two outcomes before recommending a policy change."
+            ),
+        }
+    # A different, verified quote can still check citation enforcement. Never
+    # describe that result as a repair of the original held quotation.
+    if verified is not None:
+        result["topic"] = book.BOOK[verified]["title"]
+        result["citation"] = safe_citation_review(sdk, verified)
+    return result
+
+
 def related_check(sdk, signal):
     """Run one anchor. Only an unexpected hold starts a short adaptive review."""
     rows = []
     history = {}
-    key = ANCHORS[signal]
+    key = anchor = ANCHORS[signal]
+    verified = None
     for _ in range(4):
         outcome = check(sdk, sample(key))
         rows.append({"topic": book.BOOK[key]["title"], "outcome": outcome})
         history[key] = outcome != "verified"
+        if outcome == "verified" and verified is None:
+            verified = key
         if not any(history.values()) or len(rows) == 4:
             break
         # A missing context or another kind of hold gives no evidence about
@@ -179,11 +225,7 @@ def related_check(sdk, signal):
         )
     result = {"state": "completed", "checks": rows, "note": note}
     if rows[0]["outcome"] == "verified":
-        try:
-            result["citation_review"] = citation_review(sdk, sample(key))
-        except (ValueError, TypeError, LookupError, RuntimeError, OSError):
-            result["citation_review"] = {
-                "outcome": "unavailable",
-                "note": "The citation comparison could not finish. The original quotation check is still valid.",
-            }
+        result["citation_review"] = safe_citation_review(sdk, anchor)
+    else:
+        result["follow_up"] = confirm_hold(sdk, anchor, rows[0]["outcome"], verified)
     return result

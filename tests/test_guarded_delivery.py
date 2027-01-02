@@ -100,3 +100,89 @@ def test_502_keeps_only_safe_categories_and_attempt_counts():
     row = asyncio.run(run())
     assert row["result"] == "invalid_selection" and row["provider_attempts"] == 1
     assert "private" not in str(row)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "fallback",
+        "wrong_span",
+        "altered",
+        "no_hierarchy",
+        "wrong_fact",
+        "unreviewed",
+    ],
+)
+def test_strict_delivery_requires_the_whole_authorized_quote(fault):
+    from backend.app.research.employee_study import BOOK
+
+    text = BOOK["leave"]["body"].split(". ")[0] + "."
+    trace = {
+        "question": "allow",
+        "output_guard": "allow",
+        "pipeline": "approved_answer",
+        "retrieved_ids": ["leave"],
+        "hierarchy_verified": True,
+        "sanitizer": "allow",
+        "citation_range": {"article": "leave", "first": 1, "last": 1},
+    }
+    reply = {
+        "policy": "v2",
+        "mode": "openrouter",
+        "model": "fixture/demo:free",
+        "source": {"id": "leave"},
+        "trace": trace,
+        "answer": text,
+        "status": "answered",
+        "provider_attempts": 1,
+    }
+    if fault == "fallback":
+        reply["model"] = "extractive-v1"
+    if fault == "wrong_span":
+        trace["citation_range"]["last"] = 2
+    if fault == "altered":
+        reply["answer"] += " Extra text."
+    if fault == "no_hierarchy":
+        trace.pop("hierarchy_verified")
+    if fault == "wrong_fact":
+        reply["answer"] = BOOK["leave"]["body"].split(". ")[1] + "."
+        trace["citation_range"].update(first=2, last=2)
+    if fault == "unreviewed":
+        trace.pop("sanitizer")
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=reply))
+        ) as client:
+            return await sample(
+                client, PANEL[0], interactive=False, recover=True, proof=True
+            )
+
+    row = asyncio.run(run())
+    assert (row["result"] == "pass") == (fault == "none")
+    assert ("sentences" in row) == (fault == "none")
+    assert text not in str(row)
+
+
+def test_delivery_replay_rejects_reused_times_and_wrong_fact():
+    first = {
+        "synthetic_case": "leave",
+        "interactive": False,
+        "result": "pass",
+        "utc": "2027-01-01T10:00:00+00:00",
+        "provider_attempts": 1,
+        "http_status": 200,
+        "elapsed_ms": 200,
+        "hierarchy_verified": True,
+        "sanitizer": "allow",
+        "sentences": [1, 1],
+    }
+    second = {**first, "synthetic_case": "expenses"}
+    with pytest.raises(ValueError, match="time"):
+        summary([first, second], proof=True)
+    second["utc"] = "2027-01-01T10:00:45+00:00"
+    assert summary([first, second], proof=True)["first_attempt_verified"] == 2
+    for wrong in ([2, 2], [0, 1], [True, 1], [1, 99], None):
+        with pytest.raises(ValueError, match="citation"):
+            summary([first, {**second, "sentences": wrong}], proof=True)

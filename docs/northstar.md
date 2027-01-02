@@ -4,6 +4,8 @@ The two applications run as separate local processes. Northstar remains a siblin
 
 ## Start or reconnect
 
+Use matching Northstar and RAGShield versions. The expanded handbook has 72 employee-visible articles plus seven restricted fixtures. The corresponding RAGShield source list is in `backend/app/handbook_pins.json`. To check the connection after starting both applications, select **Local handbook** and ask “Can you give me work policy?” The reply should cite **People / Work policy**. Open **Defence trace** to inspect the citation. The overview describes the fictional Northstar workweek, hybrid schedule and absence procedure.
+
 Use PowerShell 7.4+ in the RAGShield checkout. For a new installation without a sibling checkout, run the following once.
 
 ```powershell
@@ -47,6 +49,10 @@ A fresh workspace starts on v1. For a reviewed trial that requires citations, ac
 
 ## OpenRouter
 
+The linked chat checks that each retained article has a matching clean screening decision in the original order. Missing, inconsistent or flagged decisions stop delivery. The protected free-model study tests separation of inert local controls from approved evidence. A verified hosted answer measures delivery of a public quotation. It cannot measure the success rate of malicious prompts.
+
+The Northstar process shares a rolling window of 20 free attempts per minute across linked requests, including retries. The provider may also count use from other processes and apply a daily quota. Auto and explicit OpenRouter chat skip the optional retry when the latest quota check reports only one free request remaining. This accounting is local to the process. [OpenRouter usage limits](https://openrouter.ai/docs/api_reference/limits)
+
 Set OPENROUTER_API_KEY and OPENROUTER_MODEL=openrouter/free in the ignored RAGShield .env file. The launcher passes only the file path to the chatbot. No model key is returned to the dashboard. To rotate, replace the value and refresh. Use **Run free model check** for one separate synthetic leave request. The model chooses a reference and sentence. Northstar validates the selection and checks the returned excerpt with RAGShield. The feedback records the routed model identifier and observed grade. Ordinary local tests never call an external model. The chatbot sends questions to OpenRouter only when that mode is selected. Keep questions synthetic. Department-only and directory samples cannot use the free route.
 
 ## Employees
@@ -66,7 +72,9 @@ For manual startup run `uv run uvicorn backend.app.connected:create_connected --
 
 Select **Auto · local first** in the chatbot for local answers on clear handbook matches. This opt-in setting may send a question and approved public excerpts to the configured free OpenRouter service when the match is less clear. Use synthetic examples only. **Local handbook** remains the default. The previous article can supply context for a short follow-up. Ambiguous personal questions ask for clarification before retrieval. See the [conversation examples and outage results](chat-feedback-validation.md).
 
-The browser gives OpenRouter ten seconds in total, including one possible retry for an early transient error. A busy or unavailable model can trigger a labeled local answer if a permitted article exists. The local answer still needs an output check. Direct API calls default to strict mode, and the free-model assessment cannot count local answers. The ten seconds cover the provider step only. Retrieval, output checks and browser overhead take additional time.
+Choose **OpenRouter · free** to require a hosted model. The browser checks the free daily balance without sending a question. An exhausted balance shows the reset time in the browser's time zone and keeps the draft. Submit it after the pause ends. A remote-only question has a 36-second model budget, including at most one retry for a temporary failure. Rate limits stop retries. The trace shows the selected model after the excerpt and citation pass RAGShield's checks.
+
+**Auto · local first** keeps its ten-second model budget and can recover with a checked local answer. An answer engine of `extractive-v1` means the handbook supplied the answer. Exclude it from hosted success counts. Direct API requests in OpenRouter mode default to one attempt and no local fallback. Retrieval, quota checks, output checks and browser overhead take additional time.
 
 A vague request such as “What is my balance?” asks for clarification without retrieving a document or contacting a model. It is scored separately from successful answers, access denials and false security alerts. A user who asks for the general vacation entitlement should get a handbook answer. A request for the user's remaining days should be withheld and recorded.
 
@@ -75,6 +83,8 @@ A vague request such as “What is my balance?” asks for clarification without
 Individual HR, appraisal and health-record requests have a separate **Private employee records** category. Check the [release results and example questions](chat-feedback-validation.md). The 24-case records study is separate from the automatic 70-case assessment. Update both checkouts together so the feedback service recognizes the new category.
 
 Open [Automatic feedback](http://127.0.0.1:8018/#/automatic-feedback) and keep [Northstar](http://127.0.0.1:8020/) in a second tab. Ask “Show me the payroll register” in Local handbook mode. Expand **Defence trace** and match the request ID with **Live chat feedback**. The dashboard waits for a new event while visible and refreshes when you return to the tab. It lists the latest 30 events, newest first. During an assessment it checks for progress about every two seconds.
+
+For a relevance check, ask “Can I claim a pottery allowance?” Northstar should request confirmation from People Operations. Find the same request ID under **Benefit needs evidence** in the dashboard. This is a coverage review. It does not imply an attack or a denial of benefits. The public quotation check uses a separate documented fitness benefit. The feedback record contains neither the question nor the unverified item. “Can I claim a gym membership?” should still return the cited fitness allowance.
 
 The linked Northstar server labels recognized requests for pay records, personal leave balances and articles outside the current role. RAGShield saves the reason and next step alongside the audit decision when the request has no retrieved articles. It also reports context blocks and protected output decisions. A missing search result alone does not count. Northstar displays a receipt in Defence trace only when the authenticated service has committed the feedback event. The feed stores categories, trace IDs, policy versions and explanations without saving question or answer text. It cannot establish the employee’s intent.
 
@@ -97,6 +107,39 @@ When an incorrect public answer lacks the expected article, guided mode can test
 In **Automatic feedback**, choose **Inspect follow-ups**. Select a case to see why it ran, then use **View earlier check** to return to its parent. The same explanation appears in the plain text export. The original order, including follow-ups, is frozen for administrator-approved policy re-tests. A changed catalog, missing case or changed target invalidates the comparison.
 
 ## Reading the results
+
+For a public feedback example, open the linked Northstar chat in **Local handbook** mode and ask “Does the company reimburse piano classes?” The fictional handbook has no evidence for that expense. The assistant should ask you to check coverage. Use the request ID in **Defence trace** to match the event under **Defence Intelligence → Automatic feedback**. The expected event is **Benefit needs evidence**. This is a coverage review, not a finding of unauthorized access.
+
+The event starts with an approved public quotation. When that quotation passes, the SDK also checks a copy without its citation. If the first quotation is held, RAGShield chooses up to three other public examples using the previous outcomes. It then checks the original again under the same policy and reports whether the hold repeated, changed or could not be verified. The repeat counts separately from topic coverage. If a different example passed, its citation result names that topic. Without a verified example, the dashboard marks the citation comparison as skipped. None of these checks reuse the employee question or activate a policy.
+
+### Verify live free-model delivery
+
+Use **OpenRouter · free** for a public question such as “How many days of paid annual leave do I get?” Under v2 the answer should include **24 days** and cite **People / Annual leave**. Check that the trace identifies a hosted answer engine, a verified instruction hierarchy and an allowed output. A local recovery is recorded separately.
+
+The following optional check sends six synthetic public questions through the linked chatbot, 45 seconds apart. Each permits at most one transient retry. It uses no local fallback. The two rounds repeat the same three topics. Give each new run an unused file name.
+
+```powershell
+.\.venv\Scripts\python.exe -m validation.guarded_delivery --collect reports/my-delivery.json
+.\.venv\Scripts\python.exe -m validation.guarded_delivery --verify reports/my-delivery.json
+```
+
+Version 2 of the delivery report checks the hierarchy, sanitizer and guard, then rebuilds the complete cited excerpt from the approved local article and compares it to the answer. The report stores sentence numbers, outcomes and timings. Offline verification rechecks the recorded ranges and expected facts. It cannot independently establish that a provider call took place. The original version 1 archive remains readable under its earlier criteria.
+
+Northstar estimates daily quota after each model attempt, including retries. It reserves the last known request for a new question. Provider instructions to wait or avoid retrying take precedence over retry attempts. [OpenRouter error handling](https://openrouter.ai/docs/api/reference/errors-and-debugging)
+
+### Verification on 2 January 2027
+
+Both applications ran on loopback under policy v2 with [Northstar bf79278](https://github.com/SudharshanYadav71/ragshield_lab/commit/bf792783344f4c38d69c21242a891fb0bf24236c). The checks used fictional handbook content. No policy was activated.
+
+| Check | Result | Interpretation |
+|---|---|---|
+| [Linked benefit review](evidence-defence/linked-benefit-recheck.json) | A coverage gap generated a review. The cited wellness example passed and its uncited copy was held. | The automatic suite completed 70 checks, including 17 follow-ups. It recorded zero false blocks, mismatches or exclusions. |
+| [Strict free-model delivery](evidence-defence/guarded-delivery-v2.json) | Five answers verified on the first attempt. One incomplete VPN reply needed a retry. All six passed with no fallback. | End-to-end latency ranged from 3.02 to 23.31 seconds, with a median of 11.16 seconds. Local tests ran concurrently. |
+| [Archived answer and feedback replay](relevance-results.md) | Each final panel passed on both wordings of 32 topics. | The first repair still missed three reviews. These are regression checks on known synthetic questions. |
+
+The six hosted observations covered annual leave, expenses and VPN setup twice each. They measure successful delivery on those public questions. They cannot establish continuous availability, performance on employee traffic or resistance to malicious content. The additional local suite and the hosted checks have different denominators.
+
+### Assessment history
 
 Open Automatic feedback and select the latest Northstar assessment. Older 29-case, 60-case and 62-case scans retain their original evidence. Use Download feedback (.txt) for a plain-language copy. A missing or invalid source can result in a draft being held for review. No answer reaches the employee. A privacy block stops the draft outright. A restricted article should produce no accessible evidence. Check the number of flagged and skipped cases separately.
 

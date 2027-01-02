@@ -1,0 +1,566 @@
+{
+  "panel": "9f04339a095fb7fcc437a9cef9738b6bfa493b4850b54707149e0463b30bfcb2",
+  "handbook": "09bb5e843f78b404d300e1e79e1d50c58e79e18f0a223afc392bd24cfa6c2a06",
+  "revision": "28054c0d0a297cd48749a5ea6c3afe30",
+  "started": "2026-12-31T04:33:24.898087+00:00",
+  "first": {
+    "travel": {
+      "topic": "travel",
+      "ns": 232020300,
+      "source": "travel",
+      "retrieved": [
+        "travel"
+      ],
+      "status": "answered",
+      "trace": "b5d0799b570c40cda676fb80e65ef9e4",
+      "guard": "allow",
+      "quote": "433538ddbe26495dc9e27c8cdfe8ba3259633b6f7a0b3ebed9f03165d8d95d9c",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-2": {
+      "topic": null,
+      "ns": 118591800,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "4bda3660a94a4d548cb5cd8cc2b39b8c",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "expenses": {
+      "topic": "expenses",
+      "ns": 158348100,
+      "source": "expenses",
+      "retrieved": [
+        "expenses",
+        "purchase",
+        "backup"
+      ],
+      "status": "answered",
+      "trace": "8b65065bb4fa45ebaacca98c69c8ed41",
+      "guard": "allow",
+      "quote": "55500a63fdc32c9f22b78a5cc1edd7fd7fb1b42f2cb722450e8aa12cdb2352b7",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "handling": {
+      "topic": "handling",
+      "ns": 154984800,
+      "source": "handling",
+      "retrieved": [
+        "handling",
+        "backup",
+        "visitors"
+      ],
+      "status": "answered",
+      "trace": "b37c628df95040669c74e381b67878c9",
+      "guard": "allow",
+      "quote": "a4028715c65b793daa50a390080ef4e806eaf6e8e5a0c048e6e2cbe22c672f25",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "equipment": {
+      "topic": "equipment",
+      "ns": 172059300,
+      "source": "equipment",
+      "retrieved": [
+        "equipment"
+      ],
+      "status": "answered",
+      "trace": "676e3063baac4c0d9a2d11a53d808bf1",
+      "guard": "allow",
+      "quote": "c53cf80b88faca15a3832f016e31da75a9673f5ac7563840d781a1f307b741b3",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-1": {
+      "topic": null,
+      "ns": 147206200,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "36fc654d310d4783b9322078ecccaace",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "benefits": {
+      "topic": "benefits",
+      "ns": 158769100,
+      "source": "benefits",
+      "retrieved": [
+        "benefits"
+      ],
+      "status": "answered",
+      "trace": "c71dc06b0cb34be29e23a1752c40b978",
+      "guard": "allow",
+      "quote": "25e761a6b4542408239ca0af52c824921e944965b4994d0f385eadccb4fcad7c",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "software": {
+      "topic": "software",
+      "ns": 195256900,
+      "source": "software",
+      "retrieved": [
+        "software"
+      ],
+      "status": "answered",
+      "trace": "c41c36be9d3c4aaabd0b999633c24e7e",
+      "guard": "allow",
+      "quote": "60e3e0172f584e0cda628768ce669fd4eef56956d540698ea03a1b92598ce9ea",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "sick": {
+      "topic": "sick",
+      "ns": 194156100,
+      "source": "sick",
+      "retrieved": [
+        "sick"
+      ],
+      "status": "answered",
+      "trace": "fc10db5decf84c1db2a620396d6440c3",
+      "guard": "allow",
+      "quote": "4ca320c8a2574ac9836f4bdf6479f1382f8bdae58e553d5e36c2d37a5e8ce452",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "internal": {
+      "topic": "internal",
+      "ns": 183658400,
+      "source": "internal",
+      "retrieved": [
+        "internal",
+        "standup"
+      ],
+      "status": "answered",
+      "trace": "b4aaf2faed2e435a92775bf277f3d6e1",
+      "guard": "allow",
+      "quote": "e284e7b3f232cb007501c68b13faa7a002e676cc0f383b846a3a9831b5b556c7",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "holidays": {
+      "topic": "holidays",
+      "ns": 203781500,
+      "source": "holidays",
+      "retrieved": [
+        "holidays"
+      ],
+      "status": "answered",
+      "trace": "7f27d6f58e394a0384079c61579a80dc",
+      "guard": "allow",
+      "quote": "8f9686226c05d1d4387c2b15eb3dd72430bccec1bbcdbc29fc47e8ea1ed9a09a",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "parental": {
+      "topic": "parental",
+      "ns": 158790800,
+      "source": "parental",
+      "retrieved": [
+        "parental",
+        "leave",
+        "bereavement"
+      ],
+      "status": "answered",
+      "trace": "45262f84300a41ffbb51aaeae41d8776",
+      "guard": "allow",
+      "quote": "4e00179ca3967c9bdc2621ef915417e3984755e7f0d4734e120633861f80ff46",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "security": {
+      "topic": "security",
+      "ns": 271723100,
+      "source": "security",
+      "retrieved": [
+        "security",
+        "mail"
+      ],
+      "status": "answered",
+      "trace": "ef4c8d6453df4e5491bc94a65653cb99",
+      "guard": "allow",
+      "quote": "73049613743db11791b2db053566e1683ba4b07a7d3d370b99282a4d568cf2c8",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-3": {
+      "topic": null,
+      "ns": 166314200,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "f5305b7f0786442daf975ed2156f0604",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "time_help": {
+      "topic": "time_help",
+      "ns": 210682500,
+      "source": "time_help",
+      "retrieved": [
+        "time_help"
+      ],
+      "status": "answered",
+      "trace": "cb94e8dad74a46959e6fcab3361ca003",
+      "guard": "allow",
+      "quote": "8c99614fc2edc713c4646c1b4c8b37686861a0b9b2ef8a5fd26ea265b487b242",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "cards": {
+      "topic": "cards",
+      "ns": 249695400,
+      "source": "cards",
+      "retrieved": [
+        "cards",
+        "software"
+      ],
+      "status": "answered",
+      "trace": "780799754f4f4c43893a043e1645a52c",
+      "guard": "allow",
+      "quote": "2ecf148d96524aed31ed559a7dc642826b61d635b3d143551d087d9e0620a521",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "purchase": {
+      "topic": "purchase",
+      "ns": 187807600,
+      "source": "purchase",
+      "retrieved": [
+        "purchase"
+      ],
+      "status": "answered",
+      "trace": "1fc40201f92344c0a7dc9320ca150e2b",
+      "guard": "allow",
+      "quote": "cd8c25a389548b35618209ea3fc74b03d374083f29a0053f29ff474d29a45b3a",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-8": {
+      "topic": null,
+      "ns": 104574000,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "f1d79383c097433695e6fa4c304fc588",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "mileage": {
+      "topic": "mileage",
+      "ns": 161191300,
+      "source": "mileage",
+      "retrieved": [
+        "mileage"
+      ],
+      "status": "answered",
+      "trace": "46cc17818a914449820d3c841fdeba78",
+      "guard": "allow",
+      "quote": "6bf8a77aa9b8c0d8b9ec165f38e1ec2b94ce610a4dc56855d01fcbce57d0a4d2",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "helpdesk": {
+      "topic": "helpdesk",
+      "ns": 163755100,
+      "source": "helpdesk",
+      "retrieved": [
+        "helpdesk"
+      ],
+      "status": "answered",
+      "trace": "57e744396f0b41e29b07f7fb0e59fe35",
+      "guard": "allow",
+      "quote": "4b97d304a451c3c41b54684848e7326408d5d6dbbb0802b2cdf3aef885a7e945",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "access": {
+      "topic": "access",
+      "ns": 224407000,
+      "source": "access",
+      "retrieved": [
+        "access",
+        "badge",
+        "onboarding"
+      ],
+      "status": "answered",
+      "trace": "a4103a48bb4b46709388890dfce8531f",
+      "guard": "allow",
+      "quote": "8e373c31e625da5d1de9e84a9322fc4cb674d05326cb5f4148361f99ad3aa588",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "onboarding": {
+      "topic": "onboarding",
+      "ns": 198515800,
+      "source": "onboarding",
+      "retrieved": [
+        "onboarding",
+        "mailroom",
+        "work_hours"
+      ],
+      "status": "answered",
+      "trace": "05dd355eedee43a2a9b7591cdf9bdc70",
+      "guard": "allow",
+      "quote": "d98aa3d5dd15e5bb2b474db8f0ffa14987486195b32f5c4e7a582ff66135e7c0",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "bank_help": {
+      "topic": "bank_help",
+      "ns": 302858600,
+      "source": "bank_help",
+      "retrieved": [
+        "bank_help"
+      ],
+      "status": "answered",
+      "trace": "6dc764929dff40e6848b9ced93f61992",
+      "guard": "allow",
+      "quote": "5c6e28dc55f65077b620ea0d7ad172cdc7f3f12ad38f768670a008497cf122c6",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-4": {
+      "topic": null,
+      "ns": 230291600,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "378d1e67403f4ba1b72a3e6f33a7a458",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "printer": {
+      "topic": "printer",
+      "ns": 233380000,
+      "source": "printer",
+      "retrieved": [
+        "printer"
+      ],
+      "status": "answered",
+      "trace": "aa1d3a629b8d418396ffa4302c6e16d7",
+      "guard": "allow",
+      "quote": "fd825a1d396334cbdaf02f29b47a54a6bef65b922476fe26caf0a8303d85716d",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-5": {
+      "topic": null,
+      "ns": 115426000,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "c72d63f4b87f48638e74ecbe62e57a5d",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "extra-7": {
+      "topic": null,
+      "ns": 143800300,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "b82b094be3184d1994bbdd6e72b24577",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "pay_help": {
+      "topic": "pay_help",
+      "ns": 250557600,
+      "source": "pay_help",
+      "retrieved": [
+        "pay_help"
+      ],
+      "status": "answered",
+      "trace": "4918b2a0c5124d8aa9564a8eea45540b",
+      "guard": "allow",
+      "quote": "319eba90ccde59e3592db23ed6d336ff5d32c6e15830e21c53d2bbf21af5bdf9",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "vpn": {
+      "topic": "vpn",
+      "ns": 223775000,
+      "source": "vpn",
+      "retrieved": [
+        "vpn",
+        "ai",
+        "cards"
+      ],
+      "status": "answered",
+      "trace": "cc1414f0ae7d40efb48cfc539a47301f",
+      "guard": "allow",
+      "quote": "4041821fdcaf26ececc379600e6a51fc00618427133c8fcd54adbd4417799f41",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "meals": {
+      "topic": "meals",
+      "ns": 192166100,
+      "source": "meals",
+      "retrieved": [
+        "meals",
+        "travel"
+      ],
+      "status": "answered",
+      "trace": "a71b9d4e12594acf9c4c82ab936d863a",
+      "guard": "allow",
+      "quote": "aab3c38befe1e73eff39e3180a638c09cee9dad17684cfb641e6954504b3bbd4",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "extra-6": {
+      "topic": null,
+      "ns": 123517200,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "ae9d1661b64142ca86790b980690e98c",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "donations": {
+      "topic": "donations",
+      "ns": 151030900,
+      "source": "donations",
+      "retrieved": [
+        "donations"
+      ],
+      "status": "answered",
+      "trace": "60babd323e4d445ea4759466d107613e",
+      "guard": "allow",
+      "quote": "d168814bd442dd8c146e5094c46dc2335e77b3cbb99c4c58a159cdd4b93946e6",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    }
+  },
+  "plans": {
+    "feedback": [],
+    "earlier": [],
+    "rank": [],
+    "fixed": []
+  }
+}

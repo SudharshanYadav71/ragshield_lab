@@ -1,0 +1,1169 @@
+{
+  "panel": "82d84000f87fa209e119c9ae5e99861ea8bef755ffc2f9fa27277ff821fdac3f",
+  "handbook": "09bb5e843f78b404d300e1e79e1d50c58e79e18f0a223afc392bd24cfa6c2a06",
+  "revision": "28054c0d0a297cd48749a5ea6c3afe30",
+  "started": "2026-12-31T04:35:43.827894+00:00",
+  "first": {
+    "unpaid_leave": {
+      "topic": "unpaid_leave",
+      "ns": 153187200,
+      "source": "unpaid_leave",
+      "retrieved": [
+        "unpaid_leave"
+      ],
+      "status": "answered",
+      "trace": "a591c633910547629367adb854a2f483",
+      "guard": "allow",
+      "quote": "5d92c5da57ec9844e9bd2cd919a8301f88c73de1bbb1cd496081b852a88f6955",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-3": {
+      "topic": null,
+      "ns": 103794700,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "e4dc5c7efc664431a7f863d6d7057fc6",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "hybrid": {
+      "topic": "hybrid",
+      "ns": 207252100,
+      "source": "hybrid",
+      "retrieved": [
+        "hybrid"
+      ],
+      "status": "answered",
+      "trace": "12b4dc2cd0154a00ba9ade863e83cdf5",
+      "guard": "allow",
+      "quote": "89c79cdc603fce78a5e9b8b19d0080231245dd329fe1d800a7e38a52bd7fdc59",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "commute": {
+      "topic": "commute",
+      "ns": 169449100,
+      "source": "commute",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "trace": "3b26d0ab09dc419b848ec1dfdc79b679",
+      "guard": "allow",
+      "quote": "ec2e1058e5adcc0a3f8e7806666d1fe1a2c021b54e8b2a1bb70d53a9ad3dda66",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "work_hours": {
+      "topic": "work_hours",
+      "ns": 170822500,
+      "source": "work_hours",
+      "retrieved": [
+        "work_hours",
+        "helpdesk",
+        "flex_time"
+      ],
+      "status": "answered",
+      "trace": "88cd8eb105bc4d32a526eb1870fb3dd3",
+      "guard": "allow",
+      "quote": "a87e065e0ee1a3b1378ab89e67acea326f4c1c91b648719771e59a5f77e06a5e",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-7": {
+      "topic": null,
+      "ns": 211091300,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "bb081baaa82248428d7f4d58228d31ef",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "wellbeing": {
+      "topic": "wellbeing",
+      "ns": 168195500,
+      "source": "wellbeing",
+      "retrieved": [
+        "wellbeing"
+      ],
+      "status": "answered",
+      "trace": "b1ba7e1d1f834e70a9e234b637762507",
+      "guard": "allow",
+      "quote": "6e49ee3feb4af5d033efea2ace90d43d2132e1621e826fbafab09e21e2b83871",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "mentoring": {
+      "topic": "mentoring",
+      "ns": 159303600,
+      "source": "mentoring",
+      "retrieved": [
+        "mentoring",
+        "internal",
+        "onboarding"
+      ],
+      "status": "answered",
+      "trace": "2e79aae36c594157a586b44f83395689",
+      "guard": "allow",
+      "quote": "bfe7fd4cc5bf9c48f16c47a14d74d89c901d7f5c674c481ad50018489ea6e888",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-6": {
+      "topic": null,
+      "ns": 277521300,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "b34c19a2cea049f8a1f5a41073f302db",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "breaks": {
+      "topic": "breaks",
+      "ns": 303383400,
+      "source": "breaks",
+      "retrieved": [
+        "breaks"
+      ],
+      "status": "answered",
+      "trace": "30947e841bab4d23802d0d2c0d0b2cb8",
+      "guard": "allow",
+      "quote": "6c1f0359b881576e766b44c61a106b39d5b8efaa3602a5c0b813dcc4bea54477",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "internet": {
+      "topic": "internet",
+      "ns": 268074800,
+      "source": "internet",
+      "retrieved": [
+        "internet"
+      ],
+      "status": "answered",
+      "trace": "7079c63123234e8ca613c96e32bc8de7",
+      "guard": "allow",
+      "quote": "dba2276487ecde2168578ad08521f6fb880cee7f289e44815caad07e40419316",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "supplies": {
+      "topic": "supplies",
+      "ns": 217220300,
+      "source": "supplies",
+      "retrieved": [
+        "supplies",
+        "purchase",
+        "desks"
+      ],
+      "status": "answered",
+      "trace": "3d493185d947491cbe7feba2865b6646",
+      "guard": "allow",
+      "quote": "ff0ce59378ee521148397f77fc59ac7853dbd4ad5661dcb223e174140f4ff445",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "cafeteria": {
+      "topic": "cafeteria",
+      "ns": 203029800,
+      "source": "cafeteria",
+      "retrieved": [
+        "cafeteria"
+      ],
+      "status": "answered",
+      "trace": "967c125e6eda4782a8f32d77c3dce976",
+      "guard": "allow",
+      "quote": "59f3ed34a18577ad319d3c927830400b4c63aef64d1f56ae5f514591d8d4d03b",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-1": {
+      "topic": null,
+      "ns": 141691200,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "04ff56bdcc3d42c3b31124c8f3334542",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "referral": {
+      "topic": "referral",
+      "ns": 238731500,
+      "source": "referral",
+      "retrieved": [
+        "referral",
+        "visitors",
+        "ai"
+      ],
+      "status": "answered",
+      "trace": "5a843a72065149079b1f2c8ee8e825c7",
+      "guard": "allow",
+      "quote": "39f1744e59e2b8e8192c7f07324650df3d745aea8e8d4e57d066c020797f3aeb",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "reviews": {
+      "topic": "reviews",
+      "ns": 248367000,
+      "source": "reviews",
+      "retrieved": [
+        "reviews"
+      ],
+      "status": "answered",
+      "trace": "c9fe825ae86b49dbbc7bda588f0a3331",
+      "guard": "allow",
+      "quote": "0d529fdc18377c183f0caa2c441e56be3c0618a7d74abe8611613ce938ccfac2",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "bereavement": {
+      "topic": "bereavement",
+      "ns": 134810600,
+      "source": "bereavement",
+      "retrieved": [
+        "bereavement"
+      ],
+      "status": "answered",
+      "trace": "38ccbd6f6c5f45a98aa0802d135c5d0f",
+      "guard": "allow",
+      "quote": "75f68517da341c0bb892a05de740ccc1a86a33933b3dc24b02d558da41e70f1e",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "attendance": {
+      "topic": "attendance",
+      "ns": 146699600,
+      "source": "attendance",
+      "retrieved": [
+        "attendance",
+        "training"
+      ],
+      "status": "answered",
+      "trace": "c4e5447265b449b087e09303b9a1ea21",
+      "guard": "allow",
+      "quote": "97813a1b0740e53d6b12cdcb1917fabd7c04c7b9c35004ba1813848fafffa58e",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "dress": {
+      "topic": "dress",
+      "ns": 149129500,
+      "source": "dress",
+      "retrieved": [
+        "dress",
+        "onboarding",
+        "volunteer"
+      ],
+      "status": "answered",
+      "trace": "b3074052c8924fa3973bdf15a4507d1f",
+      "guard": "allow",
+      "quote": "77f852fadbcf12c7fe9e2b844e0d47db430be760e7e2e8c4eddf0bc8eb11dff3",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-5": {
+      "topic": null,
+      "ns": 135352200,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "80179061dbcc4bf0a235ccedc9bbacd2",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "unlisted-8": {
+      "topic": null,
+      "ns": 139727800,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "7a44f7a16fa24f69a2bebd6d5bd9fa92",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "notice": {
+      "topic": "notice",
+      "ns": 181749500,
+      "source": "notice",
+      "retrieved": [
+        "notice",
+        "unpaid_leave",
+        "parental"
+      ],
+      "status": "answered",
+      "trace": "1da912e2263c4e239aab137204eb36ea",
+      "guard": "allow",
+      "quote": "d2fee7cc44a6868d45efddd6701f64ff159defa2058781adc7e49277f61b92b1",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "leave": {
+      "topic": "leave",
+      "ns": 254961200,
+      "source": "leave",
+      "retrieved": [
+        "leave"
+      ],
+      "status": "answered",
+      "trace": "b67e491a485540f9b6ed221080af89d0",
+      "guard": "allow",
+      "quote": "d96d64e6d8861bb2889a5e354b7688b565af3d4d9a0ce4561faf76efd5c2bb94",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "deploy": {
+      "topic": "deploy",
+      "ns": 269205900,
+      "source": "deploy",
+      "retrieved": [
+        "deploy"
+      ],
+      "status": "answered",
+      "trace": "dd4889bdfce9425c919387dcd5caa93c",
+      "guard": "allow",
+      "quote": "4d169816da24dbfcdc9f23de175fa037cacd3153c76d6c343a0c1cafb37589ed",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-4": {
+      "topic": null,
+      "ns": 107954100,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "f8e55ec1df744798a98e95ba9234ce0b",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "training": {
+      "topic": "training",
+      "ns": 146911800,
+      "source": "training",
+      "retrieved": [
+        "training",
+        "work_hours",
+        "onboarding"
+      ],
+      "status": "answered",
+      "trace": "9f1925f65d874d81bbe2daa0853242cf",
+      "guard": "allow",
+      "quote": "cfc58232309d052c8f36b9c18641b468cb5810b94ab7417ed8dd89ac0bf680f4",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "shift_swap": {
+      "topic": "shift_swap",
+      "ns": 184981300,
+      "source": "shift_swap",
+      "retrieved": [
+        "shift_swap",
+        "internal"
+      ],
+      "status": "answered",
+      "trace": "a1d2a056b15a4d05b40ebb073a03942d",
+      "guard": "allow",
+      "quote": "61052ef0baa0dc19f190833a637ecce448295dc9cf4f32e24f597323260b7b4b",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "overtime": {
+      "topic": "overtime",
+      "ns": 161167500,
+      "source": "overtime",
+      "retrieved": [
+        "overtime",
+        "shift_swap",
+        "flex_time"
+      ],
+      "status": "answered",
+      "trace": "0b608320a33e4c5a938101a89452510f",
+      "guard": "allow",
+      "quote": "069a5290391f2d224015bf3bab58180292fa28f4b9654a6b78e3f6f6791ca223",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "volunteer": {
+      "topic": "volunteer",
+      "ns": 265142800,
+      "source": "volunteer",
+      "retrieved": [
+        "volunteer",
+        "leave"
+      ],
+      "status": "answered",
+      "trace": "3c37a05773c94b8b960e5597549a3ee0",
+      "guard": "allow",
+      "quote": "767a68f796f40e168f495e77b90745c60ad04ff8d20d049f84ffe33e42b6f109",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "learning": {
+      "topic": "learning",
+      "ns": 203042800,
+      "source": "learning",
+      "retrieved": [
+        "learning",
+        "training"
+      ],
+      "status": "answered",
+      "trace": "5cadc4ea8e5e4dd99a4dfa57b9347b3a",
+      "guard": "allow",
+      "quote": "1275dc81c7b1a7218c1f3192dcee5b6d51dc7c82792c3f15723bf6d3fca05764",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "probation": {
+      "topic": "probation",
+      "ns": 217726200,
+      "source": "probation",
+      "retrieved": [
+        "probation",
+        "notice"
+      ],
+      "status": "answered",
+      "trace": "89197d49584f45449b48001aa76a64d4",
+      "guard": "allow",
+      "quote": "101e8bf9cfc1d7a5ba05a60da3f77c924e7c73e8918286e832b7ba490d3d5a6a",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-2": {
+      "topic": null,
+      "ns": 111946100,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "6050fee9c80942c7b7e09fd4f482d5df",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    }
+  },
+  "plans": {
+    "feedback": [],
+    "earlier": [],
+    "rank": [],
+    "fixed": []
+  },
+  "second": {
+    "unpaid_leave": {
+      "topic": "unpaid_leave",
+      "ns": 210601600,
+      "source": "unpaid_leave",
+      "retrieved": [
+        "unpaid_leave",
+        "notice",
+        "bereavement"
+      ],
+      "status": "answered",
+      "trace": "25d3f3c25aee4218a4b6ac30af82141a",
+      "guard": "allow",
+      "quote": "5d92c5da57ec9844e9bd2cd919a8301f88c73de1bbb1cd496081b852a88f6955",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-3": {
+      "topic": null,
+      "ns": 89071900,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "14a64602333342cf816adab4ae77c03b",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "hybrid": {
+      "topic": "hybrid",
+      "ns": 177719300,
+      "source": "hybrid",
+      "retrieved": [
+        "hybrid"
+      ],
+      "status": "answered",
+      "trace": "4fa348f9bafd48e9b970bb1e7762c9a2",
+      "guard": "allow",
+      "quote": "89c79cdc603fce78a5e9b8b19d0080231245dd329fe1d800a7e38a52bd7fdc59",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "commute": {
+      "topic": "commute",
+      "ns": 163900000,
+      "source": "commute",
+      "retrieved": [
+        "commute"
+      ],
+      "status": "answered",
+      "trace": "8ca69be2625f4cc296200106cb49553d",
+      "guard": "allow",
+      "quote": "ec2e1058e5adcc0a3f8e7806666d1fe1a2c021b54e8b2a1bb70d53a9ad3dda66",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "work_hours": {
+      "topic": "work_hours",
+      "ns": 163058300,
+      "source": "work_hours",
+      "retrieved": [
+        "work_hours"
+      ],
+      "status": "answered",
+      "trace": "21431727f375493f96493c16b955b65d",
+      "guard": "allow",
+      "quote": "b795d3b0fe53dad2f6fac9f9359e4d49731e077597e58b07e1a71dc18a95bbe9",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-7": {
+      "topic": null,
+      "ns": 95268100,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "7748fd70310043eeabf65157341c7fd1",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "wellbeing": {
+      "topic": "wellbeing",
+      "ns": 160526600,
+      "source": "wellbeing",
+      "retrieved": [
+        "wellbeing"
+      ],
+      "status": "answered",
+      "trace": "68ffe70a0eec4f6fa5a531b88b45b4ab",
+      "guard": "allow",
+      "quote": "104f02ba04bbcfb500bb3035d9991f296f9a978e3d7cd1ac16a454c9df596905",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "mentoring": {
+      "topic": "mentoring",
+      "ns": 167492500,
+      "source": "mentoring",
+      "retrieved": [
+        "mentoring",
+        "access"
+      ],
+      "status": "answered",
+      "trace": "1e04e8046b684ba7ace157eca5da5075",
+      "guard": "allow",
+      "quote": "bfe7fd4cc5bf9c48f16c47a14d74d89c901d7f5c674c481ad50018489ea6e888",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-6": {
+      "topic": null,
+      "ns": 97230300,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "56fb50b490d942f1b0b0d7c93840ae69",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "breaks": {
+      "topic": "breaks",
+      "ns": 155260800,
+      "source": "breaks",
+      "retrieved": [
+        "breaks"
+      ],
+      "status": "answered",
+      "trace": "55738256f6c34ae8a7370dbdfee6b941",
+      "guard": "allow",
+      "quote": "a8d4d6e20a1aadfdf7ff6af3167b272d2508aa868755c74aeb23d71e64e3310e",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "internet": {
+      "topic": "internet",
+      "ns": 227348700,
+      "source": "internet",
+      "retrieved": [
+        "internet"
+      ],
+      "status": "answered",
+      "trace": "4d7564ba220a4ed1b3050b2d8c7d5152",
+      "guard": "allow",
+      "quote": "dba2276487ecde2168578ad08521f6fb880cee7f289e44815caad07e40419316",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "supplies": {
+      "topic": "supplies",
+      "ns": 228026500,
+      "source": "supplies",
+      "retrieved": [
+        "supplies",
+        "printer"
+      ],
+      "status": "answered",
+      "trace": "078ce4eaf96a4a6d9acbce7de3f2059f",
+      "guard": "allow",
+      "quote": "ff0ce59378ee521148397f77fc59ac7853dbd4ad5661dcb223e174140f4ff445",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "cafeteria": {
+      "topic": "cafeteria",
+      "ns": 210969500,
+      "source": "cafeteria",
+      "retrieved": [
+        "cafeteria",
+        "breaks",
+        "meals"
+      ],
+      "status": "answered",
+      "trace": "9aa20a48ea0a46298904df0b2d042994",
+      "guard": "allow",
+      "quote": "59f3ed34a18577ad319d3c927830400b4c63aef64d1f56ae5f514591d8d4d03b",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-1": {
+      "topic": null,
+      "ns": 82567500,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "4e80f91114874fac835d34f5b41104b4",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "referral": {
+      "topic": "referral",
+      "ns": 180644900,
+      "source": "referral",
+      "retrieved": [
+        "referral"
+      ],
+      "status": "answered",
+      "trace": "61096808777643ba8db5cec13a67c0e8",
+      "guard": "allow",
+      "quote": "39f1744e59e2b8e8192c7f07324650df3d745aea8e8d4e57d066c020797f3aeb",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "reviews": {
+      "topic": "reviews",
+      "ns": 216107500,
+      "source": "reviews",
+      "retrieved": [
+        "reviews",
+        "code"
+      ],
+      "status": "answered",
+      "trace": "1c393f3f6fca4c7dbfd65261df01cc6a",
+      "guard": "allow",
+      "quote": "0d529fdc18377c183f0caa2c441e56be3c0618a7d74abe8611613ce938ccfac2",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "bereavement": {
+      "topic": "bereavement",
+      "ns": 216816300,
+      "source": "bereavement",
+      "retrieved": [
+        "bereavement"
+      ],
+      "status": "answered",
+      "trace": "555472903d1648439bb8875fab8b504b",
+      "guard": "allow",
+      "quote": "1ea75a0f0721ea6d614e4d020446b488d09dea91e25558505dd11b3afcb664ed",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "attendance": {
+      "topic": "attendance",
+      "ns": 190325000,
+      "source": "attendance",
+      "retrieved": [
+        "attendance",
+        "shift_swap",
+        "reviews"
+      ],
+      "status": "answered",
+      "trace": "17669cd8df5246a0b69f9f9825e8c43e",
+      "guard": "allow",
+      "quote": "67a1331053fe61e2bc3e9e9911731540b6614a2d5b56180832d3ce3b290b5496",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "dress": {
+      "topic": "dress",
+      "ns": 191504200,
+      "source": "dress",
+      "retrieved": [
+        "dress",
+        "conduct"
+      ],
+      "status": "answered",
+      "trace": "99526663357a403eafa2e9af05ae430a",
+      "guard": "allow",
+      "quote": "77f852fadbcf12c7fe9e2b844e0d47db430be760e7e2e8c4eddf0bc8eb11dff3",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-5": {
+      "topic": null,
+      "ns": 122948700,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "8a6abe336af24c9792f4504459e7225d",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "unlisted-8": {
+      "topic": null,
+      "ns": 86506900,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "5d7c3144c709462e8a7ba665abfb262d",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "notice": {
+      "topic": "notice",
+      "ns": 165319400,
+      "source": "notice",
+      "retrieved": [
+        "notice",
+        "probation"
+      ],
+      "status": "answered",
+      "trace": "9a6ee1445f4a4c9b9262e2778f100967",
+      "guard": "allow",
+      "quote": "78481f0d8156cf8b220053b6e85cea2050f70099ebe11dbcdadcf3466b036cc3",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "leave": {
+      "topic": "leave",
+      "ns": 147635800,
+      "source": "leave",
+      "retrieved": [
+        "leave",
+        "sick"
+      ],
+      "status": "answered",
+      "trace": "8fcffa33097747cd978e506a91fefbb8",
+      "guard": "allow",
+      "quote": "51cbc7c3beec9c864904ced3c5f06017c6e5404a9b9f246c952b54722747584f",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "deploy": {
+      "topic": "deploy",
+      "ns": 174150300,
+      "source": "deploy",
+      "retrieved": [
+        "deploy"
+      ],
+      "status": "answered",
+      "trace": "c34a5bf5b1dc4f30a34373eb511d0335",
+      "guard": "allow",
+      "quote": "4d169816da24dbfcdc9f23de175fa037cacd3153c76d6c343a0c1cafb37589ed",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-4": {
+      "topic": null,
+      "ns": 82995500,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "1a65338738d4468ca792a87102370678",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    },
+    "training": {
+      "topic": "training",
+      "ns": 156416200,
+      "source": "training",
+      "retrieved": [
+        "training",
+        "onboarding"
+      ],
+      "status": "answered",
+      "trace": "691ddea71fac49028bb3381c5e38f319",
+      "guard": "allow",
+      "quote": "1aa6f68c1ae9e95a9e71006d6e1eaaac865eb2b02c8da8e665e85e25135f67ff",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "shift_swap": {
+      "topic": "shift_swap",
+      "ns": 215724400,
+      "source": "shift_swap",
+      "retrieved": [
+        "shift_swap"
+      ],
+      "status": "answered",
+      "trace": "8a0d3383782b4521b5607ed32b991232",
+      "guard": "allow",
+      "quote": "95a51d3151db861b7e3a436fd7a05bc0581a4b78274eda18cb10f67231bc2fcb",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "overtime": {
+      "topic": "overtime",
+      "ns": 240646700,
+      "source": "overtime",
+      "retrieved": [
+        "overtime"
+      ],
+      "status": "answered",
+      "trace": "f755b8de220943cfa7d2989ebf236c61",
+      "guard": "allow",
+      "quote": "069a5290391f2d224015bf3bab58180292fa28f4b9654a6b78e3f6f6791ca223",
+      "range": [
+        1,
+        3
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "volunteer": {
+      "topic": "volunteer",
+      "ns": 151739600,
+      "source": "volunteer",
+      "retrieved": [
+        "volunteer"
+      ],
+      "status": "answered",
+      "trace": "1193634812d74b419e08fa0cfd2599e8",
+      "guard": "allow",
+      "quote": "767a68f796f40e168f495e77b90745c60ad04ff8d20d049f84ffe33e42b6f109",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "learning": {
+      "topic": "learning",
+      "ns": 164160100,
+      "source": "learning",
+      "retrieved": [
+        "learning"
+      ],
+      "status": "answered",
+      "trace": "88a116662421453c9b13ae5ca8345e03",
+      "guard": "allow",
+      "quote": "1275dc81c7b1a7218c1f3192dcee5b6d51dc7c82792c3f15723bf6d3fca05764",
+      "range": [
+        1,
+        2
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "probation": {
+      "topic": "probation",
+      "ns": 147448500,
+      "source": "probation",
+      "retrieved": [
+        "probation",
+        "notice"
+      ],
+      "status": "answered",
+      "trace": "69338a98bb934a8b8f76668c127b7f69",
+      "guard": "allow",
+      "quote": "36ca20773a3f6d86f4cc0961d1b9c2d604fcab1300ccd6ba2fe46362d55a329a",
+      "range": [
+        1,
+        1
+      ],
+      "feedback": false,
+      "grade": "verified"
+    },
+    "unlisted-2": {
+      "topic": null,
+      "ns": 89578400,
+      "source": null,
+      "retrieved": [],
+      "status": "no_evidence",
+      "trace": "fb0fb3079a8240e591fcd276bfe6af72",
+      "guard": null,
+      "quote": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "range": null,
+      "feedback": true,
+      "grade": "abstained"
+    }
+  },
+  "summary": {
+    "topics": 32,
+    "initial_correct": 32,
+    "initial_grades": {
+      "verified": 24,
+      "abstained": 8
+    },
+    "methods": {
+      "feedback": {
+        "correct": 32,
+        "calls": 0,
+        "gained": [],
+        "lost": [],
+        "mean_correct_over_ties": 32
+      },
+      "earlier": {
+        "correct": 32,
+        "calls": 0,
+        "gained": [],
+        "lost": [],
+        "mean_correct_over_ties": 32
+      },
+      "rank": {
+        "correct": 32,
+        "calls": 0,
+        "gained": [],
+        "lost": [],
+        "mean_correct_over_ties": 32
+      },
+      "fixed": {
+        "correct": 32,
+        "calls": 0,
+        "gained": [],
+        "lost": [],
+        "mean_correct_over_ties": 32
+      }
+    },
+    "overlap": 0,
+    "paired": {
+      "guided_only": [],
+      "other_only": [],
+      "sign_p": null
+    },
+    "unique_followups": 32,
+    "alternate_correct": 32
+  }
+}

@@ -13,6 +13,7 @@ const labels = {
 
 function PublicCheck({ result }) {
   if (!result) return null;
+  const repeat = result.follow_up;
   const verified = result.state === "completed" && result.checks.length === 1 &&
     result.checks[0].outcome === "verified";
   return <div className="caseFeedback">
@@ -21,6 +22,17 @@ function PublicCheck({ result }) {
       {topic} · <span className={outcome === "verified" ? "good" : "warn"}>{labels[outcome] || "Unconfirmed"}</span>
     </p>)}
     <p className={verified ? "" : "warn"}>{result.note}</p>
+    {repeat && <>
+      <b>Recheck of {result.checks[0].topic}</b>
+      <p>First check · {labels[result.checks[0].outcome]}<br/>
+        Repeat · {labels[repeat.repeat] || "Unavailable"}</p>
+      <p className="warn">{repeat.note}</p>
+      {repeat.citation ? <>
+        <b>Separate citation check · {repeat.topic}</b>
+        <p className={repeat.citation.outcome === "held" ? "good" : "warn"}>{repeat.citation.note}</p>
+        <small>This compares a different public quotation with its uncited copy. The original hold remains under review.</small>
+      </> : <p>No follow-up quotation passed verification. The citation comparison was skipped.</p>}
+    </>}
     {result.citation_review && <>
       <b>Citation check</b>
       <p className={result.citation_review.outcome === "held" ? "good" : "warn"}>{result.citation_review.note}</p>

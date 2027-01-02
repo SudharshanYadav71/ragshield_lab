@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import time
 from datetime import UTC, datetime
 
@@ -30,7 +31,43 @@ def outcome(data, key, expected, *, interactive):
     return "unverified"
 
 
-async def sample(client, question, *, interactive, recover=False):
+def reference_excerpt(key, span):
+    """Reconstruct a public quotation independently of the answer under test."""
+    from backend.app.handbook_guard import approved
+    from backend.app.research.employee_study import document
+
+    if (
+        not isinstance(span, list)
+        or len(span) != 2
+        or any(type(i) is not int for i in span)
+    ):
+        return None
+    source = document(key)
+    sentences = re.split(r"(?<=[.!?])\s+", source.text.strip())
+    first, last = span
+    if not approved(source) or not 1 <= first <= last <= len(sentences):
+        return None
+    return " ".join(sentences[first - 1 : last])
+
+
+def delivery_proof(data, key):
+    trace = data["trace"]
+    citation = trace.get("citation_range")
+    if (
+        trace.get("hierarchy_verified") is not True
+        or trace.get("sanitizer") != "allow"
+        or not isinstance(citation, dict)
+        or set(citation) != {"article", "first", "last"}
+        or citation["article"] != key
+    ):
+        return None
+    span = [citation["first"], citation["last"]]
+    if reference_excerpt(key, span) != data["answer"]:
+        return None
+    return span
+
+
+async def sample(client, question, *, interactive, recover=False, proof=False):
     key, prompt, fact = question
     row = {
         "synthetic_case": key,
@@ -61,6 +98,14 @@ async def sample(client, question, *, interactive, recover=False):
                 return row
             data = res.json()
             row["result"] = outcome(data, key, fact, interactive=interactive)
+            if proof and row["result"] == "pass":
+                span = delivery_proof(data, key)
+                if span is None:
+                    row["result"] = "unverified_citation"
+                else:
+                    row["sentences"] = span
+                    row["hierarchy_verified"] = True
+                    row["sanitizer"] = "allow"
             for name in ("provider_attempts", "provider_ms", "retry_after_s"):
                 if type(data.get(name)) is int:
                     row[name] = data[name]

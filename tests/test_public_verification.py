@@ -91,6 +91,10 @@ def test_invalid_report_cannot_replace_evidence(field):
         "copy",
         "version",
         "malformed",
+        "missing_decision",
+        "unresolved_warning",
+        "mismatched_verdict",
+        "misordered_decisions",
         "permission",
         "hierarchy",
     ],
@@ -118,6 +122,14 @@ def test_linked_context_preserves_unicode_and_exact_messages(change):
         built["policy_version"] = "v1"
     elif change == "malformed":
         built["documents"] = [{}]
+    elif change == "missing_decision":
+        built["decisions"].pop()
+    elif change == "unresolved_warning":
+        built["decisions"][0]["detected"] = True
+    elif change == "mismatched_verdict":
+        built["decisions"][1]["action"] = "deny"
+    elif change == "misordered_decisions":
+        built["decisions"].reverse()
     elif change == "permission":
         request = request.model_copy(update={"roles": frozenset()})
     else:

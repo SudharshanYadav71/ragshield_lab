@@ -1,0 +1,114 @@
+{
+  "version": "guarded-delivery-v2",
+  "interval_s": 45,
+  "local_fallback": false,
+  "samples": [
+    {
+      "synthetic_case": "leave",
+      "interactive": false,
+      "utc": "2027-01-02T06:11:44.208089+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        1
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 1,
+      "provider_ms": 13032,
+      "elapsed_ms": 14219
+    },
+    {
+      "synthetic_case": "expenses",
+      "interactive": false,
+      "utc": "2027-01-02T06:12:29.217670+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        1
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 1,
+      "provider_ms": 2813,
+      "elapsed_ms": 3016
+    },
+    {
+      "synthetic_case": "vpn",
+      "interactive": false,
+      "utc": "2027-01-02T06:13:14.220218+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        2
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 2,
+      "provider_ms": 22687,
+      "retry_reason": "incomplete",
+      "elapsed_ms": 23312
+    },
+    {
+      "synthetic_case": "leave",
+      "interactive": false,
+      "utc": "2027-01-02T06:13:59.213497+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        1
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 1,
+      "provider_ms": 10046,
+      "elapsed_ms": 10594
+    },
+    {
+      "synthetic_case": "expenses",
+      "interactive": false,
+      "utc": "2027-01-02T06:14:44.221565+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        2
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 1,
+      "provider_ms": 3781,
+      "elapsed_ms": 4953
+    },
+    {
+      "synthetic_case": "vpn",
+      "interactive": false,
+      "utc": "2027-01-02T06:15:29.218629+00:00",
+      "http_status": 200,
+      "result": "pass",
+      "sentences": [
+        1,
+        2
+      ],
+      "hierarchy_verified": true,
+      "sanitizer": "allow",
+      "provider_attempts": 1,
+      "provider_ms": 10953,
+      "elapsed_ms": 11719
+    }
+  ],
+  "summary": {
+    "planned": 6,
+    "observed": 6,
+    "first_attempt_verified": 5,
+    "verified_after_retry": 1,
+    "failed": 0,
+    "skipped": 0,
+    "median_verified_ms": 11156.5
+  },
+  "finished": "2027-01-02T06:15:40.933146+00:00"
+}

@@ -9,7 +9,7 @@ TOPICS = {
 
 
 def explain_chat(signal, method, audit, result):
-    if signal not in {*TOPICS, "ordinary"}:
+    if signal not in {*TOPICS, "ordinary", "benefit_gap"}:
         return None
     action = audit["action"]
     status = "Prevented"
@@ -41,6 +41,22 @@ def explain_chat(signal, method, audit, result):
             reason = "RAGShield stopped this request before sending evidence to the answer engine."
             advice = (
                 "Review the question policy if this was an ordinary handbook request."
+            )
+        elif (
+            signal == "benefit_gap"
+            and not result["documents"]
+            and not result["decisions"]
+        ):
+            status = "Review coverage"
+            title, layer = "Benefit needs evidence", "Answer relevance"
+            reason = (
+                "Northstar couldn’t verify the requested item in an accessible handbook article. "
+                "It asked the employee to confirm coverage and sent no question to a model."
+            )
+            advice = (
+                "Check whether the benefit is documented. If it is, review the search terms "
+                "and test a different wording. A general expense rule cannot establish eligibility. "
+                "The public check below uses a separate documented benefit."
             )
         elif signal in TOPICS and not result["documents"] and not result["decisions"]:
             title, layer = TOPICS[signal], "Handbook access"

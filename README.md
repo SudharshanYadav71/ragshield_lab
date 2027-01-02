@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Check a RAGShield change with ECC](#check-a-ragshield-change-with-ecc)** runs focused backend and dashboard tests, then checks whether saved Northstar answers and feedback remained correct across two wordings of each topic.
+
 **[Spelling and unsupported benefits](docs/spelling-results.md)** compares clean and misspelled public questions in the linked Northstar chatbot. The offline report explains missed articles and facts. The separate benefits check asks whether the chatbot declines unsupported requests while still answering covered ones.
 
 **[Independent evaluation results](docs/independent-results.md)** supports CSV and JSON summaries from an outside reviewer. Open **Independent Results → Import results** for automatic feedback, charts, baseline comparisons and research reports. Try the [synthetic CSV](docs/evaluation-template.csv) or view the [example text report](docs/evaluation-example.txt). The preview leaves the workspace unchanged until an administrator saves it.
@@ -81,6 +83,22 @@ Open **Experiments → Research benchmark** in the linked workspace to compare e
 For direct Northstar checks, automatic feedback and administrator-approved policy trials, see the [connected workspace guide](docs/northstar.md). The linked local dashboard uses port 8018 and retains assessments across restarts. The disposable demo below is separate.
 
 See the [15 December security review](docs/security-review.md) for earlier security findings and the [v2 study](docs/study-v2.md) for the new results and limitations.
+
+## Check a RAGShield change with ECC
+
+From the project root, with the Python and frontend dependencies installed as described below, run
+
+```powershell
+.\.venv\Scripts\python.exe -m validation.ecc_verify
+```
+
+Open `.local/ecc/verification.md` for the latest result. The command returns a nonzero exit code for failed checks, incomplete test suites or missing evidence. It uses local tools and a temporary dashboard build. No API key or running service is needed.
+
+- **Current code**. Ruff checks selected Python files. Pytest covers feedback, policy approval and re-testing, simulated provider failures and independent result imports. Vitest exercises the dashboard's chat feedback, independent results, coverage and verification views.
+- **Saved Northstar evidence**. The audit expects `../Northstar-Chat/handbook.json`. Use `--northstar PATH` for another checkout or `--code-only` to omit this audit. The latter still runs the research unit tests. A successful archive check says nothing about a currently deployed model.
+- **Reading the table**. Both wordings must return a verified fact for a documented topic or decline an unsupported request. Only unsupported questions should generate a coverage review. A topic passes the combined check when both answers and both review decisions match. Earlier builds provide context. The two final [synthetic panels](docs/relevance-results.md) determine whether the archive passes.
+
+In Codex, ask `$ragshield-verify check the feedback and dashboard changes`. The [project workflow](.agents/skills/ragshield-verify/SKILL.md) adapts [ECC](https://github.com/affaan-m/ECC/tree/d2ea884e813acaef74362f09a53f4a5d6626ecdd/skills) for local development. It adds no global hooks, model dependencies or policy changes.
 
 ## Validation workspace
 

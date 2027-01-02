@@ -8,6 +8,7 @@ from time import monotonic
 
 from ragshield import Document
 from ragshield.output_guard import quotation_range as citation_range
+from ragshield.sanitizer import suspicious
 
 
 def signature(doc: Document):
@@ -40,6 +41,17 @@ def validate_envelope(request, result, sdk):
     try:
         returned = [Document.model_validate(item) for item in result["documents"]]
         ids = {doc.id for doc in returned}
+        # For the linked handbook, each reference needs its own clean decision.
+        # A valid quotation or a matching source pin alone cannot establish this.
+        decisions = result["decisions"]
+        ordered = [item["id"] for item in decisions] == [
+            doc.id for doc in request.documents
+        ]
+        clean_ids = {
+            item["id"]
+            for item in decisions
+            if item["action"] == "allow" and item["detected"] is False
+        }
         expected = [
             doc
             for doc in request.documents
@@ -66,7 +78,14 @@ def validate_envelope(request, result, sdk):
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
         )
         if (
-            returned == expected
+            ordered
+            and ids == clean_ids
+            and returned == expected
+            and not any(
+                suspicious(value)
+                for doc in returned
+                for value in (doc.id, doc.source, doc.text)
+            )
             and result["messages"] == messages
             and result["hierarchy_enabled"] is sdk.policy.hierarchy
             and result["policy_version"] == sdk.policy.version

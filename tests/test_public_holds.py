@@ -126,6 +126,51 @@ def test_citation_review_pairs_the_same_answer_without_changing_live_policy(
     assert "private details" not in json.dumps(result)
 
 
+def test_held_anchor_still_checks_a_different_verified_quote():
+    policy = study.BASE.model_copy(update={"sensitive_terms": ("payslip",)})
+    sdk = Defence(policy)
+    report = controls.related_check(sdk, "payroll")
+    follow = report["follow_up"]
+    assert follow["repeat"] == "filter_held"
+    assert follow["state"] == "reproduced"
+    assert follow["topic"] == next(
+        row["topic"] for row in report["checks"] if row["outcome"] == "verified"
+    )
+    assert follow["citation"]["outcome"] == "held"
+    assert "citation_review" not in report
+    assert "payslip" not in json.dumps(report).lower()
+    assert sdk.policy == policy
+
+
+@pytest.mark.parametrize("repeat", ["context_held", "verified", "error"])
+def test_no_eligible_public_control_is_inconclusive(monkeypatch, repeat):
+    calls = []
+
+    def check(sdk, item):
+        calls.append(item)
+        if len(calls) <= 4:
+            return "context_held"
+        if repeat == "error":
+            raise ValueError("private-details")
+        return repeat
+
+    monkeypatch.setattr(controls, "check", check)
+    report = controls.related_check(Defence(study.BASE), "personal")
+    assert len(calls) == 5 and calls[0] is calls[-1]
+    assert len(report["checks"]) == 4
+    follow = report["follow_up"]
+    assert (
+        follow["state"]
+        == {
+            "context_held": "reproduced",
+            "verified": "changed",
+            "error": "unavailable",
+        }[repeat]
+    )
+    assert "citation" not in follow and "topic" not in follow
+    assert "private-details" not in json.dumps(report)
+
+
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("RAGSHIELD_DB", str(tmp_path / "test.db"))
     monkeypatch.setenv("RAGSHIELD_TOKEN", "operator")
