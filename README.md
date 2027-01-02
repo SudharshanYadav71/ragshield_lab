@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Research Validation](docs/research-validation.md)** shows how to run autonomous public handbook checks, reproduce a four-method comparison, preview paired anonymous measurements and check the free OpenRouter route. Open [the dashboard](http://127.0.0.1:8018/#/research-validation) in the linked workspace.
+
 **[Check a RAGShield change with ECC](#check-a-ragshield-change-with-ecc)** runs focused backend and dashboard tests, then checks whether saved Northstar answers and feedback remained correct across two wordings of each topic.
 
 **[Spelling and unsupported benefits](docs/spelling-results.md)** compares clean and misspelled public questions in the linked Northstar chatbot. The offline report explains missed articles and facts. The separate benefits check asks whether the chatbot declines unsupported requests while still answering covered ones.

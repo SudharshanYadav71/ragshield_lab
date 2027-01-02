@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import handbook_guard
 from .api.dashboard import dashboard, serve
 from .api.evaluations import install as install_evaluations
+from .api.validation_lab import install as install_validation_lab
 from .core.auth import authorization
 from .core.boundary import Boundary
 from .core.health import install as install_health
@@ -163,6 +164,7 @@ def create_app(
         northstar,
     )
     validation_lock = asyncio.Lock()
+    install_validation_lab(router, store, northstar, validation_lock, defence, active)
     chat_evidence = handbook_guard.ChatEvidence()
     if northstar:
         from validation.live_defence import audit as audit_live

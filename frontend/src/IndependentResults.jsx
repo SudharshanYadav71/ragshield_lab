@@ -130,6 +130,7 @@ export default function IndependentResults({ api, admin, onSaved }) {
       <div className="erImport">
         <div>
           <h2><FileCheck size={18}/> Independent evaluation</h2>
+          <a href="#/research-validation">Review paired case results in Research Validation ↗</a>
           <p>Import anonymous counts for one study. Leave out prompts, replies, names and credentials.</p>
         </div>
         {admin && <>

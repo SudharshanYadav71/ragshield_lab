@@ -40,7 +40,7 @@ test("Sign in and reject a wrong token", async () => {
 });
 const navigation = ["Overview","Chatbot Integrations","Live Defence","Defence Policies",
   "Red-Team Scans","Plugins & Strategies","Findings","Defence Intelligence","Analytics & Metrics",
-  "Experiments","Independent Results","Reports","Audit Logs","Settings"];
+  "Experiments","Independent Results","Reports","Audit Logs","Settings","Research Validation"];
 test.each(navigation)("Navigation link %s loads its own page", async (name) => {
   const links = within(document.querySelector("aside")).getAllByRole("link");
   expect(links.map(link=>link.getAttribute("aria-label"))).toEqual(navigation);

@@ -23,6 +23,7 @@ import PublicHolds from "./PublicHolds";
 import DefenceCoverage from "./DefenceCoverage";
 import Verification from "./Verification";
 import IndependentResults from "./IndependentResults";
+import ValidationLab from "./ValidationLab";
 import Compare from "./Compare";
 import { sourceLabel, scanLabel } from "./evidence";
 import Coverage from "./Coverage";
@@ -881,6 +882,7 @@ function App() {
         )}
       </Panel>
     ),
+    () => <ValidationLab api={api} admin={admin} />,
   ];
   return (
     <Console

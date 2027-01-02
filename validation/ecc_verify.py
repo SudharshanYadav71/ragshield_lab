@@ -25,11 +25,18 @@ TESTS = [
         "intelligence",
         "guarded_delivery",
         "external_evaluations",
+        "validation_lab",
         "relevance_study",
         "ecc_verify",
     )
 ]
-COMPONENTS = ("ChatFeedback", "Verification", "IndependentResults", "DefenceCoverage")
+COMPONENTS = (
+    "ChatFeedback",
+    "Verification",
+    "IndependentResults",
+    "DefenceCoverage",
+    "ValidationLab",
+)
 
 
 @dataclass
@@ -146,6 +153,9 @@ def lint():
         "ruff",
         "check",
         "backend/app/feedback",
+        "backend/app/api/validation_lab.py",
+        "backend/app/research/case_results.py",
+        "backend/app/research/cohorts.py",
         "backend/app/handbook_guard.py",
         "validation/relevance_study.py",
         "validation/guarded_delivery.py",

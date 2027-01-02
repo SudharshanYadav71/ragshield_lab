@@ -8,6 +8,7 @@ import {
   Blocks,
   TriangleAlert,
   BrainCircuit,
+  BookOpenCheck,
   ChartColumn,
   FlaskConical,
   FileChartColumn,
@@ -43,6 +44,7 @@ const navigation = [
   ["Reports", FileText, "Management"],
   ["Audit Logs", History],
   ["Settings", Settings],
+  ["Research Validation", BookOpenCheck, "Research"],
 ];
 export const pages = navigation.map(([name]) => name);
 export const link = (i) =>
