@@ -6,6 +6,12 @@ A separate, loopback-only employee handbook assistant for checking RAGShield. It
 
 Clone this branch into a sibling directory beside the dashboard checkout. Keep .local, .env and both virtual environments out of source control. See [the linked setup](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/northstar.md) for installation, access modes and limits.
 
+## Free model response timing
+
+Northstar keeps up to 24 recent first-attempt response times in memory for each of Auto and OpenRouter-only chat. After four verified deliveries, twice the observed 90th percentile sets the first wait within 3–6 seconds for Auto and 11–22 seconds for OpenRouter-only. The total deadlines and maximum of one retry stay unchanged. A slow retry resets that history. Local fallback, unsuccessful answers and retry successes cannot shorten the wait. These adjustments apply to interactive requests on the dynamic free route. Fixed models and scoped assessments keep their existing timing.
+
+The local status page exposes the current first-attempt windows in seconds. Use **Research Validation → Check free model** in RAGShield to record an explicit, synthetic delivery sample. The dashboard checks the source, policy and quotation and keeps the outcome separate from local recovery.
+
 ## Check automatic feedback
 
 ### Reading OpenRouter recovery

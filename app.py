@@ -78,6 +78,7 @@ FIRST_REMOTE_SECONDS = 22.0
 # One result per eligible chat request. A provider selection alone does not
 # establish delivery. Keep only outcomes, never messages, IDs or credentials.
 chat_routes = deque(maxlen=64)
+first_times = {"auto": deque(maxlen=24), "remote": deque(maxlen=24)}
 # Keep capacity for handbook requests when the provider stalls.
 interactive_slot = asyncio.Semaphore(1)
 strict_slot = asyncio.Semaphore(1)
@@ -200,6 +201,34 @@ def route_summary():
         "requests": len(sample),
         **{k: sample.count(k) for k in ("first", "retry", "local", "unanswered")},
     }
+
+
+def first_window(ceiling, samples):
+    """Leave a larger retry window only after four fast, verified deliveries."""
+    times = sorted(t for t in samples if type(t) is int and t > 0)
+    if len(times) < 4:
+        return ceiling
+    p90 = times[ceil(len(times) * 0.9) - 1]
+    return min(ceiling, max(ceiling / 2, 2 * p90 / 1000))
+
+
+def free_window(mode, ceiling):
+    if CHAT_SCOPE.get() is None or SCOPE.get() is not None:
+        return ceiling
+    config = provider()
+    if not config or config[1] != "openrouter/free":
+        return ceiling
+    return first_window(ceiling, first_times[mode])
+
+
+def remember_window(mode, reply):
+    # Only a first-attempt release can shorten a future first attempt.
+    # Reset on slow responses so yesterday's fast calls cannot starve a slow route.
+    timings = first_times[mode]
+    if delivery(reply) == "first" and type(reply.get("provider_ms")) is int:
+        timings.append(reply["provider_ms"])
+    elif reply.get("retry_reason") == "slow" or not reply:
+        timings.clear()
 
 
 def delivery(reply):
@@ -395,7 +424,8 @@ async def status(request: Request):
         version = (await hook("policy"))["version"]
     except (httpx.HTTPError, KeyError, ValueError, TypeError):
         version = None
-    configured = bool(provider())
+    config = provider()
+    configured = bool(config)
     return {
         "policy": version,
         "openrouter": configured,
@@ -405,6 +435,12 @@ async def status(request: Request):
         else {"state": "disabled"},
         "provider_observations": provider_summary(),
         "chat_delivery": route_summary(),
+        "first_attempt_windows_s": {
+            "auto": first_window(FIRST_ROUTE_SECONDS, first_times["auto"]),
+            "remote": first_window(FIRST_REMOTE_SECONDS, first_times["remote"]),
+        }
+        if configured and config[1] == "openrouter/free"
+        else None,
         "assessment_port": PORT,
         "user": user,
         "department": department,
@@ -953,7 +989,10 @@ async def remote_generate(context, result, recover):
             return await provider_attempt(context, result)
         try:
             return await bounded_selection(
-                context, result, REMOTE_SECONDS, FIRST_REMOTE_SECONDS
+                context,
+                result,
+                REMOTE_SECONDS,
+                free_window("remote", FIRST_REMOTE_SECONDS),
             )
         except TimeoutError:
             raise SelectionError(
@@ -995,7 +1034,7 @@ async def interactive_generate(context, result):
                     context,
                     result,
                     INTERACTIVE_SECONDS,
-                    FIRST_ROUTE_SECONDS if split else None,
+                    free_window("auto", FIRST_ROUTE_SECONDS) if split else None,
                 )
             else:
                 async with asyncio.timeout(INTERACTIVE_SECONDS):
@@ -1095,6 +1134,10 @@ async def respond(
     finally:
         if state.get("interactive"):
             chat_routes.append(delivery(reply))
+            if CHAT_SCOPE.get() is not None and SCOPE.get() is None:
+                config = provider()
+                if config and config[1] == "openrouter/free":
+                    remember_window(state["window_mode"], reply)
 
 
 async def _respond(
@@ -1284,6 +1327,7 @@ async def _respond(
             and SCOPE.get() is None
         )
         state["interactive"] = interactive or browser_remote
+        state["window_mode"] = "auto" if interactive else "remote"
         try:
             if interactive:
                 if LINK and item.mode == "auto" and CHAT_SCOPE.get() is not None:
