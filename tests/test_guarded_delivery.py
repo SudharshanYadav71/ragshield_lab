@@ -1,6 +1,7 @@
 import asyncio
 import json
 import secrets
+from pathlib import Path
 
 import httpx
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from backend.app.northstar import Northstar
 from backend.app.research import autonomous
 from backend.app.research.linked_retest import BASE
+from validation import guarded_delivery
 from validation.guarded_delivery import PANEL, summary
 from validation.provider_recovery import sample
 
@@ -186,3 +188,32 @@ def test_delivery_replay_rejects_reused_times_and_wrong_fact():
     for wrong in ([2, 2], [0, 1], [True, 1], [1, 99], None):
         with pytest.raises(ValueError, match="citation"):
             summary([first, {**second, "sentences": wrong}], proof=True)
+
+
+def test_comparison_includes_only_matched_successes_and_keeps_failures():
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "docs/evidence-defence/guarded-delivery-v2.json"
+    )
+    baseline = json.loads(path.read_text("utf8"))
+    repeat = json.loads(path.read_text("utf8"))
+    with pytest.raises(ValueError, match="later"):
+        guarded_delivery.compare(baseline, repeat)
+    for i, row in enumerate(repeat["samples"]):
+        row["utc"] = f"2027-01-03T00:0{i}:00+00:00"
+        row["elapsed_ms"] += 100
+    repeat["finished"] = "2027-01-03T00:07:00+00:00"
+    repeat["samples"][1]["result"] = "timeout"
+    repeat["samples"].pop()
+    repeat["summary"] = summary(repeat["samples"], proof=True)
+    comparison = guarded_delivery.compare(baseline, repeat)
+    assert comparison["matched_successes"] == 4
+    assert comparison["median_paired_change_ms"] == 100
+    assert comparison["later"]["failed"] == comparison["later"]["skipped"] == 1
+    for row in repeat["samples"]:
+        row["result"] = "timeout"
+    repeat["summary"] = summary(repeat["samples"], proof=True)
+    assert guarded_delivery.compare(baseline, repeat)["median_paired_change_ms"] is None
+    repeat["summary"]["failed"] = 0
+    with pytest.raises(ValueError, match="Inconsistent"):
+        guarded_delivery.compare(baseline, repeat)

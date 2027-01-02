@@ -98,6 +98,30 @@ test.each([true, false])("keeps a held example separate from a later citation ch
   view.unmount();
 });
 
+test("shows the interrupted citation trial without claiming activation", async () => {
+  const api = vi.fn().mockResolvedValue([{
+    id: 21, time: "2027-01-02T04:01:00Z",
+    data: { title: "Benefit needs evidence", public_check: {
+      state: "completed", note: "Original verified.",
+      checks: [{topic:"People / Wellness", outcome:"verified"}],
+      citation_review: {outcome: "allowed", note: "Review the interrupted comparison.",
+        confirmation: {state: "review", cases: [
+          {topic:"People / Wellness", active_cited:"verified", active_uncited:"allowed",
+           trial_cited:"verified", trial_uncited:"held"},
+          {topic:"Finance / Expenses", active_cited:"unavailable", active_uncited:"skipped",
+           trial_cited:"skipped", trial_uncited:"skipped"},
+        ]}},
+    }},
+  }]);
+  const view = render(<ChatFeedback api={api}/>);
+  await screen.findByRole("table", { name: "Citation checks by department" });
+  screen.getByText("Finance / Expenses");
+  screen.getByText("Unavailable");
+  expect(screen.getAllByText("Skipped")).toHaveLength(3);
+  screen.getByText(/active policy has not changed/);
+  view.unmount();
+});
+
 test("links a completed regression to its checks and findings", async () => {
   const open = vi.fn();
   const grade = {

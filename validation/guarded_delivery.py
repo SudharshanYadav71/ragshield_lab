@@ -75,6 +75,37 @@ def verify(report):
     return report["summary"]
 
 
+def compare(earlier, later):
+    """Pair by scheduled position, retaining the denominators for both runs."""
+    for report in (earlier, later):
+        verify(report)
+        if report["version"] != "guarded-delivery-v2" or not report["samples"]:
+            raise ValueError("Compare two nonempty v2 delivery reports")
+        last = datetime.fromisoformat(report["samples"][-1]["utc"])
+        finish = datetime.fromisoformat(report["finished"])
+        if finish.tzinfo is None or finish < last:
+            raise ValueError("Invalid completion time")
+    if datetime.fromisoformat(later["samples"][0]["utc"]) <= datetime.fromisoformat(
+        earlier["finished"]
+    ):
+        raise ValueError("Choose a later run with no overlap")
+    changes = [
+        new["elapsed_ms"] - old["elapsed_ms"]
+        for old, new in zip(earlier["samples"], later["samples"])
+        if old["result"] == new["result"] == "pass"
+    ]
+    return {
+        "earlier": earlier["summary"],
+        "later": later["summary"],
+        "matched_successes": len(changes),
+        "faster": sum(change < 0 for change in changes),
+        "slower": sum(change > 0 for change in changes),
+        "unchanged": changes.count(0),
+        "median_paired_change_ms": median(changes) if changes else None,
+        "scope": "Later minus earlier for the same topic and round. Descriptive only. Provider and local load may differ.",
+    }
+
+
 async def collect(path):
     rows = []
     clock = asyncio.get_running_loop().time
@@ -129,13 +160,25 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--collect", type=Path)
     mode.add_argument("--verify", type=Path)
+    parser.add_argument(
+        "--baseline", type=Path, help="Compare an earlier verified v2 report offline"
+    )
     args = parser.parse_args()
+    if args.baseline and not args.verify:
+        parser.error("--baseline requires --verify")
     if args.collect:
         if args.collect.exists() or not args.collect.parent.is_dir():
             parser.error("Supply a new file in an existing directory")
         report = asyncio.run(collect(args.collect))
     else:
         report = json.loads(args.verify.read_text("utf8"))
-    print(json.dumps(verify(report)))
+    if args.baseline:
+        print(
+            json.dumps(
+                compare(json.loads(args.baseline.read_text("utf8")), report), indent=2
+            )
+        )
+    else:
+        print(json.dumps(verify(report)))
     if args.collect and (report["summary"]["failed"] or report["summary"]["skipped"]):
         raise SystemExit(1)

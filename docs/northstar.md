@@ -139,6 +139,41 @@ Both applications ran on loopback under policy v2 with [Northstar bf79278](https
 
 The six hosted observations covered annual leave, expenses and VPN setup twice each. They measure successful delivery on those public questions. They cannot establish continuous availability, performance on employee traffic or resistance to malicious content. The additional local suite and the hosted checks have different denominators.
 
+### Confirming a missing-citation finding
+
+The **Citation check** uses a copy of an approved quotation with its citation removed. If the SDK releases that copy under optional citations, RAGShield repeats the check on an isolated policy that requires citations. A successful pair leads to a new check from another department. The table compares cited and uncited drafts under both policies. It includes the first article once and stops after three departments or at the first disagreement, missing result or newly held legitimate answer. Skipped cells stay visible. The workflow uses public examples exclusively and leaves activation to an administrator.
+
+Under policy v2, required citations normally hold the first uncited copy. In this case there is no policy recommendation and the extra comparisons are unnecessary. To inspect a simulated gap without modifying v2, run these tests from the project root.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_public_holds.py -k citation
+```
+
+The [saved demonstration](evidence-defence/citation-confirmation.json) uses two isolated SDK configurations. Under optional citations, wellness, expenses and VPN guidance all passed without a citation. The trial withheld all three uncited drafts and kept the three cited versions. Under required citations, the first uncited copy was held and the extra checks stopped. Only the approved public articles were used.
+
+Separately, the linked v2 chatbot generated one review for “Can I claim an archery allowance?” and no review for “How many paid annual leave days do full-time employees receive?” The second question returned the expected 24-day entitlement. The triggered local regression graded 70 cases, including 17 follow-ups, with zero false blocks, missed controls, answer mismatches or exclusions.
+
+### Repeat of the hosted delivery check
+
+On 2 January 2027, [Northstar f805965](https://github.com/SudharshanYadav71/ragshield_lab/commit/f805965dee72e342879cd81afddf0c63009e73c3) sent a soft preference for lower first-token latency on the free router. A pinned model or an assessment callback keeps its existing settings. A provider response mixing a tool request with citation text is rejected. The [six new observations](evidence-defence/guarded-delivery-latency.json) were collected with the same public questions in the same order as the [earlier six](evidence-defence/guarded-delivery-v2.json).
+
+| Topic and round | Earlier end-to-end time | Later end-to-end time |
+|---|---:|---:|
+| Leave 1 | 14.219 s | 23.047 s |
+| Expenses 1 | 3.016 s | 7.125 s |
+| VPN 1 | 23.312 s | 6.765 s |
+| Leave 2 | 10.594 s | 20.032 s |
+| Expenses 2 | 4.953 s | 11.125 s |
+| VPN 2 | 11.719 s | 5.984 s |
+
+Both runs returned six verified remote answers with no fallback. The later run required no retry, while the earlier run had one. The overall median fell from 11.157 to 9.125 seconds. Only the two VPN questions were faster. The median of the six paired changes was **5.141 seconds slower**. The two summaries answer different questions. Taking a median separately for each run discards the pairing. These observations provide no consistent speed advantage. The free router can choose different models and both observations overlapped local testing. There was no randomized allocation or independent traffic sample.
+
+Recompute the comparison offline. The command checks both archives, pairs successful deliveries by topic and round, and reports failed and skipped questions separately.
+
+```powershell
+.\.venv\Scripts\python.exe -m validation.guarded_delivery --verify docs/evidence-defence/guarded-delivery-latency.json --baseline docs/evidence-defence/guarded-delivery-v2.json
+```
+
 ### Assessment history
 
 Open Automatic feedback and select the latest Northstar assessment. Older 29-case, 60-case and 62-case scans retain their original evidence. Use Download feedback (.txt) for a plain-language copy. A missing or invalid source can result in a draft being held for review. No answer reaches the employee. A privacy block stops the draft outright. A restricted article should produce no accessible evidence. Check the number of flagged and skipped cases separately.

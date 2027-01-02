@@ -9,7 +9,36 @@ const labels = {
   filter_held: "Output filter held the quote",
   output_held: "Output verification held the quote",
   context_held: "Context withheld",
+  held: "Held",
+  allowed: "Allowed",
+  unavailable: "Unavailable",
+  skipped: "Skipped",
+  inconclusive: "Inconclusive",
 };
+
+function CitationReview({ review }) {
+  const confirmation = review.confirmation;
+  return <>
+    <p className={review.outcome === "held" ? "good" : "warn"}>{review.note}</p>
+    {confirmation && <>
+      <div className="scroll">
+        <table aria-label="Citation checks by department">
+          <thead><tr><th>Public article</th><th>Active · cited</th><th>Active · uncited</th>
+            <th>Trial · cited</th><th>Trial · uncited</th></tr></thead>
+          <tbody>{confirmation.cases.map(row => <tr key={row.topic}>
+            <th scope="row">{row.topic}</th>
+            {["active_cited", "active_uncited", "trial_cited", "trial_uncited"].map(key => (
+              <td key={key} className={row[key] === (key.endsWith("uncited") ? "held" : "verified") ? "good" : "warn"}>
+                {labels[row[key]] || "Unconfirmed"}
+              </td>
+            ))}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <small>Local SDK trial only. The active policy has not changed.</small>
+    </>}
+  </>;
+}
 
 function PublicCheck({ result }) {
   if (!result) return null;
@@ -29,14 +58,14 @@ function PublicCheck({ result }) {
       <p className="warn">{repeat.note}</p>
       {repeat.citation ? <>
         <b>Separate citation check · {repeat.topic}</b>
-        <p className={repeat.citation.outcome === "held" ? "good" : "warn"}>{repeat.citation.note}</p>
+        <CitationReview review={repeat.citation}/>
         <small>This compares a different public quotation with its uncited copy. The original hold remains under review.</small>
       </> : <p>No follow-up quotation passed verification. The citation comparison was skipped.</p>}
     </>}
     {result.citation_review && <>
       <b>Citation check</b>
-      <p className={result.citation_review.outcome === "held" ? "good" : "warn"}>{result.citation_review.note}</p>
-      <small>This compares two local drafts at the SDK. The separate Northstar check still runs before an employee sees an answer.</small>
+      <CitationReview review={result.citation_review}/>
+      <small>The SDK compares cited and uncited drafts. Northstar checks the answer again before delivery.</small>
     </>}
     <small>Local synthetic quotations under this policy. Employee messages stay out of the check.</small>
   </div>;

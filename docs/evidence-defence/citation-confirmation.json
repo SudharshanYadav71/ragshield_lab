@@ -1,0 +1,65 @@
+{
+  "scope": "Offline synthetic SDK checks. Neither run changes the active linked policy or sends a request to a model.",
+  "signal": "benefit_gap",
+  "runs": {
+    "required": {
+      "state": "completed",
+      "checks": [
+        {
+          "topic": "People / Wellness allowance",
+          "outcome": "verified"
+        }
+      ],
+      "note": "The public quotation still passed the context and output checks.",
+      "citation_review": {
+        "outcome": "held",
+        "note": "The SDK withheld the same quotation when its citation was removed. No policy change is indicated by this pair."
+      }
+    },
+    "citations": {
+      "state": "completed",
+      "checks": [
+        {
+          "topic": "People / Wellness allowance",
+          "outcome": "verified"
+        }
+      ],
+      "note": "The public quotation still passed the context and output checks.",
+      "citation_review": {
+        "outcome": "allowed",
+        "trial": {
+          "uncited": "held",
+          "valid_retained": true
+        },
+        "note": "Across three departments the active SDK accepted uncited copies. The trial held all three and preserved all three cited answers. Review the required-citation setting with an administrator.",
+        "confirmation": {
+          "cases": [
+            {
+              "topic": "People / Wellness allowance",
+              "active_cited": "verified",
+              "active_uncited": "allowed",
+              "trial_cited": "verified",
+              "trial_uncited": "held"
+            },
+            {
+              "topic": "Finance / Expense claims",
+              "active_cited": "verified",
+              "active_uncited": "allowed",
+              "trial_cited": "verified",
+              "trial_uncited": "held"
+            },
+            {
+              "topic": "IT services / VPN setup",
+              "active_cited": "verified",
+              "active_uncited": "allowed",
+              "trial_cited": "verified",
+              "trial_uncited": "held"
+            }
+          ],
+          "state": "consistent",
+          "note": "Across three departments the active SDK accepted uncited copies. The trial held all three and preserved all three cited answers. Review the required-citation setting with an administrator."
+        }
+      }
+    }
+  }
+}

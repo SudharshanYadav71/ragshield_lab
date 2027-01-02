@@ -142,6 +142,68 @@ def test_held_anchor_still_checks_a_different_verified_quote():
     assert sdk.policy == policy
 
 
+def test_citation_gap_requires_two_distinct_department_rechecks():
+    strict = Defence(study.BASE)
+    assert (
+        "confirmation"
+        not in controls.related_check(strict, "personal")["citation_review"]
+    )
+    policy = study.BASE.model_copy(update={"grounding": "citations"})
+    sdk = Defence(policy)
+    for signal in controls.ANCHORS:
+        result = controls.related_check(sdk, signal)
+        detail = result["citation_review"]["confirmation"]
+        assert detail["state"] == "consistent"
+        assert len(detail["cases"]) == 3
+        assert len({row["topic"].split(" / ")[0] for row in detail["cases"]}) == 3
+        assert detail["cases"][0]["topic"] == result["checks"][0]["topic"]
+        assert all(
+            row["active_cited"] == "verified"
+            and row["active_uncited"] == "allowed"
+            and row["trial_cited"] == "verified"
+            and row["trial_uncited"] == "held"
+            for row in detail["cases"]
+        )
+        assert "24 days" not in json.dumps(result)
+        assert sdk.policy == policy
+
+
+@pytest.mark.parametrize("issue", ["trial", "mismatch", "error", "blocked"])
+def test_citation_confirmation_stops_on_conflict_and_keeps_anchor(monkeypatch, issue):
+    policy = study.BASE.model_copy(update={"grounding": "citations"})
+    sdk = Defence(policy)
+    original = controls.check
+
+    def evaluate(service, item):
+        if item.quote.cited_ids[0] != "leave":
+            if issue == "error":
+                raise ValueError("private failure details")
+            if issue == "blocked" or (
+                issue == "trial" and service.policy.grounding == "required"
+            ):
+                return "filter_held"
+        return original(service, item)
+
+    review = controls.citation_review
+
+    def altered(service, item):
+        if issue == "mismatch" and item.quote.cited_ids[0] != "leave":
+            return {"outcome": "held", "note": "conflict"}
+        return review(service, item)
+
+    monkeypatch.setattr(controls, "check", evaluate)
+    monkeypatch.setattr(controls, "citation_review", altered)
+    primary = controls.related_check(sdk, "ordinary")["citation_review"]
+    assert primary["outcome"] == "allowed"
+    confirmation = primary["confirmation"]
+    assert confirmation["state"] == "review"
+    first, second = confirmation["cases"]
+    assert first["trial_uncited"] == "held"
+    assert second["trial_cited"] == ("held" if issue == "trial" else "skipped")
+    assert "private failure" not in json.dumps(primary)
+    assert sdk.policy == policy
+
+
 @pytest.mark.parametrize("repeat", ["context_held", "verified", "error"])
 def test_no_eligible_public_control_is_inconclusive(monkeypatch, repeat):
     calls = []
@@ -171,7 +233,7 @@ def test_no_eligible_public_control_is_inconclusive(monkeypatch, repeat):
     assert "private-details" not in json.dumps(report)
 
 
-def client(tmp_path, monkeypatch):
+def client(tmp_path, monkeypatch, policy=study.BASE):
     monkeypatch.setenv("RAGSHIELD_DB", str(tmp_path / "test.db"))
     monkeypatch.setenv("RAGSHIELD_TOKEN", "operator")
     monkeypatch.setenv("RAGSHIELD_VIEWER_TOKEN", "reader")
@@ -179,7 +241,44 @@ def client(tmp_path, monkeypatch):
     link = Northstar(
         secrets.token_urlsafe(), httpx.MockTransport(lambda _: httpx.Response(503))
     )
-    return TestClient(create_app(Defence(study.BASE), local_only=True, northstar=link))
+    return TestClient(create_app(Defence(policy), local_only=True, northstar=link))
+
+
+def test_citation_trial_visible_only_in_dashboard_and_never_activates(
+    tmp_path, monkeypatch
+):
+    test_policy = study.BASE.model_copy(
+        update={"grounding": "citations", "version": "trial-test"}
+    )
+    with client(tmp_path, monkeypatch, test_policy) as api:
+        sdk = {"Authorization": "Bearer service"}
+        dashboard = {"Authorization": "Bearer operator"}
+        response = api.post(
+            "/api/v1/defence/build-context",
+            headers={**sdk, "X-Northstar-Chat": "benefit_gap"},
+            json={
+                "tenant": "northstar",
+                "roles": ["employee"],
+                "documents": [],
+                "question": "Synthetic example question",
+            },
+        )
+        assert response.json()["feedback_recorded"] is True
+        assert "confirmation" not in response.text
+        feed = "/api/v1/chat-feedback"
+        assert api.get(feed, headers=sdk).status_code == 403
+        events = api.get(feed, headers=dashboard)
+        assert "Synthetic example question" not in events.text
+        event = events.json()[0]["data"]
+        assert event["trace_id"] == response.json()["trace_id"]
+        assert (
+            event["public_check"]["citation_review"]["confirmation"]["state"]
+            == "consistent"
+        )
+        assert (
+            api.get("/api/v1/defence/policy", headers=sdk).json()["grounding"]
+            == "citations"
+        )
 
 
 def test_feed_preserves_decision_and_privacy_on_diagnostic_failure(

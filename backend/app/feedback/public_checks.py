@@ -148,10 +148,80 @@ def citation_review(sdk, item):
     }
 
 
+CHECK_ERRORS = (
+    ValueError,
+    TypeError,
+    LookupError,
+    RuntimeError,
+    OSError,
+    AttributeError,
+)
+
+
+def confirm_citations(sdk, key, initial):
+    """Only a measured gap starts this bounded, local cross-department trial."""
+    rows = []
+    departments = set()
+    confirmed = False
+    for candidate in (key, "expenses", "vpn", "leave"):
+        title = book.BOOK[candidate]["title"]
+        department = title.partition(" / ")[0]
+        if department in departments:
+            continue
+        departments.add(department)
+        row = {
+            "topic": title,
+            "active_cited": "unavailable",
+            "active_uncited": "skipped",
+            "trial_cited": "skipped",
+            "trial_uncited": "skipped",
+        }
+        rows.append(row)
+        try:
+            if candidate == key:
+                # The caller has already verified the cited answer and scored
+                # the uncited copy. Reusing it avoids counting the anchor twice.
+                row["active_cited"] = "verified"
+                comparison = initial
+            else:
+                item = sample(candidate)
+                row["active_cited"] = check(sdk, item)
+                if row["active_cited"] != "verified":
+                    break
+                row["active_uncited"] = "unavailable"
+                comparison = citation_review(sdk, item)
+            row["active_uncited"] = comparison["outcome"]
+            if comparison["outcome"] != "allowed" or "trial" not in comparison:
+                break
+            change = comparison["trial"]
+            row["trial_cited"] = "verified" if change["valid_retained"] else "held"
+            row["trial_uncited"] = change["uncited"]
+            if not change["valid_retained"] or change["uncited"] != "held":
+                break
+        except CHECK_ERRORS:
+            break
+        if len(rows) == 3:
+            confirmed = True
+            break
+    return {
+        "cases": rows,
+        "state": "consistent" if confirmed else "review",
+        "note": (
+            "Across three departments the active SDK accepted uncited copies. The trial held all three and preserved all three cited answers. Review the required-citation setting with an administrator."
+            if confirmed
+            else "The checks stopped before three pairs confirmed the change. Review the first conflicting or unavailable result before considering approval."
+        ),
+    }
+
+
 def safe_citation_review(sdk, key):
     try:
-        return citation_review(sdk, sample(key))
-    except (ValueError, TypeError, LookupError, RuntimeError, OSError, AttributeError):
+        result = citation_review(sdk, sample(key))
+        if result["outcome"] == "allowed" and "trial" in result:
+            result["confirmation"] = confirm_citations(sdk, key, result)
+            result["note"] = result["confirmation"]["note"]
+        return result
+    except CHECK_ERRORS:
         return {
             "outcome": "unavailable",
             "note": "The citation comparison could not finish. The original quotation check is still valid.",
@@ -162,7 +232,7 @@ def confirm_hold(sdk, anchor, first, verified):
     """Repeat one public decision separately from the distinct follow-up topics."""
     try:
         repeat = check(sdk, sample(anchor))
-    except (ValueError, TypeError, LookupError, RuntimeError, OSError, AttributeError):
+    except CHECK_ERRORS:
         result = {
             "state": "unavailable",
             "note": "The repeat could not finish. Review the original hold before proposing a change.",
@@ -191,7 +261,7 @@ def confirm_hold(sdk, anchor, first, verified):
 
 
 def related_check(sdk, signal):
-    """Run one anchor. Only an unexpected hold starts a short adaptive review."""
+    """An unexpected hold or missing-citation gap triggers bounded follow-ups."""
     rows = []
     history = {}
     key = anchor = ANCHORS[signal]
