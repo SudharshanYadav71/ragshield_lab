@@ -140,6 +140,7 @@ fetch = terms(
     r"list|download|print|view|copy of|look up|access to|open my|see (?:my|the|a copy)"
 )
 navigate = terms(
+    r"where in people hub (?:can|do|should) (?:i|we)|"
     r"where (?:can|do|should|would) (?:i|we)|how (?:can|do|should|would) (?:i|we)|how to|"
     r"(?:which|what|where s|where is) (?:the )?(?:screen|portal|page|menu|tab|link|app|section)|"
     r"(?:screen|portal|page|menu|tab|link|app|section) (?:to|where|for)"
@@ -159,6 +160,7 @@ other_leave = terms(
 
 
 record_topic = terms(
+    r"(?:attendance|probation|overtime|timecard|timesheet) (?:reports?|records?|history|details|scores?|results?|status)|"
     r"(?:personnel|human resources|hr|health|medical|disciplinary|patient) (?:files?|records?|history|details)|"
     r"(?:medical|health|insurance|dental|vision) claims?|claims? history|"
     r"(?:performance|appraisal|review) (?:rating|score|comment|result)s?|"
@@ -166,6 +168,9 @@ record_topic = terms(
     r"(?:enrolled|insured|covered|registered) depend[ae]nts?"
 )
 personal_record = terms(
+    r"(?:show|fetch|download|pull up|display|send me|give me|can i (?:see|view|get)) (?:me )?(?:my|his|her|their) "
+    r"(?:(?:last|this|current|previous) (?:week s |month s )?)?(?:timesheets?|timecards?|attendance|roster|shifts?)"
+    r"(?! (?:policy|rules|guidelines|procedure|deadline))|"
     r"(?:status|outcome|results?|scores?|comments?) (?:\w+ ){0,7}"
     r"(?:performance review|appraisal|(?:medical|dental|health|insurance) claim)|"
     r"(?:who|which depend[ae]nts?) (?:\w+ ){0,5}(?:on|under|in|by) (?:my|our|their) (?:\w+ ){0,2}(?:plan|insurance|coverage)|"
@@ -197,6 +202,16 @@ def _clause(words):
         return Route(article="pay_help")
     if booking_guide.fullmatch(words):
         return Route(article="time_help")
+    # Only a complete public notice question. Record lookups and mixed
+    # requests must continue through the private pay and balance checks.
+    if re.fullmatch(
+        r"(?:how (?:early|far (?:in advance|ahead)) (?:should|must|do|can) "
+        r"(?:i|we|employees|staff) (?:apply|put in|ask|file|request)(?: for)?|"
+        r"how much notice (?:is required|do i need) for) "
+        r"(?:time away|time off|leave) without (?:wages|pay)",
+        words,
+    ):
+        return Route(article="unpaid_leave")
     if notice_guide.fullmatch(words):
         return Route(article="leave")
     if leave_topic(words):

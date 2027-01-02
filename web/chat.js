@@ -43,6 +43,7 @@ function add(parent, tag, text = "", cls = "") {
   return node;
 }
 const topics = [
+  ["learning", "Work policy", "What is our work policy?"],
   ["leave", "Time off", "How much annual leave do I get?"],
   ["expenses", "Finance", "How do I submit an expense claim?"],
   ["vpn", "IT support", "How do I connect to the VPN?"],
@@ -59,6 +60,9 @@ const topics = [
   ["vpn", "Security", "How do I report a suspicious email?"],
   ["leave", "People", "When are performance reviews?"],
   ["expenses", "Travel", "What is the hotel limit for travel?"],
+  ["learning", "Attendance", "What should I do if I am running late?"],
+  ["leave", "Working hours", "Can I work flexible hours?"],
+  ["expenses", "Time tracking", "When should I submit my timesheet?"],
 ];
 let offset = 0;
 const saved = new Set();
@@ -78,31 +82,50 @@ const input = $("#question"),
   mode = $("#mode"),
   send = $("#send"),
   chat = $("#chat");
-let pauseUntil = 0, countdown;
+let pauseUntil = 0, countdown, quotaCheck = null;
+function pauseText(seconds) {
+  const ends = new Date(pauseUntil).toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
+  const quota = info.free_quota;
+  const reason = quota?.remaining === 0
+    ? "All " + quota.limit + " free requests used today."
+    : "OpenRouter paused.";
+  const left = seconds >= 3600
+    ? Math.floor(seconds / 3600) + " h " + Math.floor(seconds % 3600 / 60) + " min"
+    : seconds >= 60 ? Math.ceil(seconds / 60) + " min" : seconds + " s";
+  return reason + " Try again at " + ends + " (" + left + " left).";
+}
 function providerNotice() {
-  const seconds = Math.max(0, Math.ceil((pauseUntil - performance.now()) / 1000));
+  const seconds = Math.max(0, Math.ceil((pauseUntil - Date.now()) / 1000));
   $("#externalMode").textContent = seconds
-    ? "OpenRouter is paused for " + seconds + " s. New questions stay in the protected local handbook during the pause."
+    ? pauseText(seconds) + (mode.value === "openrouter"
+      ? " Keep your draft or choose Auto to use the handbook."
+      : " Auto will use the protected handbook.")
     : mode.value === "auto"
       ? "Clear matches stay local. Other eligible questions may use free OpenRouter."
-      : "Chat can switch to the handbook if the model is unavailable.";
+      : quotaCheck ? "Checking free quota…"
+      : "OpenRouter only. Choose Auto for local recovery.";
   if (!seconds) clearInterval(countdown);
   return seconds;
 }
 function trackPause(delay) {
   clearInterval(countdown);
-  pauseUntil = Number.isFinite(delay) && delay > 0 ? performance.now() + delay * 1000 : 0;
-  if (providerNotice()) countdown = setInterval(providerNotice, 1000);
+  pauseUntil = Number.isFinite(delay) && delay > 0 ? Date.now() + delay * 1000 : 0;
+  if (providerNotice()) countdown = setInterval(update, 1000);
+}
+function remoteBlocked() {
+  return mode.value === "openrouter" && (quotaCheck !== null || pauseUntil > Date.now());
 }
 function update() {
   $("#account").disabled = pending;
-  send.disabled = pending || !input.value.trim();
+  send.disabled = pending || remoteBlocked() || !input.value.trim();
   mode.disabled = pending;
   $("#external").hidden = mode.value === "local";
   providerNotice();
   document
     .querySelectorAll("#topics button")
-    .forEach((b) => (b.disabled = pending));
+    .forEach((b) => (b.disabled = pending || remoteBlocked()));
   $("#savedCount").textContent = saved.size || "";
   $("#send").classList.toggle("ready", !send.disabled);
 }
@@ -132,6 +155,7 @@ $("#close").onclick = () => $("dialog").close();
 let session = "";
 const headers = () => (session ? { Authorization: "Bearer " + session } : {});
 function clearPrivate() {
+  quotaCheck = null;
   trackPause(0);
   session = "";
   chats = [];
@@ -187,7 +211,9 @@ async function status() {
   mode.options[1].textContent = info.openrouter
     ? "OpenRouter · free"
     : "OpenRouter · key needed";
-  if (!info.openrouter && mode.value === "openrouter") mode.value = "local";
+  if (!info.openrouter && mode.value === "openrouter") {
+    mode.options[1].textContent = "OpenRouter · unavailable";
+  }
   update();
 }
 $("#health").onclick = async () => {
@@ -212,8 +238,7 @@ $("#health").onclick = async () => {
   if (info.openrouter) {
     note = "OpenRouter is configured. This check does not contact the model. Each reply’s trace shows which engine answered.";
     if (provider?.retry_after_s) {
-      note = "Chat is using the local handbook. OpenRouter can be tried again in " +
-        provider.retry_after_s + " seconds. Reopen this panel to refresh.";
+      note = pauseText(provider.retry_after_s) + " Auto and Local handbook remain available.";
     } else if (provider?.state === "busy") {
       note = "OpenRouter is handling another question. New questions can use the local handbook.";
     } else if (provider?.state === "retry_ready") {
@@ -221,6 +246,11 @@ $("#health").onclick = async () => {
     }
   }
   add(body, "p", note);
+  if (info.free_quota) {
+    const { remaining, limit, reset_at } = info.free_quota;
+    add(body, "p", "Estimated free quota · " + remaining + " of " + limit +
+      " requests left. Daily reset " + new Date(reset_at * 1000).toLocaleString() + ".");
+  }
   const delivered = info.chat_delivery;
   if (delivered?.requests) {
     add(body, "p", "Last " + delivered.requests + " interactive model requests · " +
@@ -327,6 +357,8 @@ function traceOutcome(reply) {
   if (t.pipeline === "clarification_required") return "Clarification requested before retrieval. No model was contacted.";
   if (t.pipeline === "no_relevant_excerpt") return "The model found no supported answer in the retrieved articles.";
   if (reply.status === "no_evidence") {
+    if (t.benefit_gap)
+      return "No article confirmed the specific benefit. No model was contacted.";
     if (t.privacy_guidance === true)
       return "Privacy guidance only. No personal records were retrieved and no model was contacted.";
     return "No accessible handbook match. No model was contacted.";
@@ -385,7 +417,7 @@ function select(thread) {
     if (!item.reply) {
       add(section, "p", item.paused ? "OpenRouter is paused. Checking the protected local handbook…"
         : item.mode === "openrouter"
-        ? "Checking the handbook and RAGShield. If OpenRouter takes longer than 10 seconds, I’ll use the local handbook…"
+        ? "Waiting for the free OpenRouter model and checking its citation with RAGShield…"
         : "Checking the handbook and RAGShield…", "waiting");
       continue;
     }
@@ -491,12 +523,12 @@ function select(thread) {
   $("#scroll").scrollTop = thread ? $("#scroll").scrollHeight : 0;
 }
 async function ask(q) {
-  if (pending || !q.trim()) return;
+  if (pending || remoteBlocked() || !q.trim()) return;
   pending = true;
   input.value = "";
   update();
   const previous = current?.rows.at(-1)?.reply?.source?.id;
-  const paused = mode.value !== "local" && providerNotice() > 0;
+  const paused = mode.value === "auto" && providerNotice() > 0;
   const row = { q: q.trim(), mode: paused ? "local" : mode.value, paused };
   if (!current) {
     current = { rows: [] };
@@ -515,13 +547,19 @@ async function ask(q) {
         question: row.q,
         mode: row.mode,
         previous_source: previous,
-        allow_local_fallback: row.mode === "openrouter",
+        allow_local_fallback: false,
+        allow_provider_retry: row.mode === "openrouter",
       }),
       signal: AbortSignal.timeout(52000),
     });
     const data = await res.json();
     if (res.ok && data.retry_after_s && chats.includes(thread))
       trackPause(data.retry_after_s);
+    if (!res.ok && row.mode === "openrouter" && chats.includes(thread)) {
+      const wait = Number(res.headers?.get("Retry-After"));
+      if (wait > 0) trackPause(wait);
+      if (current === thread && !input.value) input.value = row.q;
+    }
     row.reply = res.ok
       ? data
       : { error: data.detail || "Request was refused." };
@@ -562,7 +600,31 @@ $("#new").onclick = () => {
   update();
 };
 input.oninput = update;
-mode.onchange = update;
+mode.onchange = async () => {
+  if (mode.value !== "openrouter" || quotaCheck || pauseUntil > Date.now()) {
+    update();
+    return;
+  }
+  const check = quotaCheck = {};
+  update();
+  try {
+    const res = await fetch("/api/openrouter/quota", {
+      method: "POST", headers: { "Content-Type": "application/json", ...headers() },
+      body: "{}", signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return;
+    const snapshot = await res.json();
+    if (quotaCheck !== check) return;
+    info.free_quota = snapshot.free_quota;
+    if (snapshot.interactive_provider?.retry_after_s)
+      trackPause(snapshot.interactive_provider.retry_after_s);
+  } catch {
+    // The protected chat route independently checks the quota before sending.
+  } finally {
+    if (quotaCheck === check) quotaCheck = null;
+    update();
+  }
+};
 send.onclick = () => ask(input.value);
 input.onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {

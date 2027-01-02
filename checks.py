@@ -104,6 +104,7 @@ REVISION = hashlib.sha256(
             "app.py",
             "answer_study.py",
             "knowledge.py",
+            "topic_spelling.py",
             "intent.py",
             "vectors.py",
             "embeddings.py",

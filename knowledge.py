@@ -16,6 +16,54 @@ from vectors import SemanticIndex
 # No single generic term, such as "receipt", is sufficient to choose an article.
 PROCEDURES = (
     (
+        "benefits",
+        r"dental|vision|medical (?:benefits?|insurance|cover(?:age)?)",
+        r"start\w*|begins?|effective|new (?:hire|starter|employee)s?|first day",
+        r"waiting period|specific|surgery|claims?|pets?|reimburse\w*|annual limit",
+    ),
+    (
+        "sick",
+        r"sick(?:ness)?|illness|medical absence",
+        r"paid days?|how many|per year|calendar year|annual\w*|entitlement",
+        r"personal|balance|remaining|unused|carry|bereavement|parental",
+    ),
+    (
+        "breaks",
+        r"midday|lunch(?:time)?|meal break",
+        r"time|eat|how (?:long|much|many)|duration|minutes?",
+        r"expense|price|refund|allowance|cafeteria|travel|client|budget|overtime",
+    ),
+    (
+        "bereavement",
+        r"bereavement|funeral|death in (?:the|my|our) family|loss of (?:an? |my )?(?:immediate )?family member",
+        r"days?|leave|time away|time off|how long|paid",
+        r"insurance|expenses?|beneficiary|pension|payment|payout",
+    ),
+    (
+        "timesheets",
+        r"time ?sheets?|time ?cards?",
+        r"submit\w*|due|deadlines?|time tracking|reopen|correct\w*|entries",
+        r"overtime|expense\w*|reimburse\w*",
+    ),
+    (
+        "work_hours",
+        r"(?:office|working|work|business|regular|normal|standard) (?:hours|timings?)|workday|workweek",
+        r"hours|timings?|start|finish|begins?|ends?|long",
+        r"hybrid|remote|flex\w*|core|shift|lunch|overtime|support|service|helpdesk|it|desk|cafeteria|collection|mailroom|training|ticket\w*",
+    ),
+    (
+        "hybrid",
+        r"wfo|work from (?:the )?office|in office|office",
+        r"wfo|office days|how many days|days (?:per|a|each) week|come (?:in|to)|work from (?:the )?office",
+        r"supplies|leave|vacation|lunch|training|benefits",
+    ),
+    (
+        "breaks",
+        r"lunch|rest|midday",
+        r"breaks?|breaktime",
+        r"business travel|allowance|cafeteria|price|meal limit",
+    ),
+    (
         "printer",
         r"printers?|print jobs?|print queue",
         r"queue|unreleased|release|expire\w*|printer name",
@@ -196,8 +244,25 @@ PROCEDURES = (
 )
 
 
+# General policy questions have little lexical evidence. Match the entire
+# request so a specific policy or an unknown qualifier cannot use the overview.
+WORK_OVERVIEW = re.compile(
+    r"(?:(?:hi|hello|hey) )?(?:please )?"
+    r"(?:(?:can|could|would|will) you (?:please )?)?"
+    r"(?:(?:what(?: is| s|s| are)?|tell me(?: about)?|show me|give me|share|"
+    r"explain|describe|list|summari[sz]e|provide(?: me(?: with)?)?|i (?:want|need)(?: to know)?) )?"
+    r"(?:(?:a|an|the|your|our|my|all|general|standard|overview of|summary of) ){0,4}"
+    r"(?:(?:northstar(?: s)?|company(?: s)?|employee|hr) )?"
+    r"(?:(?:work|working|workplace|office|employment) (?:polic(?:y|ies)|rules|guidelines)|"
+    r"(?:company|employee|hr|northstar(?: s)?) polic(?:y|ies)|(?:polic(?:y|ies)|rules|guidelines) (?:for|at) work)"
+    r"(?: at northstar| for employees| in (?:our|the) company| to me| with me)?(?: please)?"
+)
+
+
 def procedure_topic(question):
     text = normalized_words(question)
+    if WORK_OVERVIEW.fullmatch(text):
+        return "work_policy"
 
     def contains(pattern):
         return re.search(rf"\b(?:{pattern})\b", text)
@@ -436,6 +501,22 @@ QUALIFIERS = tuple(
     (re.compile(rf"\b(?:{topic})\b"), re.compile(rf"\b(?:{detail})\b"))
     for topic, detail in (
         (
+            r"attendance|punctuality|probation|shifts?|overtime",
+            r"bonus(?:es)?|rates?|penalt(?:y|ies)|fines?|multipliers?",
+        ),
+        (
+            r"overtime",
+            r"how many|maximum|minimum|cap|limit|compensatory time|comp time|time and a half",
+        ),
+        (
+            r"work(?:ing)?|office|probation|transfers?",
+            r"interns?|internships?|contractors?|international|overseas|abroad",
+        ),
+        (
+            r"bereavement|unpaid leave",
+            r"half days?|hourly|part time|extend\w*|extension",
+        ),
+        (
             r"(?:corporate|company|business|expense) cards?",
             r"(?:annual|yearly|membership|renewal|monthly) fees?|fees? per year",
         ),
@@ -554,6 +635,143 @@ def missing_coverage(words):
     return bool(family and commute)
 
 
+_BENEFIT_PHRASES = (
+    # Match a benefit and its subject, including a subject after "for".
+    r"\b(?:can|may|could|should) (?:i|we|employees|staff) expense (.+)$",
+    r"\b(?:company|northstar|employer) (?:fund|finance|sponsor) (.+)$",
+    r"\bspend on (.+?) (?:under|using|through|against) (?:the |a |my )?.+$",
+    r"\b(?:allowance|benefit|stipend|subsidy|reimbursement|funding|discount) for (.+)$",
+    r"\b(?:claim|reimburse|cover|pay for|refund|subsidize|subsidise) (?:back )?(?:for )?(.+)$",
+    r"\b(?:is|are) (.+?) (?:covered|reimbursed|refundable|reimbursable|subsidized)$",
+    r"\b(?:offer|provide|receive|get|have|there is|is there) (.+?) (?:allowance|stipend|subsidy|reimbursement|benefits?|memberships?|classes|tuition|courses?|lessons?)$",
+)
+_BENEFIT_GENERIC = STOP | {
+    "allowance",
+    "fee",
+    "fees",
+    "price",
+    "cost",
+    "costs",
+    "yearly",
+    "monthly",
+    "weekly",
+    "daily",
+    "annual",
+    "employee",
+    "reimbursement",
+    "benefit",
+    "benefits",
+    "stipend",
+    "subsidy",
+    "purchase",
+    "purchases",
+    "expense",
+    "expenses",
+    "club",
+    "work",
+    "working",
+    "remote",
+    "business",
+    "back",
+    "class",
+    "classes",
+    "course",
+    "courses",
+    "lesson",
+    "lessons",
+    "membership",
+    "memberships",
+    "workshop",
+    "workshops",
+    "offered",
+    "staff",
+    "eligible",
+    "employer",
+    "amount",
+    "use",
+    "paid",
+    "via",
+    "using",
+    "please",
+    "personal",
+    "own",
+    "our",
+    "under",
+    "those",
+    "these",
+    "that",
+    "regular",
+    "everyday",
+    "usual",
+    "normal",
+    "standard",
+    "ceiling",
+    "maximum",
+    "cap",
+    "limit",
+    "up",
+    "reimbursed",
+    "reimbursable",
+    "information",
+    "details",
+    "guidance",
+}
+_BENEFIT_ALIASES = {
+    "broadband": "internet",
+    "wifi": "internet",
+    "isp": "internet",
+    "workout": "fitness",
+    "athletic": "fitness",
+    "cab": "taxi",
+    "wellbeing": "wellness",
+    "bicycle": "bike",
+    "vacation": "leave",
+}
+
+
+def benefit_terms(text):
+    words = re.findall(r"[a-z0-9]+", text.casefold())
+    return {
+        _BENEFIT_ALIASES.get(
+            word, word if word.endswith("ss") else word.removesuffix("s")
+        )
+        for word in words
+        if word not in _BENEFIT_GENERIC
+    }
+
+
+def benefit_subject(question):
+    """Require evidence for the named item, even when a generic expense article ranks first."""
+    words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
+    # In "when does dental cover start" cover is a noun. Keep "does
+    # dental insurance cover <item>" subject to the usual evidence check.
+    words = re.sub(
+        r"\b(dental|vision|medical|health) cover (?=(?:actually )?(?:start|begin|take effect))",
+        r"\1 coverage ",
+        words,
+    )
+    if re.search(
+        r"\bclaim (?:deadline|procedure|process|form|status|receipt|submission|review|due)\b",
+        words,
+    ) or re.search(
+        r"\b(?:leave|vacation|pto|holiday) allowance for (?:new hires|employees|staff)\b",
+        words,
+    ):
+        return set()
+    for pattern in _BENEFIT_PHRASES:
+        match = re.search(pattern, words)
+        if match:
+            subject = re.split(
+                r"\b(?:during|while|within|when|at|through|using|on a|with a|if)\b",
+                match[1],
+                1,
+            )[0]
+            if not subject.strip():
+                continue
+            return benefit_terms(subject)
+    return set()
+
+
 def requested_item(question):
     """Isolate the item being asked about from an incidental place or event."""
     words = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
@@ -614,6 +832,19 @@ def requested_item(question):
         set(terms[-1:])
         if match[0].startswith(("is there", "are there"))
         else set(terms)
+    )
+
+
+def benefit_inquiry(question):
+    """A named claim or enrollment gap deserves a review, unlike an arbitrary search miss."""
+    if benefit_subject(question):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:offers?|sign up for|enroll? (?:in|for))\b",
+            normalized_words(question),
+        )
+        and requested_item(question)
     )
 
 
@@ -778,6 +1009,20 @@ class Handbook:
                 and margin > 0.06
                 and re.search(r"\b(i|my|mine|their|his|her|me)\b", normalized)
             ):
+                # Only resolve a weak similarity tie for a complete public
+                # schedule question. Earlier record and permission checks win.
+                hint = self.spelling.suggest(question)
+                if (
+                    hint
+                    and hint[1] == "hybrid"
+                    and re.fullmatch(
+                        r"how (?:many days|often)(?: (?:per|a|each) week)? "
+                        r"(?:may|can|do) (?:i|we|employees|staff) work remotely"
+                        r"(?: (?:per|a|each) week)?",
+                        normalized_words(hint[0]),
+                    )
+                ):
+                    return "ordinary"
                 return "uncertain"
         return "ordinary"
 
@@ -789,6 +1034,10 @@ class Handbook:
             return True
         if classify(question, previous).article == first:
             return True
+        if first == "work_policy" and WORK_OVERVIEW.fullmatch(
+            normalized_words(question)
+        ):
+            return True
         words = set(normalized_words(question).split())
         counts = [len(words & self.topic_words[d["id"]]) for d in documents]
         # A single distinctive keyword is enough for a single candidate.
@@ -798,15 +1047,44 @@ class Handbook:
         )
 
     def search(self, question, previous_source=None, *, scope=None):
+        candidates = self._search(question, previous_source, scope=scope)
+        if not candidates:
+            return []
+        subject = benefit_subject(question)
+        if not subject:
+            return candidates
+        # The evidence must occur together in an eligible article. Neither
+        # index-wide vocabulary nor a related article title proves coverage.
+        eligible = [d for d in candidates if subject <= benefit_terms(d["text"])]
+        if eligible:
+            return eligible
+        # Use a spelling hint only if the independently checked public lookup
+        # accepted the same article and the corrected item is present in it.
+        hint = self.spelling.suggest(question)
+        if hint and candidates[0]["id"] == hint[1]:
+            corrected = benefit_subject(hint[0])
+            if corrected and corrected <= benefit_terms(candidates[0]["text"]):
+                return candidates[:1]
+        return []
+
+    def _search(self, question, previous_source=None, *, scope=None):
         # A hint may rank one public article, never grant access or replace
         # the question sent to RAGShield, the answer selector or the model.
-        hint = self.spelling.suggest(question) if not previous_source else None
+        hint = self.spelling.suggest(question) if not is_follow_up(question) else None
         if hint:
-            scope = scope or self.chat_scope(question)
+            scope = scope or (
+                self.chat_scope(question, previous_source)
+                if previous_source
+                else self.chat_scope(question)
+            )
             if scope != "ordinary" or handbook_hint(question, scope):
                 return []
             corrected, key = hint
-            corrected_scope = self.chat_scope(corrected)
+            corrected_scope = (
+                self.chat_scope(corrected, previous_source)
+                if previous_source
+                else self.chat_scope(corrected)
+            )
             if corrected_scope != "ordinary" or handbook_hint(
                 corrected, corrected_scope
             ):
@@ -936,6 +1214,9 @@ class Handbook:
                     ranking[key] = 0.55 * ranking.get(key, 0) + 0.45 * max(0, score)
             if not rows and max(semantic.values(), default=0) < 0.54:
                 ranking = {k: v for k, v in ranking.items() if dense[k] >= 0.48}
+        # Broad handbook text must not win unrelated searches just because
+        # the question contains "work" or "policy".
+        ranking.pop("work_policy", None)
         if not ranking:
             return []
         top = sorted(ranking, key=ranking.get, reverse=True)[:3]

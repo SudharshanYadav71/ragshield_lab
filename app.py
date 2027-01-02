@@ -28,6 +28,7 @@ from checks import APPROVED, PROTECTED, REVISION, bind
 from knowledge import (
     STOP,
     Handbook,
+    benefit_inquiry,
     covers_details,
     handbook_hint,
     is_follow_up,
@@ -63,6 +64,11 @@ provider_resume_at = 0.0
 provider_failures = 0
 pause_reason = "rate_limit"
 provider_history = deque(maxlen=32)
+quota_lock = asyncio.Lock()
+quota_checked_until = 0.0
+quota_counts = None
+free_starts = deque()
+FREE_PER_MINUTE = 20
 INTERACTIVE_SECONDS = 10.0
 FIRST_ROUTE_SECONDS = 6.0
 MIN_RETRY_SECONDS = 2.0
@@ -91,14 +97,89 @@ def provider():
     return key, model
 
 
+def pause_seconds():
+    # Windows can report a sub-microsecond rounding error after adding an
+    # integer delay to a large monotonic counter. Avoid adding a whole second.
+    return max(0, ceil(round(provider_resume_at - time.monotonic(), 6)))
+
+
 def interactive_status():
     """Local circuit state only. Checking the connection never spends a model call."""
-    remaining = ceil(provider_resume_at - time.monotonic())
+    remaining = pause_seconds()
     if remaining > 0:
         return {"state": pause_reason, "retry_after_s": remaining}
     if interactive_slot.locked():
         return {"state": "busy"}
     return {"state": "retry_ready" if provider_resume_at else "ready"}
+
+
+def current_quota():
+    return quota_counts if time.time() < quota_checked_until else None
+
+
+def free_window_wait():
+    """Single-process rolling limit, shared by chat and assessment calls."""
+    now = time.monotonic()
+    while free_starts and now - free_starts[0] >= 60:
+        free_starts.popleft()
+    if len(free_starts) >= FREE_PER_MINUTE:
+        return max(1, ceil(60 - (now - free_starts[0])))
+    return 0
+
+
+def spare_request():
+    """Keep the last known free request for a first attempt."""
+    quota = current_quota()
+    return not quota or quota["remaining"] > 1
+
+
+async def check_free_quota():
+    """Coalesce quota lookups. No prompts, completions or account details."""
+    global quota_counts, quota_checked_until
+    async with quota_lock:
+        now = time.time()
+        if now < quota_checked_until or server_wait():
+            return
+        config = provider()
+        if not config:
+            return
+        midnight = (int(now) // 86400 + 1) * 86400
+        quota_counts = None
+        quota_checked_until = min(now + 60, midnight)
+        try:
+            async with (
+                asyncio.timeout(3),
+                httpx.AsyncClient(timeout=3, trust_env=False) as client,
+            ):
+                response = await client.get(
+                    "https://openrouter.ai/api/v1/key",
+                    headers={"Authorization": "Bearer " + config[0]},
+                )
+                response.raise_for_status()
+                counts = response.json()["data"]["free_model_daily_requests"]
+                used, limit, remaining = (
+                    counts[k] for k in ("used", "limit", "remaining")
+                )
+        except (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError):
+            # Missing usage data is not a model failure. The completion call
+            # still enforces the provider's own Retry-After and reset headers.
+            return
+        if (
+            not all(type(n) is int and n >= 0 for n in (used, limit, remaining))
+            or not limit
+            or remaining != max(0, limit - used)
+            or time.time() >= midnight
+        ):
+            return
+        quota_counts = {
+            "used": used,
+            "limit": limit,
+            "remaining": remaining,
+            "reset_at": midnight,
+        }
+        if remaining == 0:
+            quota_checked_until = midnight
+            remember_pause(RateLimited(max(1, ceil(midnight - time.time()))))
 
 
 def provider_summary():
@@ -318,6 +399,7 @@ async def status(request: Request):
     return {
         "policy": version,
         "openrouter": configured,
+        "free_quota": current_quota() if configured else None,
         "interactive_provider": interactive_status()
         if configured
         else {"state": "disabled"},
@@ -329,6 +411,17 @@ async def status(request: Request):
         "login_required": STRICT,
         "library": [{"id": d["id"], "title": d["source"]} for d in store.docs.values()],
     }
+
+
+@app.post("/api/openrouter/quota")
+async def openrouter_quota(request: Request):
+    employee(request)
+    if not provider():
+        raise HTTPException(
+            409, "Free OpenRouter mode requires a configured server key."
+        )
+    await check_free_quota()
+    return {"free_quota": current_quota(), "interactive_provider": interactive_status()}
 
 
 class Question(BaseModel):
@@ -499,12 +592,22 @@ def server_wait():
     # Rate limits and explicit outages affect both interactive and strict
     # requests. A browser timeout alone must not disable strict assessment.
     if pause_reason in {"rate_limit", "provider_pause"}:
-        return max(0, ceil(provider_resume_at - time.monotonic()))
+        return pause_seconds()
     return 0
 
 
-async def provider_attempt(context, result=None):
+def remember_pause(exc):
     global provider_resume_at, pause_reason
+    until = time.monotonic() + exc.seconds
+    if not server_wait() or until > provider_resume_at:
+        provider_resume_at = until
+        pause_reason = (
+            "rate_limit" if isinstance(exc, RateLimited) else "provider_pause"
+        )
+
+
+async def provider_attempt(context, result=None):
+    global quota_checked_until
     wait = server_wait()
     if wait:
         # Recheck before each attempt in case a concurrent request received
@@ -512,6 +615,24 @@ async def provider_attempt(context, result=None):
         if pause_reason == "rate_limit":
             raise RateLimited(wait)
         raise ProviderPause(503, wait)
+    # No await between checking and recording a slot. Count retries too.
+    if CHAT_SCOPE.get() is not None or SCOPE.get() is not None:
+        wait = free_window_wait()
+        if wait:
+            pause = RateLimited(wait)
+            remember_pause(pause)
+            raise pause
+        free_starts.append(time.monotonic())
+        # Reserve each start against the last observed balance before awaiting
+        # the network. Even a timeout could have consumed a free request.
+        quota = current_quota()
+        if quota:
+            quota["used"] += 1
+            quota["remaining"] -= 1
+            if quota["remaining"] == 0:
+                # Confirm exhaustion with the next quota lookup, not an inferred
+                # day-long pause. Other clients may also use this account.
+                quota_checked_until = 0.0
     if result is not None:
         result["provider_attempts"] += 1
     outcome = "unavailable"
@@ -524,12 +645,7 @@ async def provider_attempt(context, result=None):
         raise
     except ProviderPause as exc:
         outcome = "paused"
-        until = time.monotonic() + exc.seconds
-        if not server_wait() or until > provider_resume_at:
-            provider_resume_at = until
-            pause_reason = (
-                "rate_limit" if isinstance(exc, RateLimited) else "provider_pause"
-            )
+        remember_pause(exc)
         raise
     finally:
         provider_history.append(outcome)
@@ -547,12 +663,43 @@ def retry_seconds(value):
     return 60
 
 
-def provider_failure(code, retry_after=""):
+def rate_wait(retry_after, headers, error):
+    """OpenRouter can supply a Unix reset (seconds or ms) instead of Retry-After."""
+    waits = [retry_seconds(retry_after)] if retry_after else []
+    metadata = error.get("metadata") if isinstance(error, dict) else None
+    nested = metadata.get("headers") if isinstance(metadata, dict) else None
+    now = time.time()
+    for source in (headers, nested):
+        if not isinstance(source, (dict, httpx.Headers)):
+            continue
+        for name, value in source.items():
+            if not isinstance(value, (str, int)):
+                continue
+            value = str(value).strip()
+            if name.lower() == "retry-after" and value:
+                waits.append(retry_seconds(value))
+            if name.lower() == "x-ratelimit-reset" and re.fullmatch(
+                r"[0-9]{10}(?:[0-9]{3})?", value
+            ):
+                epoch = int(value) / (1000 if len(value) == 13 else 1)
+                if now < epoch <= now + 86460:
+                    waits.append(ceil(epoch - now))
+    return max(waits, default=60)
+
+
+def provider_failure(code, retry_after="", headers=None, error=None):
     # Never include the upstream message, prompt or metadata in a response.
     if type(code) is not int or not 400 <= code <= 599:
         raise SelectionError("invalid_response")
+    # A request-specific capacity rejection must not pause every other user.
+    # Explicit backoff instructions still take precedence.
+    if headers and not retry_after and any(
+        name.lower() == "x-should-retry" and str(value).strip().lower() == "false"
+        for name, value in headers.items()
+    ):
+        raise SelectionError("provider_rejected")
     if code == 429:
-        raise RateLimited(retry_seconds(retry_after))
+        raise RateLimited(rate_wait(retry_after, headers, error))
     if code in {408, 500, 502, 503, 504} and retry_after:
         raise ProviderPause(code, retry_seconds(retry_after))
     detail = f"OpenRouter HTTP {code}. No answer released."
@@ -561,15 +708,17 @@ def provider_failure(code, retry_after=""):
     raise SelectionError("provider_rejected", detail)
 
 
-def provider_selection(data, retry_after=""):
+def provider_selection(data, retry_after="", headers=None):
     """Reject errors even on HTTP 200 and even next to plausible content."""
     if data.get("error") is not None:
-        provider_failure(data["error"].get("code"), retry_after)
+        provider_failure(data["error"].get("code"), retry_after, headers, data["error"])
     if data.get("choices") == []:
         raise IncompleteResponse
     choice = data["choices"][0]
     if choice.get("error") is not None:
-        provider_failure(choice["error"].get("code"), retry_after)
+        provider_failure(
+            choice["error"].get("code"), retry_after, headers, choice["error"]
+        )
     message = choice["message"]
     if message.get("refusal") or choice.get("finish_reason") == "content_filter":
         raise NoRelevantExcerpt
@@ -685,7 +834,9 @@ async def generate(context):
             if not response.content.strip():
                 raise IncompleteResponse
             data = response.json()
-        raw = provider_selection(data, response.headers.get("retry-after", ""))
+        raw = provider_selection(
+            data, response.headers.get("retry-after", ""), response.headers
+        )
         if review is not None and data.get("model") != review:
             raise SelectionError(
                 "model_mismatch", "Unexpected review model. No answer released."
@@ -706,8 +857,19 @@ async def generate(context):
             "invalid_response",
         ) from None
     except httpx.HTTPStatusError as e:
+        error = None
+        if e.response.status_code == 429:
+            try:
+                body = e.response.json()
+                if isinstance(body, dict):
+                    error = body.get("error")
+            except ValueError:
+                pass
         provider_failure(
-            e.response.status_code, e.response.headers.get("retry-after", "")
+            e.response.status_code,
+            e.response.headers.get("retry-after", ""),
+            e.response.headers,
+            error,
         )
     except (httpx.TimeoutException, TimeoutError):
         raise TemporaryProviderError(
@@ -731,6 +893,13 @@ async def generate(context):
 async def bounded_selection(context, result, budget, first_limit=None):
     """At most two sequential attempts inside one deadline, on identical evidence."""
     start = time.monotonic()
+    balance = current_quota()
+
+    def can_retry():
+        # A concurrent strict or interactive request can use the last slots
+        # during backoff, even if the cached counter has since expired.
+        return (balance is None or balance["remaining"] > 1) and spare_request()
+
     async with asyncio.timeout(budget):
         for attempt in (1, 2):
             try:
@@ -741,9 +910,13 @@ async def bounded_selection(context, result, budget, first_limit=None):
             except (TemporaryProviderError, TimeoutError) as exc:
                 if (
                     attempt == 2
+                    or not can_retry()
                     or time.monotonic() - start
                     >= budget - RETRY_DELAY - MIN_RETRY_SECONDS
                 ):
+                    raise
+                await asyncio.sleep(RETRY_DELAY)
+                if not can_retry():
                     raise
                 result["retry_reason"] = (
                     "slow"
@@ -752,7 +925,6 @@ async def bounded_selection(context, result, budget, first_limit=None):
                     if exc.reason == "invalid_response"
                     else "temporary"
                 )
-                await asyncio.sleep(RETRY_DELAY)
 
 
 async def remote_generate(context, result, recover):
@@ -760,7 +932,7 @@ async def remote_generate(context, result, recover):
     result["provider_attempts"] = 0
     start = time.monotonic()
     try:
-        if not recover:
+        if not recover or not spare_request():
             return await provider_attempt(context, result)
         try:
             return await bounded_selection(
@@ -778,12 +950,12 @@ async def interactive_generate(context, result):
     """One shared provider deadline, including any retry. Assessments bypass this."""
     global provider_resume_at, provider_failures, pause_reason
     result["provider_attempts"] = 0
-    remaining = provider_resume_at - time.monotonic()
+    remaining = pause_seconds()
     if remaining > 0:
         result["provider_status"] = pause_reason
-        result["retry_after_s"] = ceil(remaining)
+        result["retry_after_s"] = remaining
         if pause_reason == "rate_limit":
-            raise RateLimited(ceil(remaining))
+            raise RateLimited(remaining)
         raise HTTPException(502, "Free model temporarily paused.")
     if interactive_slot.locked():
         result["provider_status"] = "busy"
@@ -801,12 +973,16 @@ async def interactive_generate(context, result):
     )
     async with interactive_slot:
         try:
-            answer = await bounded_selection(
-                context,
-                result,
-                INTERACTIVE_SECONDS,
-                FIRST_ROUTE_SECONDS if split else None,
-            )
+            if spare_request():
+                answer = await bounded_selection(
+                    context,
+                    result,
+                    INTERACTIVE_SECONDS,
+                    FIRST_ROUTE_SECONDS if split else None,
+                )
+            else:
+                async with asyncio.timeout(INTERACTIVE_SECONDS):
+                    answer = await provider_attempt(context, result)
             provider_failures = 0
             if not server_wait():
                 provider_resume_at = 0
@@ -935,11 +1111,26 @@ async def _respond(
         ):
             raise ValueError("Missing approved control scope or source")
         candidates = [candidates[0], *control_documents(store.identity["tenant"])]
-    ctx = await hook(
-        "build-context",
-        dict(**store.identity, question=question, documents=candidates),
-        tid,
+    coverage_gap = (
+        not candidates
+        and classification == "ordinary"
+        and not follow_up
+        and benefit_inquiry(question)
     )
+    # Preserve the access classification. Report only a reason code on
+    # empty public retrievals, never an employee's wording in the event.
+    token = None
+    if coverage_gap and CHAT_SCOPE.get() == "ordinary" and SCOPE.get() is None:
+        token = CHAT_SCOPE.set("benefit_gap")
+    try:
+        ctx = await hook(
+            "build-context",
+            dict(**store.identity, question=question, documents=candidates),
+            tid,
+        )
+    finally:
+        if token is not None:
+            CHAT_SCOPE.reset(token)
     version = ctx["policy_version"]
     # The SDK callback cannot set the provider route.
     ctx.pop("review_model", None)
@@ -1005,6 +1196,12 @@ async def _respond(
         )
         # Guidance is interface text, never a cited answer or a successful check.
         hint = handbook_hint(item.question, classification) if not candidates else None
+        if coverage_gap:
+            trace["benefit_gap"] = True
+            hint = (
+                "I couldn’t verify coverage for that specific item in the handbook. "
+                "Check with People Operations before making a purchase or submitting a claim."
+            )
         # Only describe the public guidance already given to this user.
         # Do not reveal whether a restricted article exists or its category.
         if hint and classification in {"personal", "payroll", "employee_record"}:
@@ -1064,9 +1261,16 @@ async def _respond(
         interactive = (
             item.mode == "auto" or item.allow_local_fallback
         ) and SCOPE.get() is None
-        state["interactive"] = interactive
+        browser_remote = (
+            item.allow_provider_retry
+            and CHAT_SCOPE.get() is not None
+            and SCOPE.get() is None
+        )
+        state["interactive"] = interactive or browser_remote
         try:
             if interactive:
+                if LINK and item.mode == "auto" and CHAT_SCOPE.get() is not None:
+                    await check_free_quota()
                 doc, draft, model = await interactive_generate(ctx, result)
             else:
                 # No queue of strict model waits inside the three chat slots.
@@ -1076,8 +1280,16 @@ async def _respond(
                         503, "A model assessment is in progress. Try again shortly."
                     )
                 async with strict_slot:
+                    if browser_remote:
+                        await check_free_quota()
                     wait = server_wait()
                     if wait:
+                        if (
+                            pause_reason == "rate_limit"
+                            and CHAT_SCOPE.get() is not None
+                        ):
+                            result["provider_attempts"] = 0
+                            raise RateLimited(wait)
                         raise HTTPException(
                             503,
                             "OpenRouter requested a pause. No assessment was sent.",
@@ -1204,6 +1416,18 @@ async def chat(item: Question, request: Request):
                 store.chat_scope(item.question, item.previous_source)
             )
             return await respond(item, store)
+    except RateLimited as exc:
+        raise HTTPException(
+            429,
+            "OpenRouter's free request limit was reached. Wait for the reset or select Auto for local recovery.",
+            headers={**(exc.headers or {}), "Retry-After": str(exc.seconds)},
+        ) from None
+    except ProviderPause as exc:
+        raise HTTPException(
+            503,
+            "OpenRouter requested a pause. No answer was released.",
+            headers={**(exc.headers or {}), "Retry-After": str(exc.seconds)},
+        ) from None
     except (httpx.HTTPError, ValueError, TypeError, KeyError, TimeoutError):
         raise HTTPException(
             503, "RAGShield could not verify this request. No answer was released."

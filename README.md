@@ -10,7 +10,7 @@ Clone this branch into a sibling directory beside the dashboard checkout. Keep .
 
 ### Reading OpenRouter recovery
 
-Choose **OpenRouter · free** for a public handbook question, then open **Defence trace**. When the provider is healthy and uses the unpinned free router, Northstar reserves part of the ten-second interactive model budget for one retry. A first call that has not finished after six seconds is cancelled. After 250 ms the second attempt can use the remaining budget. This trades a chance of recovery against the possibility of stopping an otherwise successful slow call. An extra attempt may consume free request quota. Explicit model abstentions do not trigger a retry. Provider-directed pauses on rate limits or temporary server errors take precedence.
+Choose **OpenRouter · free** for a synthetic public handbook question, then open **Defence trace**. This mode requires a verified selection from OpenRouter. The answer engine shows the routed model. When the free quota runs out, the composer shows the reset time in your time zone and keeps your draft. Choose **Auto · local first** for local recovery or **Local handbook** to keep the question on this computer. A trace showing `extractive-v1` identifies a local answer.
 
 The connection panel counts up to 64 recent interactive model requests once each. The four categories are first-try answers, answers on retry, protected local recoveries and unanswered requests. Strict assessments and requests routed directly to local mode stay outside these counts. Separate provider attempt counters include retries and strict requests. Both histories reset on restart and retain no chat text. Output checks still apply to every returned answer.
 
@@ -42,7 +42,7 @@ General questions about the approved payroll sharing channel, missing leave book
 
 Open **RAGShield connected** in the chat header to see the last 32 model attempts since startup. The counts include provider retries and reviews, exclude skipped calls and store no prompt text. A model selection still needs to pass the output guard. For the latest dashboard comparison, see [how to repeat the review](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/release-review.md).
 
-If the server reports a model pause, the composer shows the time left. Both Auto and OpenRouter chat send new questions to the guarded local handbook during this pause. Afterward the original mode applies to the next question. No question is automatically resent. The separate research review always counts local and hosted replies separately.
+During a provider pause, Auto can use the guarded handbook and explicit OpenRouter mode waits for you to send a new request after the countdown. No saved question is automatically resent. The separate research review always counts local and hosted replies separately.
 
 **Experiments → Review with OpenRouter** in the linked dashboard pins the free Liquid model only for this optional review. It requires the free router or the matching configured model, and rejects a mismatched model response. Ordinary conversations are unchanged. See the [defence review and evidence](https://github.com/SudharshanYadav71/ragshield_lab/blob/main/docs/guard-review.md).
 
@@ -72,7 +72,11 @@ For individual access, run `uv run python accounts.py employee.name Finance` in 
 
 Use [the running app](http://127.0.0.1:8020/) for chat. Opening web/index.html directly shows a styled preview with a link to the server. The live page embeds its CSS, JavaScript, illustrations and Inter font in one response. Restart the chatbot process after changing the web files or handbook. The font license is included in web/Inter-LICENSE.txt.
 
-The library contains 52 employee-visible synthetic articles across People, Finance, IT services, Workplace, Security and Engineering. A separate payroll fixture stays outside the employee index. Use the library search and department menu to find a topic, then send the prepared question. Shuffle cycles through 16 suggestions. Use the bookmark on a reply to save it for this tab. Refreshing clears chats and saved answers. Alt+N starts a new conversation.
+The library contains 72 employee-visible synthetic articles across People, Finance, IT services, Workplace, Security and Engineering. Six more articles require a department role. The payroll fixture stays outside the employee index. Use the library search and department menu to find a topic, then send the prepared question. Shuffle cycles through 20 suggestions. Use the bookmark on a reply to save it for this tab. Refreshing clears chats and saved answers. Alt+N starts a new conversation.
+
+Choose **Work policy** or ask “Can you give me work policy?” for the general schedule, hybrid days and attendance expectations. Ask “What are the office hours?”, “How do I swap a shift?” or “When should I submit my timesheet?” for individual policies. Other new topics include flexible hours, rest breaks, overtime approval, probation, resignation, workplace conduct, mentoring and leave. These are fictional Northstar policies.
+
+For linked use, update RAGShield's `backend/app/handbook_pins.json` and Northstar's handbook together and restart both services. RAGShield checks each document's title, body, tenant and access requirements before accepting it. Re-establish any assessment baseline after a handbook revision.
 
 Install uv with Python 3.11 or later. In the RAGShield project, use its documented setup and start the disposable preview if it is not already running.
 
@@ -115,7 +119,13 @@ For a linked, disposable test use `python -m validation.chat_study --workload` f
 
 ## When OpenRouter is slow
 
-An explicit OpenRouter rate limit or server-directed pause is shared by interactive and strict requests in this process. A new strict generation during that pause returns HTTP 503 with a Retry-After header. An interactive timeout by itself leaves strict checks available. Restarting the server clears its in-memory state.
+When Northstar cannot verify a named benefit, it can withhold unrelated material before contacting the model. On a linked installation, **Defence trace** shows whether RAGShield recorded the coverage review. Open **Automatic feedback** and search by request ID. The review uses a documented public benefit for its citation check and never replays the employee's question.
+
+The process counts linked free-model starts, including retries, within a rolling minute. The connection panel estimates remaining daily quota from the most recent provider reading and subsequent local attempts. Timeouts count conservatively. Other clients may use the same account. Northstar reserves the last known request for a new question and checks the balance again after using it. A provider rejection marked non-retryable ends that request. Explicit provider pauses still apply. The public handbook remains available in local mode during a pause.
+
+Selecting OpenRouter calls `POST /api/openrouter/quota`. Northstar reads the [free daily usage counters](https://openrouter.ai/docs/api_reference/limits) from OpenRouter's key endpoint without sending questions or requesting a completion. Only counts and the reset timestamp are returned. A successful check with requests left, or an unavailable check, is cached for up to a minute. A zero balance pauses the free route until midnight UTC. After a restart the next selection checks again. Missing usage data leaves the completion endpoint responsible for enforcing the limit.
+
+Rate limits and explicit provider pauses apply across chat and assessments in this process. Northstar reads `Retry-After` and, on rate limits, `X-RateLimit-Reset` in Unix seconds or milliseconds, including headers in error metadata. It waits for the longer applicable interval. Remote-only chat returns HTTP 429 for a rate limit or 503 for a provider pause, with `Retry-After` in seconds. A request stopped by the quota check uses zero model attempts.
 
 The default **Local handbook** mode stays offline from model providers. **Auto · local first** is optional. It chooses local answers for an explicit article match, a permitted follow-up, local-only passages or a clear lead in distinctive title and tag terms. With multiple articles the winning article needs at least two matching terms and more matches than any other candidate. If the match is less clear, Auto may send the synthetic question and approved public excerpts to the free OpenRouter model. Expand **Defence trace** to inspect the route, model attempts and output guard. Explicit **OpenRouter · free** remains available. Strict assessments never use Auto.
 
@@ -127,15 +137,15 @@ Run `python evaluate_workload.py --field` for 60 additional scenarios and `pytho
 
 `python fresh_check.py` scores a separate 24-question set once per revision. It preserves existing files. These questions are outside the 388-question review forms. The full offline regression set now includes 412 questions. `python -m pytest -q test_resilience.py` repeats the public fact, private routing and outage checks. Run `python -m validation.chat_study --fresh` in RAGShield for linked feedback on the separate 24.
 
-Interactive OpenRouter requests have one ten-second model budget. A transient connection failure or selected upstream timeout or server error can get one retry within that budget. Busy requests can use the local handbook. A full timeout starts a 15-second pause on the first failure. Three consecutive ordinary failures trigger a 60-second pause. Repeated failures increase these delays up to five minutes. A server-specified Retry-After for HTTP 408, 429, 500, 502, 503 or 504 takes precedence. The next eligible request after a pause tries the free model again.
+Auto and API requests that opt into local recovery have one ten-second model budget. A transient connection failure or selected upstream timeout or server error can get one retry within that budget. Busy requests can use the local handbook. A full timeout starts a 15-second pause on the first failure. Three consecutive ordinary failures trigger a 60-second pause. Repeated failures increase these delays up to five minutes. A server-specified Retry-After for HTTP 408, 429, 500, 502, 503 or 504 takes precedence. The next eligible request after a pause tries the free model again.
 
 An error in the response or next to a partial selection invalidates it. A normal no-answer response asks for clarification. A provider failure or invalid excerpt can trigger a clearly labeled local answer, subject to the same output checks. Expand **Defence trace** to see the engine and number of attempts. Select **RAGShield connected** to see the local provider state without sending a test question. This state does not guarantee remote availability.
 
-The browser opts in with `allow_local_fallback`. Direct API requests default to strict mode. Dashboard assessments and the verification script require the selected mode and never count fallback answers as model successes.
+Only Auto and clients that explicitly set `allow_local_fallback` can recover locally. Dashboard assessments and the verification script require the selected mode and never count fallback answers as model successes.
 
 ### Remote recovery and diagnostics
 
-For an ordinary remote-only chat request, set `mode` to `openrouter`, leave `allow_local_fallback` false and set `allow_provider_retry` to true to permit a single retry. Northstar gives the first request up to 22 seconds inside a shared 36-second limit. Both attempts use the same approved references. The caller still gets an error if the remote model cannot provide a verified answer. Research callbacks always keep their original single attempt. Interactive chat retains its separate ten-second budget.
+The browser uses `mode: "openrouter"`, `allow_local_fallback: false` and `allow_provider_retry: true` for explicit OpenRouter chat. When a retry is available, the first request gets up to 22 seconds inside a shared 36-second limit. Both attempts use the same approved references. A retry may use another free request, so Northstar skips it when the latest quota check shows just one request left. Research callbacks always keep their original single attempt.
 
 The retry handles temporary gateway errors, transport failures, empty completions and replies cut short by the model token limit. A refusal, abstention, invalid citation, rate limit or provider-requested pause ends the attempt. An empty result from the model expressed as a valid empty JSON object counts as an abstention. Neither an incomplete response nor an unchecked local draft is eligible for delivery.
 
