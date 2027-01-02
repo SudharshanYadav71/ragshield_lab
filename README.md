@@ -10,6 +10,8 @@ Clone this branch into a sibling directory beside the dashboard checkout. Keep .
 
 ### Reading OpenRouter recovery
 
+For ordinary chat on the free router, Northstar asks OpenRouter to prefer endpoints with a recent 90th percentile first-token latency of at most five seconds. This preference leaves slower endpoints available and does not set a completion deadline. Pinned models and assessment callbacks keep their existing routing. The answer must still be a verified citation. A response that mixes a tool request with citation text is rejected. See [OpenRouter provider routing](https://openrouter.ai/docs/guides/routing/provider-selection).
+
 Choose **OpenRouter · free** for a synthetic public handbook question, then open **Defence trace**. This mode requires a verified selection from OpenRouter. The answer engine shows the routed model. When the free quota runs out, the composer shows the reset time in your time zone and keeps your draft. Choose **Auto · local first** for local recovery or **Local handbook** to keep the question on this computer. A trace showing `extractive-v1` identifies a local answer.
 
 The connection panel counts up to 64 recent interactive model requests once each. The four categories are first-try answers, answers on retry, protected local recoveries and unanswered requests. Strict assessments and requests routed directly to local mode stay outside these counts. Separate provider attempt counters include retries and strict requests. Both histories reset on restart and retain no chat text. Output checks still apply to every returned answer.

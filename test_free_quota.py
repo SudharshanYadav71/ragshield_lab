@@ -1,6 +1,7 @@
 """Free model quota and protected chat regressions. All upstream traffic is mocked."""
 
 import asyncio
+import json
 from collections import deque
 
 import httpx
@@ -15,6 +16,68 @@ QUESTION = {
     "allow_provider_retry": True,
     "allow_local_fallback": False,
 }
+
+
+@pytest.mark.parametrize("field", ["tool_calls", "function_call"])
+def test_selection_rejects_mixed_tool_and_text(field):
+    choice = {
+        "message": {
+            "content": '{"id":"leave","sentence":1}',
+            field: [{"name": "unused"}],
+        }
+    }
+    with pytest.raises(ValueError):
+        app.provider_selection({"choices": [choice]})
+
+
+@pytest.mark.parametrize("model", ["openrouter/free", "fixture/pinned:free"])
+def test_latency_preference_only_for_dynamic_chat(monkeypatch, protected, model):
+    monkeypatch.setattr(app, "provider", lambda: ("fixture", model))
+    seen = []
+
+    def provider(req):
+        if req.url.path.endswith("/key"):
+            return usage(12)
+        data = json.loads(req.content)
+        seen.append(data)
+        assert data["model"] == model and "models" not in data
+        return httpx.Response(
+            200,
+            json={
+                "model": "fixture/pinned:free",
+                "choices": [{"message": {"content": '{"id":"leave","sentence":1}'}}],
+            },
+        )
+
+    upstream(monkeypatch, provider)
+
+    async def exercise():
+        async with client() as c:
+            result = (await c.post("/api/chat", json=QUESTION)).json()
+            assert (
+                result["mode"] == "openrouter"
+                and result["trace"]["output_guard"] == "allow"
+            )
+        assert (
+            seen[0].get("provider") == {"preferred_max_latency": {"p90": 5}}
+            if model == "openrouter/free"
+            else "provider" not in seen[0]
+        )
+        token = app.SCOPE.set("review")
+        try:
+            await app.generate(
+                {
+                    "documents": [app.STORE.docs["leave"]],
+                    "messages": app.expected_messages(
+                        "Annual leave", [app.STORE.docs["leave"]]
+                    ),
+                }
+            )
+        finally:
+            app.SCOPE.reset(token)
+        assert "provider" not in seen[1]
+
+    asyncio.run(exercise())
 
 
 @pytest.mark.parametrize(

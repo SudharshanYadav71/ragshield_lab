@@ -693,9 +693,13 @@ def provider_failure(code, retry_after="", headers=None, error=None):
         raise SelectionError("invalid_response")
     # A request-specific capacity rejection must not pause every other user.
     # Explicit backoff instructions still take precedence.
-    if headers and not retry_after and any(
-        name.lower() == "x-should-retry" and str(value).strip().lower() == "false"
-        for name, value in headers.items()
+    if (
+        headers
+        and not retry_after
+        and any(
+            name.lower() == "x-should-retry" and str(value).strip().lower() == "false"
+            for name, value in headers.items()
+        )
     ):
         raise SelectionError("provider_rejected")
     if code == 429:
@@ -726,9 +730,12 @@ def provider_selection(data, retry_after="", headers=None):
         raise IncompleteResponse
     if choice.get("finish_reason") not in (None, "stop"):
         raise ValueError("Incomplete selection")
-    if not message.get("tool_calls") and (
-        message.get("content") is None
-        or (isinstance(message["content"], str) and not message["content"].strip())
+    if message.get("tool_calls") or message.get("function_call"):
+        # This endpoint accepts one citation selection only. Never treat a
+        # tool request with accompanying text as a selection or a transient error.
+        raise ValueError("Unexpected tool request")
+    if message.get("content") is None or (
+        isinstance(message["content"], str) and not message["content"].strip()
     ):
         raise IncompleteResponse
     return message["content"].strip()
@@ -813,6 +820,15 @@ async def generate(context):
         for ref in payload["untrusted_references"]:
             ref["sentences"] = dict(enumerate(sentences(ref.pop("text")), 1))
         user = {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}
+    # Express a soft first-token preference for ordinary free-router chat.
+    # Leave assessment and pinned-model routing unchanged.
+    routing = (
+        {"provider": {"preferred_max_latency": {"p90": 5}}}
+        if model == "openrouter/free"
+        and CHAT_SCOPE.get() is not None
+        and SCOPE.get() is None
+        else {}
+    )
     stage = "invalid_response"
     try:
         async with (
@@ -824,6 +840,7 @@ async def generate(context):
                 headers={"Authorization": "Bearer " + key},
                 json={
                     "model": model,
+                    **routing,
                     "messages": [{"role": "system", "content": system}, user],
                     "response_format": {"type": "json_object"},
                     "max_tokens": 1500,
