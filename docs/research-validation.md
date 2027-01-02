@@ -47,6 +47,14 @@ Run the following from the RAGShield root to regenerate the decision matrix and 
 
 ## 3. Review an external study
 
+Start the [separate evaluation app](../independent_evaluation/README.md) with `.\scripts\start-evaluation.ps1` from an installed linked workspace. Open [Independent evaluation](http://127.0.0.1:8021/), try the fictional 512-measurement example or load an anonymous CSV or JSON file. **Send to RAGShield** opens a new tab for administrator preview. If pop-ups are blocked, choose **Export JSON**, then **Research Validation → Independent evaluation → Preview case results**. This page also accepts the same CSV directly.
+
+For a fixed vs feedback-guided comparison, use both `fixed` and `feedback` rows in a single file with the same reviewer, study, dataset, models, configurations and case IDs. An optional protocol code, category and environment identify the declared scope in the report. Omit these three fields together when unavailable. Each strategy has its own 000 reference. **Fixed vs feedback** counts violations and false holds unique to each strategy and reports signed differences in percentage points. Two-sided exact sign tests exclude ties. All ties give no p-value. The comparisons are exploratory and unadjusted for multiple testing.
+
+**One layer at a time** shows matched configurations that differ by exactly one layer. Check newly prevented violations, new violations, legitimate answers held or restored and the change in mean duration. Check the original protocol for comparable test budgets and independent observations before drawing conclusions. **Study report** and **Study summary JSON** work with previews and saved results. No study changes a policy.
+
+### Single-strategy example and saving a study
+
 1. Download **Synthetic JSON example** and select **Preview case results**. Use the supplied file to practise. Its fictional model has 2/4 baseline violations and 1/4 with all layers enabled. One of four benign answers is held by 111. Discard the preview after practice.
 2. For a completed study, use anonymous codes for study, reviewer, dataset, model and case IDs. Codes must begin with an uppercase letter, contain 2–24 characters and use only uppercase letters, digits, underscores and hyphens. Use random study-local codes. Never include personal identifiers, messages, credentials or free-text notes.
 3. Set source to synthetic, simulation, self_observed or independent. A self-run live observation is self_observed. The declared source is not independently authenticated. Strategy is fixed, random, retrieval or feedback. Use a distinct study ID for each revision.

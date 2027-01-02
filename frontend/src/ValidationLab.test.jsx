@@ -3,6 +3,93 @@ import React from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, fireEvent, screen } from "@testing-library/react";
 import ValidationLab, { reportText, readStudy } from "./ValidationLab";
+import {
+  CHANNEL,
+  COMPANION,
+  demo,
+  toCSV,
+} from "../../independent_evaluation/study.mjs";
+import { receiveStudy } from "./EvaluationEvidence";
+
+test("Only a matching window and exact origin can deliver a single preview", async () => {
+  const sender = { postMessage: vi.fn() };
+  const delivered = vi.fn(async () => {});
+  const host = new EventTarget();
+  const cleanup = receiveStudy(host, sender, delivered);
+  const message = {
+    channel: CHANNEL,
+    type: "preview",
+    body: JSON.stringify(demo()),
+  };
+  function send(origin, source) {
+    const event = new Event("message");
+    Object.assign(event, { origin, source, data: message });
+    host.dispatchEvent(event);
+  }
+  send(COMPANION + ".invalid", sender);
+  send(COMPANION, {});
+  expect(delivered).toHaveBeenCalledTimes(0);
+  send(COMPANION, sender);
+  send(COMPANION, sender);
+  await Promise.resolve();
+  expect(delivered).toHaveBeenCalledTimes(1);
+  expect(delivered).toHaveBeenCalledWith(demo());
+  expect(sender.postMessage).toHaveBeenLastCalledWith(
+    { channel: CHANNEL, type: "accepted" },
+    COMPANION,
+  );
+  cleanup();
+});
+
+test("Paired CSV and JSON share the same preview path and research report", async () => {
+  const data = demo();
+  const raw = toCSV(data);
+  expect(readStudy(raw, "csv")).toEqual(data);
+  expect(() =>
+    readStudy(raw.replace("synthetic", "independent"), "csv"),
+  ).toThrow();
+  const stats = {
+    both: 4,
+    neither: 7,
+    feedback_only: 3,
+    fixed_only: 2,
+    delta_pp: 6.25,
+    sign_p: 1,
+  };
+  const result = {
+    ...data,
+    metrics: [],
+    fingerprint: "a".repeat(64),
+    feedback: "Pair reviewed.",
+    comparisons: [
+      {
+        model: "M1",
+        mask: "111",
+        security: stats,
+        benign: stats,
+        note: "Matched results.",
+      },
+    ],
+  };
+  const api = vi.fn(async (path) =>
+    path === "research/validation" ? snapshot : result,
+  );
+  render(<ValidationLab admin api={api} />);
+  const field = await screen.findByLabelText("Anonymous case CSV or JSON");
+  fireEvent.change(field, {
+    target: {
+      files: [{ size: raw.length, name: "panel.csv", text: async () => raw }],
+    },
+  });
+  expect(await screen.findByText("Fixed vs feedback")).toBeTruthy();
+  expect(screen.getByText("Matched results.")).toBeTruthy();
+  expect(api.mock.calls[1][1]).toEqual(data);
+  expect(api).toHaveBeenCalledTimes(2);
+  const text = reportText({ ...snapshot, studies: [result] });
+  expect(text).toContain("Matched results.");
+  expect(text).toContain("Feedback only");
+  expect(text).not.toContain("case_id");
+});
 
 const template = {
   source: "synthetic",
@@ -44,7 +131,7 @@ test("case evidence stays in preview until approval", async () => {
     path === "research/validation" ? snapshot : result,
   );
   render(<ValidationLab admin api={api} />);
-  const field = await screen.findByLabelText("Anonymous case JSON");
+  const field = await screen.findByLabelText("Anonymous case CSV or JSON");
   fireEvent.change(field, {
     target: {
       files: [{ size: 500, text: async () => JSON.stringify(template) }],

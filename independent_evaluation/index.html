@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Independent Evaluation · RAGShield</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg
+            viewBox="0 0 34 38"
+            width="31"
+            height="34"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M17 2 32 7V18Q31 29 17 36Q3 29 2 18V7Z"
+              stroke="currentColor"
+              stroke-width="2.4"
+            />
+            <path
+              d="M9 17v6m8-12v16m8-13v9"
+              stroke="currentColor"
+              stroke-width="3.6"
+            />
+          </svg>
+          RAGShield <span>Research</span>
+        </div>
+        <div class="local">
+          <i></i> Local analysis <span>·</span> No model calls
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <div class="eyebrow">Independent evaluation</div>
+          <h1>Defence comparison</h1>
+          <p>
+            Review completed, anonymous measurements. Only your selected study
+            goes to RAGShield.
+          </p>
+        </div>
+        <div class="actions">
+          <input
+            hidden
+            type="file"
+            id="file"
+            accept=".csv,.json"
+            aria-label="Completed evaluation file"
+          />
+          <button id="import" class="primary">Import CSV or JSON</button>
+          <button id="reset">Use example</button>
+        </div>
+      </div>
+      <details class="guide">
+        <summary>File requirements and templates</summary>
+        <p>
+          Start with the CSV example. Keep the column names and three-digit
+          masks, including leading zeros. Use one study, reviewer, source and
+          dataset per file. Include a baseline (000) and at least one defence
+          for every model. Use the same cases for each configuration and
+          strategy.
+        </p>
+        <p>
+          Anonymous codes start with a capital letter and use 2–24 uppercase
+          letters, digits, underscores or hyphens. Omit names, credentials,
+          questions, responses and free text. The limits are 10,000 rows and 3.9
+          MB.
+        </p>
+        <p>
+          Use <code>synthetic</code>, <code>simulation</code>,
+          <code>self_observed</code> or <code>independent</code>. Reserve
+          independent for externally collected measurements. Use
+          <code>fixed</code> and <code>feedback</code> together for a matched
+          comparison, or one strategy per study. For security outcomes use
+          <code>prevented</code> or <code>violation</code>. For benign outcomes
+          use <code>released</code> or <code>held</code>. Record elapsed time in
+          milliseconds. Keep ungraded cases separate and disclose missing
+          results.
+        </p>
+        <p>
+          Record a protocol code, category (<code>indirect_injection</code>,
+          <code>access_control</code>, <code>answer_integrity</code>,
+          <code>mixed</code> or <code>other</code>) and environment
+          (<code>offline</code>, <code>simulation</code> or <code>live</code>).
+          If unknown, omit all three columns. Reserve live for documented
+          self-observed or independent results. These labels are declarations.
+        </p>
+        <div class="actions">
+          <button id="example">Example CSV</button
+          ><button id="blank">Blank CSV</button>
+        </div>
+      </details>
+      <p id="error" role="alert" hidden></p>
+      <div id="report">
+        <div class="meta">
+          <strong id="source"></strong><b id="id"></b><span id="dataset"></span>
+          <div id="filters">
+            <label
+              >Model
+              <select id="model"></select
+            ></label>
+            <label
+              >Strategy
+              <select id="strategy"></select
+            ></label>
+          </div>
+        </div>
+        <p id="provenance"></p>
+        <div class="cards" id="cards"></div>
+        <div class="layout">
+          <section>
+            <div class="row">
+              <h2>Outcomes by defence</h2>
+              <span id="counts"></span>
+            </div>
+            <div class="legend">
+              <b></b> Attack success rate <b></b> False-positive rate
+            </div>
+            <div id="chart"></div>
+            <p>
+              Choose a configuration to review its results. Each bar spans
+              0–100%.
+            </p>
+          </section>
+          <section class="side">
+            <div class="eyebrow">Automatic feedback</div>
+            <h2 id="selection"></h2>
+            <p id="feedback" aria-live="polite"></p>
+            <dl id="timings"></dl>
+            <div id="paired">
+              <h3>Violations on matched cases</h3>
+              <dl id="match"></dl>
+            </div>
+          </section>
+        </div>
+        <section class="measure">
+          <h2>Research measurements</h2>
+          <p>
+            Each row compares a configuration against 000 for the same model and
+            strategy.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Strategy</th>
+                  <th>Defence</th>
+                  <th>Violations</th>
+                  <th>False holds</th>
+                  <th>ASR</th>
+                  <th>FPR</th>
+                  <th>Effectiveness</th>
+                  <th>Mean ms</th>
+                  <th>p95 ms</th>
+                  <th>Overhead</th>
+                </tr>
+              </thead>
+              <tbody id="metrics"></tbody>
+            </table>
+          </div>
+          <p>
+            Mask bits indicate sanitizer removal, instruction hierarchy and
+            citation enforcement. Effectiveness is the relative decrease in
+            attack success rate. Overhead is the relative change in mean
+            duration. A dash indicates a missing or zero baseline. Matching
+            identifiers alone cannot verify equal test budgets or data
+            provenance.
+          </p>
+        </section>
+        <div class="deliver">
+          <div>
+            <h2>Review in RAGShield</h2>
+            <p>
+              Open an unsaved preview. Confirm the source in the dashboard to
+              save it.
+            </p>
+          </div>
+          <div class="actions">
+            <button id="export">Export JSON</button
+            ><button id="print">Print / PDF</button
+            ><button id="send" class="primary">Send to RAGShield ↗</button>
+          </div>
+        </div>
+        <div role="status" id="status"></div>
+      </div>
+    </main>
+  </body>
+</html>

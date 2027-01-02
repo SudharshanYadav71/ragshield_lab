@@ -58,6 +58,28 @@ test("Defence Intelligence opens the full handbook loop and keeps the simulated 
   screen.getByText(/1 recovered · 0 regressions · 3\/3 passed in the trial/);
   await ready();
 });
+test("Review, save and reopen a paired CSV in the disposable workspace", async () => {
+  const { demo, toCSV } = await import("../../independent_evaluation/study.mjs");
+  await view("Research Validation");
+  const csv = toCSV(demo());
+  const input = await screen.findByLabelText("Anonymous case CSV or JSON");
+  fireEvent.change(input, {
+    target: { files: [{ name: "study.csv", size: csv.length, text: async () => csv }] },
+  });
+  await screen.findByText("Fixed vs feedback");
+  screen.getByText("Unsaved preview");
+  screen.getByText("One layer at a time · 12 comparisons");
+  fireEvent.change(screen.getByLabelText("Comparison strategy"), { target: { value: "feedback" } });
+  screen.getByText(/M1 \/ 111 changed violations from 12 to 3/);
+  await click("Confirm source and save study");
+  await screen.findByLabelText("Saved study");
+  await view("Overview");
+  await view("Research Validation");
+  expect((await screen.findByLabelText("Saved study")).textContent).toContain("DEMO_PAIR");
+  expect(screen.queryByText("Unsaved preview")).toBeNull();
+  screen.getByRole("button", { name: "Study report" });
+  await ready();
+});
 test("Overview scan selection and finding evidence", async () => {
   await view("Overview");
   const picker = screen.getByLabelText("Selected scan");

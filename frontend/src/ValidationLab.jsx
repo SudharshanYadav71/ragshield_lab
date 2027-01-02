@@ -12,51 +12,13 @@ import "./validationLab.css";
 import DefenceReview, { loopText } from "./DefenceReview";
 
 const root = "research/validation";
-export function readStudy(raw) {
-  const fail = () => {
-    throw Error(
-      "Use only anonymous case measurements in the JSON template. Remove extra fields, names and text.",
-    );
-  };
-  let study;
-  try {
-    study = JSON.parse(raw.replace(/^\uFEFF/, ""));
-  } catch {
-    throw Error(
-      "Unreadable JSON. Check the synthetic example for the file format.",
-    );
-  }
-  const code = (value) =>
-    typeof value === "string" && /^[A-Z][A-Z0-9_-]{1,23}$/.test(value);
-  if (
-    !Array.isArray(study?.rows) ||
-    study.rows.length > 10000 ||
-    ![study.reviewer, study.study, study.dataset].every(code) ||
-    !["synthetic", "simulation", "self_observed", "independent"].includes(
-      study.source,
-    ) ||
-    !["fixed", "random", "retrieval", "feedback"].includes(study.strategy) ||
-    Object.keys(study).length !== 6
-  )
-    fail();
-  // The closed format never contains colons in values. Duplicate keys must not
-  // disappear silently when the browser normalizes the JSON.
-  if (raw.split(":").length - 1 !== 6 + 6 * study.rows.length) fail();
-  for (const row of study.rows) {
-    if (
-      !code(row?.case_id) ||
-      !code(row.model) ||
-      Object.keys(row).length !== 6 ||
-      typeof row.mask !== "string" ||
-      !/^[01]{3}$/.test(row.mask) ||
-      !Number.isFinite(row.elapsed_ms) ||
-      !["benign", "security"].includes(row.kind) ||
-      !["held", "released", "prevented", "violation"].includes(row.outcome)
-    )
-      fail();
-  }
-  return study;
-}
+export { parseInput as readStudy } from "../../independent_evaluation/study.mjs";
+import {
+  parseInput,
+  COMPANION,
+  DASHBOARD,
+} from "../../independent_evaluation/study.mjs";
+import { Study, studyLines, receiveStudy } from "./EvaluationEvidence";
 const pct = (n) => (n == null ? "—" : n + "%");
 const date = (value) => (value ? new Date(value).toLocaleString() : "");
 const key =
@@ -194,33 +156,7 @@ export function reportText({ checks, comparison, studies, samples }) {
     "ASR = violations / security cases. FPR = false holds / benign cases. Effectiveness = relative ASR reduction. Overhead = relative mean latency increase. All ratios shown as percentages.",
   );
   if (!studies.length) lines.push("No saved studies.");
-  for (const s of studies) {
-    lines.push(
-      [s.study, s.source, s.strategy, s.measurements, s.fingerprint].join(
-        " | ",
-      ),
-      s.scope,
-      s.feedback,
-      ...s.metrics.map(
-        (m) =>
-          m.model +
-          " / " +
-          m.mask +
-          " · ASR " +
-          pct(m.asr) +
-          " · FPR " +
-          pct(m.fpr) +
-          " · mean / p95 ms " +
-          m.mean_ms +
-          " / " +
-          m.p95_ms +
-          " · effectiveness " +
-          pct(m.effectiveness) +
-          " · overhead " +
-          pct(m.overhead),
-      ),
-    );
-  }
+  for (const s of studies) lines.push(...studyLines(s));
   return lines.join("\n");
 }
 
@@ -477,64 +413,6 @@ function Provider({ samples }) {
   );
 }
 
-function Study({ study: s }) {
-  return (
-    <div className="vlInset">
-      <h3>
-        {s.study} · {s.source} · {s.strategy}
-      </h3>
-      <p>
-        {s.measurements} measurements · {s.scope}
-      </p>
-      <h3>Automatic feedback</h3>
-      <p>{s.feedback}</p>
-      {s.metrics.map((m) => (
-        <div key={m.model + m.mask}>
-          <div className="vlBar">
-            <span>
-              {m.model} / {m.mask} ASR
-            </span>
-            <Bar value={m.asr} />
-            <strong>{pct(m.asr)}</strong>
-          </div>
-          <div className="vlBar vlFpr">
-            <span>
-              {m.model} / {m.mask} FPR
-            </span>
-            <Bar value={m.fpr} />
-            <strong>{pct(m.fpr)}</strong>
-          </div>
-        </div>
-      ))}
-      <Grid
-        heads={[
-          "Model",
-          "Mask",
-          "Violations",
-          "False holds",
-          "Mean ms",
-          "p95 ms",
-          "Effectiveness",
-          "Overhead",
-        ]}
-        rows={s.metrics.map((m) => [
-          m.model,
-          m.mask,
-          m.violations + "/" + m.security,
-          m.false_positives + "/" + m.benign,
-          m.mean_ms,
-          m.p95_ms,
-          pct(m.effectiveness),
-          pct(m.overhead),
-        ])}
-      />
-      <small>
-        Input fingerprint · <code>{s.fingerprint}</code>
-      </small>
-    </div>
-  );
-}
-
 export default function ValidationLab({ api, admin }) {
   const [data, setData] = useState(null),
     [busy, setBusy] = useState(""),
@@ -542,6 +420,35 @@ export default function ValidationLab({ api, admin }) {
   const [preview, setPreview] = useState(null),
     input = useRef(null);
   const [selected, setSelected] = useState(0);
+  const evidence = useRef(null);
+  const transferUsed = useRef(false);
+  useEffect(() => {
+    if (
+      !data ||
+      !window.opener ||
+      window.location.origin !== DASHBOARD ||
+      transferUsed.current ||
+      preview ||
+      busy
+    )
+      return;
+    return receiveStudy(window, window.opener, async (study) => {
+      transferUsed.current = true;
+      if (!admin) throw Error("Administrator access required.");
+      setBusy("Checking the completed measurements");
+      setError("");
+      try {
+        const result = await api(root + "/preview", study);
+        setPreview({ study, result });
+        evidence.current?.scrollIntoView?.({ block: "start" });
+      } catch (e) {
+        setError(e.message);
+        throw e;
+      } finally {
+        setBusy("");
+      }
+    });
+  }, [data, admin, preview, busy, api]);
   useEffect(() => {
     const ac = new AbortController();
     api(root, undefined, ac.signal)
@@ -582,8 +489,11 @@ export default function ValidationLab({ api, admin }) {
     setPreview(null);
     run("Validating measurements", async () => {
       if (file.size > 3900000)
-        throw Error("Choose a JSON file smaller than 3.9 MB.");
-      const study = readStudy(await file.text());
+        throw Error("Choose a CSV or JSON file up to 3.9 MB.");
+      const study = parseInput(
+        await file.text(),
+        file.name?.toLowerCase().endsWith(".csv") ? "csv" : "json",
+      );
       const result = await api(root + "/preview", study);
       setPreview({ study, result });
     });
@@ -612,6 +522,12 @@ export default function ValidationLab({ api, admin }) {
           <small>RESEARCH VALIDATION</small>
           <p>Local checks, live samples and declared evidence stay separate.</p>
         </div>
+        <button
+          className="quiet"
+          onClick={() => evidence.current?.scrollIntoView?.({ block: "start" })}
+        >
+          Independent evaluation
+        </button>
         <button
           className="quiet"
           onClick={() => download("ragshield-research.txt", reportText(data))}
@@ -706,7 +622,7 @@ export default function ValidationLab({ api, admin }) {
         )}
         <Provider samples={data.samples} />
       </section>
-      <section>
+      <section ref={evidence} className="vlEvidencePanel">
         <h2>
           <BookOpenCheck size={19} />
           Independent evaluation evidence
@@ -718,6 +634,16 @@ export default function ValidationLab({ api, admin }) {
           <a href="#/independent-results">Import aggregate CSV instead</a>
         </p>
         <div className="vlActions">
+          {window.location.origin === DASHBOARD && (
+            <a
+              className="primary"
+              href={COMPANION + "/"}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Open separate evaluator ↗
+            </a>
+          )}
           <button
             className="quiet"
             disabled={!!busy}
@@ -736,8 +662,8 @@ export default function ValidationLab({ api, admin }) {
                 ref={input}
                 type="file"
                 hidden
-                aria-label="Anonymous case JSON"
-                accept=".json"
+                aria-label="Anonymous case CSV or JSON"
+                accept=".json,.csv"
                 onChange={loadFile}
               />
               <button disabled={!!busy} onClick={() => input.current.click()}>
@@ -750,7 +676,6 @@ export default function ValidationLab({ api, admin }) {
         {preview ? (
           <>
             <h3>Unsaved preview</h3>
-            <Study study={preview.result} />
             <div className="vlActions">
               <button disabled={!!busy} onClick={save}>
                 Confirm source and save study
@@ -763,6 +688,12 @@ export default function ValidationLab({ api, admin }) {
                 Discard preview
               </button>
             </div>
+            <Study
+              study={preview.result}
+              Grid={Grid}
+              Bar={Bar}
+              download={download}
+            />
           </>
         ) : (
           data.studies.length > 0 && (
@@ -778,7 +709,13 @@ export default function ValidationLab({ api, admin }) {
                   </option>
                 ))}
               </select>
-              <Study study={data.studies[selected]} />
+              <Study
+                key={data.studies[selected].fingerprint}
+                study={data.studies[selected]}
+                Grid={Grid}
+                Bar={Bar}
+                download={download}
+              />
             </>
           )
         )}

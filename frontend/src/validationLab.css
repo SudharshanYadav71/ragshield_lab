@@ -1,6 +1,19 @@
 .validationLab {
   min-width: 0;
 }
+.validationLab .vlEvidencePanel {
+  scroll-margin-top: 90px;
+}
+.validationLab .vlArm {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.validationLab .vlArm p {
+  margin-bottom: 0;
+  font-size: 13px;
+}
 .validationLab .vlReview h2 {
   margin-bottom: 5px;
 }

@@ -145,7 +145,7 @@ def install(router, store, northstar, lock, defence, active):
         return case_results.example()
 
     @api.post("/preview")
-    def preview(study: case_results.Study):
+    def preview(study: case_results.Submission):
         try:
             return case_results.analyze(study)
         except ValueError as exc:

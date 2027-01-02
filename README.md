@@ -1,5 +1,7 @@
 # RAGShield
 
+**[Separate evaluation app](independent_evaluation/README.md)** reviews anonymous, completed case files. Run `.\scripts\start-evaluation.ps1` in the installed linked workspace, then open [Independent evaluation](http://127.0.0.1:8021/). Select **Send to RAGShield** to preview feedback, compare fixed and feedback-guided results on matched cases, and download a study report. The app also works offline without RAGShield.
+
 **[Research Validation](docs/research-validation.md)** shows how to run autonomous public handbook checks, reproduce a four-method comparison, preview paired anonymous measurements and check the free OpenRouter route. Open [the dashboard](http://127.0.0.1:8018/#/research-validation) in the linked workspace.
 
 **[Check a RAGShield change with ECC](#check-a-ragshield-change-with-ecc)** runs focused backend and dashboard tests, then checks whether saved Northstar answers and feedback remained correct across two wordings of each topic.

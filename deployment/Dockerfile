@@ -4,6 +4,7 @@ COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/index.html .
 COPY frontend/src src
+COPY independent_evaluation/study.mjs /build/independent_evaluation/study.mjs
 COPY docs/evidence-defence/dated-facts-v1.json /build/docs/evidence-defence/dated-facts-v1.json
 RUN npm run build
 

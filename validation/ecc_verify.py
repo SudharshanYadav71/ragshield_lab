@@ -26,6 +26,7 @@ TESTS = [
         "guarded_delivery",
         "external_evaluations",
         "validation_lab",
+        "independent_component",
         "relevance_study",
         "ecc_verify",
     )
@@ -36,6 +37,7 @@ COMPONENTS = (
     "IndependentResults",
     "DefenceCoverage",
     "ValidationLab",
+    "IndependentCompanion",
 )
 
 
@@ -155,6 +157,7 @@ def lint():
         "backend/app/feedback",
         "backend/app/api/validation_lab.py",
         "backend/app/research/case_results.py",
+        "independent_evaluation/serve.py",
         "backend/app/research/cohorts.py",
         "backend/app/handbook_guard.py",
         "validation/relevance_study.py",
