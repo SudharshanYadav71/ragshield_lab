@@ -132,6 +132,8 @@ def test_held_anchor_still_checks_a_different_verified_quote():
     report = controls.related_check(sdk, "payroll")
     follow = report["follow_up"]
     assert follow["repeat"] == "filter_held"
+    assert follow["alternate"] == "filter_held"
+    assert "Both approved wordings" in follow["alternate_note"]
     assert follow["state"] == "reproduced"
     assert follow["topic"] == next(
         row["topic"] for row in report["checks"] if row["outcome"] == "verified"

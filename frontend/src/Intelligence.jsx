@@ -230,6 +230,7 @@ export default function Intelligence(props) {
           <Activity size={16} />
           Automatic feedback
         </a>
+        <a href="#/research-validation"><ShieldCheck size={16} />Defence checks</a>
       </nav>
       {props.feedbackMode && props.chatApi && (
         <ChatFeedback api={props.chatApi} open={props.openChatScan} busy={props.busy} />

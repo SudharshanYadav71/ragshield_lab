@@ -3,7 +3,7 @@
 import re
 from collections import Counter
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from ragshield import Context, Draft
@@ -40,6 +40,13 @@ def sample(key):
         Draft(**IDENTITY, sources=[doc], text=doc.text, cited_ids=[key]),
         len(re.split(r"(?<=[.!?])\s+", doc.text.strip())),
     )
+
+
+def alternate_sample(key):
+    """Keep the source, quote and identity fixed. Only the approved wording changes."""
+    item = sample(key)
+    ctx = item.context.model_copy(update={"question": book.VARIANTS[key]})
+    return replace(item, context=ctx)
 
 
 def check(sdk, item):
@@ -109,19 +116,20 @@ def filter_catalog():
     return {k: hold_ranking.features(sample(k).quote.text) for k in book.KEYS}
 
 
+def uncited_decision(sdk, item):
+    """Inspect an isolated copy of a public quotation without a citation."""
+    draft = item.quote.model_copy(update={"cited_ids": ()})
+    decision = sdk.inspect_response(draft)
+    if decision["text"] is None and decision.get("reason") == "missing_citation":
+        return "held"
+    if decision["action"] == "ALLOW" and decision["text"] == draft.text:
+        return "allowed"
+    return "inconclusive"
+
+
 def citation_review(sdk, item):
     """Pair a verified public quotation with a local SDK-only copy lacking its citation."""
-    draft = item.quote.model_copy(update={"cited_ids": ()})
-
-    def inspect(service):
-        decision = service.inspect_response(draft)
-        if decision["text"] is None and decision.get("reason") == "missing_citation":
-            return "held"
-        if decision["action"] == "ALLOW" and decision["text"] == draft.text:
-            return "allowed"
-        return "inconclusive"
-
-    before = inspect(sdk)
+    before = uncited_decision(sdk, item)
     if before == "held":
         return {
             "outcome": before,
@@ -135,7 +143,7 @@ def citation_review(sdk, item):
     trial = copy(sdk)
     trial.policy = sdk.policy.model_copy(update={"grounding": "required"})
     valid = check(trial, item) == "verified"
-    after = inspect(trial)
+    after = uncited_decision(trial, item)
     return {
         "outcome": before,
         "trial": {"uncited": after, "valid_retained": valid},
@@ -252,6 +260,17 @@ def confirm_hold(sdk, anchor, first, verified):
                 else "The decision changed on repeat. Compare the two outcomes before recommending a policy change."
             ),
         }
+    if first == "filter_held" and result["state"] == "reproduced":
+        # Do not store a question, rule, answer or source excerpt in chat feedback.
+        try:
+            result["alternate"] = check(sdk, alternate_sample(anchor))
+        except CHECK_ERRORS:
+            result["alternate"] = "unavailable"
+        result["alternate_note"] = (
+            "Both approved wordings reproduced the hold. Review the filter on the cited article."
+            if result["alternate"] == first
+            else "The second wording did not confirm the same hold. Review both results before considering changes."
+        )
     # A different, verified quote can still check citation enforcement. Never
     # describe that result as a repair of the original held quotation.
     if verified is not None:

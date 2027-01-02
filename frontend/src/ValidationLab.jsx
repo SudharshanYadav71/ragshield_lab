@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import "./validationLab.css";
+import DefenceReview, { loopText } from "./DefenceReview";
 
 const root = "research/validation";
 export function readStudy(raw) {
@@ -101,7 +102,8 @@ export function reportText({ checks, comparison, studies, samples }) {
       checks.feedback,
     );
     const h = checks.handbook;
-    if (h)
+    if (h?.stop) lines.push(...loopText(checks));
+    else if (h)
       lines.push(
         "Local SDK snapshot · " + h.policy,
         h.feedback,
@@ -259,7 +261,7 @@ function Checks({ result: c }) {
   const h = c.handbook;
   return (
     <>
-      {h && (
+      {h && !h.stop && (
         <div className="vlInset">
           <h3>Handbook · policy {h.policy} · local SDK snapshot</h3>
           <p>{h.feedback}</p>
@@ -563,9 +565,9 @@ export default function ValidationLab({ api, admin }) {
       setBusy("");
     }
   }
-  function action(path, field, label) {
+  function action(path, field, label, options = {}) {
     run(label, async () => {
-      const result = await api(root + "/" + path, {});
+      const result = await api(root + "/" + path, options);
       setData((d) => ({
         ...d,
         [field]:
@@ -629,26 +631,30 @@ export default function ValidationLab({ api, admin }) {
           {error || busy + "…"}
         </div>
       )}
+      <DefenceReview
+        admin={admin}
+        busy={!!busy}
+        result={data.checks}
+        launch={(scope) =>
+          action(
+            "checks",
+            "checks",
+            "Checking approved topics and re-testing unexpected decisions",
+            { scope },
+          )
+        }
+      />
       <div className="vlColumns">
         <section>
           <h2>
             <ShieldCheck size={19} />
-            Defence coverage
+            Synthetic defence coverage
           </h2>
           <p>
-            Check approved handbook quotations, then compare an isolated rule
-            with its paired recheck. Active policy changes still require
-            approval.
+            Each autonomous run also compares a deliberately broad test rule
+            across 12 departments and three defence layers. These simulated
+            failures stay separate from handbook findings.
           </p>
-          {admin && (
-            <button
-              disabled={!!busy}
-              onClick={() => action("checks", "checks", "Running local checks")}
-            >
-              <Play size={15} />
-              Run autonomous defence checks
-            </button>
-          )}
           {data.checks && <Checks result={data.checks} />}
         </section>
         <section>

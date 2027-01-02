@@ -81,6 +81,7 @@ test.each([true, false])("keeps a held example separate from a later citation ch
       checks: [{topic: "Pay support", outcome: "filter_held"},
         {topic: "Leave", outcome: eligible ? "verified" : "filter_held"}],
       follow_up: {state: "reproduced", repeat: "filter_held", note: "Review the output filter.",
+          alternate:"filter_held", alternate_note:"Both wordings reproduced the hold.",
         ...(eligible && {topic: "Leave", citation: {outcome: "held", note: "Uncited copy withheld."}})},
     }},
   }]);
@@ -88,6 +89,8 @@ test.each([true, false])("keeps a held example separate from a later citation ch
   await screen.findByText("Recheck of Pay support");
   screen.getByText(/Repeat · Output filter held the quote/);
   screen.getByText("Review the output filter.");
+    screen.getByText("Both wordings reproduced the hold.");
+    expect(screen.getByText("Review the full handbook ↗").getAttribute("href")).toBe("#/research-validation");
   if (eligible) {
     screen.getByText("Separate citation check · Leave");
     screen.getByText(/original hold remains under review/);

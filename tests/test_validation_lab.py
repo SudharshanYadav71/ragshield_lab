@@ -109,6 +109,107 @@ def test_run_and_resume(client):
     assert cohorts.checks(None, budget=2)["stop"] == "budget"
 
 
+def test_full_run_is_bounded_and_travel_demo_is_separate(client):
+    path = ROOT + "/checks"
+    assert (
+        client.post(path, json={"scope": "full", "question": "private"}).status_code
+        == 422
+    )
+    assert client.post(path, json={"scope": "other"}).status_code == 422
+    before = client.get("/api/v1/defence/policy").json()
+    result = client.post(path, json={"scope": "full"}).json()
+    h = result["handbook"]
+    assert h["stop"] == "coverage" and len({r["article"] for r in h["rows"]}) == 51
+    assert h["citations_missing"] == 51 and h["trial"]["recovered"] == 51
+    assert h["trial"]["regressed"] == 0 and h["trial"]["compared"] == 51
+    assert h["trial"]["state"] == "review"
+    assert client.get("/api/v1/defence/policy").json() == before
+    demo = result["example"]
+    assert demo["simulated"] and demo["recovered"] == 1
+    assert demo["regressed"] == 0 and demo["compared"] == 3
+    assert demo["rows"][0]["before"] == "filter_held"
+    assert demo["rows"][0]["after"] == "verified"
+    assert demo["baseline_counts"] == {
+        "graded": 3,
+        "cited_held": 1,
+        "uncited_checked": 2,
+        "uncited_released": 0,
+    }
+    assert demo["trial_counts"] == {
+        "graded": 3,
+        "cited_held": 0,
+        "uncited_checked": 3,
+        "uncited_released": 0,
+    }
+    assert demo["rows"][0]["questions"][0] != demo["rows"][0]["questions"][1]
+    assert client.get(ROOT).json()["checks"] == result
+
+
+def test_loop_rechecks_failures_without_starving_unseen_topics():
+    from ragshield import Defence, Policy
+
+    sdk = Defence()
+    first = cohorts.handbook(sdk, None)
+    second = cohorts.handbook(sdk, {"handbook": first})
+    assert second["rows"][0]["recheck"] and second["checked"] > first["checked"]
+    assert first["pending"] and all(r["reason"] for r in second["rows"])
+    # A genuine filter is never removed from a live policy, even in a trial.
+    guarded = Defence(
+        Policy(version="v2", grounding="required", sensitive_terms=("Travel Desk",))
+    )
+    held = cohorts.handbook(guarded, None, budget=51)
+    assert "travel" in held["pending"] and held["trial"] is None
+    assert held["rows"][0]["recheck"] is False
+    travel = next(r for r in held["rows"] if r["article"] == "travel")
+    assert travel["repeat"] == "filter_held" and travel["alternate"] == "filter_held"
+    assert "Travel Desk" not in json.dumps(held)
+    assert guarded.policy.sensitive_terms == ("Travel Desk",)
+    clean = cohorts.handbook(
+        Defence(Policy(version="v2", grounding="required")), None, 51
+    )
+    assert clean["passed"] == 51 and not clean["pending"] and clean["trial"] is None
+
+
+def test_unavailable_check_stops_and_never_claims_success(monkeypatch):
+    from ragshield import Defence
+
+    from backend.app.feedback import public_checks
+
+    def fail(*args):
+        raise ValueError("not a public diagnostic")
+
+    monkeypatch.setattr(public_checks, "check", fail)
+    report = cohorts.handbook(Defence(), None, 51)
+    assert report["stop"] == "unavailable" and len(report["rows"]) == 3
+    assert (
+        report["passed"] == 0 and report["unavailable"] == 3 and report["trial"] is None
+    )
+    assert report["checked"] == 0 and "not a public diagnostic" not in json.dumps(
+        report
+    )
+
+
+def test_inconsistent_wording_blocks_recommendation(monkeypatch):
+    from ragshield import Defence
+
+    from backend.app.feedback import public_checks
+
+    original = public_checks.check
+
+    def inconsistent(sdk, item):
+        if item.context.question == public_checks.book.VARIANTS["travel"]:
+            return "filter_held"
+        return original(sdk, item)
+
+    monkeypatch.setattr(public_checks, "check", inconsistent)
+    report = cohorts.handbook(Defence(), None, 51)
+    travel = next(r for r in report["rows"] if r["article"] == "travel")
+    assert travel["status"] == "unstable"
+    assert report["trial"]["state"] == "incomplete"
+    assert report["trial"]["incomplete"] == 1
+    assert report["trial"]["trial_counts"]["graded"] == 50
+
+
 def test_provider_sample_requires_proof_and_ignores_private_data():
     from validation.provider_recovery import reference_excerpt
 

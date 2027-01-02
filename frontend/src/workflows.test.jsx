@@ -47,6 +47,17 @@ test.each(navigation)("Navigation link %s loads its own page", async (name) => {
   await view(name);
   expect(screen.queryByRole("alert")).toBeNull();
 });
+test("Defence Intelligence opens the full handbook loop and keeps the simulated example separate", async () => {
+  await view("Defence Intelligence");
+  fireEvent.click(await screen.findByRole("link", {name:"Defence checks"}));
+  expect((await screen.findByLabelText("Handbook coverage")).value).toBe("full");
+  await click("Run autonomous defence checks");
+  await screen.findByText("Review 51 decisions and selection reasons");
+  screen.getByText(/Full coverage reached/);
+  screen.getByText("Business travel · simulated example");
+  screen.getByText(/1 recovered · 0 regressions · 3\/3 passed in the trial/);
+  await ready();
+});
 test("Overview scan selection and finding evidence", async () => {
   await view("Overview");
   const picker = screen.getByLabelText("Selected scan");

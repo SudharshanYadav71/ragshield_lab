@@ -107,6 +107,69 @@ test("Autonomous checks run without contacting OpenRouter", async () => {
     "research/validation",
     "research/validation/checks",
   ]);
+  expect(api.mock.calls[1][1]).toEqual({ scope: "full" });
+});
+test("Quick run separates live policy feedback and the teaching example in both exports", async () => {
+  const h = {
+    policy: "v2",
+    topics: 51,
+    checked: 12,
+    passed: 11,
+    followups: 2,
+    pending: ["travel"],
+    cleared: [],
+    stop: "budget",
+    unavailable: 0,
+    feedback: "One case needs review.",
+    rows: [
+      {
+        article: "travel",
+        title: "Business travel",
+        outcome: "filter_held",
+        status: "filter_held",
+        reason: "Prior issue",
+        note: "Review the matching rule.",
+        repeat_result: "filter_held",
+        alternate_result: "filter_held",
+        questions: ["First wording?", "Another wording?"],
+      },
+    ],
+  };
+  const example = {
+    confirmed: true,
+    feedback: "Recovered in an isolated copy.",
+    recovered: 1,
+    compared: 3,
+    regressed: 0,
+    passed: 3,
+    rows: [
+      {
+        article: "travel",
+        initial: ["filter_held", "filter_held"],
+        trial: ["pass", "pass"],
+        questions: ["Trip?", "Travel?"],
+      },
+    ],
+  };
+  const result = { ...checks, handbook: h, example };
+  const api = vi.fn(async (path) =>
+    path.endsWith("/checks") ? result : snapshot,
+  );
+  render(<ValidationLab admin api={api} />);
+  fireEvent.change(await screen.findByLabelText("Handbook coverage"), {
+    target: { value: "quick" },
+  });
+  fireEvent.click(screen.getByText("Run autonomous defence checks"));
+  expect(await screen.findByText(h.feedback)).toBeTruthy();
+  expect(screen.getByText(example.feedback)).toBeTruthy();
+  expect(
+    screen.getAllByText("Review the matching rule.").length,
+  ).toBeGreaterThan(0);
+  expect(api.mock.calls[1][1]).toEqual({ scope: "quick" });
+  const exported = reportText({ ...snapshot, checks: result });
+  expect(exported).toContain("Review the matching rule.");
+  expect(exported).toContain("SIMULATED BUSINESS TRAVEL");
+  expect(exported).toContain("Another wording?");
 });
 test("Read-only exports label simulation and missing evidence", async () => {
   const data = { ...snapshot, checks };

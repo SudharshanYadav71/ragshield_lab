@@ -11,6 +11,7 @@ from time import perf_counter_ns
 
 from ragshield import Context, Defence, Document, Draft, Policy
 
+from ..feedback.defence_loop import handbook, travel_example
 from .layer_review import HIERARCHY, MASKS, service
 from .metrics import interval
 from .paired import paired_test
@@ -148,51 +149,7 @@ def control(seed):
     )
 
 
-def handbook(sdk, previous, budget=12):
-    """Use a policy snapshot on approved articles, independent of the artificial holds."""
-    from ..feedback import public_checks as public
-
-    prior = (previous or {}).get("handbook") or {}
-    policy_id = sha256(sdk.policy.model_dump_json().encode()).hexdigest()
-    if prior.get("policy_id") != policy_id:
-        prior = {}
-    visits = dict(prior.get("visits", {}))
-    pending = set(prior.get("pending", []))
-    history, rows = {}, []
-    for _ in range(min(budget, len(public.book.KEYS))):
-        ranked = public.rank(history)
-        # Confirm previous holds first, then sample least visited topics. Within
-        # each coverage band, prefer topics related to new holds in this run.
-        key = min(ranked, key=lambda k: (k not in pending, visits.get(k, 0)))
-        visits[key] = visits.get(key, 0) + 1
-        try:
-            result = public.check(sdk, public.sample(key))
-        except public.CHECK_ERRORS:
-            result = "unavailable"
-        history[key] = result != "verified"
-        row = {"article": key, "outcome": result, "recheck": key in pending}
-        if result == "verified":
-            row["citation"] = public.safe_citation_review(sdk, key)["outcome"]
-        if result == "verified" and row["citation"] == "held":
-            pending.discard(key)
-        else:
-            pending.add(key)
-        rows.append(row)
-    return {
-        "policy": sdk.policy.version,
-        "policy_id": policy_id,
-        "rows": rows,
-        "visits": visits,
-        "pending": sorted(pending),
-        "topics": len(public.book.KEYS),
-        "checked": len(visits),
-        "feedback": f"{len(pending)} topics need review. Check the quotation and citation decisions."
-        if pending
-        else "All checked public quotations passed and their uncited copies were held.",
-    }
-
-
-def checks(previous, budget=36, sdk_snapshot=None):
+def checks(previous, budget=36, sdk_snapshot=None, handbook_budget=12):
     """Prioritize past holds and unseen department/layer pairs, rotate wording each run."""
     previous = previous if previous and previous["version"] == VERSION else {}
     run = previous.get("run", 0) + 1
@@ -257,7 +214,10 @@ def checks(previous, budget=36, sdk_snapshot=None):
     return {
         "version": VERSION,
         "run": run,
-        "handbook": handbook(sdk_snapshot, previous) if sdk_snapshot else None,
+        "handbook": handbook(sdk_snapshot, previous, handbook_budget)
+        if sdk_snapshot
+        else None,
+        "example": travel_example() if sdk_snapshot else None,
         "seed": seed,
         "fingerprint": panel["fingerprint"],
         "history_used": bool(previous),

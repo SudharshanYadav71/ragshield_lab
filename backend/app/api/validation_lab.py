@@ -2,9 +2,11 @@
 
 from copy import copy
 from datetime import UTC, datetime
+from typing import Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
@@ -15,6 +17,11 @@ CHECKS = "research.coverage"
 COMPARE = "research.comparison"
 IMPORT = "research.case-results"
 SAMPLE = "research.openrouter-sample"
+
+
+class CheckOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    scope: Literal["quick", "full"] = "quick"
 
 
 async def provider_sample(northstar, index):
@@ -81,15 +88,23 @@ def install(router, store, northstar, lock, defence, active):
         }
 
     @api.post("/checks")
-    async def run_checks():
+    async def run_checks(options: CheckOptions | None = None):
         if lock.locked():
             raise HTTPException(409, "Another validation is running.")
         async with lock:
             snapshot = copy(defence)
             snapshot.policy = active()
-            result = await run_in_threadpool(
-                cohorts.checks, latest(CHECKS), sdk_snapshot=snapshot
-            )
+            try:
+                result = await run_in_threadpool(
+                    cohorts.checks,
+                    latest(CHECKS),
+                    sdk_snapshot=snapshot,
+                    handbook_budget=51 if options and options.scope == "full" else 12,
+                )
+            except (ValueError, KeyError, OSError):
+                raise HTTPException(
+                    503, "Could not verify the approved handbook. No result was saved."
+                ) from None
             if snapshot.policy != active():
                 raise HTTPException(409, "Policy changed. Repeat the checks.")
             return record(CHECKS, result)

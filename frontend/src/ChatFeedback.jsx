@@ -56,6 +56,11 @@ function PublicCheck({ result }) {
       <p>First check · {labels[result.checks[0].outcome]}<br/>
         Repeat · {labels[repeat.repeat] || "Unavailable"}</p>
       <p className="warn">{repeat.note}</p>
+      {repeat.alternate && <>
+        <p>Alternate wording · {labels[repeat.alternate] || "Unavailable"}</p>
+        <p>{repeat.alternate_note}</p>
+        <a href="#/research-validation">Review the full handbook ↗</a>
+      </>}
       {repeat.citation ? <>
         <b>Separate citation check · {repeat.topic}</b>
         <CitationReview review={repeat.citation}/>
